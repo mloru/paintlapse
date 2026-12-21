@@ -1,21 +1,33 @@
 #!/usr/bin/env bash
-# Uso: scripts/emulatore.sh [stop]
+# Uso: scripts/emulatore.sh [stop|camera-emulata|camera-virtualscene]
 # Avvia (se serve) l'AVD Samsung_Galaxy_A25 senza finestra e attende il boot.
-# Con "stop" lo spegne. Log: verifiche/emulatore.log
+# Con "stop" lo spegne. Con "camera-emulata" lo (ri)avvia con `-camera-back emulated`
+# (posteriore con lock AE/AWB); con "camera-virtualscene" lo (ri)avvia con la
+# posteriore virtualscene (default dell'AVD). Log: verifiche/emulatore.log
 set -euo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/_comune.sh"
 
 serial() { adb devices | awk '/^emulator-.*\tdevice$/ {print $1; exit}'; }
 
-if [ "${1:-}" = "stop" ]; then
+spegni() {
   adb emu kill >/dev/null 2>&1 || true
-  echo "emulatore spento"; exit 0
-fi
+  for _ in $(seq 1 60); do [ -z "$(serial || true)" ] && return 0; sleep 1; done
+  echo "errore: l'emulatore non si spegne"; exit 1
+}
+
+CAMERA=()
+case "${1:-}" in
+  stop) spegni; echo "emulatore spento"; exit 0 ;;
+  camera-emulata) CAMERA=(-camera-back emulated); spegni ;;
+  camera-virtualscene) CAMERA=(-camera-back virtualscene); spegni ;;
+  "") ;;
+  *) echo "uso: emulatore.sh [stop|camera-emulata|camera-virtualscene]"; exit 2 ;;
+esac
 
 S="$(serial || true)"
 if [ -z "$S" ]; then
   mkdir -p "$ROOT/verifiche"
-  nohup emulator -avd Samsung_Galaxy_A25 -no-window -no-audio -no-boot-anim \
+  nohup emulator -avd Samsung_Galaxy_A25 -no-window -no-audio -no-boot-anim "${CAMERA[@]}" \
     >"$ROOT/verifiche/emulatore.log" 2>&1 &
   disown
   for _ in $(seq 1 180); do S="$(serial || true)"; [ -n "$S" ] && break; sleep 1; done
