@@ -110,6 +110,7 @@ class UpdateCoordinator(
     }
 
     private suspend fun autoCheck(trigger: String, timing: InstallTiming, fromWorker: Boolean = false): UpdateState {
+        if (!enabled) return UpdateState.Disabled // release senza repository dei rilasci: niente da fare, nemmeno un log
         val installed = installedVersion().code
         val rec = store.record.value
         if (!shouldAutoCheck(rec, installed, System.currentTimeMillis(), fromWorker)) {
