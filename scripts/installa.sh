@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# Uso: scripts/installa.sh debug|release|staging
+# Uso: scripts/installa.sh debug|release|staging [--senza-avvio]
 # Installa l'APK già compilato (non ricompila), avvia l'app, mostra eventuali crash.
+# --senza-avvio: installa soltanto (per impostare permessi prima del primo avvio).
 set -euo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/_comune.sh"
 V="${1:-}"; [ "$V" = debug ] || [ "$V" = release ] || [ "$V" = staging ] || { echo "uso: installa.sh debug|release|staging"; exit 2; }
@@ -21,6 +22,7 @@ if echo "$OUT" | grep -q INSTALL_FAILED_VERSION_DOWNGRADE; then
   OUT="$(adb install "$APK" 2>&1 || true)"
 fi
 echo "$OUT" | grep -q Success || { echo "errore installazione:"; echo "$OUT" | tail -n 5; exit 1; }
+[ "${2:-}" != --senza-avvio ] || { echo "installato ($V), non avviato"; exit 0; }
 adb logcat -c
 avvia_app >/dev/null
 sleep 3
