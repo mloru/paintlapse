@@ -1,7 +1,19 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
 }
+
+// Credenziali di firma: file locale non versionato (vedi docs/unita/01-build/README.md).
+val keystoreFile = rootProject.file("keystore.properties")
+val hasKeystore = keystoreFile.exists()
+val keystoreProperties = Properties().apply {
+    if (hasKeystore) keystoreFile.inputStream().use { load(it) }
+}
+
+fun keystoreProp(name: String): String =
+    requireNotNull(keystoreProperties.getProperty(name)) { "$name mancante in keystore.properties" }
 
 android {
     namespace = "it.mirkolorusso.paintlapse"
@@ -19,8 +31,24 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    signingConfigs {
+        if (hasKeystore) {
+            create("release") {
+                storeFile = file(keystoreProp("storeFile"))
+                storePassword = keystoreProp("storePassword")
+                keyAlias = keystoreProp("keyAlias")
+                keyPassword = keystoreProp("keyPassword")
+            }
+        }
+    }
+
     buildTypes {
         release {
+            if (hasKeystore) {
+                signingConfig = signingConfigs.getByName("release")
+            } else {
+                logger.warn("keystore.properties assente: la release uscirà NON firmata.")
+            }
             optimization {
                 enable = true
                 packageScope = setOf("androidx.**", "kotlin.**", "kotlinx.**")

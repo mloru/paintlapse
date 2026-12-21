@@ -8,7 +8,7 @@ Processo: [processo.md](processo.md). Ogni unità ha la cartella `docs/unita/NN-
 | NN | Unità | Stato | Criterio di completamento |
 |---|---|---|---|
 | 00 | processo: documenti di lavoro | fatto | questo file e `processo.md` in `develop` |
-| 01 | build: dipendenze aggiornate, backup cloud disattivato, firma di release | da fare | build debug e release firmata compilano; l'app parte sull'emulatore |
+| 01 | build: dipendenze aggiornate, backup cloud disattivato, firma di release | fatto | build debug e release firmata compilano; l'app parte sull'emulatore |
 | 02 | lista dei quadri finta + navigazione (Navigation 3) | da fare | lista → schermata segnaposto con id → indietro; regge la rotazione |
 | 03 | permesso fotocamera + anteprima CameraX | da fare | anteprima sull'emulatore; permesso negato e negato per sempre gestiti; fotocamera rilasciata uscendo |
 | 04 | aggiornamento: manifest, download, SHA-256, installazione con PackageInstaller | da fare | sull'emulatore, una build 2 servita da un server locale si installa sopra la build 1 |
@@ -21,7 +21,13 @@ Processo: [processo.md](processo.md). Ogni unità ha la cartella `docs/unita/NN-
 
 L'allineamento (feature 2) non è in 1.0: l'overlay usa l'ultimo scatto non allineato.
 
+Idee future: esporta/importa archivio dei quadri.
+
 ## Serve Mirko
+- **Backup della chiave di firma (urgente, prima di qualsiasi installazione sul telefono di lei):** copiare `~/keystores/paintlapse-release.jks` su due supporti separati; salvare nel password manager la password (in `keystore.properties`, chiave `storePassword`, uguale a `keyPassword`) e l'alias `paintlapse`. Dettagli nel README dell'unità 01.
 - Rivedere le unità fatte (vedi il README di ciascuna) e fare il merge di `develop` in `master`.
 - Prove sul Pixel: unità 03, 08, 09, 10; poi il criterio della feature 1 (20 scatti a mano libera).
 - Prima del rilascio 1.0: creare il repository GitHub pubblico per i rilasci.
+
+## Note per le unità
+- 02: rimuovere il controllo `SDK_INT` inutile in `ui/theme/Theme.kt` (minSdk 36)

@@ -15,4 +15,8 @@
 local.properties
 testdata/
 *.jks
-keystore.propertiesverifiche/
+keystore.properties
+verifiche/
+*.keystore
+/app/release/
+/.idea/inspectionProfiles
