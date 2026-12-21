@@ -41,7 +41,7 @@ if [ "$FIRMA" = 1 ]; then
   [ -f "$KS" ] || keytool -genkeypair -keystore "$KS" -storepass provaprova -keypass provaprova -alias x \
     -keyalg RSA -keysize 2048 -validity 30 -dname "CN=usa e getta" >/dev/null 2>&1
   APKSIGNER="$(ls -d "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -n1)"
-  "$APKSIGNER" sign --ks "$KS" --ks-pass pass:provaprova --key-pass pass:provaprova "$APK"
+  "$APKSIGNER" sign --ks "$KS" --ks-pass pass:provaprova --key-pass pass:provaprova "$APK" 2>/dev/null
   rm -f "$APK.idsig"
 fi
 if [ "$SOLO" = 1 ]; then echo "APK pronto: $APK"; exit 0; fi
@@ -50,7 +50,8 @@ ARGS=()
 [ -z "$CM" ] || ARGS+=(--version-code "$CM")
 "$ROOT/scripts/manifest-aggiornamento.sh" "${ARGS[@]}" "$APK" "paintlapse-$N.apk" "build locale $N" >"$DIR/update.json"
 ferma
-(cd "$DIR" && nohup python3 -m http.server "$PORTA" --bind 127.0.0.1 >"$DIR/server.log" 2>&1 & echo $! >"$PIDF")
+nohup python3 -m http.server "$PORTA" --bind 127.0.0.1 --directory "$DIR" >"$DIR/server.log" 2>&1 &
+echo $! >"$PIDF"
 sleep 1
 adb reverse "tcp:$PORTA" "tcp:$PORTA" >/dev/null
 curl -fsS "http://127.0.0.1:$PORTA/update.json" >/dev/null || { echo "errore: il server non risponde"; exit 1; }

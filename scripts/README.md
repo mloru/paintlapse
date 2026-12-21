@@ -11,6 +11,7 @@ Funzionano da qualunque cartella. SDK in `/opt/android-sdk`. Le uscite vanno in 
 | `manifest-aggiornamento.sh [--sha HEX] [--version-code N] <apk> <apkUrl> [note]` | `scripts/manifest-aggiornamento.sh app.apk app-2.apk` | Stampa il manifest JSON (versionCode/versionName da `aapt2`, sha256 dal file). Le opzioni falsificano i valori per le prove negative. Base anche per il rilascio reale. |
 | `pubblica-locale.sh N [--solo-build\|--sha-errato\|--firma-diversa\|--code-manifest M]` / `stop` | `scripts/pubblica-locale.sh 2` | Compila staging con versionCode N, copia in `verifiche/aggiornamento/`, scrive `update.json`, serve su 127.0.0.1:8000 con `adb reverse`. `stop` ferma server e reverse (sempre, a fine lavoro). |
 | `versione-app.sh` | `scripts/versione-app.sh` | Una riga: versionCode, versionName, installer e appop `REQUEST_INSTALL_PACKAGES` dell'app installata. |
+| `controlla-aggiornamento.sh [secondi]` | `scripts/controlla-aggiornamento.sh 8` | Solo staging: apre `DebugUpdateActivity`, preme «Controlla», attende e stampa stato UI, log `PaintLapseUpdate` e versione installata. Non conferma il dialogo del sistema (usa `tocca.sh "Update"`). |
 | `screenshot.sh NN nome` | `scripts/screenshot.sh 02 lista` | Salva `verifiche/02/lista.png`. |
 | `ui.sh` | `scripts/ui.sh` | Elenca `testo \| content-desc \| bounds` dei nodi UI, per `adb shell input tap X Y`. |
 | `tocca.sh "testo"` | `scripts/tocca.sh "Nuovo quadro"` | Tap al centro del nodo con quel testo/content-desc (esatto, poi parziale). Errore se non trovato. |
