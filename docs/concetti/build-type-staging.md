@@ -17,9 +17,10 @@ Con `buildFeatures { buildConfig = true }` AGP genera `BuildConfig.UPDATE_MANIFE
 disattivato). Paragone: `config('app.update_url')` risolto a build time.
 
 ## `-PversionCode=N`
-`androidComponents.onVariants(selector().withBuildType("staging"))` imposta `versionCode`/`versionName` dalla riga
-di comando **solo per staging**: così `scripts/pubblica-locale.sh N` produce build 1, 2, 3 senza toccare i sorgenti,
-e una `assembleRelease` non può ereditare per sbaglio un numero di prova.
+`androidComponents.onVariants` imposta `versionCode`/`versionName` dalla riga di comando **per staging e release,
+mai per debug**: `scripts/pubblica-locale.sh N` produce build 1, 2, 3 senza toccare i sorgenti, e
+`scripts/rilascia.sh` fa lo stesso per la release vera (vedi [ciclo-di-rilascio.md](ciclo-di-rilascio.md)).
+Senza `-P` valgono i default di `defaultConfig`: chi compila a mano la release non cambia nulla.
 
 ## Attenzione
 Staging e release hanno lo stesso id e la stessa firma: un staging con `versionCode` alto impedisce di installare la

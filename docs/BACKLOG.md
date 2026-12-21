@@ -37,6 +37,8 @@ Idee future: esporta/importa archivio dei quadri.
 - Pixel: verificare se la tastiera si apre da sola nel dialog «Nuovo quadro» (se no: `LocalSoftwareKeyboardController.current?.show()`).
 - Da sapere per la feature 2 (emerso nel piano 09): il blocco AE/AWB vale dentro un singolo scatto, non tra sessioni diverse (giorni e luci diverse). Quindi non rende confrontabili le sessioni: probabilmente conviene normalizzare la luce sempre, non solo quando il blocco manca. Da decidere quando si progetta la feature 2.
 - Prima del rilascio 1.0: creare il repository GitHub pubblico per i rilasci.
+- **Backup dell'archivio dei rilasci:** includere `~/paintlapse-rilasci/` nei backup (insieme alla chiave). Contiene APK, manifest e `mapping.txt` di ogni versione data a lei: senza il `mapping.txt` giusto i crash della release non si leggono.
+- **Giorno della prima installazione** (dettagli nel [README dell'unità 11](unita/11-script-rilascio/README.md)): (1) creare il repository GitHub pubblico dei rilasci; (2) impostare `updateManifestUrl` in `gradle.properties` (URL https definitivo del manifest) e committare; (3) `scripts/rilascia.sh 1 1.0 "Prima versione"` da `master`; (4) pubblicare con i comandi che lo script stampa; (5) sul Samsung, con Auto Blocker temporaneamente disattivato: `adb install -r rilasci/1/paintlapse-1.0.apk`.
 
 ## Note per le unità
 - 10: FAB «Nuovo quadro» sistemato (content-desc): `tocca.sh "Nuovo quadro"` ora funziona.
@@ -51,4 +53,5 @@ Idee future: esporta/importa archivio dei quadri.
 - Idea scartata nel 05 per tempo: mostrare in lista il `versionName` della versione pronta (il record non ce l'ha: andrebbe aggiunto a `UpdateRecord`).
 - 09 (fatto, superata): `CameraViewModel.exposureLock` (`ExposureLock(ae, awb)`, in `photo/`) è passato a `ShotSaver` a ogni scatto: dopo il bind va aggiornato con il ramo usato (oggi sempre `false/false`). `cameraReady` diventa vero dopo il bind; ribloccare dopo ogni bind (la rotazione lo rifà).
 - 10: la schermata di scatto è bloccata in verticale e `targetRotation` è sempre `ROTATION_0`: le foto hanno sempre lo stesso orientamento del sensore in verticale (JPEG senza EXIF, 3:4), quindi l'overlay combacia con l'anteprima senza conti. `Session.originalPath` è relativo a `filesDir`; `ShotFiles` costruisce i path. Nessuna foto allineata in 1.0: l'overlay usa `lastSession(paintingId).originalPath`.
+- 11 (fatto): `-PversionCode`/`-PversionName` valgono ora anche per la release; `rilascia.sh` rifiuta URL vuoto o http e conserva `mapping.txt` (in `rilasci/<N>/` e nell'archivio privato) dopo `controlla-dex.sh`.
 - 08 (fatto): eccezioni di `create` e dello scatto gestite; `ResetAppDatabaseRule` cancella anche le foto.
