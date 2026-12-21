@@ -62,3 +62,13 @@ la chiave vecchia. Ciò che serve ora è solo conservare la chiave attuale, cosa
 Rispettati: nessun permesso aggiunto, nessun dato su cloud, `applicationId` invariato, firma di
 release dal primo giorno, R8 attivo, nuove librerie rinviate alle unità che le usano. Documentazione
 entro le lunghezze di `processo.md` (README 81 righe, concetti 23–43), con paragoni PHP pertinenti.
+
+## Esito delle correzioni
+1. Fatto: `backup-android.md` ora dice "disattiva il backup su cloud; D2D resta possibile"; README rimanda alla documentazione ufficiale Android 12.
+2. Fatto: aggiunta in `firma-apk.md` la riga su v3 e rotazione (lineage).
+3. Fatto: `keystoreFile`/`hasKeystore` calcolati una volta in `app/build.gradle.kts`.
+4. Fatto: `keystoreProp()` con `requireNotNull` e messaggio chiaro per le 4 chiavi.
+5. Fatto: `firma-apk.md` spiega che l'avviso compare solo quando Gradle riconfigura.
+6. Fatto, config invariata: provato che `packageScope` esclude il codice dell'app da R8 (mapping 0 voci con, 8 senza); documentato in `build-debug-release-r8.md`. Non è un errore: decisione a Mirko se rimuoverlo.
+7. Fatto: nota in `docs/BACKLOG.md` ("Note per le unità"), `Theme.kt` non toccato.
+8. Fatto: `/.idea/inspectionProfiles` aggiunto a `.gitignore`.

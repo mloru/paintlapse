@@ -23,12 +23,14 @@ di release sono definitivi e la chiave va salvata in backup.
 ## keystore.properties
 File locale, ignorato da git (come `.env`), letto da `app/build.gradle.kts`. Contiene percorso,
 alias e password. Se manca, la debug compila lo stesso e la release esce *non firmata*
-con un avviso (e quindi non installabile): meglio che firmare per errore con la chiave debug.
+con un avviso (e quindi non installabile): meglio che firmare per errore con la chiave debug. L'avviso compare solo quando Gradle
+riconfigura (anche con `assembleDebug`), non quando riusa la configuration cache.
 
 ## Schemi di firma v1/v2/v3
 La firma ha versioni. v1 firma i singoli file nello zip (vecchia), **v2** firma l'APK intero
 (Android 7+), **v3** aggiunge la rotazione delle chiavi (Android 9+). Con minSdk 36 AGP
-usa v2 e basta, e va bene.
+usa v2 e basta, e va bene. v3 serve solo *quando* si ruota la chiave, e si può introdurre
+allora (firmando il nuovo APK con una *lineage*): oggi basta conservare la chiave attuale.
 
 ## Strumenti
 - `keytool` (nel JDK): crea e ispeziona i keystore.

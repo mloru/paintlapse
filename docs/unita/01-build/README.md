@@ -36,8 +36,8 @@ Nessun segreto è nel repo: `git ls-files | grep -E 'jks|keystore'` non deve sta
 
 Screenshot: `verifiche/01/release-avvio.png` (cartella ignorata da git, solo sul tuo disco).
 **Non provato**: trasferimento tra dispositivi (D2D) reale e prove sul Pixel (non necessarie per questa unità).
-Non verificato empiricamente nemmeno che `allowBackup="false"` lasci attivo il D2D: lo dice il piano,
-ma il comportamento varia con il produttore; per questo c'è l'idea "esporta/importa" in BACKLOG.
+Non verificato empiricamente nemmeno che `allowBackup="false"` lasci attivo il D2D;
+ma lo dice la documentazione ufficiale di Android 12 (backup e ripristino); il comportamento può variare con il produttore; per questo c'è l'idea "esporta/importa" in BACKLOG.
 
 ## Impronta del certificato
 SHA-256 (pubblica):

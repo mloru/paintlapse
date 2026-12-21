@@ -28,3 +28,6 @@ Idee future: esporta/importa archivio dei quadri.
 - Rivedere le unità fatte (vedi il README di ciascuna) e fare il merge di `develop` in `master`.
 - Prove sul Pixel: unità 03, 08, 09, 10; poi il criterio della feature 1 (20 scatti a mano libera).
 - Prima del rilascio 1.0: creare il repository GitHub pubblico per i rilasci.
+
+## Note per le unità
+- 02: rimuovere il controllo `SDK_INT` inutile in `ui/theme/Theme.kt` (minSdk 36)

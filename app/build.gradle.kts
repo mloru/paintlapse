@@ -6,11 +6,14 @@ plugins {
 }
 
 // Credenziali di firma: file locale non versionato (vedi docs/unita/01-build/README.md).
+val keystoreFile = rootProject.file("keystore.properties")
+val hasKeystore = keystoreFile.exists()
 val keystoreProperties = Properties().apply {
-    val file = rootProject.file("keystore.properties")
-    if (file.exists()) file.inputStream().use { load(it) }
+    if (hasKeystore) keystoreFile.inputStream().use { load(it) }
 }
-val hasKeystore = rootProject.file("keystore.properties").exists()
+
+fun keystoreProp(name: String): String =
+    requireNotNull(keystoreProperties.getProperty(name)) { "$name mancante in keystore.properties" }
 
 android {
     namespace = "it.mirkolorusso.paintlapse"
@@ -31,10 +34,10 @@ android {
     signingConfigs {
         if (hasKeystore) {
             create("release") {
-                storeFile = file(keystoreProperties.getProperty("storeFile"))
-                storePassword = keystoreProperties.getProperty("storePassword")
-                keyAlias = keystoreProperties.getProperty("keyAlias")
-                keyPassword = keystoreProperties.getProperty("keyPassword")
+                storeFile = file(keystoreProp("storeFile"))
+                storePassword = keystoreProp("storePassword")
+                keyAlias = keystoreProp("keyAlias")
+                keyPassword = keystoreProp("keyPassword")
             }
         }
     }

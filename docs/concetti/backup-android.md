@@ -10,7 +10,7 @@ non hai scelto tu, di default, solo perché il framework ha un'opzione attiva.
 
 ## Cosa abbiamo fatto
 In `AndroidManifest.xml`:
-- `android:allowBackup="false"`: l'app dichiara di non voler essere salvata.
+- `android:allowBackup="false"`: disattiva il backup su cloud; il trasferimento tra dispositivi (D2D) resta possibile.
 - Rimosso `fullBackupContent` (e il file `backup_rules.xml`): è il vecchio meccanismo, valido
   solo fino ad Android 11; con minSdk 36 non serve.
 - `android:dataExtractionRules="@xml/data_extraction_rules"`: il meccanismo moderno (Android 12+).

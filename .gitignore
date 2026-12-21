@@ -19,3 +19,4 @@ keystore.properties
 verifiche/
 *.keystore
 /app/release/
+/.idea/inspectionProfiles

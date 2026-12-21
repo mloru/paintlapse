@@ -27,6 +27,12 @@ mirata, **non** lo si disattiva.
 In `app/build.gradle.kts` il blocco `optimization { enable = true; packageScope = … }`
 è la configurazione di R8 di AGP 9.
 
+**Attenzione a `packageScope`**: limita R8 ai pacchetti elencati (qui solo `androidx`, `kotlin`,
+`kotlinx`). Verificato togliendolo: senza, `mapping.txt` contiene 8 voci `it.mirkolorusso…` (codice
+dell'app trattato da R8); con, zero. Quindi oggi shrinking e offuscamento **non toccano il codice
+dell'app**, solo le librerie. Va bene finché l'app è piccola; se si vuole proteggere anche il nostro
+codice, basta togliere `packageScope` (poi riprovare la release, per le regole keep).
+
 ## DEX
 Il codice Kotlin/Java diventa bytecode `.class`, poi `.dex` (formato di Android), poi finisce
 nell'APK (uno zip con dex, risorse, manifest). R8 produce direttamente il dex.
