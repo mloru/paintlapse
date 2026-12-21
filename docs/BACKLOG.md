@@ -14,7 +14,7 @@ Processo: [processo.md](processo.md). Ogni unità ha la cartella `docs/unita/NN-
 | 03 | permesso fotocamera + anteprima CameraX | fatto | anteprima sull'emulatore; permesso negato e negato per sempre gestiti; fotocamera rilasciata uscendo |
 | 04 | aggiornamento: manifest, download, SHA-256, installazione con PackageInstaller | fatto | sull'emulatore, una build 2 servita da un server locale si installa sopra la build 1 |
 | 05 | aggiornamento: controllo all'avvio e giornaliero (WorkManager), errori in italiano | fatto | worker pianificato con vincolo rete non a consumo; errori mostrati e non ritentati all'infinito |
-| 06 | Room: Painting e Session | in corso (piano) | test sul DAO passano sull'emulatore |
+| 06 | Room: Painting e Session | in corso (implementazione) | test sul DAO passano sull'emulatore |
 | 07 | lista reale + "Nuovo quadro" | da fare | creare un quadro lo mostra nella lista e sopravvive al riavvio |
 | 08 | scatto, ridimensionamento a ~2000 px, salvataggio in `filesDir` | da fare | sessione salvata con foto ridotta |
 | 09 | blocco AE/AWB con Camera2Interop, ramo registrato | da fare | ramo usato salvato e visibile; fallback senza crash |
