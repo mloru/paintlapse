@@ -7,7 +7,8 @@ Regola: il modello e l'effort più bassi che non peggiorano il risultato.
 
 | Fase | Chi | Modello / effort |
 |---|---|---|
-| Piano dell'unità | agente principale | Opus, effort della sessione |
+| Coordinamento (backlog, avvio subagenti, merge, blocchi, ripresa) | agente principale | Sonnet, `medium` (`/model sonnet`, `/effort medium`) |
+| Piano dell'unità | subagente `Plan` | Opus, `high` (il piano guida tutto il resto) |
 | Implementazione + verifica + README | subagente `general-purpose` | Sonnet, `medium`; `high` per aree tecniche delicate (PackageInstaller, Camera2Interop, MediaCodec, OpenCV) |
 | Revisione | subagente `general-purpose` nuovo (contesto pulito) | Opus, `medium`; `high` per le aree delicate |
 | Correzioni dopo la revisione | subagente `general-purpose` | Sonnet, `medium` |
@@ -16,7 +17,7 @@ Regola: il modello e l'effort più bassi che non peggiorano il risultato.
 Un'unità alla volta: i subagenti condividono la stessa working tree.
 
 ## Ciclo di un'unità
-1. **Piano** → `docs/unita/NN-nome/piano.md`: obiettivo, file da toccare, passi, criterio di completamento, rischi. Max ~80 righe.
+1. **Piano** (subagente `Plan`, che non scrive file: il testo lo salva l'agente principale) → `docs/unita/NN-nome/piano.md`: obiettivo, file da toccare, passi, criterio di completamento, rischi. Max ~80 righe.
 2. **Branch** `feature/NN-nome` (o `fix/NN-nome`) da `develop`.
 3. **Implementazione**: commit piccoli e leggibili, ognuno compila. Messaggi in italiano.
 4. **Verifica**: `./gradlew assembleDebug lint testDebugUnitTest`, poi prova sull'emulatore (vedi sotto). Screenshot in `verifiche/NN/` (esclusa da git).
@@ -44,7 +45,7 @@ Interazione: `adb shell input`, `adb shell uiautomator dump`, `adb exec-out scre
 Le prove sul Pixel si fanno con Mirko presente: annotarle in "Serve Mirko".
 
 ## Contesto
-- Agente principale: legge solo piani, riepiloghi e BACKLOG; il lavoro sui file lo fanno i subagenti.
+- Agente principale: legge solo riepiloghi e BACKLOG; piani, codice e revisioni li fanno i subagenti.
 - Ai subagenti si passano percorsi di file, non contenuti. Ogni subagente chiude con un riepilogo di max 15 righe.
 - I documenti restano brevi e separati; si legge solo quello che serve.
 
