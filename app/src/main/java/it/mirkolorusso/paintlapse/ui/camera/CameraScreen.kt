@@ -83,12 +83,13 @@ fun CameraScreen(
     Scaffold(
         modifier = modifier,
         topBar = { TopAppBar(title = { Text(uiState.title.orEmpty()) }) },
-        snackbarHost = { SnackbarHost(snackbarHost) },
     ) { innerPadding ->
         Box(modifier = Modifier.fillMaxSize().padding(innerPadding), contentAlignment = Alignment.Center) {
             if (permission.state == CameraPermissionState.GRANTED) {
                 CameraPreview(viewModel, uiState)
             }
+            // In alto e non in basso (posto di Scaffold): non deve coprire il pulsante, serve per riprovare subito.
+            SnackbarHost(snackbarHost, Modifier.align(Alignment.TopCenter))
             CameraPermissionMessage(
                 state = permission.state,
                 onRetry = permission.request,

@@ -7,6 +7,8 @@ import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
 import android.media.ExifInterface
+import android.view.Surface
+import androidx.camera.core.ImageCapture
 import androidx.test.core.app.ApplicationProvider
 import it.mirkolorusso.paintlapse.data.DbTestBase
 import it.mirkolorusso.paintlapse.data.PaintingRepository
@@ -172,6 +174,21 @@ class ShotSaverTest : DbTestBase() {
         assertTrue(savedFiles().isEmpty())
         assertEquals(null, repo.lastSession(id))
         assertEquals(null, repo.getPainting(id)!!.referencePhotoPath)
+    }
+
+    @Test
+    fun pocoSpazio_siRifiutaDiScattareENonLasciaNulla() = runBlocking {
+        val id = repo.createPainting("A")
+        val poorSaver = ShotSaver(filesDir, cacheDir, repo, CoroutineScope(job), usableSpace = { MIN_FREE_BYTES - 1 })
+        val job = poorSaver.captureAndSave(ImageCapture.Builder().build(), id, Surface.ROTATION_0, ExposureLock())
+        try {
+            job.await()
+            fail("doveva fallire")
+        } catch (e: ShotException) {
+            assertEquals(ShotError.LowStorage, e.error)
+        }
+        assertTrue(savedFiles().isEmpty())
+        assertTrue(File(cacheDir, ShotFiles.CACHE_DIR).listFiles().orEmpty().isEmpty())
     }
 
     @Test
