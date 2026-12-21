@@ -20,3 +20,4 @@ verifiche/
 *.keystore
 /app/release/
 /.idea/inspectionProfiles
+scripts/dispositivi-sviluppo.txt

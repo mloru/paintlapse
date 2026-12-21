@@ -26,6 +26,7 @@ Idee future: esporta/importa archivio dei quadri.
 
 ## Serve Mirko
 - **Backup della chiave di firma (urgente, prima di qualsiasi installazione sul telefono di lei):** copiare `~/keystores/paintlapse-release.jks` su due supporti separati; salvare nel password manager la password (in `keystore.properties`, chiave `storePassword`, uguale a `keyPassword`) e l'alias `paintlapse`. Dettagli nel README dell'unità 01.
+- Scrivere il seriale del Pixel (`adb devices`) in `scripts/dispositivi-sviluppo.txt` (modello: `.esempio`); senza, gli script rifiutano di installare sul Pixel.
 - Rivedere le unità fatte (vedi il README di ciascuna) e fare il merge di `develop` in `master`.
 - Prove sul Pixel: unità 03, 08, 09, 10; poi il criterio della feature 1 (20 scatti a mano libera).
 - Prima del rilascio 1.0: creare il repository GitHub pubblico per i rilasci.

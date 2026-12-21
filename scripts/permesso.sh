@@ -6,6 +6,7 @@ set -euo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/_comune.sh"
 A="${1:-}"; P="android.permission.${2:-CAMERA}"
 case "$A" in grant|revoke|reset|fisso|stato) ;; *) echo "uso: permesso.sh grant|revoke|reset|fisso|stato [permesso=CAMERA]"; exit 2;; esac
+[ "$A" = stato ] || solo_dispositivi_sviluppo "modificare i permessi (permesso.sh $A)"
 adb shell pm list packages "$PKG" | grep -q "package:$PKG\$" || { echo "errore: $PKG non installato"; exit 1; }
 run() { local o; o=$(adb shell "$@" 2>&1) || { echo "errore: $(echo "$o" | grep -v "^\s*at " | head -n 3)"; exit 1; }
   if [ -n "$o" ]; then echo "errore: $o"; exit 1; fi; }

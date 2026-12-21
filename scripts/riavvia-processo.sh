@@ -3,6 +3,7 @@
 # Simula la morte del processo: HOME, am kill, poi riavvia l'app.
 set -euo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/_comune.sh"
+solo_dispositivi_sviluppo "terminare e riavviare il processo dell'app"
 adb shell input keyevent KEYCODE_HOME
 sleep 1
 PRIMA="$(adb shell pidof "$PKG" || true)"

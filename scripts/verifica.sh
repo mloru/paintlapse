@@ -10,6 +10,7 @@ LOG=verifiche/gradle-ultimo.log
 # Test strumentati: la release installata ha un'altra firma e non è debuggable → i test girerebbero a vuoto. La disinstallo.
 for t in "${TASKS[@]}"; do
   if [[ "$t" == *connected*AndroidTest ]]; then
+    solo_dispositivi_sviluppo "eseguire i test strumentati ($t)"
     INFO="$(adb shell dumpsys package "$PKG" 2>/dev/null | grep -m1 'pkgFlags=' || true)"
     if [ -n "$INFO" ] && [[ "$INFO" != *DEBUGGABLE* ]]; then
       echo "app installata non debuggable (release): la disinstallo prima dei test (dati dell'emulatore persi)"
