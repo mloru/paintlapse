@@ -2,11 +2,10 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <application android:networkSecurityConfig="@xml/network_security_config">
-        <!-- Solo staging: senza intent-filter LAUNCHER, si apre con `am start -n`. -->
-        <activity
-            android:name=".update.DebugUpdateActivity"
-            android:exported="true"
-            android:label="Aggiornamento (staging)" />
+        <!-- Solo staging: lancia il worker di aggiornamento a mano (scripts/worker-aggiornamento.sh). -->
+        <receiver
+            android:name=".update.DebugWorkerReceiver"
+            android:exported="true" />
     </application>
 
 </manifest>

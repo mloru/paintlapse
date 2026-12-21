@@ -67,6 +67,14 @@ class UpdateRulesTest {
         assertTrue(shouldAutoCheck(rec(UpdateOutcome.NEEDS_PERMISSION, at = 5), 1, 6))
     }
 
+    @Test fun workerInstallaDaSoloIlPrimoAggiornamento() {
+        val pronta = rec(UpdateOutcome.READY_TO_INSTALL, vc = 3, at = 0)
+        assertFalse("all'avvio no", shouldAutoCheck(pronta, 2, 1 * h))
+        assertTrue("il worker sì", shouldAutoCheck(pronta, 2, 1 * h, fromWorker = true))
+        assertFalse("già programmata: nemmeno il worker", shouldAutoCheck(rec(UpdateOutcome.SCHEDULED, vc = 3), 2, 1 * h, fromWorker = true))
+        assertFalse("in attesa di conferma: nemmeno il worker", shouldAutoCheck(rec(UpdateOutcome.NEEDS_USER_ACTION, vc = 3), 2, 1 * h, fromWorker = true))
+    }
+
     @Test fun versioneGiaFallitaNonRiprovabileSiSalta() {
         assertEquals(3L, skipVersion(rec(UpdateOutcome.FAILED, UpdateError.HASH_MISMATCH, 3), 2))
         assertEquals(3L, skipVersion(rec(UpdateOutcome.FAILED, UpdateError.ABORTED, 3), 2))

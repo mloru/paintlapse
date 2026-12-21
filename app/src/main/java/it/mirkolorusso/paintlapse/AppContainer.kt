@@ -17,7 +17,7 @@ import kotlinx.coroutines.SupervisorJob
  * Dependency injection a mano: qui si costruiscono gli oggetti condivisi dell'app.
  * Paragone PHP: il service container di Laravel, ma scritto esplicitamente e senza magia.
  */
-class AppContainer(context: Context) {
+class AppContainer(context: Context, private val isAppInForeground: () -> Boolean = { false }) {
     private val appContext = context.applicationContext
 
     /** Scope applicativo: vive quanto il processo, un errore in una coroutine non ferma le altre. */
@@ -46,6 +46,7 @@ class AppContainer(context: Context) {
             store = updateStore,
             enabled = BuildConfig.UPDATE_MANIFEST_URL.isNotBlank(),
             scope = appScope,
+            isAppInForeground = isAppInForeground,
         )
     }
 }

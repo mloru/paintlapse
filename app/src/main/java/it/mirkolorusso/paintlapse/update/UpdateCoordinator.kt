@@ -3,9 +3,7 @@ package it.mirkolorusso.paintlapse.update
 import android.content.Context
 import android.util.Log
 import androidx.work.BackoffPolicy
-import androidx.work.Constraints
 import androidx.work.ExistingPeriodicWorkPolicy
-import androidx.work.NetworkType
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import java.util.concurrent.TimeUnit
@@ -29,6 +27,8 @@ class UpdateCoordinator(
     private val store: UpdateStore,
     private val enabled: Boolean,
     private val scope: CoroutineScope,
+    /** C'è un'attività visibile? Il worker non deve installare «subito» sotto le mani di lei. */
+    private val isAppInForeground: () -> Boolean = { false },
 ) {
     /** Stato del giro in corso (transitorio). */
     val state: StateFlow<UpdateState> = manager.state
@@ -49,13 +49,7 @@ class UpdateCoordinator(
             return
         }
         val request = PeriodicWorkRequestBuilder<UpdateWorker>(24, TimeUnit.HOURS)
-            .setConstraints(
-                Constraints.Builder()
-                    .setRequiredNetworkType(NetworkType.UNMETERED)
-                    .setRequiresBatteryNotLow(true)
-                    .setRequiresStorageNotLow(true)
-                    .build(),
-            )
+            .setConstraints(updateWorkConstraints())
             .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 30, TimeUnit.MINUTES)
             .build()
         // UPDATE (non KEEP): una modifica futura ai vincoli arriva anche a chi ha già il job; non azzera il periodo.
@@ -78,7 +72,9 @@ class UpdateCoordinator(
 
     /** Chiamato dal worker. Il risultato dice a WorkManager se riprovare (vedi [workerDecision]). */
     suspend fun runFromWorker(runAttemptCount: Int): WorkerDecision {
-        val result = autoCheck("worker (tentativo $runAttemptCount)", InstallTiming.WHEN_APP_CLOSED_ELSE_NOW)
+        // Con l'app visibile niente ripiego sul commit immediato: resta «pronta» e lei vedrà il banner.
+        val timing = if (isAppInForeground()) InstallTiming.WHEN_APP_CLOSED else InstallTiming.WHEN_APP_CLOSED_ELSE_NOW
+        val result = autoCheck("worker (tentativo $runAttemptCount)", timing, fromWorker = true)
         return workerDecision(result, runAttemptCount).also { Log.i(UPDATE_TAG, "worker: esito=$result decisione=$it") }
     }
 
@@ -103,10 +99,10 @@ class UpdateCoordinator(
         store.update { it.copy(lastLaunchedVersion = installed) }
     }
 
-    private suspend fun autoCheck(trigger: String, timing: InstallTiming): UpdateState {
+    private suspend fun autoCheck(trigger: String, timing: InstallTiming, fromWorker: Boolean = false): UpdateState {
         val installed = installedVersion().code
         val rec = store.record.value
-        if (!shouldAutoCheck(rec, installed, System.currentTimeMillis())) {
+        if (!shouldAutoCheck(rec, installed, System.currentTimeMillis(), fromWorker)) {
             Log.i(UPDATE_TAG, "trigger=$trigger: salto, c'è già un'installazione in attesa (${rec.outcome})")
             return UpdateState.Idle
         }

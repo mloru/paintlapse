@@ -1,7 +1,9 @@
 package it.mirkolorusso.paintlapse.update
 
 import android.content.Context
+import androidx.work.Constraints
 import androidx.work.CoroutineWorker
+import androidx.work.NetworkType
 import androidx.work.WorkerParameters
 import it.mirkolorusso.paintlapse.PaintLapseApp
 
@@ -19,3 +21,10 @@ class UpdateWorker(context: Context, params: WorkerParameters) : CoroutineWorker
         }
     }
 }
+
+/** Vincoli del controllo in background: rete non a consumo (CLAUDE.md), batteria e spazio non bassi. */
+fun updateWorkConstraints(): Constraints = Constraints.Builder()
+    .setRequiredNetworkType(NetworkType.UNMETERED)
+    .setRequiresBatteryNotLow(true)
+    .setRequiresStorageNotLow(true)
+    .build()

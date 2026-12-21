@@ -46,11 +46,16 @@ fun isStale(record: UpdateRecord, installedVersionCode: Long): Boolean =
 /**
  * I trigger automatici (avvio, worker) devono controllare? No se un'installazione è già programmata o in attesa
  * di conferma da meno di 24 h: riscaricare l'APK a ogni apertura sarebbe spreco (e annullerebbe la sessione).
+ * Eccezione per il worker: `READY_TO_INSTALL` (primo aggiornamento dopo `adb install`, dove la differita non è
+ * consentita) non lo ferma, perché è il worker a poterlo installare da solo, a app chiusa.
  */
-fun shouldAutoCheck(record: UpdateRecord, installedVersionCode: Long, now: Long): Boolean {
-    val waiting = record.outcome in setOf(
-        UpdateOutcome.SCHEDULED, UpdateOutcome.READY_TO_INSTALL, UpdateOutcome.NEEDS_USER_ACTION,
-    ) && !isStale(record, installedVersionCode)
+fun shouldAutoCheck(record: UpdateRecord, installedVersionCode: Long, now: Long, fromWorker: Boolean = false): Boolean {
+    val blocking = buildSet {
+        add(UpdateOutcome.SCHEDULED)
+        add(UpdateOutcome.NEEDS_USER_ACTION)
+        if (!fromWorker) add(UpdateOutcome.READY_TO_INSTALL)
+    }
+    val waiting = record.outcome in blocking && !isStale(record, installedVersionCode)
     return !(waiting && now - record.at < PENDING_GRACE_MS)
 }
 
