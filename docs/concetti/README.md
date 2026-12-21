@@ -34,3 +34,4 @@ Un file per concetto, con paragoni PHP/Laravel. Ogni unità linka quelli che usa
 | Bitmap e memoria, `ImageDecoder` ridotto, EXIF e orientamento | [bitmap-e-memoria.md](bitmap-e-memoria.md) |
 | Camera2 interop, 3A (AF/AE/AWB), richiesta/risposta, richiesto ≠ ottenuto, lock | [camera2-interop-e-3a.md](camera2-interop-e-3a.md) |
 | Albero semantico, `contentDescription`/`stateDescription`, TalkBack, uiautomator | [semantica-e-accessibilita.md](semantica-e-accessibilita.md) |
+| Ciclo di rilascio: `versionCode` e `versionName`, archivio, `mapping.txt`, tag | [ciclo-di-rilascio.md](ciclo-di-rilascio.md) |

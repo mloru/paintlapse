@@ -9,7 +9,8 @@ l'APK (cosa che in PHP non esiste: non c'è un "pacchetto da installare" da cost
   (manifest, risorse, dex, firma). Gradle sta ad AGP come Laravel sta a un suo pacchetto.
 - I task si lanciano per nome: `./gradlew assembleDebug` ≈ `composer run build`.
   Task usati qui: `assembleDebug`, `assembleRelease`, `lint` (analisi statica, tipo phpstan),
-  `testDebugUnitTest` (phpunit sulla JVM, senza telefono).
+  `testDebugUnitTest` (phpunit sulla JVM, senza telefono). `assembleRelease` a mano fallisce se `updateManifestUrl` è vuoto
+  (una release che non si aggiorna mai): per un controllo di sviluppo si aggiunge `-PconsentiUrlVuoto`.
 
 ## File di build
 | File | Equivalente |
