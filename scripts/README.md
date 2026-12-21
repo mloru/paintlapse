@@ -1,0 +1,20 @@
+# scripts/
+
+Script per agenti: output minimo (una riga se va bene, solo le righe utili se fallisce).
+Funzionano da qualunque cartella. SDK in `/opt/android-sdk`. Le uscite vanno in `verifiche/` (fuori da git).
+
+| Script | Uso | Cosa fa |
+|---|---|---|
+| `emulatore.sh [stop]` | `scripts/emulatore.sh` | Avvia l'AVD Samsung_Galaxy_A25 (senza finestra) se non c'è, attende il boot, sblocca. `stop` lo spegne. |
+| `verifica.sh [task...]` | `scripts/verifica.sh assembleDebug` | Gradle (default: assembleDebug lint testDebugUnitTest). Log in `verifiche/gradle-ultimo.log`. |
+| `installa.sh debug\|release` | `scripts/installa.sh debug` | Installa l'APK già compilato, avvia l'app, segnala crash. Se la firma cambia disinstalla (dati persi). |
+| `screenshot.sh NN nome` | `scripts/screenshot.sh 02 lista` | Salva `verifiche/02/lista.png`. |
+| `ui.sh` | `scripts/ui.sh` | Elenca `testo \| content-desc \| bounds` dei nodi UI, per `adb shell input tap X Y`. |
+| `chiudi-unita.sh <branch>` | `scripts/chiudi-unita.sh feature/02-x` | Merge `--no-ff` del branch in `develop` (working tree pulita richiesta). Non tocca il backlog. |
+
+`_comune.sh` è incluso dagli altri script (root del repo, PATH di adb ed emulator).
+
+Esempio di ciclo:
+```
+scripts/emulatore.sh && scripts/verifica.sh assembleDebug && scripts/installa.sh debug && scripts/ui.sh
+```
