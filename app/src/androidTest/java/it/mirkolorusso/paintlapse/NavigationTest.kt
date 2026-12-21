@@ -1,0 +1,32 @@
+package it.mirkolorusso.paintlapse
+
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.test.espresso.Espresso.pressBack
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import it.mirkolorusso.paintlapse.ui.paintings.fakePaintings
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+
+@RunWith(AndroidJUnit4::class)
+class NavigationTest {
+    @get:Rule
+    val rule = createAndroidComposeRule<MainActivity>()
+
+    @Test
+    fun listaToCameraSopravvivealRecreateETornaIndietro() {
+        val quadro = fakePaintings[1]
+        val segnaposto = rule.activity.getString(R.string.camera_segnaposto, quadro.id)
+
+        rule.onNodeWithText(quadro.title).performClick()
+        rule.onNodeWithText(segnaposto).assertExists()
+
+        rule.activityRule.scenario.recreate()
+        rule.onNodeWithText(segnaposto).assertExists()
+
+        pressBack()
+        rule.onNodeWithText(quadro.title).assertExists()
+    }
+}
