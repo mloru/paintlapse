@@ -27,3 +27,5 @@ Un file per concetto, con paragoni PHP/Laravel. Ogni unità linka quelli che usa
 | I/O bloccante, `Dispatchers.IO` | [io-bloccante-dispatchers-io.md](io-bloccante-dispatchers-io.md) |
 | WorkManager: job periodico, vincoli, backoff, unique work | [workmanager.md](workmanager.md) |
 | `SharedPreferences` e `commit()` contro `apply()` | [sharedpreferences.md](sharedpreferences.md) |
+| Room: entità, DAO, database, TypeConverter, test in-memory | [room.md](room.md) |
+| Migrazioni Room, schema esportato, KSP | [migrazioni-room.md](migrazioni-room.md) |

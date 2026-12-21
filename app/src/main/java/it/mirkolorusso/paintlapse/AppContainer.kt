@@ -1,6 +1,8 @@
 package it.mirkolorusso.paintlapse
 
 import android.content.Context
+import it.mirkolorusso.paintlapse.data.AppDatabase
+import it.mirkolorusso.paintlapse.data.PaintingRepository
 import it.mirkolorusso.paintlapse.update.ApkInspector
 import it.mirkolorusso.paintlapse.update.Downloader
 import it.mirkolorusso.paintlapse.update.UpdateCoordinator
@@ -22,6 +24,10 @@ class AppContainer(context: Context, private val isAppInForeground: () -> Boolea
 
     /** Scope applicativo: vive quanto il processo, un errore in una coroutine non ferma le altre. */
     private val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+
+    val database: AppDatabase by lazy { AppDatabase.build(appContext) }
+
+    val paintingRepository: PaintingRepository by lazy { PaintingRepository(database) }
 
     val updateStore: UpdateStore by lazy { UpdateStore(appContext) }
 

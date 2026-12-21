@@ -1,0 +1,34 @@
+package it.mirkolorusso.paintlapse.data
+
+import android.content.Context
+import androidx.room.Database
+import androidx.room.Room
+import androidx.room.RoomDatabase
+import androidx.room.TypeConverters
+
+/**
+ * Database dell'app. REGOLE per i dati di lei (mai perderli negli aggiornamenti):
+ * - mai `fallbackToDestructiveMigration*`: una migrazione mancante deve far crashare, non cancellare;
+ * - ogni cambio di schema = `version` + 1 e una migrazione; lo schema `N.json` già committato non si modifica;
+ * - preferire `autoMigrations = [AutoMigration(from = 1, to = 2)]` (con `spec` per rinomine/cancellazioni);
+ *   `Migration` scritta a mano solo se l'AutoMigration non basta. Vedi MigrationTest.
+ */
+@Database(
+    entities = [Painting::class, Session::class],
+    version = 1,
+    exportSchema = true,
+    autoMigrations = [],
+)
+@TypeConverters(Converters::class)
+abstract class AppDatabase : RoomDatabase() {
+    abstract fun paintingDao(): PaintingDao
+    abstract fun sessionDao(): SessionDao
+
+    companion object {
+        const val DEFAULT_NAME = "paintlapse.db"
+
+        /** Unico punto di configurazione, riusato anche dai test (con un altro [name]). */
+        fun build(context: Context, name: String = DEFAULT_NAME): AppDatabase =
+            Room.databaseBuilder(context.applicationContext, AppDatabase::class.java, name).build()
+    }
+}
