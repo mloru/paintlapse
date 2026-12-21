@@ -1,0 +1,27 @@
+# Backlog
+
+Stati: `da fare` · `in corso` · `in revisione` · `fatto` · `bloccato` (motivo in "Serve Mirko").
+Processo: [processo.md](processo.md). Ogni unità ha la cartella `docs/unita/NN-nome/`.
+
+## Versione 1.0 (Natale 2026)
+
+| NN | Unità | Stato | Criterio di completamento |
+|---|---|---|---|
+| 00 | processo: documenti di lavoro | fatto | questo file e `processo.md` in `develop` |
+| 01 | build: dipendenze aggiornate, backup cloud disattivato, firma di release | da fare | build debug e release firmata compilano; l'app parte sull'emulatore |
+| 02 | lista dei quadri finta + navigazione (Navigation 3) | da fare | lista → schermata segnaposto con id → indietro; regge la rotazione |
+| 03 | permesso fotocamera + anteprima CameraX | da fare | anteprima sull'emulatore; permesso negato e negato per sempre gestiti; fotocamera rilasciata uscendo |
+| 04 | aggiornamento: manifest, download, SHA-256, installazione con PackageInstaller | da fare | sull'emulatore, una build 2 servita da un server locale si installa sopra la build 1 |
+| 05 | aggiornamento: controllo all'avvio e giornaliero (WorkManager), errori in italiano | da fare | worker pianificato con vincolo rete non a consumo; errori mostrati e non ritentati all'infinito |
+| 06 | Room: Painting e Session | da fare | test sul DAO passano sull'emulatore |
+| 07 | lista reale + "Nuovo quadro" | da fare | creare un quadro lo mostra nella lista e sopravvive al riavvio |
+| 08 | scatto, ridimensionamento a ~2000 px, salvataggio in `filesDir` | da fare | sessione salvata con foto ridotta |
+| 09 | blocco AE/AWB con Camera2Interop, ramo registrato | da fare | ramo usato salvato e visibile; fallback senza crash |
+| 10 | overlay dell'ultimo scatto con opacità regolabile (default 40%) | da fare | overlay visibile e regolabile sull'emulatore |
+
+L'allineamento (feature 2) non è in 1.0: l'overlay usa l'ultimo scatto non allineato.
+
+## Serve Mirko
+- Rivedere le unità fatte (vedi il README di ciascuna) e fare il merge di `develop` in `master`.
+- Prove sul Pixel: unità 03, 08, 09, 10; poi il criterio della feature 1 (20 scatti a mano libera).
+- Prima del rilascio 1.0: creare il repository GitHub pubblico per i rilasci.
