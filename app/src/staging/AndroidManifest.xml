@@ -1,6 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <application android:networkSecurityConfig="@xml/network_security_config" />
+    <application android:networkSecurityConfig="@xml/network_security_config">
+        <!-- Solo staging: senza intent-filter LAUNCHER, si apre con `am start -n`. -->
+        <activity
+            android:name=".update.DebugUpdateActivity"
+            android:exported="true"
+            android:label="Aggiornamento (staging)" />
+    </application>
 
 </manifest>
