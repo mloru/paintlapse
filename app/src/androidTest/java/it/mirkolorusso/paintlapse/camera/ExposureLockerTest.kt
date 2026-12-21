@@ -97,8 +97,8 @@ class ExposureLockerTest {
             camera = provider.bindToLifecycle(owner, selector, capture, analysis)
         }
         locker.attach(camera)
-        // Il callback ripetuto parte dopo l'attach: aspetta un fotogramma vero.
-        withTimeout(10_000) { locker.previewReadings.first { it != null } }
+        // Il callback ripetuto si registra solo se la camera dichiara un blocco (altrimenti non serve): aspetta un fotogramma vero.
+        if (store.record.value.aeLockAvailable == true) withTimeout(10_000) { locker.previewReadings.first { it != null } }
     }
 
     /** Il blocco confermato e il tempo fino al risultato (senza lo sblocco, che in `ShotSaver` corre in parallelo al salvataggio). */

@@ -103,7 +103,8 @@ class ExposureLocker(private val diagnostics: CameraDiagnosticsStore) : ShotExpo
                 awbLockAvailable = support.awb,
             )
         }
-        release(camera, "azzeramento dopo il bind")
+        // Senza blocchi disponibili non si è mai impostato nulla: niente da azzerare (e niente attesa inutile prima di «Scatta»).
+        if (support.any) release(camera, "azzeramento dopo il bind")
     }
 
     /** Allo sgancio della fotocamera (unbind): niente più riferimenti, niente più lavoro. */
