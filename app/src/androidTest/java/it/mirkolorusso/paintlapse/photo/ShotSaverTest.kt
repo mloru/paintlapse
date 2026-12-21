@@ -212,7 +212,7 @@ class ShotSaverTest : DbTestBase() {
     fun pocoSpazio_siRifiutaDiScattareENonLasciaNulla() = runBlocking {
         val id = repo.createPainting("A")
         val poorSaver = ShotSaver(filesDir, cacheDir, repo, CoroutineScope(job), usableSpace = { MIN_FREE_BYTES - 1 })
-        val job = poorSaver.captureAndSave(ImageCapture.Builder().build(), id, ExposureLock())
+        val job = poorSaver.captureAndSave(ImageCapture.Builder().build(), id, NoExposureLock)
         try {
             job.await()
             fail("doveva fallire")

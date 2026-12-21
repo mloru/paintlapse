@@ -1,6 +1,7 @@
 package it.mirkolorusso.paintlapse
 
 import android.content.Context
+import it.mirkolorusso.paintlapse.camera.CameraDiagnosticsStore
 import it.mirkolorusso.paintlapse.data.AppDatabase
 import it.mirkolorusso.paintlapse.data.PaintingRepository
 import it.mirkolorusso.paintlapse.photo.ShotSaver
@@ -30,6 +31,8 @@ class AppContainer(context: Context, private val isAppInForeground: () -> Boolea
     val database: AppDatabase by lazy { AppDatabase.build(appContext) }
 
     val paintingRepository: PaintingRepository by lazy { PaintingRepository(database) }
+
+    val cameraDiagnosticsStore: CameraDiagnosticsStore by lazy { CameraDiagnosticsStore(appContext) }
 
     val shotSaver: ShotSaver by lazy {
         ShotSaver(appContext.filesDir, appContext.cacheDir, paintingRepository, appScope)

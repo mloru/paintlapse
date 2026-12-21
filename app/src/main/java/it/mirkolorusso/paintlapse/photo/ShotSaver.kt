@@ -23,6 +23,7 @@ import java.util.UUID
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.async
 import kotlinx.coroutines.withContext
 
@@ -93,25 +94,32 @@ class ShotSaver(
     fun captureAndSave(
         imageCapture: ImageCapture,
         paintingId: Long,
-        exposure: ExposureLock,
+        exposure: ShotExposure,
     ): Deferred<Long> = scope.async(Dispatchers.IO) {
         if (usableSpace() < MIN_FREE_BYTES) throw ShotException(ShotError.LowStorage)
         val raw = File(tempDir.apply { mkdirs() }, "${UUID.randomUUID()}.jpg")
         try {
             // La `targetRotation` di ImageCapture è fissa (ROTATION_0, la schermata di scatto è bloccata in verticale):
             // CameraX scrive l'EXIF e `ImageDecoder` lo applica in saveFromFile.
-            try {
-                imageCapture.takePicture(ImageCapture.OutputFileOptions.Builder(raw).build())
-            } catch (e: ImageCaptureException) {
-                Log.w(TAG, "cattura fallita (codice ${e.imageCaptureError})", e)
-                val error = if (e.imageCaptureError == ImageCapture.ERROR_CAMERA_CLOSED) {
-                    ShotError.CameraClosed
-                } else {
-                    ShotError.CaptureFailed
+            val appliedLock = try {
+                exposure.lock()
+                try {
+                    imageCapture.takePicture(ImageCapture.OutputFileOptions.Builder(raw).build())
+                } catch (e: ImageCaptureException) {
+                    Log.w(TAG, "cattura fallita (codice ${e.imageCaptureError})", e)
+                    val error = if (e.imageCaptureError == ImageCapture.ERROR_CAMERA_CLOSED) {
+                        ShotError.CameraClosed
+                    } else {
+                        ShotError.CaptureFailed
+                    }
+                    throw ShotException(error, e)
                 }
-                throw ShotException(error, e)
+                exposure.result()
+            } finally {
+                // Sempre, anche se lo scatto fallisce o viene cancellato: un blocco dimenticato lascerebbe l'anteprima ferma.
+                withContext(NonCancellable) { exposure.unlock() }
             }
-            saveFromFile(raw, paintingId, Instant.now(clock), exposure)
+            saveFromFile(raw, paintingId, Instant.now(clock), appliedLock)
         } finally {
             raw.delete()
         }
