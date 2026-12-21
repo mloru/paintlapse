@@ -32,3 +32,4 @@ Un file per concetto, con paragoni PHP/Laravel. Ogni unità linka quelli che usa
 | `AlertDialog`, campo controllato, `rememberSaveable`, validazione | [dialog-e-stato-form.md](dialog-e-stato-form.md) |
 | File privati (`filesDir`, `cacheDir`), scrittura atomica tmp + fsync + rename, `run-as` | [file-privati-e-scrittura-atomica.md](file-privati-e-scrittura-atomica.md) |
 | Bitmap e memoria, `ImageDecoder` ridotto, EXIF e orientamento | [bitmap-e-memoria.md](bitmap-e-memoria.md) |
+| Camera2 interop, 3A (AF/AE/AWB), richiesta/risposta, richiesto ≠ ottenuto, lock | [camera2-interop-e-3a.md](camera2-interop-e-3a.md) |

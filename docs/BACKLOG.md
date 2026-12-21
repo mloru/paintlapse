@@ -39,7 +39,7 @@ Idee future: esporta/importa archivio dei quadri.
 
 ## Note per le unità
 - 10 o successive: il testo del FAB «Nuovo quadro» non compare nell'albero di accessibilità (uiautomator, quindi probabilmente nemmeno per TalkBack): verificare la semantica del FAB.
-- 09: tenere il `Camera` restituito da `bindToLifecycle` e ribloccare AE/AWB dopo ogni bind (la rotazione rifà il binding).
+- 09 (fatto): `ExposureLocker.attach(camera)` dopo ogni bind (azzera opzioni e fuoco rimasti); il blocco si fa al tocco di «Scatta».
 - 08/09: `CameraViewModel` ha già `CAMERA_RESOLUTION` (4:3) da riusare per `ImageCapture`; `unbind` va sempre eseguito sul main thread (vedi `bindToCamera`); un nuovo use case va passato anche a `bindToLifecycle` e a `unbind`.
 - 05: il motore è `UpdateManager` (vedi README 04): mappare `UpdateError` in testi italiani, retry solo se `retryable` (solo `NETWORK`); `NeedsPermission` → «Apri impostazioni» (`ACTION_MANAGE_UNKNOWN_APP_SOURCES`); `NeedsUserAction` va lanciato da un'attività in primo piano (da un worker serve una notifica o rimandare); il successo arriva a un processo nuovo. Valutare `commitSessionAfterInstallConstraintsAreMet`. Il permesso `UPDATE_PACKAGES_WITHOUT_USER_ACTION` è già nel manifest.
 - 05: `checkAndInstall()` con un giro già in corso restituisce lo stato transitorio (`Checking`/`Downloading`/`Installing`): trattarlo come «occupato». Se il giro viene cancellato durante `Installing`, lo stato resta `Installing` finché arriva l'esito (anche in ritardo): decidere se riportarlo a `Idle`.
@@ -48,6 +48,6 @@ Idee future: esporta/importa archivio dei quadri.
 - 05→rilascio: il worker gira al massimo ogni 24 h e solo con wifi: un aggiornamento può impiegare giorni ad arrivare; l'apertura dell'app controlla subito.
 - 06: WorkManager 2.12.0 porta `room-runtime` 2.7.0: usare una versione di Room ≥ 2.7 e allinearla.
 - Idea scartata nel 05 per tempo: mostrare in lista il `versionName` della versione pronta (il record non ce l'ha: andrebbe aggiunto a `UpdateRecord`).
-- 09: `CameraViewModel.exposureLock` (`ExposureLock(ae, awb)`, in `photo/`) è passato a `ShotSaver` a ogni scatto: dopo il bind va aggiornato con il ramo usato (oggi sempre `false/false`). `cameraReady` diventa vero dopo il bind; ribloccare dopo ogni bind (la rotazione lo rifà).
+- 09 (fatto, superata): `CameraViewModel.exposureLock` (`ExposureLock(ae, awb)`, in `photo/`) è passato a `ShotSaver` a ogni scatto: dopo il bind va aggiornato con il ramo usato (oggi sempre `false/false`). `cameraReady` diventa vero dopo il bind; ribloccare dopo ogni bind (la rotazione lo rifà).
 - 10: la schermata di scatto è bloccata in verticale e `targetRotation` è sempre `ROTATION_0`: le foto hanno sempre lo stesso orientamento del sensore in verticale (JPEG senza EXIF, 3:4), quindi l'overlay combacia con l'anteprima senza conti. `Session.originalPath` è relativo a `filesDir`; `ShotFiles` costruisce i path. Nessuna foto allineata in 1.0: l'overlay usa `lastSession(paintingId).originalPath`.
 - 08 (fatto): eccezioni di `create` e dello scatto gestite; `ResetAppDatabaseRule` cancella anche le foto.
