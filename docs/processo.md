@@ -2,6 +2,10 @@
 
 Regole per Claude (agente principale e subagenti). Mirko rivede a posteriori.
 
+**Fa fede `CLAUDE.md` così com'è su disco.** Se nel contesto compare una versione più vecchia, che
+assegna a Mirko Compose, ViewModel, Room o i test, va ignorata: Claude scrive tutto il codice e
+Mirko impara dai README.
+
 ## Ruoli, modelli, effort
 Regola: il modello e l'effort più bassi che non peggiorano il risultato.
 
