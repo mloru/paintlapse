@@ -7,7 +7,10 @@ Funzionano da qualunque cartella. SDK in `/opt/android-sdk`. Le uscite vanno in 
 |---|---|---|
 | `emulatore.sh [stop]` | `scripts/emulatore.sh` | Avvia l'AVD Samsung_Galaxy_A25 (senza finestra) se non c'è, attende il boot, sblocca. `stop` lo spegne. |
 | `verifica.sh [task...]` | `scripts/verifica.sh assembleDebug` | Gradle (default: assembleDebug lint testDebugUnitTest). Log in `verifiche/gradle-ultimo.log`. Anche con esito OK stampa gli avvisi `w:` del compilatore Kotlin (conteggio + max 20). Errore se `connected*AndroidTest` esegue 0 test; prima di un `connected*AndroidTest` disinstalla l'app se quella installata non è debuggable (release). |
-| `installa.sh debug\|release` | `scripts/installa.sh debug` | Installa l'APK già compilato, avvia l'app, segnala crash. Se la firma cambia disinstalla (dati persi). |
+| `installa.sh debug\|release\|staging` | `scripts/installa.sh debug` | Installa l'APK già compilato, avvia l'app, segnala crash. Se la firma cambia o il versionCode scende (solo emulatore) disinstalla (dati persi). |
+| `manifest-aggiornamento.sh [--sha HEX] [--version-code N] <apk> <apkUrl> [note]` | `scripts/manifest-aggiornamento.sh app.apk app-2.apk` | Stampa il manifest JSON (versionCode/versionName da `aapt2`, sha256 dal file). Le opzioni falsificano i valori per le prove negative. Base anche per il rilascio reale. |
+| `pubblica-locale.sh N [--solo-build\|--sha-errato\|--firma-diversa\|--code-manifest M]` / `stop` | `scripts/pubblica-locale.sh 2` | Compila staging con versionCode N, copia in `verifiche/aggiornamento/`, scrive `update.json`, serve su 127.0.0.1:8000 con `adb reverse`. `stop` ferma server e reverse (sempre, a fine lavoro). |
+| `versione-app.sh` | `scripts/versione-app.sh` | Una riga: versionCode, versionName, installer e appop `REQUEST_INSTALL_PACKAGES` dell'app installata. |
 | `screenshot.sh NN nome` | `scripts/screenshot.sh 02 lista` | Salva `verifiche/02/lista.png`. |
 | `ui.sh` | `scripts/ui.sh` | Elenca `testo \| content-desc \| bounds` dei nodi UI, per `adb shell input tap X Y`. |
 | `tocca.sh "testo"` | `scripts/tocca.sh "Nuovo quadro"` | Tap al centro del nodo con quel testo/content-desc (esatto, poi parziale). Errore se non trovato. |
