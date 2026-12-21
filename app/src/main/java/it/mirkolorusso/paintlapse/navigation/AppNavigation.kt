@@ -1,6 +1,9 @@
 package it.mirkolorusso.paintlapse.navigation
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.NavKey
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.entryProvider
@@ -9,7 +12,7 @@ import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import it.mirkolorusso.paintlapse.ui.camera.CameraScreen
 import it.mirkolorusso.paintlapse.ui.paintings.PaintingListScreen
-import it.mirkolorusso.paintlapse.ui.paintings.fakePaintings
+import it.mirkolorusso.paintlapse.ui.paintings.rememberPaintingListViewModel
 import it.mirkolorusso.paintlapse.ui.update.UpdateBanner
 import it.mirkolorusso.paintlapse.ui.update.UpdateScreen
 import kotlinx.serialization.Serializable
@@ -37,9 +40,21 @@ fun AppNavigation() {
         onBack = { if (backStack.size > 1) backStack.removeLastOrNull() },
         entryProvider = entryProvider {
             entry<PaintingList> {
+                val vm = rememberPaintingListViewModel()
+                val uiState by vm.uiState.collectAsStateWithLifecycle()
+                val cameraToOpen by vm.openCamera.collectAsStateWithLifecycle()
+                // Quadro appena creato: si apre la sua camera e l'evento si consuma, così una rotazione non lo ripete.
+                // La chiave è l'id: un secondo quadro riavvia l'effetto anche se il primo è già stato consumato.
+                LaunchedEffect(cameraToOpen) {
+                    cameraToOpen?.let { id ->
+                        backStack.add(Camera(id))
+                        vm.onCameraOpened()
+                    }
+                }
                 PaintingListScreen(
-                    paintings = fakePaintings,
+                    uiState = uiState,
                     onPaintingClick = { id -> backStack.add(Camera(id)) },
+                    onCreatePainting = vm::create,
                     onOpenUpdates = { backStack.add(Updates) },
                     bottomBar = { UpdateBanner() },
                 )

@@ -8,22 +8,24 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.rule.GrantPermissionRule
-import it.mirkolorusso.paintlapse.ui.paintings.fakePaintings
+import org.junit.rules.RuleChain
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4::class)
 class CameraPreviewTest {
-    @get:Rule(order = 0)
-    val permesso: GrantPermissionRule = GrantPermissionRule.grant(Manifest.permission.CAMERA)
+    // Usa il database reale dell'app (vedi ResetAppDatabaseRule): svuotato, con un solo quadro.
+    private val db = ResetAppDatabaseRule(seedTitle = "Girasoli")
+    private val permesso: GrantPermissionRule = GrantPermissionRule.grant(Manifest.permission.CAMERA)
+    private val rule = createAndroidComposeRule<MainActivity>()
 
-    @get:Rule(order = 1)
-    val rule = createAndroidComposeRule<MainActivity>()
+    @get:Rule
+    val catena: RuleChain = RuleChain.outerRule(db).around(permesso).around(rule)
 
     @Test
     fun con_il_permesso_concesso_arriva_la_superficie_dell_anteprima() {
-        rule.onNodeWithText(fakePaintings[1].title).performClick()
+        rule.onNodeWithText("Girasoli").performClick()
 
         // Il nodo "anteprima" esiste solo quando CameraX ha consegnato lo SurfaceRequest.
         rule.waitUntil(timeoutMillis = 5_000) {
