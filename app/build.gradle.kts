@@ -32,6 +32,9 @@ android {
         versionName = "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
+        // URL del manifest di aggiornamento (gradle.properties). Vuoto = aggiornamento disattivato.
+        buildConfigField("String", "UPDATE_MANIFEST_URL", "\"${providers.gradleProperty("updateManifestUrl").getOrElse("")}\"")
     }
 
     signingConfigs {
@@ -56,6 +59,12 @@ android {
                 enable = true
             }
         }
+        // Come la release (R8, firma di release, stesso applicationId) ma con il manifest su un server
+        // locale raggiunto con `adb reverse`. Solo per provare l'aggiornamento: vedi scripts/pubblica-locale.sh.
+        create("staging") {
+            initWith(getByName("release"))
+            buildConfigField("String", "UPDATE_MANIFEST_URL", "\"http://127.0.0.1:8000/update.json\"")
+        }
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11
@@ -63,6 +72,19 @@ android {
     }
     buildFeatures {
         compose = true
+        buildConfig = true
+    }
+}
+
+// -PversionCode=N e -PversionName=X valgono SOLO per staging: la release resta legata a defaultConfig.
+androidComponents {
+    onVariants(selector().withBuildType("staging")) { variant ->
+        providers.gradleProperty("versionCode").orNull?.toInt()?.let { code ->
+            variant.outputs.forEach { it.versionCode.set(code) }
+        }
+        providers.gradleProperty("versionName").orNull?.let { name ->
+            variant.outputs.forEach { it.versionName.set(name) }
+        }
     }
 }
 
@@ -84,7 +106,9 @@ dependencies {
     implementation(libs.androidx.lifecycle.viewmodel.navigation3)
     implementation(libs.androidx.navigation3.runtime)
     implementation(libs.androidx.navigation3.ui)
+    implementation(libs.kotlinx.coroutines.android)
     implementation(libs.kotlinx.serialization.core)
+    implementation(libs.kotlinx.serialization.json)
     testImplementation(libs.junit)
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
