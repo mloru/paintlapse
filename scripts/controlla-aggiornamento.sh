@@ -5,6 +5,7 @@
 set -euo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/_comune.sh"
 S="${1:-6}"
+solo_dispositivi_sviluppo "usare l'attività di aggiornamento di prova"
 adb logcat -c
 adb shell am start -n "$PKG/.update.DebugUpdateActivity" >/dev/null
 sleep 2

@@ -14,7 +14,7 @@ Un'app può installare APK solo passando dal sistema: `PackageInstaller` è l'AP
 ## Perché a volte chiede conferma e a volte no
 `setRequireUserAction(USER_ACTION_NOT_REQUIRED)` è solo una **richiesta**. L'installazione è silenziosa solo se il
 sistema è d'accordo: l'app deve avere il permesso `UPDATE_PACKAGES_WITHOUT_USER_ACTION` (normale, nel manifest),
-deve essere l'installatore dell'app che aggiorna (sull'emulatore ha funzionato anche dopo `adb install`, senza installatore: da riverificare sul Pixel) e deve
+deve essere l'installatore di record **oppure** l'app che aggiorna sé stessa (per questo, sull'emulatore, la conferma non è comparsa nemmeno dopo `adb install`, senza installatore; atteso uguale su Pixel e Samsung, da confermare) e deve
 puntare a un targetSdk recente. Senza il permesso ogni aggiornamento chiedeva conferma, anche dopo il primo.
 
 ## Permesso «installa app sconosciute»

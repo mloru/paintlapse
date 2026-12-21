@@ -103,6 +103,6 @@ di Laravel); I/O bloccante in `Dispatchers.IO`. Esistenti da estendere: `kotlinx
 - `scripts/pubblica-locale.sh N [--sha-errato|--solo-build|stop]`: `assembleStaging -PversionCode=N`, copia
   in `verifiche/aggiornamento/`, manifest, `http.server` su 127.0.0.1:8000 in background (pid file), `adb reverse`.
 - `scripts/versione-app.sh`: versionCode, versionName, installer, appop `REQUEST_INSTALL_PACKAGES`.
-- Futuro `scripts/rilascia.sh N` (non in questa unità): working tree pulita, versionCode in `defaultConfig` = N,
+- Futuro `scripts/rilascia.sh N` (non in questa unità): **rifiuta se `updateManifestUrl` è vuoto o non https** (Gradle lo segnala già), working tree pulita, versionCode in `defaultConfig` = N,
   `assembleRelease`, `controlla-dex.sh`, copia APK + `mapping.txt` + sha in `~/paintlapse-rilasci/N/`
   (fuori dal repo), manifest con URL assoluto, stampa il comando `gh release create` per Mirko.

@@ -14,6 +14,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -36,9 +39,17 @@ class DebugUpdateActivity : ComponentActivity() {
             PaintLapseTheme {
                 val state by manager.state.collectAsStateWithLifecycle()
                 val scope = rememberCoroutineScope()
+                var lanciata by rememberSaveable { mutableIntStateOf(0) }
                 // Il sistema chiede conferma all'utente: l'attività è in primo piano, quindi può lanciarla.
                 (state as? UpdateState.NeedsUserAction)?.let { s ->
-                    LaunchedEffect(s) { startActivity(s.intent) }
+                    // Una sola volta per richiesta: la rotazione ricrea l'attività ma non deve rilanciare la conferma.
+                    LaunchedEffect(s) {
+                        val key = System.identityHashCode(s.intent)
+                        if (lanciata != key) {
+                            lanciata = key
+                            startActivity(s.intent)
+                        }
+                    }
                 }
                 Column(
                     Modifier.safeDrawingPadding().padding(24.dp),

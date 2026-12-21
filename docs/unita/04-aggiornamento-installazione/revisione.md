@@ -59,3 +59,13 @@
 - Script del merge `chore/strumenti-aggiornamento`: le sole operazioni distruttive (`adb uninstall` in `installa.sh`)
   sono protette da `solo_emulatore`; `pubblica-locale.sh`, `controlla-aggiornamento.sh`, `versione-app.sh`,
   `manifest-aggiornamento.sh` non cancellano dati. Le correzioni fatte nella feature (pid, SIGPIPE) sono giuste.
+
+## Esito delle correzioni
+1. Corretto: `InstallWaiter` (nuovo, test JVM `InstallWaiterTest`) lega l'attesa a `EXTRA_SESSION_ID` (`AtomicReference`); `commit()` abbandona le sessioni vecchie e poi chiama `onSessionCreated(id)` prima del commit; gli esiti di altre sessioni si ignorano (anche per lo stato). Riprovato: build 2 sopra 1 senza conferma, `HASH_MISMATCH`, `NETWORK`.
+2. Risolto dal branch `fix/strumenti-dispositivi` (lista `scripts/dispositivi-sviluppo.txt`); la guardia è stata estesa anche a `controlla-aggiornamento.sh`.
+3. Corretto: Gradle dà errore se `updateManifestUrl` non è vuoto e non è https, avvisa se è vuoto con un task `release`; piano/README/BACKLOG dicono che `rilascia.sh` deve rifiutare l'URL vuoto.
+4. Corretto: KDoc di `checkAndInstall()` (stato transitorio = «occupato»); nota per la 05 in BACKLOG.
+5. Annotato per la 05 in BACKLOG (stato `Installing` dopo cancellazione: l'esito tardivo ora si applica correttamente).
+6. Corretto: `createSession`/`openSession` dentro il `try`, con `abandonSession(id)` su errore (`IOException` → `STORAGE`).
+7. Corretto: la conferma si rilancia una sola volta per richiesta (`rememberSaveable` sull'identità dell'intent).
+8. Corretto: documento sui concetti aggiornato («installer di record oppure l'app aggiorna sé stessa»).

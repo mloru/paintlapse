@@ -17,8 +17,11 @@ class UpdateInstaller(private val context: Context) {
     /** Permesso «installa app sconosciute» concesso a questa app? */
     fun canRequestInstalls(): Boolean = context.packageManager.canRequestPackageInstalls()
 
-    /** Crea la sessione, copia l'APK e fa `commit`. Ritorna appena il commit è partito (l'esito è asincrono). */
-    suspend fun commit(apk: File) = withContext(Dispatchers.IO) {
+    /**
+     * Abbandona le sessioni vecchie, crea la nuova, copia l'APK e fa `commit`. Chiama [onSessionCreated] con l'id
+     * della sessione **prima** del commit (l'esito potrebbe arrivare subito dopo). Ritorna appena il commit è partito.
+     */
+    suspend fun commit(apk: File, onSessionCreated: (Int) -> Unit) = withContext(Dispatchers.IO) {
         val installer = context.packageManager.packageInstaller
         // Sessioni rimaste da un tentativo precedente (es. conferma mai data) non devono accumularsi.
         installer.mySessions.forEach { installer.abandonSession(it.sessionId) }
@@ -27,10 +30,12 @@ class UpdateInstaller(private val context: Context) {
             setSize(apk.length())
             setRequireUserAction(PackageInstaller.SessionParams.USER_ACTION_NOT_REQUIRED)
         }
-        val id = installer.createSession(params)
-        Log.i(UPDATE_TAG, "sessione $id creata, ${apk.length()} byte")
-        installer.openSession(id).use { session ->
-            try {
+        var id = -1
+        try {
+            id = installer.createSession(params)
+            Log.i(UPDATE_TAG, "sessione $id creata, ${apk.length()} byte")
+            onSessionCreated(id)
+            installer.openSession(id).use { session ->
                 session.openWrite("base.apk", 0, apk.length()).use { out ->
                     apk.inputStream().use { it.copyTo(out) }
                     session.fsync(out)
@@ -42,13 +47,17 @@ class UpdateInstaller(private val context: Context) {
                     PendingIntent.FLAG_MUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
                 )
                 session.commit(pending.intentSender)
-            } catch (e: IOException) {
-                session.abandon()
-                throw UpdateException(UpdateError.STORAGE, "copia nella sessione fallita", e)
-            } catch (e: RuntimeException) {
-                session.abandon()
-                throw UpdateException(UpdateError.INSTALL_FAILED, "commit fallito: ${e.javaClass.simpleName}: ${e.message}", e)
             }
+        } catch (e: IOException) {
+            abandonQuietly(installer, id)
+            throw UpdateException(UpdateError.STORAGE, "creazione o copia nella sessione fallita", e)
+        } catch (e: RuntimeException) {
+            abandonQuietly(installer, id)
+            throw UpdateException(UpdateError.INSTALL_FAILED, "sessione/commit fallito: ${e.javaClass.simpleName}: ${e.message}", e)
         }
+    }
+
+    private fun abandonQuietly(installer: PackageInstaller, id: Int) {
+        if (id >= 0) runCatching { installer.abandonSession(id) }
     }
 }

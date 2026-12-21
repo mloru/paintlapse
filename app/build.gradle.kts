@@ -34,7 +34,15 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
         // URL del manifest di aggiornamento (gradle.properties). Vuoto = aggiornamento disattivato.
-        buildConfigField("String", "UPDATE_MANIFEST_URL", "\"${providers.gradleProperty("updateManifestUrl").getOrElse("")}\"")
+        // Una build installata sul telefono di lei con URL vuoto o http non potrebbe mai aggiornarsi da sola.
+        val updateManifestUrl = providers.gradleProperty("updateManifestUrl").getOrElse("").trim()
+        if (updateManifestUrl.isNotEmpty() && !updateManifestUrl.startsWith("https://")) {
+            throw GradleException("updateManifestUrl deve iniziare con https:// (valore: '$updateManifestUrl'): il network config blocca http.")
+        }
+        if (updateManifestUrl.isEmpty() && gradle.startParameter.taskNames.any { it.contains("release", ignoreCase = true) }) {
+            logger.warn("ATTENZIONE: updateManifestUrl è vuoto: questa release NON potrà aggiornarsi da sola. Non consegnarla così.")
+        }
+        buildConfigField("String", "UPDATE_MANIFEST_URL", "\"$updateManifestUrl\"")
     }
 
     signingConfigs {

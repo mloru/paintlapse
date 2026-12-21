@@ -5,7 +5,6 @@ import android.content.pm.PackageInstaller
 import android.util.Log
 import java.io.File
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -31,13 +30,14 @@ class UpdateManager(
 
     // Un solo giro alla volta: se ne parte un altro mentre uno è in corso, restituisce lo stato corrente.
     private val running = Mutex()
-    private var pendingResult: CompletableDeferred<UpdateState>? = null
-    private var pendingVersionCode: Long? = null
+    private val waiter = InstallWaiter()
 
     /**
      * Esegue un giro completo. Restituisce lo stato finale **di questo giro**: `UpToDate`, `NeedsPermission`,
      * `NeedsUserAction` (l'intent va lanciato da un'attività), `Failed`, `Installed`.
      * Dopo `NeedsUserAction` l'esito definitivo arriva solo tramite [state].
+     * Eccezione: se un altro giro è già in corso restituisce subito lo stato **transitorio** corrente
+     * (`Checking`, `Downloading`, `Installing`), che il chiamante deve leggere come «occupato», non come esito.
      */
     suspend fun checkAndInstall(): UpdateState {
         if (manifestUrl.isBlank()) return UpdateState.Disabled
@@ -74,11 +74,11 @@ class UpdateManager(
             }
 
             _state.value = UpdateState.Installing
-            val result = CompletableDeferred<UpdateState>()
-            pendingResult = result
-            pendingVersionCode = manifest.versionCode
-            installer.commit(apk)
-            val outcome = withTimeoutOrNull(INSTALL_RESULT_TIMEOUT_MS) { result.await() }
+            // Le sessioni vecchie si abbandonano DENTRO commit(), prima di creare quella nuova; l'attesa si registra
+            // con l'id della nuova sessione, prima del commit vero e proprio: gli esiti delle vecchie non la toccano.
+            var pending: InstallWaiter.Pending? = null
+            installer.commit(apk) { id -> pending = waiter.register(id, manifest.versionCode) }
+            val outcome = withTimeoutOrNull(INSTALL_RESULT_TIMEOUT_MS) { pending!!.result.await() }
                 ?: UpdateState.Failed(UpdateError.INSTALL_FAILED, manifest.versionCode).also {
                     Log.w(UPDATE_TAG, "nessun esito dal sistema entro ${INSTALL_RESULT_TIMEOUT_MS / 1000} s")
                 }
@@ -96,22 +96,29 @@ class UpdateManager(
             Log.e(UPDATE_TAG, "errore imprevisto", e)
             return finish(UpdateState.Failed(UpdateError.INSTALL_FAILED, manifestCode))
         } finally {
-            pendingResult = null
+            waiter.clear()
             running.unlock()
         }
     }
 
-    /** Chiamata da [InstallResultReceiver]: aggiorna lo stato e sblocca [checkAndInstall] se è in attesa. */
-    fun onInstallResult(status: Int, confirmIntent: Intent?) {
+    /**
+     * Chiamata da [InstallResultReceiver] (main thread): aggiorna lo stato e sblocca [checkAndInstall] se è in
+     * attesa **di quella sessione**. Gli esiti di altre sessioni (vecchie, abbandonate) si ignorano.
+     */
+    fun onInstallResult(sessionId: Int, status: Int, confirmIntent: Intent?) {
+        val versionCode = waiter.current()?.versionCode
         val new = when (status) {
             PackageInstaller.STATUS_PENDING_USER_ACTION ->
                 if (confirmIntent != null) UpdateState.NeedsUserAction(confirmIntent)
-                else UpdateState.Failed(UpdateError.INSTALL_FAILED, pendingVersionCode)
+                else UpdateState.Failed(UpdateError.INSTALL_FAILED, versionCode)
             PackageInstaller.STATUS_SUCCESS -> UpdateState.Installed
-            else -> UpdateState.Failed(errorForInstallStatus(status), pendingVersionCode)
+            else -> UpdateState.Failed(errorForInstallStatus(status), versionCode)
+        }
+        if (!waiter.deliver(sessionId, new, roundRunning = running.isLocked)) {
+            Log.i(UPDATE_TAG, "esito della sessione $sessionId ignorato (non è quella in corso)")
+            return
         }
         _state.value = new
-        pendingResult?.complete(new)
     }
 
     private fun finish(s: UpdateState): UpdateState {

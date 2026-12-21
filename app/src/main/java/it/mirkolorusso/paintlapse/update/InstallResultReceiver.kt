@@ -17,9 +17,10 @@ const val ACTION_INSTALL_RESULT = "it.mirkolorusso.paintlapse.INSTALL_RESULT"
 class InstallResultReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val status = intent.getIntExtra(PackageInstaller.EXTRA_STATUS, PackageInstaller.STATUS_FAILURE)
+        val sessionId = intent.getIntExtra(PackageInstaller.EXTRA_SESSION_ID, -1)
         val message = intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE)
         val confirm = intent.getParcelableExtra(Intent.EXTRA_INTENT, Intent::class.java)
-        Log.i(UPDATE_TAG, "esito installazione: status=$status message=$message")
-        (context.applicationContext as PaintLapseApp).container.updateManager.onInstallResult(status, confirm)
+        Log.i(UPDATE_TAG, "esito installazione: sessione=$sessionId status=$status message=$message")
+        (context.applicationContext as PaintLapseApp).container.updateManager.onInstallResult(sessionId, status, confirm)
     }
 }

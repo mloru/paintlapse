@@ -6,7 +6,7 @@ legge il manifest JSON, confronta le versioni, scarica l'APK nella cache calcola
 versione e firma e lo installa con `PackageInstaller`. Ogni fallimento ha un `UpdateError` preciso (la 05 li traduce in
 italiano e decide i retry; qui nessun retry). Per provarlo c'è il build type `staging` (copia della release con il manifest
 su un server locale) e un'attività di prova, `DebugUpdateActivity`, che esiste solo lì. Nella release l'URL del manifest è
-vuoto (`gradle.properties` → `updateManifestUrl`): aggiornamento disattivato finché non c'è il repository dei rilasci.
+vuoto (`gradle.properties` → `updateManifestUrl`): aggiornamento disattivato finché non c'è il repository dei rilasci. Gradle dà errore se l'URL non è https e avvisa se è vuoto con un task `release`; il futuro `rilascia.sh` deve rifiutare l'URL vuoto.
 
 ## Come rivederla
 `git log --oneline develop..HEAD`, poi:
