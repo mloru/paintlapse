@@ -13,6 +13,7 @@ for t in "${TASKS[@]}"; do
     INFO="$(adb shell dumpsys package "$PKG" 2>/dev/null | grep -m1 'pkgFlags=' || true)"
     if [ -n "$INFO" ] && [[ "$INFO" != *DEBUGGABLE* ]]; then
       echo "app installata non debuggable (release): la disinstallo prima dei test (dati dell'emulatore persi)"
+      solo_emulatore "disinstallare la release prima dei test strumentati"
       adb uninstall "$PKG" >/dev/null
     fi
     break
