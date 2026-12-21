@@ -1,0 +1,60 @@
+# Processo di lavoro autonomo
+
+Regole per Claude (agente principale e subagenti). Mirko rivede a posteriori.
+
+## Ruoli, modelli, effort
+Regola: il modello e l'effort più bassi che non peggiorano il risultato.
+
+| Fase | Chi | Modello / effort |
+|---|---|---|
+| Piano dell'unità | agente principale | Opus, effort della sessione |
+| Implementazione + verifica + README | subagente `general-purpose` | Sonnet, `medium`; `high` per aree tecniche delicate (PackageInstaller, Camera2Interop, MediaCodec, OpenCV) |
+| Revisione | subagente `general-purpose` nuovo (contesto pulito) | Opus, `medium`; `high` per le aree delicate |
+| Correzioni dopo la revisione | subagente `general-purpose` | Sonnet, `medium` |
+| Ricerche brevi (versioni librerie, doc) | dentro l'implementatore | — |
+
+Un'unità alla volta: i subagenti condividono la stessa working tree.
+
+## Ciclo di un'unità
+1. **Piano** → `docs/unita/NN-nome/piano.md`: obiettivo, file da toccare, passi, criterio di completamento, rischi. Max ~80 righe.
+2. **Branch** `feature/NN-nome` (o `fix/NN-nome`) da `develop`.
+3. **Implementazione**: commit piccoli e leggibili, ognuno compila. Messaggi in italiano.
+4. **Verifica**: `./gradlew assembleDebug lint testDebugUnitTest`, poi prova sull'emulatore (vedi sotto). Screenshot in `verifiche/NN/` (esclusa da git).
+5. **README** dell'unità per Mirko → `docs/unita/NN-nome/README.md`.
+6. **Revisione** da subagente nuovo: legge `piano.md`, il diff (`git diff develop...HEAD`) e il README; scrive `docs/unita/NN-nome/revisione.md` (problemi per gravità, esito). Non corregge.
+7. **Correzioni** dei problemi seri; `revisione.md` aggiornata con l'esito di ciascuno.
+8. **Merge** in `develop` con `git merge --no-ff` (un merge commit per unità). Il branch non si cancella.
+9. Stato aggiornato in `docs/BACKLOG.md`.
+
+`master` lo tocca solo Mirko (merge di `develop` dopo la revisione). Niente push.
+
+## README dell'unità (per Mirko, che non conosce Kotlin né Android)
+Max ~150 righe. Sezioni:
+- **Cosa e perché** (5–10 righe).
+- **Come rivederla**: comandi git e ordine di lettura dei file, con cosa guardare in ciascuno.
+- **Verifiche**: cosa è stato provato e come; cosa resta da provare sul Pixel.
+- **Decisioni prese in autonomia**: ognuna con l'alternativa scartata. Mirko può ribaltarle.
+- **Concetti**: link a `docs/concetti/*.md`. Spiegazioni nuove vanno lì, non nel README, con paragoni PHP/Laravel. Un file per concetto, max ~100 righe; indice in `docs/concetti/README.md`.
+
+## Emulatore
+AVD `Samsung_Galaxy_A25` (API 36, fotocamera posteriore `virtualscene`).
+Avvio senza finestra: `/opt/android-sdk/emulator/emulator -avd Samsung_Galaxy_A25 -no-window -no-audio -no-boot-anim &`
+poi `adb wait-for-device` e attesa di `sys.boot_completed=1`.
+Interazione: `adb shell input`, `adb shell uiautomator dump`, `adb exec-out screencap -p`.
+Le prove sul Pixel si fanno con Mirko presente: annotarle in "Serve Mirko".
+
+## Contesto
+- Agente principale: legge solo piani, riepiloghi e BACKLOG; il lavoro sui file lo fanno i subagenti.
+- Ai subagenti si passano percorsi di file, non contenuti. Ogni subagente chiude con un riepilogo di max 15 righe.
+- I documenti restano brevi e separati; si legge solo quello che serve.
+
+## Blocchi
+- Serve una decisione o un'azione di Mirko → annotarla in BACKLOG "Serve Mirko", passare all'unità successiva non dipendente.
+- Permesso negato → stessa cosa, con il comando esatto da far eseguire.
+- Azioni verso l'esterno (push, repository pubblici, installazione sul telefono di lei): mai in autonomia.
+
+## Ripresa dopo un'interruzione
+1. `git status` e `git branch --show-current`.
+2. `docs/BACKLOG.md`: l'unità "in corso".
+3. Modifiche non committate: completarle se coerenti con `piano.md`, altrimenti `git stash` e ripartire dall'ultimo commit buono.
+4. Proseguire il ciclo dal punto in cui si era fermato.

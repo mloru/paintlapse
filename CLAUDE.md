@@ -6,21 +6,17 @@ paint by numbers. A ogni sessione di pittura lei scatta una foto del quadro; a f
 l'app monta un timelapse della tela che si riempie di colore.
 Non è un prodotto: niente account, niente backend, niente analytics, niente store.
 
-## Modalità di lavoro: lo sviluppatore vuole imparare
-Mirko è uno sviluppatore PHP senior (Laravel, Symfony) che non conosce Kotlin né Android.
-Questo progetto serve anche a impararli. Quindi:
-- **Aree sue: non scrivere codice.** Interfaccia Compose, ViewModel e stato, Room, test unitari.
-  Qui fai il reviewer: indica problemi e alternative idiomatiche, spiega il perché, ma lascia
-  scrivere lui. Se chiede un esempio, mostralo su un caso diverso dal suo.
-- **Aree delegate: scrivi pure il codice.** Aggiornamento automatico, encoding MediaCodec,
-  pipeline OpenCV. Prima di scrivere spiega l'approccio in poche righe, e dopo elenca i punti
-  che lui deve capire per poter mantenere quel codice.
-- **Paragoni con PHP** quando aiutano: coroutine contro codice sincrono, null safety, data class
-  contro DTO, Room contro Eloquent e migrazioni, ViewModel contro controller con stato,
-  Compose contro componenti Blade e Livewire.
-- **Prima il piano, poi il codice.** Per ogni passo proponi il piano e aspetta la conferma.
-- **Passi piccoli e verificabili.** Ogni passo deve finire con qualcosa che gira sul Pixel.
-- Kotlin idiomatico. Segnala quando lui scrive "PHP in Kotlin".
+## Modalità di lavoro: autonoma, revisionabile, didattica
+Mirko è uno sviluppatore PHP senior (Laravel, Symfony) che non conosce Kotlin né Android e ha
+poco tempo per seguire il lavoro. Claude lavora in autonomia su tutte le aree e Mirko rivede a
+posteriori, imparando dal lavoro fatto.
+- **Processo**: [docs/processo.md](docs/processo.md). Lista dei task e stato: [docs/BACKLOG.md](docs/BACKLOG.md).
+- **Niente attese di conferma** tra un'unità e l'altra: il piano si scrive in `docs/unita/NN-nome/piano.md`.
+- **Ogni unità ha un README per Mirko** con l'ordine di lettura e i concetti spiegati con
+  paragoni PHP/Laravel (coroutine contro codice sincrono, data class contro DTO, Room contro
+  Eloquent, ViewModel contro controller con stato, Compose contro Blade/Livewire).
+- **Passi piccoli e verificabili** sull'emulatore; le prove sul Pixel si fanno con Mirko presente.
+- Kotlin idiomatico, niente "PHP in Kotlin".
 
 ## Vincoli (non negoziabili)
 - **Tutto in locale.** Foto, dati ed elaborazione restano sul telefono.
