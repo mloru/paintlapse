@@ -38,3 +38,10 @@ ciò che si vede è ciò che verrà scattato. `ResolutionSelector` con `RATIO_4_
   l'overlay dell'ultimo scatto (unità 10) risulterebbe ruotato. Un `OrientationEventListener` darebbe `UNKNOWN` da piatto.
 - Il log `PaintLapseCamera` riporta la risoluzione scelta da CameraX per scatto e anteprima: sull'emulatore 1280×960, sul Pixel
   e sull'A25 si vedrà se arriva a 50 MP.
+
+## Interop V2, fuoco e blocco AE/AWB (unità 09)
+Il `Camera` restituito da `bindToLifecycle` dà `cameraInfo` (caratteristiche, `isFocusMeteringSupported`) e `cameraControl`
+(`startFocusAndMetering`, `cancelFocusAndMetering`, `applyCamera2Interop`). Il controllo vive quanto il processo, non quanto il bind:
+dopo ogni bind si azzerano opzioni e messa a fuoco rimaste da uno scatto interrotto. Dettagli in
+[camera2-interop-e-3a.md](camera2-interop-e-3a.md). `FocusMeteringAction` con `FLAG_AF` e `disableAutoCancel()` mette a fuoco
+senza toccare AE/AWB; il risultato (`isFocusSuccessful`) non decide nulla: a fuoco o no, si scatta.

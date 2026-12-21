@@ -212,7 +212,7 @@ class ShotSaverTest : DbTestBase() {
     fun pocoSpazio_siRifiutaDiScattareENonLasciaNulla() = runBlocking {
         val id = repo.createPainting("A")
         val poorSaver = ShotSaver(filesDir, cacheDir, repo, CoroutineScope(job), usableSpace = { MIN_FREE_BYTES - 1 })
-        val job = poorSaver.captureAndSave(ImageCapture.Builder().build(), id, ExposureLock())
+        val job = poorSaver.captureAndSave(ImageCapture.Builder().build(), id, NoExposureLock)
         try {
             job.await()
             fail("doveva fallire")
@@ -221,6 +221,48 @@ class ShotSaverTest : DbTestBase() {
         }
         assertTrue(savedFiles().isEmpty())
         assertTrue(File(cacheDir, ShotFiles.CACHE_DIR).listFiles().orEmpty().isEmpty())
+    }
+
+    /** Registra l'ordine delle chiamate; [lockThrows] simula un blocco che esplode. */
+    private class RecordingExposure(private val lockThrows: Boolean = false) : ShotExposure {
+        val calls = java.util.Collections.synchronizedList(mutableListOf<String>())
+        override suspend fun lock() {
+            calls += "lock"
+            if (lockThrows) throw IllegalStateException("blocco esploso")
+        }
+        override suspend fun result(): ExposureLock = ExposureLock(ae = true, awb = true).also { calls += "result" }
+        override suspend fun unlock() { calls += "unlock" }
+    }
+
+    @Test
+    fun scattoFallito_sbloccaComunque() = runBlocking {
+        val id = repo.createPainting("A")
+        val exposure = RecordingExposure()
+        // ImageCapture non collegata a nessuna camera: takePicture fallisce, ma lock e unlock devono essere stati chiamati.
+        val job = saver.captureAndSave(ImageCapture.Builder().build(), id, exposure)
+        try {
+            job.await()
+            fail("doveva fallire")
+        } catch (e: ShotException) {
+            assertTrue(e.error == ShotError.CaptureFailed || e.error == ShotError.CameraClosed)
+        }
+        assertEquals(listOf("lock", "unlock"), exposure.calls.toList())
+        assertTrue(savedFiles().isEmpty())
+    }
+
+    @Test
+    fun bloccoCheEsplode_siScattaLoStessoESiSblocca() = runBlocking {
+        val id = repo.createPainting("A")
+        val exposure = RecordingExposure(lockThrows = true)
+        val job = saver.captureAndSave(ImageCapture.Builder().build(), id, exposure)
+        try {
+            job.await()
+            fail("doveva fallire")
+        } catch (e: ShotException) {
+            // L'errore è quello dello scatto (camera non collegata), non quello del blocco.
+            assertTrue(e.error == ShotError.CaptureFailed || e.error == ShotError.CameraClosed)
+        }
+        assertEquals(listOf("lock", "unlock"), exposure.calls.toList())
     }
 
     @Test

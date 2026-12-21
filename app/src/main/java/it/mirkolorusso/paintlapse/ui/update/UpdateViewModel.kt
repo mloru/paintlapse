@@ -5,6 +5,7 @@ import android.os.Build
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import it.mirkolorusso.paintlapse.R
+import it.mirkolorusso.paintlapse.camera.CameraDiagnostics
 import it.mirkolorusso.paintlapse.update.InstalledVersion
 import it.mirkolorusso.paintlapse.update.UpdateCoordinator
 import it.mirkolorusso.paintlapse.update.UpdateRecord
@@ -12,6 +13,8 @@ import it.mirkolorusso.paintlapse.update.UpdateState
 import it.mirkolorusso.paintlapse.update.isBusy
 import it.mirkolorusso.paintlapse.update.isDismissed
 import it.mirkolorusso.paintlapse.update.updatedNotice
+import java.text.DateFormat
+import java.util.Date
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -35,21 +38,32 @@ data class UpdateUiState(
     val busyState: UpdateState?,
     /** Conferma di sistema da lanciare ora (solo dopo «Aggiorna ora»). */
     val confirmIntent: Intent?,
+    /** Riga sulla fotocamera (blocco AE/AWB dichiarato e ultimo ramo usato), in fondo alla schermata. */
+    val cameraLine: UpdateMessage,
 )
 
 /**
  * Ponte tra [UpdateCoordinator] e la UI: unisce esito persistito e stato del giro in un unico `UpdateUiState`.
  * Paragone PHP: un controller con stato che prepara la «view model» per la Blade.
  */
-class UpdateViewModel(private val coordinator: UpdateCoordinator, private val enabled: Boolean) : ViewModel() {
+class UpdateViewModel(
+    private val coordinator: UpdateCoordinator,
+    private val enabled: Boolean,
+    cameraDiagnostics: StateFlow<CameraDiagnostics>,
+) : ViewModel() {
     private val installed = coordinator.installedVersion()
     private val isSamsung = Build.MANUFACTURER.equals("samsung", ignoreCase = true)
 
     /** Lei ha toccato «Aggiorna ora»: solo allora una conferma di sistema può essere lanciata (una volta). */
     private val awaitingConfirm = MutableStateFlow(false)
 
-    val uiState: StateFlow<UpdateUiState> = combine(coordinator.record, coordinator.state, awaitingConfirm, ::build)
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), build(coordinator.record.value, coordinator.state.value, false))
+    val uiState: StateFlow<UpdateUiState> =
+        combine(coordinator.record, coordinator.state, awaitingConfirm, cameraDiagnostics, ::build)
+            .stateIn(
+                viewModelScope,
+                SharingStarted.WhileSubscribed(5_000),
+                build(coordinator.record.value, coordinator.state.value, false, cameraDiagnostics.value),
+            )
 
     init {
         // L'attesa della conferma finisce con qualunque esito che non sia la conferma stessa.
@@ -60,7 +74,7 @@ class UpdateViewModel(private val coordinator: UpdateCoordinator, private val en
         }
     }
 
-    private fun build(record: UpdateRecord, state: UpdateState, awaiting: Boolean): UpdateUiState {
+    private fun build(record: UpdateRecord, state: UpdateState, awaiting: Boolean, camera: CameraDiagnostics): UpdateUiState {
         val message = updateMessage(record, installed.code, isSamsung)
         val notice = updatedNotice(record, installed.code)
         val banner = when {
@@ -77,6 +91,9 @@ class UpdateViewModel(private val coordinator: UpdateCoordinator, private val en
             bannerIsUpdatedNotice = notice,
             busyState = state.takeIf { isBusy(it) },
             confirmIntent = (state as? UpdateState.NeedsUserAction)?.intent.takeIf { awaiting },
+            cameraLine = cameraDiagnosticsLine(camera) { at ->
+                DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(Date(at))
+            },
         )
     }
 

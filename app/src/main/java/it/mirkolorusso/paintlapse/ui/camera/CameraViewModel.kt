@@ -3,6 +3,7 @@ package it.mirkolorusso.paintlapse.ui.camera
 import android.content.Context
 import android.util.Log
 import android.view.Surface
+import androidx.camera.camera2.interop.camera2Interop
 import androidx.camera.core.CameraSelector
 import androidx.camera.core.ImageCapture
 import androidx.camera.core.Preview
@@ -20,8 +21,10 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import it.mirkolorusso.paintlapse.PaintLapseApp
+import it.mirkolorusso.paintlapse.camera.CAMERA_LOG_TAG
+import it.mirkolorusso.paintlapse.camera.CameraDiagnosticsStore
+import it.mirkolorusso.paintlapse.camera.ExposureLocker
 import it.mirkolorusso.paintlapse.data.PaintingRepository
-import it.mirkolorusso.paintlapse.photo.ExposureLock
 import it.mirkolorusso.paintlapse.photo.ShotError
 import it.mirkolorusso.paintlapse.photo.ShotException
 import it.mirkolorusso.paintlapse.photo.ShotSaver
@@ -64,12 +67,13 @@ class CameraViewModel(
     private val paintingId: Long,
     repository: PaintingRepository,
     private val shotSaver: ShotSaver,
+    diagnostics: CameraDiagnosticsStore,
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(CameraUiState())
     val uiState: StateFlow<CameraUiState> = _uiState.asStateFlow()
 
-    /** Blocco di AE/AWB allo scatto: sempre «no» finché l'unità 09 non lo imposta dopo il bind. */
-    private var exposureLock = ExposureLock()
+    /** Blocco di AE/AWB attorno allo scatto. Nasce qui perché il suo callback va dato a `ImageCapture.Builder` prima del bind. */
+    private val exposureLocker = ExposureLocker(diagnostics)
 
     init {
         viewModelScope.launch {
@@ -94,6 +98,8 @@ class CameraViewModel(
         .setCaptureMode(ImageCapture.CAPTURE_MODE_MAXIMIZE_QUALITY)
         // Il flash darebbe riflessi sulla tela.
         .setFlashMode(ImageCapture.FLASH_MODE_OFF)
+        // Il risultato dello scatto vero dice se AE/AWB erano davvero bloccati (vedi ExposureLocker).
+        .camera2Interop { stillCaptureCallback = exposureLocker.stillCallback }
         .build()
 
     /**
@@ -104,7 +110,7 @@ class CameraViewModel(
         val state = _uiState.value
         if (!state.cameraReady || state.saving || state.saved) return
         _uiState.update { it.copy(saving = true, error = null) }
-        val job = shotSaver.captureAndSave(imageCapture, paintingId, exposureLock)
+        val job = shotSaver.captureAndSave(imageCapture, paintingId, exposureLocker)
         viewModelScope.launch {
             try {
                 job.await()
@@ -131,7 +137,7 @@ class CameraViewModel(
      */
     suspend fun bindToCamera(appContext: Context, lifecycleOwner: LifecycleOwner) {
         val provider = ProcessCameraProvider.awaitInstance(appContext)
-        try {
+        val camera = try {
             provider.bindToLifecycle(lifecycleOwner, CameraSelector.DEFAULT_BACK_CAMERA, preview, imageCapture)
         } catch (e: IllegalArgumentException) {
             // Nessuna fotocamera posteriore, ma anche combinazioni di use case non supportate: il log è l'unica traccia.
@@ -140,7 +146,9 @@ class CameraViewModel(
             return
         }
         // Risoluzione scelta da CameraX per lo scatto: serve a sapere cosa danno Pixel e A25 (50 MP?).
-        Log.i("PaintLapseCamera", "ImageCapture ${imageCapture.resolutionInfo?.resolution}, Preview ${preview.resolutionInfo?.resolution}")
+        Log.i(CAMERA_LOG_TAG, "ImageCapture ${imageCapture.resolutionInfo?.resolution}, Preview ${preview.resolutionInfo?.resolution}")
+        // Prima di abilitare «Scatta»: legge le caratteristiche e azzera blocchi rimasti da uno scatto interrotto.
+        exposureLocker.attach(camera)
         _uiState.update { it.copy(cameraReady = true) }
         try {
             awaitCancellation()
@@ -148,6 +156,7 @@ class CameraViewModel(
             // Nel finally la coroutine è già cancellata: NonCancellable la lascia finire, e unbind
             // vuole il main thread qualunque sia il dispatcher da cui arriva la cancellazione.
             withContext(NonCancellable + Dispatchers.Main.immediate) {
+                exposureLocker.detach()
                 provider.unbind(preview, imageCapture) // non unbindAll: gli use case futuri restano
                 _uiState.update { it.copy(surfaceRequest = null, cameraReady = false) }
             }
@@ -161,7 +170,7 @@ fun rememberCameraViewModel(paintingId: Long): CameraViewModel {
     val app = LocalContext.current.applicationContext as PaintLapseApp
     return viewModel(
         factory = viewModelFactory {
-            initializer { CameraViewModel(paintingId, app.container.paintingRepository, app.container.shotSaver) }
+            initializer { CameraViewModel(paintingId, app.container.paintingRepository, app.container.shotSaver, app.container.cameraDiagnosticsStore) }
         },
     )
 }

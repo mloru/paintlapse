@@ -58,4 +58,13 @@
     <string name="update_spazio">Non c\'è abbastanza spazio sul telefono per aggiornare. Libera un po\' di spazio e tocca Riprova.</string>
     <string name="update_riprovera">Non riesco a controllare gli aggiornamenti in questo momento (rete assente o lenta). Riproverò da solo più tardi.</string>
     <string name="update_errore_generico">L\'aggiornamento non è andato a buon fine, ma non devi fare nulla: avvisa %1$s e digli il codice %2$s.</string>
+    <string name="camera_diag_mai">Fotocamera: non ancora usata.</string>
+    <string name="camera_diag_stato">Fotocamera (livello %1$s): blocco dell\'esposizione %2$s, del bilanciamento del bianco %3$s. %4$s</string>
+    <string name="camera_diag_stato_data">Fotocamera (livello %1$s): blocco dell\'esposizione %2$s, del bilanciamento del bianco %3$s. Ultimo scatto, %4$s: %5$s</string>
+    <string name="camera_diag_disponibile">disponibile</string>
+    <string name="camera_diag_non_disponibile">non disponibile</string>
+    <string name="camera_diag_nessuno_scatto">Nessuno scatto ancora.</string>
+    <string name="camera_diag_ultimo_bloccato">esposizione e bianco bloccati.</string>
+    <string name="camera_diag_ultimo_parziale">blocco solo parziale, la luce andrà normalizzata.</string>
+    <string name="camera_diag_ultimo_normalizzazione">nessun blocco, la luce andrà normalizzata.</string>
 </resources>

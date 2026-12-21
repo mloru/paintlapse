@@ -35,7 +35,11 @@ fun rememberUpdateViewModel(): UpdateViewModel {
     return viewModel(
         factory = viewModelFactory {
             initializer {
-                UpdateViewModel(app.container.updateCoordinator, enabled = BuildConfig.UPDATE_MANIFEST_URL.isNotBlank())
+                UpdateViewModel(
+                    app.container.updateCoordinator,
+                    enabled = BuildConfig.UPDATE_MANIFEST_URL.isNotBlank(),
+                    cameraDiagnostics = app.container.cameraDiagnosticsStore.record,
+                )
             }
         },
     )

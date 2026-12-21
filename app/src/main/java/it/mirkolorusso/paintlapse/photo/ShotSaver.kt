@@ -20,10 +20,14 @@ import java.time.Clock
 import java.time.Duration
 import java.time.Instant
 import java.util.UUID
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.async
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 private const val TAG = "ShotSaver"
@@ -93,28 +97,48 @@ class ShotSaver(
     fun captureAndSave(
         imageCapture: ImageCapture,
         paintingId: Long,
-        exposure: ExposureLock,
+        exposure: ShotExposure,
     ): Deferred<Long> = scope.async(Dispatchers.IO) {
         if (usableSpace() < MIN_FREE_BYTES) throw ShotException(ShotError.LowStorage)
         val raw = File(tempDir.apply { mkdirs() }, "${UUID.randomUUID()}.jpg")
+        var unlocking: Job? = null
         try {
             // La `targetRotation` di ImageCapture è fissa (ROTATION_0, la schermata di scatto è bloccata in verticale):
             // CameraX scrive l'EXIF e `ImageDecoder` lo applica in saveFromFile.
-            try {
-                imageCapture.takePicture(ImageCapture.OutputFileOptions.Builder(raw).build())
-            } catch (e: ImageCaptureException) {
-                Log.w(TAG, "cattura fallita (codice ${e.imageCaptureError})", e)
-                val error = if (e.imageCaptureError == ImageCapture.ERROR_CAMERA_CLOSED) {
-                    ShotError.CameraClosed
-                } else {
-                    ShotError.CaptureFailed
+            val appliedLock = try {
+                safely(Unit) { exposure.lock() }
+                try {
+                    imageCapture.takePicture(ImageCapture.OutputFileOptions.Builder(raw).build())
+                } catch (e: ImageCaptureException) {
+                    Log.w(TAG, "cattura fallita (codice ${e.imageCaptureError})", e)
+                    val error = if (e.imageCaptureError == ImageCapture.ERROR_CAMERA_CLOSED) {
+                        ShotError.CameraClosed
+                    } else {
+                        ShotError.CaptureFailed
+                    }
+                    throw ShotException(error, e)
                 }
-                throw ShotException(error, e)
+                safely(ExposureLock()) { exposure.result() }
+            } finally {
+                // Sempre, anche se lo scatto fallisce o viene cancellato: un blocco dimenticato lascerebbe l'anteprima ferma.
+                // Parte subito e va avanti mentre si riduce e si salva la foto (non è cancellabile: vive oltre questa coroutine).
+                unlocking = launch(NonCancellable) { safely(Unit) { exposure.unlock() } }
             }
-            saveFromFile(raw, paintingId, Instant.now(clock), exposure)
+            saveFromFile(raw, paintingId, Instant.now(clock), appliedLock)
         } finally {
             raw.delete()
+            withContext(NonCancellable) { unlocking?.join() }
         }
+    }
+
+    /** Il blocco di AE/AWB non deve mai far perdere uno scatto: un suo errore si registra e si prosegue con [fallback]. */
+    private suspend fun <T> safely(fallback: T, block: suspend () -> T): T = try {
+        block()
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        Log.w(TAG, "blocco AE/AWB fallito, si prosegue senza", e)
+        fallback
     }
 
     /**
