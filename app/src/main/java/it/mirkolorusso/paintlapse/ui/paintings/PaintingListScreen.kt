@@ -27,6 +27,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
@@ -98,13 +99,15 @@ fun PaintingListScreen(
         floatingActionButton = {
             ExtendedFloatingActionButton(
                 onClick = { dialogOpen = true },
-                icon = { Text("+", style = MaterialTheme.typography.titleLarge) },
+                // Decorativo: TalkBack legge solo «Nuovo quadro».
+                icon = { Text("+", Modifier.clearAndSetSemantics {}, style = MaterialTheme.typography.titleLarge) },
                 text = { Text(stringResource(R.string.nuovo_quadro)) },
             )
         },
     ) { innerPadding ->
         when (uiState) {
-            PaintingListUiState.Loading -> CenteredMessage(stringResource(R.string.lista_caricamento), Modifier.padding(innerPadding))
+            // Vuoto di proposito: dura pochi millisecondi, una scritta lampeggerebbe.
+            PaintingListUiState.Loading -> Box(Modifier.fillMaxSize().padding(innerPadding))
             is PaintingListUiState.Loaded ->
                 if (uiState.paintings.isEmpty()) {
                     CenteredMessage(stringResource(R.string.lista_vuota), Modifier.padding(innerPadding))

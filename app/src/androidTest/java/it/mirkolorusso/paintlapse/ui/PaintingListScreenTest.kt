@@ -48,7 +48,7 @@ class PaintingListScreenTest {
     @Test
     fun caricamentoNonMostraLoStatoVuoto() {
         mostra(PaintingListUiState.Loading)
-        rule.onNodeWithText("Carico i quadri…").assertIsDisplayed()
+        rule.onNodeWithText("Carico i quadri…").assertDoesNotExist()
         rule.onNodeWithText("Qui troverai", substring = true).assertDoesNotExist()
     }
 

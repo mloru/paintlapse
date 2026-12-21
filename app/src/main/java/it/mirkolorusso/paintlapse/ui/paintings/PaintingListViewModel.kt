@@ -28,11 +28,19 @@ sealed interface PaintingListUiState {
 }
 
 /**
- * Titolo da salvare: spazi ai bordi tolti, spazi multipli ridotti a uno, al massimo [MAX_TITLE_LENGTH] caratteri.
+ * Primi [max] code point della stringa. A differenza di `take` (che conta unità UTF-16) non spezza mai una coppia
+ * di surrogati: un emoji al confine resta intero o viene tolto del tutto.
+ */
+fun String.takeCodePoints(max: Int): String =
+    if (codePointCount(0, length) <= max) this else substring(0, offsetByCodePoints(0, max))
+
+/**
+ * Titolo da salvare: spazi ai bordi tolti, spazi multipli ridotti a uno, al massimo [MAX_TITLE_LENGTH] caratteri
+ * (code point, non unità UTF-16).
  * Se non resta nulla si usa [fallback] (il titolo predefinito «Quadro del …»).
  */
 fun normalizeTitle(input: String, fallback: String): String =
-    input.trim().replace(Regex("\\s+"), " ").take(MAX_TITLE_LENGTH).trimEnd().ifEmpty { fallback }
+    input.trim().replace(Regex("\\s+"), " ").takeCodePoints(MAX_TITLE_LENGTH).trimEnd().ifEmpty { fallback }
 
 /**
  * Stato della lista e creazione di un quadro. Paragone PHP: un controller con stato che interroga il repository

@@ -1,6 +1,7 @@
 package it.mirkolorusso.paintlapse
 
 import android.Manifest
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
@@ -40,9 +41,9 @@ class NavigationTest {
         rule.onNode(hasSetTextAction()).performTextInput(titolo)
         rule.onNodeWithText("Crea").performClick()
 
-        rule.waitUntil(5_000) { rule.onAllNodesWithTextCount("Quadro ") > 0 }
+        rule.waitUntil(5_000) { rule.cameraTitleShown() }
         rule.activityRule.scenario.recreate()
-        assertTrue(rule.onAllNodesWithTextCount("Quadro ") > 0)
+        assertTrue(rule.cameraTitleShown())
 
         pressBack()
         rule.onNodeWithText(titolo).assertIsDisplayed()
@@ -56,11 +57,17 @@ class NavigationTest {
     fun titoloVuoto_creaIlQuadroPredefinito() {
         rule.onNodeWithText("Nuovo quadro", useUnmergedTree = true).performClick()
         rule.onNodeWithText("Crea").performClick()
-        rule.waitUntil(5_000) { rule.onAllNodesWithTextCount("Quadro ") > 0 }
+        rule.waitUntil(5_000) { rule.cameraTitleShown() }
         pressBack()
         rule.onNodeWithText("Quadro del ", substring = true).assertIsDisplayed()
     }
 }
 
-private fun androidx.compose.ui.test.junit4.ComposeTestRule.onAllNodesWithTextCount(prefix: String): Int =
-    onAllNodes(androidx.compose.ui.test.hasText(prefix, substring = true)).fetchSemanticsNodes().size
+/** Titolo della camera «Quadro N»: la regex esclude la riga di lista «Quadro del 21 dicembre». */
+private fun androidx.compose.ui.test.junit4.ComposeTestRule.cameraTitleShown(): Boolean =
+    onAllNodes(
+        androidx.compose.ui.test.SemanticsMatcher("testo «Quadro N»") { node ->
+            node.config.getOrNull(androidx.compose.ui.semantics.SemanticsProperties.Text)
+                ?.any { it.text.matches(Regex("Quadro \\d+")) } == true
+        },
+    ).fetchSemanticsNodes().isNotEmpty()

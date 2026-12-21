@@ -32,5 +32,6 @@ class CameraPreviewTest {
             rule.onAllNodes(hasTestTag("anteprima")).fetchSemanticsNodes().isNotEmpty()
         }
         rule.onNodeWithTag("anteprima").assertExists()
+        rule.onNodeWithText("Quadro ${db.seededId}").assertExists()
     }
 }

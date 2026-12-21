@@ -43,7 +43,7 @@ fun NewPaintingDialog(
             OutlinedTextField(
                 value = text,
                 // Il campo non accetta oltre il massimo: si taglia qui, non si segnala un errore.
-                onValueChange = { text = it.take(MAX_TITLE_LENGTH) },
+                onValueChange = { text = it.takeCodePoints(MAX_TITLE_LENGTH) },
                 modifier = Modifier.focusRequester(focus),
                 placeholder = { Text(defaultTitle) },
                 singleLine = true,

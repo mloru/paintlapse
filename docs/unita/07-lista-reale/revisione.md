@@ -62,3 +62,13 @@ nuovo, nessuna rete, niente gamification, interfaccia in italiano, schema Room i
 - **Android Studio.** Se un test strumentato si lancia da Android Studio con il Samsung collegato, Studio può proporre
   «disinstalla e riprova» quando le firme non coincidono, e la disinstallazione cancellerebbe i dati di lei. Va scritto
   nelle istruzioni per Mirko: il Samsung non va mai collegato ad Android Studio.
+
+## Esito delle correzioni
+1. **Corretto** (`clearAndSetSemantics {}` sul «+»). Fatto non confermato: `onNodeWithText("Nuovo quadro")` senza `useUnmergedTree` continua a fallire (il testo del FAB sta solo nell'albero non fuso), quindi i test lo mantengono.
+2. **Corretto.** `NavigationTest` cerca un testo che corrisponde esattamente a «Quadro N» (matcher con regex): la riga di lista «Quadro del …» non lo soddisfa.
+3. **Corretto.** `takeCodePoints` (code point, non unità UTF-16) in `normalizeTitle` e nel dialog; 2 test JVM con emoji.
+4. **Non corretto, come deciso:** rimandato all'unità 08 (nota in BACKLOG).
+5. **Corretto.** `Loading` mostra un `Box` vuoto; tolta la stringa `lista_caricamento`; il test verifica che né il caricamento né lo stato vuoto compaiano.
+6. **Corretto.** `CameraPreviewTest` usa `seededId` e controlla il titolo «Quadro N».
+
+Verifica: `scripts/verifica.sh assembleDebug lint testDebugUnitTest connectedDebugAndroidTest` OK, 34 test strumentati.
