@@ -1,6 +1,7 @@
 package it.mirkolorusso.paintlapse.ui.camera
 
 import android.content.Context
+import android.graphics.ImageDecoder
 import android.util.Log
 import android.view.Surface
 import androidx.camera.camera2.interop.camera2Interop
@@ -14,6 +15,8 @@ import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.camera.lifecycle.awaitInstance
 import androidx.lifecycle.LifecycleOwner
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -25,16 +28,25 @@ import it.mirkolorusso.paintlapse.camera.CAMERA_LOG_TAG
 import it.mirkolorusso.paintlapse.camera.CameraDiagnosticsStore
 import it.mirkolorusso.paintlapse.camera.ExposureLocker
 import it.mirkolorusso.paintlapse.data.PaintingRepository
+import it.mirkolorusso.paintlapse.photo.PixelSize
 import it.mirkolorusso.paintlapse.photo.ShotError
 import it.mirkolorusso.paintlapse.photo.ShotException
 import it.mirkolorusso.paintlapse.photo.ShotSaver
+import it.mirkolorusso.paintlapse.photo.fitWithin
+import java.io.File
+import java.io.IOException
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.mapLatest
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -61,6 +73,14 @@ data class CameraUiState(
     val saved: Boolean = false,
     /** Motivo dell'ultimo scatto non riuscito, finché la UI non lo ha mostrato. */
     val error: ShotError? = null,
+    /** Foto dell'ultima sessione, decodificata alla dimensione dello schermo; null se non c'è o non si legge. */
+    val overlay: ImageBitmap? = null,
+    /** null finché il database non risponde; false = primo scatto (tela vuota, niente overlay). */
+    val hasPreviousShot: Boolean? = null,
+    /** Opacità dell'overlay, 0..1. Cambia durante il trascinamento; si salva solo a gesto finito. */
+    val opacity: Float = DEFAULT_OVERLAY_OPACITY,
+    /** «Nascondi»: non è persistito, a ogni apertura l'overlay riparte visibile. */
+    val overlayVisible: Boolean = true,
 )
 
 class CameraViewModel(
@@ -68,8 +88,12 @@ class CameraViewModel(
     repository: PaintingRepository,
     private val shotSaver: ShotSaver,
     diagnostics: CameraDiagnosticsStore,
+    private val overlaySettings: OverlaySettingsStore,
+    private val filesDir: File,
+    /** Lo schermo: l'overlay non serve più grande, quindi si decodifica a questa misura. */
+    private val overlayLimit: PixelSize,
 ) : ViewModel() {
-    private val _uiState = MutableStateFlow(CameraUiState())
+    private val _uiState = MutableStateFlow(CameraUiState(opacity = overlaySettings.opacity))
     val uiState: StateFlow<CameraUiState> = _uiState.asStateFlow()
 
     /** Blocco di AE/AWB attorno allo scatto. Nasce qui perché il suo callback va dato a `ImageCapture.Builder` prima del bind. */
@@ -81,6 +105,51 @@ class CameraViewModel(
                 _uiState.update { it.copy(title = painting?.title) }
             }
         }
+        viewModelScope.launch { loadOverlay(repository) }
+    }
+
+    /**
+     * Segue l'ultima sessione del quadro (stesso ordine di `getLast`): se arriva un nuovo scatto l'overlay si aggiorna.
+     * `mapLatest` annulla la decodifica in corso se nel frattempo il path cambia. Paragone PHP: una query osservata
+     * che rilancia un job, scartando il vecchio se ne arriva uno nuovo.
+     */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    private suspend fun loadOverlay(repository: PaintingRepository) {
+        repository.observeSessions(paintingId)
+            .map { sessions -> sessions.lastOrNull()?.originalPath }
+            .distinctUntilChanged()
+            .onEach { path -> _uiState.update { it.copy(hasPreviousShot = path != null) } }
+            .mapLatest { path -> path?.let { decodeOverlay(File(filesDir, it)) } }
+            .collect { bitmap -> _uiState.update { it.copy(overlay = bitmap) } }
+    }
+
+    /** Decodifica fuori dal thread principale. File mancante o illeggibile: nessun overlay e un log, mai un errore a lei. */
+    private suspend fun decodeOverlay(file: File): ImageBitmap? = withContext(Dispatchers.IO) {
+        try {
+            val source = ImageDecoder.createSource(file)
+            // Allocatore di default: bitmap hardware, in memoria grafica e non nell'heap dell'app.
+            ImageDecoder.decodeBitmap(source) { decoder, info, _ ->
+                val target = fitWithin(PixelSize(info.size.width, info.size.height), overlayLimit)
+                decoder.setTargetSize(target.width, target.height)
+            }.asImageBitmap()
+        } catch (e: IOException) { // include ImageDecoder.DecodeException e FileNotFoundException
+            Log.w(TAG, "overlay non leggibile: $file", e)
+            null
+        }
+    }
+
+    /** Durante il trascinamento: aggiorna solo lo stato. */
+    fun onOpacityChange(value: Float) {
+        _uiState.update { it.copy(opacity = value.coerceIn(0f, 1f)) }
+    }
+
+    /** A gesto finito: una sola scrittura. */
+    fun onOpacityChangeFinished() {
+        overlaySettings.opacity = _uiState.value.opacity
+    }
+
+    fun toggleOverlay() {
+        _uiState.update { it.copy(overlayVisible = !it.overlayVisible) }
     }
 
     // Rotazione sempre ROTATION_0: la schermata di scatto è bloccata in verticale (vedi CameraScreen), quindi ogni foto ha
@@ -101,6 +170,29 @@ class CameraViewModel(
         // Il risultato dello scatto vero dice se AE/AWB erano davvero bloccati (vedi ExposureLocker).
         .camera2Interop { stillCaptureCallback = exposureLocker.stillCallback }
         .build()
+
+    /**
+     * L'overlay combacia con l'anteprima solo se anteprima e foto inquadrano la stessa porzione di scena: lo si verifica
+     * confrontando le proporzioni dei `cropRect`. Se differiscono, `Log.w` (da guardare sul Pixel e sull'A25).
+     */
+    private fun logFieldOfView() {
+        val previewInfo = preview.resolutionInfo
+        val captureInfo = imageCapture.resolutionInfo
+        if (previewInfo == null || captureInfo == null) {
+            Log.w(CAMERA_LOG_TAG, "resolutionInfo non disponibile: campo visivo non verificabile")
+            return
+        }
+        val p = previewInfo.cropRect
+        val c = captureInfo.cropRect
+        // Lato lungo / lato corto: indipendente dalla rotazione del buffer.
+        fun aspect(w: Int, h: Int) = maxOf(w, h).toDouble() / minOf(w, h)
+        val pa = aspect(p.width(), p.height())
+        val ca = aspect(c.width(), c.height())
+        val message = "cropRect Preview ${p.toShortString()} (buffer ${previewInfo.resolution}, aspetto %.3f), ".format(pa) +
+            "ImageCapture ${c.toShortString()} (buffer ${captureInfo.resolution}, aspetto %.3f)".format(ca)
+        if (kotlin.math.abs(pa - ca) > 0.01) Log.w(CAMERA_LOG_TAG, "campo visivo diverso, overlay disallineato: $message")
+        else Log.i(CAMERA_LOG_TAG, message)
+    }
 
     /**
      * Scatta e salva. Il lavoro gira nello scope applicativo ([ShotSaver]): se lei esce subito, la foto viene salvata lo stesso
@@ -147,6 +239,7 @@ class CameraViewModel(
         }
         // Risoluzione scelta da CameraX per lo scatto: serve a sapere cosa danno Pixel e A25 (50 MP?).
         Log.i(CAMERA_LOG_TAG, "ImageCapture ${imageCapture.resolutionInfo?.resolution}, Preview ${preview.resolutionInfo?.resolution}")
+        logFieldOfView()
         // Prima di abilitare «Scatta»: legge le caratteristiche e azzera blocchi rimasti da uno scatto interrotto.
         exposureLocker.attach(camera)
         _uiState.update { it.copy(cameraReady = true) }
@@ -170,7 +263,18 @@ fun rememberCameraViewModel(paintingId: Long): CameraViewModel {
     val app = LocalContext.current.applicationContext as PaintLapseApp
     return viewModel(
         factory = viewModelFactory {
-            initializer { CameraViewModel(paintingId, app.container.paintingRepository, app.container.shotSaver, app.container.cameraDiagnosticsStore) }
+            initializer {
+                val metrics = app.resources.displayMetrics
+                CameraViewModel(
+                    paintingId,
+                    app.container.paintingRepository,
+                    app.container.shotSaver,
+                    app.container.cameraDiagnosticsStore,
+                    app.container.overlaySettingsStore,
+                    app.filesDir,
+                    PixelSize(minOf(metrics.widthPixels, metrics.heightPixels), maxOf(metrics.widthPixels, metrics.heightPixels)),
+                )
+            }
         },
     )
 }
