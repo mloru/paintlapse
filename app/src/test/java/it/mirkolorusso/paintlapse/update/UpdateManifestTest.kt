@@ -53,4 +53,21 @@ class UpdateManifestTest {
             assertThrows(t, ManifestInvalidException::class.java) { parseManifest(t, base) }
         }
     }
+
+    // Stesso formato che stampa scripts/rilascia.sh (json.dumps con indent=2, non ASCII invariato).
+    @Test fun manifestNelFormatoDelloScriptDiRilascio() {
+        val t = """
+            {
+              "versionCode": 11,
+              "versionName": "1.0-prova",
+              "apkUrl": "https://example.invalid/paintlapse/paintlapse-1.0-prova.apk",
+              "sha256": "393d3275f7c6766b33e0a2b1db752dc1e4058c33e012cfeb43aa5d34762d24e0",
+              "notes": "Nuova versione: più veloce"
+            }
+        """.trimIndent()
+        val m = parseManifest(t, "https://example.invalid/paintlapse/update.json")
+        assertEquals(11L, m.versionCode)
+        assertEquals("https://example.invalid/paintlapse/paintlapse-1.0-prova.apk", m.apkUrl)
+        assertEquals("Nuova versione: più veloce", m.notes)
+    }
 }
