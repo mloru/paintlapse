@@ -3,9 +3,15 @@ package it.mirkolorusso.paintlapse
 import android.content.Context
 import it.mirkolorusso.paintlapse.update.ApkInspector
 import it.mirkolorusso.paintlapse.update.Downloader
+import it.mirkolorusso.paintlapse.update.UpdateCoordinator
 import it.mirkolorusso.paintlapse.update.UpdateInstaller
 import it.mirkolorusso.paintlapse.update.UpdateManager
+import it.mirkolorusso.paintlapse.update.UpdateStore
+import it.mirkolorusso.paintlapse.update.recordFor
 import java.io.File
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 
 /**
  * Dependency injection a mano: qui si costruiscono gli oggetti condivisi dell'app.
@@ -14,6 +20,11 @@ import java.io.File
 class AppContainer(context: Context) {
     private val appContext = context.applicationContext
 
+    /** Scope applicativo: vive quanto il processo, un errore in una coroutine non ferma le altre. */
+    private val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+
+    val updateStore: UpdateStore by lazy { UpdateStore(appContext) }
+
     val updateManager: UpdateManager by lazy {
         UpdateManager(
             manifestUrl = BuildConfig.UPDATE_MANIFEST_URL,
@@ -21,6 +32,20 @@ class AppContainer(context: Context) {
             downloader = Downloader(),
             inspector = ApkInspector(appContext),
             installer = UpdateInstaller(appContext),
+            // Unico punto in cui si registra un esito: fine giro e esiti tardivi del sistema.
+            onOutcome = { state ->
+                updateStore.update { previous -> recordFor(state, System.currentTimeMillis(), previous) ?: previous }
+            },
+        )
+    }
+
+    val updateCoordinator: UpdateCoordinator by lazy {
+        UpdateCoordinator(
+            context = appContext,
+            manager = updateManager,
+            store = updateStore,
+            enabled = BuildConfig.UPDATE_MANIFEST_URL.isNotBlank(),
+            scope = appScope,
         )
     }
 }
