@@ -56,8 +56,17 @@ class UpdateCoordinator(
         work.enqueueUniquePeriodicWork(WORK_NAME, ExistingPeriodicWorkPolicy.UPDATE, request)
     }
 
-    /** Alla prima apertura dell'attività (non alla rotazione): controllo senza bloccare la UI. */
-    fun checkOnStart() {
+    private var startChecked = false
+
+    /**
+     * Alla creazione dell'attività principale: controllo senza bloccare la UI. [isRecreation] = l'attività è stata
+     * ricreata (rotazione, o ripristino dopo che il sistema ha ucciso il processo). Nel primo caso il processo ha già
+     * controllato e non si ripete; nel secondo il processo è nuovo e si controlla.
+     */
+    @Synchronized
+    fun checkOnStart(isRecreation: Boolean) {
+        if (isRecreation && startChecked) return
+        startChecked = true
         val installed = installedVersion().code
         store.update { if (it.lastLaunchedVersion == 0L) it.copy(lastLaunchedVersion = installed) else it }
         scope.launch { autoCheck("avvio", InstallTiming.WHEN_APP_CLOSED) }

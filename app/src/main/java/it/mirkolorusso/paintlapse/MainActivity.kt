@@ -13,8 +13,8 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        // Solo alla prima creazione: la rotazione ricrea l'attività (savedInstanceState != null) e non deve ricontrollare.
-        if (savedInstanceState == null) coordinator.checkOnStart()
+        // La rotazione ricrea l'attività (savedInstanceState != null) ma non deve ricontrollare: lo decide il coordinatore.
+        coordinator.checkOnStart(isRecreation = savedInstanceState != null)
         setContent {
             PaintLapseTheme { AppNavigation() }
         }
