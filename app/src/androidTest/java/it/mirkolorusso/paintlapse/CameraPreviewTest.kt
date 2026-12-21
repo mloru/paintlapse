@@ -3,6 +3,7 @@ package it.mirkolorusso.paintlapse
 import android.Manifest
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -32,6 +33,8 @@ class CameraPreviewTest {
             rule.onAllNodes(hasTestTag("anteprima")).fetchSemanticsNodes().isNotEmpty()
         }
         rule.onNodeWithTag("anteprima").assertExists()
-        rule.onNodeWithText("Quadro ${db.seededId}").assertExists()
+        // Titolo vero del quadro (non più «Quadro N») e pulsante di scatto attivo.
+        rule.onNodeWithText("Girasoli").assertExists()
+        rule.onNodeWithContentDescription("Scatta").assertExists()
     }
 }

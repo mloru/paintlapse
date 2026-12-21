@@ -26,5 +26,6 @@ class PaintLapseApp : Application() {
         })
         container = AppContainer(this, isAppInForeground = { startedActivities.get() > 0 })
         container.updateCoordinator.schedule()
+        container.cleanUpShots()
     }
 }

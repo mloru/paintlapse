@@ -13,7 +13,14 @@
     <string name="nuovo_quadro_titolo">Come si chiama il quadro?</string>
     <string name="nuovo_quadro_crea">Crea</string>
     <string name="nuovo_quadro_annulla">Annulla</string>
-    <string name="camera_titolo">Quadro %1$d</string>
+    <string name="camera_scatta">Scatta</string>
+    <string name="camera_foto_salvata">Foto salvata</string>
+    <string name="camera_errore_chiusa">La fotocamera si è chiusa durante lo scatto. Riprova.</string>
+    <string name="camera_errore_scatto">Non riesco a scattare la foto. Riprova.</string>
+    <string name="camera_errore_spazio">Non c\'è abbastanza spazio sul telefono per salvare la foto. Libera un po\' di spazio e riprova.</string>
+    <string name="camera_errore_quadro">Questo quadro non esiste più.</string>
+    <string name="camera_errore_salvataggio">Non riesco a salvare la foto. Riprova.</string>
+    <string name="lista_errore_creazione">Non riesco a creare il quadro. Riprova.</string>
     <string name="camera_permesso_negato">Per fotografare il quadro serve il permesso di usare la fotocamera. Le foto restano sul telefono.</string>
     <string name="camera_permesso_negato_sempre">La fotocamera non è autorizzata. Tocca Riprova; se Android non mostra la richiesta, attivala dalle impostazioni: Autorizzazioni, poi Fotocamera.</string>
     <string name="camera_riprova">Riprova</string>

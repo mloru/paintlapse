@@ -43,6 +43,7 @@ fun AppNavigation() {
                 val vm = rememberPaintingListViewModel()
                 val uiState by vm.uiState.collectAsStateWithLifecycle()
                 val cameraToOpen by vm.openCamera.collectAsStateWithLifecycle()
+                val createFailed by vm.createFailed.collectAsStateWithLifecycle()
                 // Quadro appena creato: si apre la sua camera e l'evento si consuma, così una rotazione non lo ripete.
                 // La chiave è l'id: un secondo quadro riavvia l'effetto anche se il primo è già stato consumato.
                 LaunchedEffect(cameraToOpen) {
@@ -57,9 +58,17 @@ fun AppNavigation() {
                     onCreatePainting = vm::create,
                     onOpenUpdates = { backStack.add(Updates) },
                     bottomBar = { UpdateBanner() },
+                    createFailed = createFailed,
+                    onCreateErrorShown = vm::onCreateFailedShown,
                 )
             }
-            entry<Camera> { key -> CameraScreen(paintingId = key.paintingId) }
+            entry<Camera> { key ->
+                CameraScreen(
+                    paintingId = key.paintingId,
+                    // Dopo lo scatto si torna alla lista, che mostra «N sessioni».
+                    onShotSaved = { if (backStack.size > 1) backStack.removeLastOrNull() },
+                )
+            }
             entry<Updates> { UpdateScreen(onBack = { backStack.removeLastOrNull() }) }
         },
     )

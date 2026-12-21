@@ -36,6 +36,8 @@ class PaintingRepository(
     /**
      * Registra una sessione. Se il quadro non ha ancora la foto di riferimento, questa sessione
      * (il primo scatto = tela vuota) diventa il riferimento. Tutto in una transazione.
+     * [takenAt]: momento dello scatto; se manca vale «adesso». Chi salva una foto lo passa, così la data
+     * del record e quella nel nome del file coincidono.
      */
     suspend fun addSession(
         paintingId: Long,
@@ -45,11 +47,12 @@ class PaintingRepository(
         alignedPath: String? = null,
         alignmentScore: Double? = null,
         note: String? = null,
+        takenAt: Instant = Instant.now(clock),
     ): Long = db.withTransaction {
         val id = sessions.insert(
             Session(
                 paintingId = paintingId,
-                takenAt = Instant.now(clock),
+                takenAt = takenAt,
                 originalPath = originalPath,
                 alignedPath = alignedPath,
                 alignmentScore = alignmentScore,

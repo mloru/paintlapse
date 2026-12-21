@@ -15,9 +15,12 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -61,6 +64,9 @@ fun PaintingListScreen(
     onCreatePainting: (input: String, fallbackTitle: String) -> Unit,
     modifier: Modifier = Modifier,
     bottomBar: @Composable () -> Unit = {},
+    /** La creazione dell'ultimo quadro è fallita: si mostra un messaggio e poi si chiama [onCreateErrorShown]. */
+    createFailed: Boolean = false,
+    onCreateErrorShown: () -> Unit = {},
     today: LocalDate = LocalDate.now(),
     zone: ZoneId = ZoneId.systemDefault(),
 ) {
@@ -71,8 +77,18 @@ fun PaintingListScreen(
         today.format(DateTimeFormatter.ofPattern("d MMMM", ITALIANO)),
     )
 
+    val snackbarHost = remember { SnackbarHostState() }
+    val createErrorText = stringResource(R.string.lista_errore_creazione)
+    LaunchedEffect(createFailed) {
+        if (createFailed) {
+            snackbarHost.showSnackbar(createErrorText)
+            onCreateErrorShown()
+        }
+    }
+
     Scaffold(
         modifier = modifier,
+        snackbarHost = { SnackbarHost(snackbarHost) },
         topBar = {
             TopAppBar(
                 title = { Text(stringResource(R.string.lista_titolo)) },
