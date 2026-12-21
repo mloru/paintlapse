@@ -20,3 +20,21 @@ del ViewModel; non le modifica mai direttamente (flusso unidirezionale).
 ## Cosa NON mettere nel ViewModel
 Riferimenti a `Activity`/`Context` di schermata (si perdono in rotazione: qui si passa `applicationContext` solo
 per ottenere il `ProcessCameraProvider`) e tutto ciò che richiede l'Activity, come i permessi.
+
+## ViewModel con dati dal database (unità 07)
+`PaintingListViewModel` non tiene uno stato scritto a mano: lo **deriva** dal database.
+```kotlin
+val uiState = repository.observeOverviews()          // Flow di Room: riemette a ogni modifica
+    .map { Loaded(it) }
+    .stateIn(viewModelScope, WhileSubscribed(5_000), Loading)
+```
+Paragone: un controller che fa `Painting::withCount('sessions')->get()`, ma la «risposta» si aggiorna da sola.
+- `stateIn` trasforma un `Flow` freddo in uno `StateFlow` con un valore iniziale. `WhileSubscribed(5_000)`: la query resta
+  attiva finché la UI ascolta e per 5 s dopo (una rotazione dura meno: nessuna query rifatta); a UI sparita si ferma.
+- **`Loading`**: la prima emissione del database arriva dopo qualche ms; senza uno stato «sto caricando» la UI mostrerebbe
+  per un attimo «nessun quadro» (lampo dello stato vuoto).
+- **Eventi di navigazione come stato**: dopo `create()` il ViewModel mette l'id in `openCamera: StateFlow<Long?>`; la UI naviga
+  e chiama `onCameraOpened()` che lo riporta a `null`. Se fosse un callback, dopo una rotazione riferirebbe il back stack della
+  composizione vecchia; se non lo si azzerasse, una rotazione riaprirebbe la camera. Si lancia in `viewModelScope`, non in
+  `rememberCoroutineScope`: la creazione finisce anche se lo schermo ruota.
+- Funzioni pure come `normalizeTitle` vivono fuori dalla classe e si provano con un normale test JVM.

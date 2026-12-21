@@ -5,6 +5,14 @@
         <item quantity="one">%1$d sessione</item>
         <item quantity="other">%1$d sessioni</item>
     </plurals>
+    <string name="quadro_riga">Iniziato il %1$s · %2$s</string>
+    <string name="quadro_finito">Finito</string>
+    <string name="quadro_titolo_predefinito">Quadro del %1$s</string>
+    <string name="lista_vuota">Qui troverai i tuoi quadri. Quando inizi un nuovo kit, tocca «Nuovo quadro» e fotografa la tela ancora bianca.</string>
+    <string name="nuovo_quadro">Nuovo quadro</string>
+    <string name="nuovo_quadro_titolo">Come si chiama il quadro?</string>
+    <string name="nuovo_quadro_crea">Crea</string>
+    <string name="nuovo_quadro_annulla">Annulla</string>
     <string name="camera_titolo">Quadro %1$d</string>
     <string name="camera_permesso_negato">Per fotografare il quadro serve il permesso di usare la fotocamera. Le foto restano sul telefono.</string>
     <string name="camera_permesso_negato_sempre">La fotocamera non è autorizzata. Tocca Riprova; se Android non mostra la richiesta, attivala dalle impostazioni: Autorizzazioni, poi Fotocamera.</string>

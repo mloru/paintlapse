@@ -1,10 +1,16 @@
 package it.mirkolorusso.paintlapse.ui.paintings
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
@@ -15,25 +21,56 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
 import it.mirkolorusso.paintlapse.R
+import it.mirkolorusso.paintlapse.data.PaintingOverview
+import it.mirkolorusso.paintlapse.data.PaintingStatus
 import it.mirkolorusso.paintlapse.ui.theme.PaintLapseTheme
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
+import java.util.Locale
+
+/** L'interfaccia è solo in italiano: le date seguono l'italiano anche se il telefono è impostato diversamente. */
+private val ITALIANO = Locale.ITALIAN
+
+/** Data del quadro nel fuso orario del telefono, es. «3 dic 2026». */
+private fun Instant.toListDate(zone: ZoneId): String =
+    DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(ITALIANO).format(atZone(zone))
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PaintingListScreen(
-    paintings: List<PaintingSummary>,
+    uiState: PaintingListUiState,
     onPaintingClick: (Long) -> Unit,
     onOpenUpdates: () -> Unit,
+    /** Riceve il testo scritto (anche vuoto) e il titolo predefinito da usare se è vuoto. */
+    onCreatePainting: (input: String, fallbackTitle: String) -> Unit,
     modifier: Modifier = Modifier,
     bottomBar: @Composable () -> Unit = {},
+    today: LocalDate = LocalDate.now(),
+    zone: ZoneId = ZoneId.systemDefault(),
 ) {
+    // rememberSaveable: il dialog aperto sopravvive a rotazione e morte del processo.
+    var dialogOpen by rememberSaveable { mutableStateOf(false) }
+    val defaultTitle = stringResource(
+        R.string.quadro_titolo_predefinito,
+        today.format(DateTimeFormatter.ofPattern("d MMMM", ITALIANO)),
+    )
+
     Scaffold(
         modifier = modifier,
         topBar = {
@@ -59,28 +96,89 @@ fun PaintingListScreen(
             )
         },
         bottomBar = bottomBar,
+        floatingActionButton = {
+            ExtendedFloatingActionButton(
+                onClick = { dialogOpen = true },
+                // Decorativo: TalkBack legge solo «Nuovo quadro».
+                icon = { Text("+", Modifier.clearAndSetSemantics {}, style = MaterialTheme.typography.titleLarge) },
+                text = { Text(stringResource(R.string.nuovo_quadro)) },
+            )
+        },
     ) { innerPadding ->
-        LazyColumn(contentPadding = innerPadding) {
-            items(paintings, key = { it.id }) { painting ->
-                ListItem(
-                    onClick = { onPaintingClick(painting.id) },
-                    supportingContent = {
-                        Text(pluralStringResource(
-                                R.plurals.quadro_sessioni,
-                                painting.sessions,
-                                painting.sessions,
-                            ))
-                    },
-                ) { Text(painting.title) }
-            }
+        when (uiState) {
+            // Vuoto di proposito: dura pochi millisecondi, una scritta lampeggerebbe.
+            PaintingListUiState.Loading -> Box(Modifier.fillMaxSize().padding(innerPadding))
+            is PaintingListUiState.Loaded ->
+                if (uiState.paintings.isEmpty()) {
+                    CenteredMessage(stringResource(R.string.lista_vuota), Modifier.padding(innerPadding))
+                } else {
+                    LazyColumn(contentPadding = innerPadding) {
+                        items(uiState.paintings, key = { it.id }) { painting ->
+                            PaintingRow(painting, zone, onClick = { onPaintingClick(painting.id) })
+                        }
+                        // Spazio in fondo: il pulsante non copre l'ultima riga.
+                        item { Spacer(Modifier.height(88.dp)) }
+                    }
+                }
         }
     }
+
+    if (dialogOpen) {
+        NewPaintingDialog(
+            defaultTitle = defaultTitle,
+            onConfirm = { input ->
+                dialogOpen = false
+                onCreatePainting(input, defaultTitle)
+            },
+            onDismiss = { dialogOpen = false },
+        )
+    }
+}
+
+@Composable
+private fun CenteredMessage(text: String, modifier: Modifier = Modifier) {
+    Box(modifier.fillMaxSize().padding(32.dp), contentAlignment = Alignment.Center) {
+        Text(text, textAlign = TextAlign.Center, style = MaterialTheme.typography.bodyLarge)
+    }
+}
+
+@Composable
+private fun PaintingRow(painting: PaintingOverview, zone: ZoneId, onClick: () -> Unit) {
+    ListItem(
+        onClick = onClick,
+        supportingContent = {
+            Text(
+                stringResource(
+                    R.string.quadro_riga,
+                    painting.startedAt.toListDate(zone),
+                    pluralStringResource(R.plurals.quadro_sessioni, painting.sessionCount, painting.sessionCount),
+                ),
+            )
+        },
+        trailingContent = if (painting.status == PaintingStatus.FINISHED) {
+            { Text(stringResource(R.string.quadro_finito)) }
+        } else {
+            null
+        },
+    ) { Text(painting.title) }
 }
 
 @Preview(showBackground = true)
 @Composable
 private fun PaintingListScreenPreview() {
+    val esempi = listOf(
+        PaintingOverview(1, "Girasoli", Instant.parse("2026-12-03T10:00:00Z"), PaintingStatus.IN_PROGRESS, 12),
+        PaintingOverview(2, "Faro al tramonto", Instant.parse("2026-10-01T10:00:00Z"), PaintingStatus.FINISHED, 5),
+    )
     PaintLapseTheme {
-        PaintingListScreen(paintings = fakePaintings, onPaintingClick = {}, onOpenUpdates = {})
+        PaintingListScreen(PaintingListUiState.Loaded(esempi), onPaintingClick = {}, onOpenUpdates = {}, onCreatePainting = { _, _ -> })
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun PaintingListScreenEmptyPreview() {
+    PaintLapseTheme {
+        PaintingListScreen(PaintingListUiState.Loaded(emptyList()), onPaintingClick = {}, onOpenUpdates = {}, onCreatePainting = { _, _ -> })
     }
 }

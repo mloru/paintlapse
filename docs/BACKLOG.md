@@ -15,7 +15,7 @@ Processo: [processo.md](processo.md). Ogni unità ha la cartella `docs/unita/NN-
 | 04 | aggiornamento: manifest, download, SHA-256, installazione con PackageInstaller | fatto | sull'emulatore, una build 2 servita da un server locale si installa sopra la build 1 |
 | 05 | aggiornamento: controllo all'avvio e giornaliero (WorkManager), errori in italiano | fatto | worker pianificato con vincolo rete non a consumo; errori mostrati e non ritentati all'infinito |
 | 06 | Room: Painting e Session | fatto | test sul DAO passano sull'emulatore |
-| 07 | lista reale + "Nuovo quadro" | da fare | creare un quadro lo mostra nella lista e sopravvive al riavvio |
+| 07 | lista reale + "Nuovo quadro" | fatto | creare un quadro lo mostra nella lista e sopravvive al riavvio |
 | 08 | scatto, ridimensionamento a ~2000 px, salvataggio in `filesDir` | da fare | sessione salvata con foto ridotta |
 | 09 | blocco AE/AWB con Camera2Interop, ramo registrato | da fare | ramo usato salvato e visibile; fallback senza crash |
 | 10 | overlay dell'ultimo scatto con opacità regolabile (default 40%) | da fare | overlay visibile e regolabile sull'emulatore |
@@ -31,6 +31,9 @@ Idee future: esporta/importa archivio dei quadri.
 - Prove sul Pixel: unità 03, 04 (aggiornamento via `adb reverse`: prima installazione con o senza conferma? stato su Samsung con Auto Blocker), 08, 09, 10; poi il criterio della feature 1 (20 scatti a mano libera).
 - Prove sul Pixel/Samsung per l'unità 05: (a) dopo `adb install` la differita è rifiutata: l'app mostra «Aggiorna ora», il worker installa da solo a app chiusa; la prima installazione chiede conferma? (b) i nomi dei menu One UI nei testi («Sicurezza e privacy → Blocco automatico», «Consenti da questa origine») sono scritti a memoria: controllarli sul Samsung; (c) conferma annullata e `BLOCKED` con Auto Blocker non provati sull'emulatore.
 - Decidere su Auto Blocker del Samsung: se lei lo riattiva, ogni aggiornamento automatico verrà bloccato (l'app lo segnala). Opzioni: lasciarlo disattivato, oppure accettare di disattivarlo a ogni aggiornamento. Verificare sul Samsung i nomi dei menu nei testi.
+- Prova sul Pixel per l'unità 07: tastiera italiana, accenti e apostrofo nel titolo di un nuovo quadro, aspetto di lista e pulsante. Attenzione: i test strumentati (`NavigationTest`, `CameraPreviewTest`) svuotano il database dell'app di debug sul Pixel.
+- **Non collegare mai il Samsung di lei ad Android Studio:** con firme diverse propone «disinstalla e riprova», che cancella i suoi dati. Per lei solo `adb install -r` della release.
+- Pixel: verificare se la tastiera si apre da sola nel dialog «Nuovo quadro» (se no: `LocalSoftwareKeyboardController.current?.show()`).
 - Prima del rilascio 1.0: creare il repository GitHub pubblico per i rilasci.
 
 ## Note per le unità
@@ -43,3 +46,4 @@ Idee future: esporta/importa archivio dei quadri.
 - 05→rilascio: il worker gira al massimo ogni 24 h e solo con wifi: un aggiornamento può impiegare giorni ad arrivare; l'apertura dell'app controlla subito.
 - 06: WorkManager 2.12.0 porta `room-runtime` 2.7.0: usare una versione di Room ≥ 2.7 e allinearla.
 - Idea scartata nel 05 per tempo: mostrare in lista il `versionName` della versione pronta (il record non ce l'ha: andrebbe aggiunto a `UpdateRecord`).
+- 08: gestire le eccezioni di `create` e dello scatto senza crash (messaggio in italiano); `clearAllTables` nei test lascerà foto orfane in `filesDir`: la regola di reset deve cancellare anche `filesDir/paintings/`.

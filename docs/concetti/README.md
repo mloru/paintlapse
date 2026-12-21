@@ -29,3 +29,4 @@ Un file per concetto, con paragoni PHP/Laravel. Ogni unità linka quelli che usa
 | `SharedPreferences` e `commit()` contro `apply()` | [sharedpreferences.md](sharedpreferences.md) |
 | Room: entità, DAO, database, TypeConverter, test in-memory | [room.md](room.md) |
 | Migrazioni Room, schema esportato, KSP | [migrazioni-room.md](migrazioni-room.md) |
+| `AlertDialog`, campo controllato, `rememberSaveable`, validazione | [dialog-e-stato-form.md](dialog-e-stato-form.md) |
