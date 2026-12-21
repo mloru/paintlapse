@@ -58,7 +58,7 @@ Senza file + password non si può firmare un aggiornamento compatibile: l'unico 
 Il `.jks` e `keystore.properties` non vanno mai in git né in cartelle sincronizzate col cloud non cifrate.
 
 ## Decisioni prese in autonomia
-- **(Superata dall'unità 02b: ora compileSdk 37.1 e BOM 2026.12.00.)** BOM Compose 2026.09.00 invece di 2026.12.00 (divergenza dal piano).** Il BOM 2026.11.01 e 2026.12.00
+- **(Superata dall'unità 02b: ora compileSdk 37.1 e BOM 2026.12.00.)** BOM Compose 2026.09.00 invece di 2026.12.00 (divergenza dal piano). Il BOM 2026.11.01 e 2026.12.00
   portano Compose 1.13, che pretende `compileSdk` ≥ 37.1; sul PC c'è solo 37.0 e non c'è `sdkmanager`.
   2026.09.00 (Compose 1.12.x) è l'ultimo provato che compila. Scartato: installare la piattaforma 37.1
   (modifica fuori dal repo, non ripetibile su un altro computer senza istruzioni). Si può ribaltare più

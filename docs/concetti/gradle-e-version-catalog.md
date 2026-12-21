@@ -39,8 +39,8 @@ insieme di versione.
 - `compileSdk`: contro quale versione dell'API Android compila il codice (come "PHP di sviluppo").
 - `targetSdk`: per quale versione dichiari di aver testato il comportamento.
 - `minSdk`: versione minima su cui l'app si installa (qui 36).
-Alcune librerie nuove **pretendono** un `compileSdk` minimo: è il motivo per cui in questa unità
-Compose 1.13 (BOM 2026.11+) richiede compileSdk 37.1.
+Alcune librerie nuove **pretendono** un `compileSdk` minimo: per esempio Compose 1.13
+(BOM 2026.11+) richiede 37.1.
 
 ### Minor release dell'SDK (37.0 contro 37.1)
 Da Android 16 le API hanno anche una release "minore" (37.0, 37.1) senza cambiare il numero maggiore

@@ -24,6 +24,10 @@ git diff develop...HEAD -- app/build.gradle.kts gradle/libs.versions.toml
 
 ## Decisioni prese in autonomia
 Nessuna divergenza dal piano. Altre librerie non toccate: il nuovo BOM non lo ha richiesto.
+- **Deprecazione Material 3 1.5:** `ListItem(headlineContent = …)` è deprecato ("usa l'overload dove
+  `headlineContent` è ora la lambda finale `content`"). Corretto in `PaintingListScreen.kt` con
+  `ListItem(onClick = …, supportingContent = …) { Text(titolo) }`; il click è ora un parametro
+  (niente più `Modifier.clickable`). Il compilatore Kotlin non mostra più avvisi `w:`.
 
 ## Concetti
 - [Gradle, AGP, version catalog, BOM, compileSdk](../../concetti/gradle-e-version-catalog.md)

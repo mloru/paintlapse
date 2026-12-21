@@ -27,3 +27,8 @@ cambio funzionale).
   log (verificato). Suggerito: togliere `-q` (il log è già su file) e stampare in coda le righe `^w: `,
   così le deprecazioni emergono da sole. Nota: se la compilazione viene dalla cache, gli avvisi non
   si ripetono.
+
+## Esito delle correzioni
+1. Corretto: `ListItem` passa a `ListItem(onClick, supportingContent) { Text(titolo) }`; nessun avviso `w:`; test strumentato OK (1) e lista verificata sull'emulatore (`verifiche/02b/lista.png`); deprecazione citata nel README.
+2. Corretto: frase riscritta in `docs/concetti/gradle-e-version-catalog.md`.
+3. Corretto: grassetto rotto in `docs/unita/01-build/README.md`.
