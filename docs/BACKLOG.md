@@ -16,7 +16,7 @@ Processo: [processo.md](processo.md). Ogni unità ha la cartella `docs/unita/NN-
 | 05 | aggiornamento: controllo all'avvio e giornaliero (WorkManager), errori in italiano | fatto | worker pianificato con vincolo rete non a consumo; errori mostrati e non ritentati all'infinito |
 | 06 | Room: Painting e Session | fatto | test sul DAO passano sull'emulatore |
 | 07 | lista reale + "Nuovo quadro" | fatto | creare un quadro lo mostra nella lista e sopravvive al riavvio |
-| 08 | scatto, ridimensionamento a ~2000 px, salvataggio in `filesDir` | in corso (implementazione) | sessione salvata con foto ridotta |
+| 08 | scatto, ridimensionamento a ~2000 px, salvataggio in `filesDir` | in corso (revisione) | sessione salvata con foto ridotta |
 | 09 | blocco AE/AWB con Camera2Interop, ramo registrato | da fare | ramo usato salvato e visibile; fallback senza crash |
 | 10 | overlay dell'ultimo scatto con opacità regolabile (default 40%) | da fare | overlay visibile e regolabile sull'emulatore |
 
@@ -37,6 +37,7 @@ Idee future: esporta/importa archivio dei quadri.
 - Prima del rilascio 1.0: creare il repository GitHub pubblico per i rilasci.
 
 ## Note per le unità
+- strumenti: `tocca.sh` deve preferire i nodi cliccabili con corrispondenza esatta (oggi «Nuovo quadro» colpisce il testo dello stato vuoto invece del FAB).
 - 09: tenere il `Camera` restituito da `bindToLifecycle` e ribloccare AE/AWB dopo ogni bind (la rotazione rifà il binding).
 - 08/09: `CameraViewModel` ha già `CAMERA_RESOLUTION` (4:3) da riusare per `ImageCapture`; `unbind` va sempre eseguito sul main thread (vedi `bindToCamera`); un nuovo use case va passato anche a `bindToLifecycle` e a `unbind`.
 - 05: il motore è `UpdateManager` (vedi README 04): mappare `UpdateError` in testi italiani, retry solo se `retryable` (solo `NETWORK`); `NeedsPermission` → «Apri impostazioni» (`ACTION_MANAGE_UNKNOWN_APP_SOURCES`); `NeedsUserAction` va lanciato da un'attività in primo piano (da un worker serve una notifica o rimandare); il successo arriva a un processo nuovo. Valutare `commitSessionAfterInstallConstraintsAreMet`. Il permesso `UPDATE_PACKAGES_WITHOUT_USER_ACTION` è già nel manifest.
