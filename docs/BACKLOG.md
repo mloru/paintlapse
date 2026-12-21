@@ -34,7 +34,6 @@ Idee future: esporta/importa archivio dei quadri.
 ## Note per le unità
 - 09: tenere il `Camera` restituito da `bindToLifecycle` e ribloccare AE/AWB dopo ogni bind (la rotazione rifà il binding).
 - 08/09: `CameraViewModel` ha già `CAMERA_RESOLUTION` (4:3) da riusare per `ImageCapture`; `unbind` va sempre eseguito sul main thread (vedi `bindToCamera`); un nuovo use case va passato anche a `bindToLifecycle` e a `unbind`.
-- 03: aggiungere `lifecycle-viewmodel-navigation3` 2.11.1 con gli `entryDecorators` (vedi piano 02); `bindToLifecycle` con il `LocalLifecycleOwner` della NavEntry.
 - 05: il motore è `UpdateManager` (vedi README 04): mappare `UpdateError` in testi italiani, retry solo se `retryable` (solo `NETWORK`); `NeedsPermission` → «Apri impostazioni» (`ACTION_MANAGE_UNKNOWN_APP_SOURCES`); `NeedsUserAction` va lanciato da un'attività in primo piano (da un worker serve una notifica o rimandare); il successo arriva a un processo nuovo. Valutare `commitSessionAfterInstallConstraintsAreMet`. Il permesso `UPDATE_PACKAGES_WITHOUT_USER_ACTION` è già nel manifest.
 - 05: `checkAndInstall()` con un giro già in corso restituisce lo stato transitorio (`Checking`/`Downloading`/`Installing`): trattarlo come «occupato». Se il giro viene cancellato durante `Installing`, lo stato resta `Installing` finché arriva l'esito (anche in ritardo): decidere se riportarlo a `Idle`.
 - 04/05: `rilascia.sh` deve rifiutare `updateManifestUrl` vuoto o non https.
