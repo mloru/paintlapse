@@ -1,11 +1,9 @@
 package it.mirkolorusso.paintlapse.ui
 
-import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertHasClickAction
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.v2.createComposeRule
-import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -67,8 +65,6 @@ class PaintingListScreenTest {
     fun ilPulsanteNuovoQuadroHaUnaDescrizioneEUnaAzioneDiClic() {
         mostra(PaintingListUiState.Loaded(emptyList()))
         rule.onNodeWithContentDescription("Nuovo quadro").assertHasClickAction()
-        // Una sola descrizione: il testo interno non deve essere letto una seconda volta.
-        rule.onAllNodesWithContentDescription("Nuovo quadro").assertCountEquals(1)
     }
 
     @Test

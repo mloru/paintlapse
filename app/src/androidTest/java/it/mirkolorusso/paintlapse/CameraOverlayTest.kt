@@ -75,7 +75,7 @@ class CameraOverlayTest {
     }
 
     @Test
-    fun alPrimoScattoNientiOverlayNeSlider() {
+    fun alPrimoScattoNienteOverlayNeSlider() {
         apriLaSchermataDiScatto()
         rule.waitUntil(5_000) { rule.onAllNodes(hasText("Primo scatto", substring = true)).fetchSemanticsNodes().isNotEmpty() }
         assertEquals(false, rule.esiste("overlay"))
@@ -83,12 +83,17 @@ class CameraOverlayTest {
     }
 
     @Test
-    fun fileMancanteNientiOverlayNessunCrash() {
+    fun fileMancanteNienteOverlayNessunCrash() {
         aggiungiSessione(scriviFile = false)
         apriLaSchermataDiScatto() // la camera funziona comunque
+        // La decodifica gira su Dispatchers.IO e waitForIdle non la aspetta: si lascia un margine (la decodifica di un file
+        // mancante è immediata) perché un eventuale crash o un overlay fantasma emergano prima delle asserzioni.
+        rule.waitForIdle()
+        Thread.sleep(1_500)
         rule.waitForIdle()
         assertEquals(false, rule.esiste("overlay"))
         rule.onNodeWithContentDescription(slider).assertDoesNotExist()
+        assertEquals(0, rule.onAllNodes(hasText("Primo scatto", substring = true)).fetchSemanticsNodes().size)
     }
 
     @Test

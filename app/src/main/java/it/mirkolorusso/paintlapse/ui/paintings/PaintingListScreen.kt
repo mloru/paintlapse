@@ -114,7 +114,7 @@ fun PaintingListScreen(
         bottomBar = bottomBar,
         floatingActionButton = {
             // Il Text interno non arriva a uiautomator (nodo cliccabile senza testo): la descrizione sul pulsante
-            // lo rende trovabile da script e da TalkBack. L'icona è già nascosta, quindi non viene letto due volte.
+            // lo rende trovabile da script e da TalkBack, che con una contentDescription legge quella e ignora il testo interno.
             val newPaintingLabel = stringResource(R.string.nuovo_quadro)
             ExtendedFloatingActionButton(
                 onClick = { dialogOpen = true },

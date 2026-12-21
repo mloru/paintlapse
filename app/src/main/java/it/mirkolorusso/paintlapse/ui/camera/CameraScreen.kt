@@ -28,6 +28,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderState
 import androidx.compose.material3.Surface as MaterialSurface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -44,6 +45,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.semantics.semantics
@@ -140,7 +142,10 @@ private tailrec fun android.content.Context.findActivity(): Activity? = when (th
     else -> null
 }
 
-/** Anteprima 4:3 intera (bande nere ai lati se serve): mostra esattamente ciò che verrà scattato. */
+/**
+ * Anteprima 4:3 intera (bande nere ai lati se serve): mostra esattamente ciò che verrà scattato. Allineata in alto:
+ * lo spazio nero che avanza sta sotto, dove vanno il pannello e lo scatto, senza coprire il bordo inferiore della tela.
+ */
 @Composable
 private fun CameraPreview(viewModel: CameraViewModel, uiState: CameraUiState) {
     val context = LocalContext.current
@@ -157,11 +162,11 @@ private fun CameraPreview(viewModel: CameraViewModel, uiState: CameraUiState) {
             CameraXViewfinder(
                 surfaceRequest = request,
                 contentScale = ContentScale.Fit,
-                alignment = Alignment.Center,
+                alignment = Alignment.TopCenter,
                 modifier = Modifier.fillMaxSize().testTag("anteprima"),
             )
         }
-        // Stesso Box, stessa Fit/Center dell'anteprima: foto e anteprima sono entrambe 3:4 e occupano lo stesso rettangolo.
+        // Stesso Box, stessa Fit/TopCenter dell'anteprima: foto e anteprima sono entrambe 3:4 e occupano lo stesso rettangolo.
         // Solo con la camera in funzione (non sul nero), e senza intercettare i tocchi (Image non è cliccabile).
         val overlay = uiState.overlay
         if (request != null && overlay != null && uiState.overlayVisible) {
@@ -169,7 +174,7 @@ private fun CameraPreview(viewModel: CameraViewModel, uiState: CameraUiState) {
                 bitmap = overlay,
                 contentDescription = null,
                 contentScale = ContentScale.Fit,
-                alignment = Alignment.Center,
+                alignment = Alignment.TopCenter,
                 alpha = uiState.opacity,
                 modifier = Modifier.fillMaxSize().testTag("overlay"),
             )
@@ -229,10 +234,7 @@ private fun FirstShotHint() {
     )
 }
 
-// Lo Slider «a valore» (state hoisting: il valore sta nel ViewModel) è marcato deprecato in favore di quello con SliderState,
-// che tiene il valore dentro di sé. Qui serve il primo: scelta annotata nel README dell'unità.
 /** Etichetta, valore, «Nascondi»/«Mostra» e slider 0–100% a passi di 5 (steps = 19 → 20 intervalli). */
-@Suppress("DEPRECATION")
 @Composable
 private fun OverlayControls(
     opacity: Float,
@@ -243,6 +245,9 @@ private fun OverlayControls(
 ) {
     val percent = "${(opacity * 100).roundToInt()}%"
     val sliderDescription = stringResource(R.string.camera_overlay_opacita)
+    // SliderState tiene il valore dentro lo slider; qui lo si riallinea a ogni ricomposizione: la fonte di verità resta il ViewModel.
+    val sliderState = remember { SliderState(value = opacity, steps = 19) }
+    sliderState.value = opacity
     Column(Modifier.fillMaxWidth().background(PanelColor).padding(horizontal = 16.dp)) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -253,17 +258,17 @@ private fun OverlayControls(
                 stringResource(R.string.camera_overlay_etichetta, percent),
                 color = Color.White,
                 style = MaterialTheme.typography.bodyMedium,
+                // Lo slider porta già nome e valore: TalkBack non deve leggere la percentuale due volte.
+                modifier = Modifier.clearAndSetSemantics {},
             )
             TextButton(onClick = onToggle) {
                 Text(stringResource(if (visible) R.string.camera_overlay_nascondi else R.string.camera_overlay_mostra), color = Color.White)
             }
         }
         Slider(
-            value = opacity,
+            state = sliderState,
             onValueChange = onOpacityChange,
             onValueChangeFinished = onOpacityChangeFinished,
-            valueRange = 0f..1f,
-            steps = 19,
             enabled = visible,
             modifier = Modifier.semantics {
                 contentDescription = sliderDescription

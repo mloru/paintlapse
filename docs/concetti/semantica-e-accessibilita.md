@@ -20,5 +20,6 @@ si guarda l'albero unito (default) o quello non unito (`useUnmergedTree = true`)
 
 ## Il caso del FAB «Nuovo quadro»
 Per uiautomator il nodo cliccabile del FAB aveva testo vuoto (`NAF=true`: *not accessibility friendly*): `tocca.sh` non lo trovava.
-Correzione: `Modifier.semantics { contentDescription = "Nuovo quadro" }` sul FAB. Il test `PaintingListScreenTest` controlla che
-la descrizione esista una volta sola e che il nodo abbia l'azione di clic: se si leggesse due volte, TalkBack ripeterebbe il nome.
+Correzione: `Modifier.semantics { contentDescription = "Nuovo quadro" }` sul FAB. Il test `PaintingListScreenTest` controlla
+che la descrizione esista e che il nodo abbia l'azione di clic. TalkBack non legge il nome due volte perché, se un nodo ha una
+`contentDescription`, usa quella e ignora il `text` interno (non perché l'icona sia nascosta).

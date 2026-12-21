@@ -38,15 +38,15 @@ da uiautomator/TalkBack. **Schema Room invariato** (`controlla-schema.sh` OK), n
   (`adb shell dumpsys meminfo it.mirkolorusso.paintlapse` con overlay aperto). Criterio feature 1: 20 scatti a mano libera.
 
 ## Decisioni prese in autonomia
-- **Slider deprecato:** Material3 segnala come deprecato lo `Slider(value, onValueChange, …)` in favore di quello con `SliderState`
-  (il valore sta dentro lo slider). Ho tenuto il primo con `@Suppress("DEPRECATION")`: il valore vive nel ViewModel (un'unica fonte
-  di verità, salvataggio a gesto finito). Alternativa: `rememberSliderState` + sincronizzazione col ViewModel, più codice per lo stesso effetto.
+- **Slider con `SliderState`:** Material3 depreca `Slider(value, …)`. Uso quello con `SliderState`, riallineato a ogni ricomposizione
+  (`state.value = opacity`): la fonte di verità resta il ViewModel (salvataggio a gesto finito), niente `@Suppress`.
 - **Slider disattivato con l'overlay nascosto** (`enabled = visible`): ritoccare l'opacità senza vedere nulla confonderebbe. Il pannello
   resta, per poter premere «Mostra».
 - **Pannello solo con overlay caricato:** se la foto manca o non si decodifica non compaiono né slider né suggerimento (non è un primo
   scatto). `hasPreviousShot` è `null` finché il DB non risponde: niente lampeggio del suggerimento.
-- **Pannello sovrapposto all'anteprima:** sul Pixel/emulatore (schermo lungo) copre ~110 px in basso dell'anteprima, semitrasparente.
-  Alternativa: spostare tutto sotto l'anteprima, ma su schermi corti non c'è posto.
+- **Anteprima allineata in alto:** `CameraXViewfinder` e overlay usano `Alignment.TopCenter` (devono restare identici): il nero che
+  avanza sta sotto e ospita pannello e pulsante, senza coprire il bordo inferiore della tela. Su schermi molto corti la sovrapposizione
+  resterebbe possibile, ma minore di prima.
 
 ## Concetti
 [semantica-e-accessibilita.md](../../concetti/semantica-e-accessibilita.md) (nuovo), [bitmap-e-memoria.md](../../concetti/bitmap-e-memoria.md)

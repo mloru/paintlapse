@@ -50,3 +50,11 @@
 - Il ciclo scatto → ritorno alla lista impiega ~5 s sull'emulatore (messa a fuoco + blocco AE/AWB delle unità 08/09): da osservare
   sul Pixel durante la prova dei 20 scatti a mano libera, non un problema di questa unità.
 - Sul Pixel/A25 resta da guardare il log `PaintLapseCamera` dei due `cropRect` (rischio remosaic a 50 MP), come già indicato nel README.
+
+## Esito delle correzioni
+1. **Corretto.** `TopCenter` su `CameraXViewfinder` e overlay; README aggiornato. Emulatore API 36: anteprima y≈176–1615, pannello da y≈1860 (Scatta 2084–2244): nessuna sovrapposizione (prima 110 px coperti). `confronta-screenshot.sh` overlay vs nascosto, rettangolo 0 300 1080 1700: dx=1, dy=2 px → overlay e anteprima restano allineati. Screenshot `verifiche/10/corr-3*.png`.
+2. **Corretto.** `Slider(state = SliderState, …)` riallineato a `opacity`; tolto `@Suppress`; README corretto.
+3. **Corretto.** Tolta l'asserzione «una sola descrizione» dal test, corretti i commenti in `PaintingListScreen.kt` e `semantica-e-accessibilita.md`.
+4. **Corretto.** Margine di 1,5 s prima delle asserzioni, controllo che «Primo scatto» non compaia; nome del test «NienteOverlay».
+5. **Corretto.** `clearAndSetSemantics {}` sull'etichetta della percentuale (lo slider porta nome e valore).
+Verifica: `verifica.sh assembleDebug lint testDebugUnitTest connectedDebugAndroidTest` OK, 59 test strumentati, 0 avvisi `w:`; release: `controlla-dex.sh` dex OK, installata, due scatti salvati («2 sessioni») e overlay presente alla riapertura.
