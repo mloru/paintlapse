@@ -7,7 +7,7 @@ cd "$ROOT"
 TASKS=("$@"); [ $# -gt 0 ] || TASKS=(assembleDebug lint testDebugUnitTest)
 mkdir -p verifiche
 LOG=verifiche/gradle-ultimo.log
-if ./gradlew -q --console=plain "${TASKS[@]}" >"$LOG" 2>&1; then
+if ./gradlew --console=plain "${TASKS[@]}" >"$LOG" 2>&1; then
   for t in "${TASKS[@]}"; do
     if [[ "$t" == *connected*AndroidTest ]]; then
       N=$(cat app/build/outputs/androidTest-results/connected/*/TEST-*.xml app/build/outputs/androidTest-results/connected/TEST-*.xml 2>/dev/null | grep -o -E '<testsuite [^>]*tests="[0-9]+"' | grep -o -E 'tests="[0-9]+"' | grep -o '[0-9]*' | paste -sd+ | bc 2>/dev/null || true)
@@ -17,6 +17,11 @@ if ./gradlew -q --console=plain "${TASKS[@]}" >"$LOG" 2>&1; then
       echo "test strumentati eseguiti: $N"
     fi
   done
+  W=$(grep -E '^w: ' "$LOG" | sort -u || true)
+  if [ -n "$W" ]; then
+    echo "avvisi compilatore Kotlin: $(echo "$W" | wc -l)"
+    echo "$W" | head -n 20
+  fi
   echo "verifica OK: ${TASKS[*]}"; exit 0
 fi
 echo "verifica FALLITA: ${TASKS[*]}"
