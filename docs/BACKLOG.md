@@ -17,7 +17,7 @@ Processo: [processo.md](processo.md). Ogni unità ha la cartella `docs/unita/NN-
 | 06 | Room: Painting e Session | fatto | test sul DAO passano sull'emulatore |
 | 07 | lista reale + "Nuovo quadro" | fatto | creare un quadro lo mostra nella lista e sopravvive al riavvio |
 | 08 | scatto, ridimensionamento a ~2000 px, salvataggio in `filesDir` | fatto | sessione salvata con foto ridotta |
-| 09 | blocco AE/AWB con Camera2Interop, ramo registrato | in corso (piano) | ramo usato salvato e visibile; fallback senza crash |
+| 09 | blocco AE/AWB con Camera2Interop, ramo registrato | in corso (implementazione) | ramo usato salvato e visibile; fallback senza crash |
 | 10 | overlay dell'ultimo scatto con opacità regolabile (default 40%) | da fare | overlay visibile e regolabile sull'emulatore |
 
 L'allineamento (feature 2) non è in 1.0: l'overlay usa l'ultimo scatto non allineato.
@@ -34,6 +34,7 @@ Idee future: esporta/importa archivio dei quadri.
 - Prova sul Pixel per l'unità 07: tastiera italiana, accenti e apostrofo nel titolo di un nuovo quadro, aspetto di lista e pulsante. Attenzione: i test strumentati (`NavigationTest`, `CameraPreviewTest`) svuotano il database dell'app di debug sul Pixel.
 - **Telefono di lei: solo la build release firmata con la chiave vera, installata con `adb install -r`.** Mai debug né staging, mai «Run» da Android Studio, mai `adb uninstall` né «Cancella dati». Motivo: una build con firma diversa non può aggiornare quella installata, e Android Studio propone «disinstalla e riprova». La disinstallazione cancella tutti i dati di PaintLapse (database dei quadri e tutte le foto), senza possibilità di recupero: niente backup su cloud e niente foto in galleria, per scelta. Le altre app e i dati del telefono non vengono toccati.
 - Pixel: verificare se la tastiera si apre da sola nel dialog «Nuovo quadro» (se no: `LocalSoftwareKeyboardController.current?.show()`).
+- Da sapere per la feature 2 (emerso nel piano 09): il blocco AE/AWB vale dentro un singolo scatto, non tra sessioni diverse (giorni e luci diverse). Quindi non rende confrontabili le sessioni: probabilmente conviene normalizzare la luce sempre, non solo quando il blocco manca. Da decidere quando si progetta la feature 2.
 - Prima del rilascio 1.0: creare il repository GitHub pubblico per i rilasci.
 
 ## Note per le unità
