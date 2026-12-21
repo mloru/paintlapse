@@ -7,6 +7,17 @@ cd "$ROOT"
 TASKS=("$@"); [ $# -gt 0 ] || TASKS=(assembleDebug lint testDebugUnitTest)
 mkdir -p verifiche
 LOG=verifiche/gradle-ultimo.log
+# Test strumentati: la release installata ha un'altra firma e non è debuggable → i test girerebbero a vuoto. La disinstallo.
+for t in "${TASKS[@]}"; do
+  if [[ "$t" == *connected*AndroidTest ]]; then
+    INFO="$(adb shell dumpsys package "$PKG" 2>/dev/null | grep -m1 'pkgFlags=' || true)"
+    if [ -n "$INFO" ] && [[ "$INFO" != *DEBUGGABLE* ]]; then
+      echo "app installata non debuggable (release): la disinstallo prima dei test (dati dell'emulatore persi)"
+      adb uninstall "$PKG" >/dev/null
+    fi
+    break
+  fi
+done
 if ./gradlew --console=plain "${TASKS[@]}" >"$LOG" 2>&1; then
   for t in "${TASKS[@]}"; do
     if [[ "$t" == *connected*AndroidTest ]]; then
