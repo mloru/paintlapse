@@ -15,7 +15,7 @@ done
 DOPO="$(adb shell pidof "$PKG" || true)"
 [ -z "$DOPO" ] || { echo "errore: il processo è ancora vivo (PID $DOPO)"; exit 1; }
 echo "PID dopo la morte: nessuno"
-out=$(adb shell am start -W -n "$PKG/.MainActivity" 2>&1) || { echo "errore: $out"; exit 1; }
+out=$(avvia_app) || { echo "errore: $out"; exit 1; }
 if echo "$out" | grep -qi "error\|exception"; then echo "errore: $out"; exit 1; fi
 echo "PID dopo il riavvio: $(adb shell pidof "$PKG" || echo nessuno)"
 echo "processo ucciso e app riavviata"

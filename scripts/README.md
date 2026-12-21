@@ -16,9 +16,13 @@ Funzionano da qualunque cartella. SDK in `/opt/android-sdk`. Le uscite vanno in 
 | `permesso.sh grant\|revoke\|reset\|fisso\|stato [PERM]` | `scripts/permesso.sh reset` | Permesso runtime dell'app (default CAMERA). `reset` = revoke + azzera i flag (come mai chiesto); `fisso` = revoke + user-fixed (come "negato per sempre"); `stato` = riga di dumpsys. Stampa sempre lo stato finale; errore se l'app non dichiara il permesso. |
 | `fotocamera.sh` | `scripts/fotocamera.sh` | `libera` oppure `in uso: <pacchetto>`, dal log eventi di `dumpsys media.camera` (ultimo CONNECT/DISCONNECT per dispositivo). |
 | `controlla-dex.sh [apk]` | `scripts/controlla-dex.sh` | Con dexdump cerca classi con superclasse package-private in altro pacchetto (default APK release). Output `dex OK` o le violazioni. Usa `controlla-dex.py`. |
+| `ciclo-camera.sh` | `scripts/ciclo-camera.sh` | Con la schermata di scatto aperta: rotazione 1/0, HOME, ritorno dal launcher, morte del processo + riavvio, BACK; una riga OK/FAIL per passo (stato camera, stessa schermata, una sola MainActivity). |
 | `chiudi-unita.sh <branch>` | `scripts/chiudi-unita.sh feature/02-x` | Merge `--no-ff` del branch in `develop` (working tree pulita richiesta). Non tocca il backlog. |
 
-`_comune.sh` è incluso dagli altri script (root del repo, PATH di adb ed emulator).
+`_comune.sh` è incluso dagli altri script (root del repo, PATH di adb ed emulator) e fornisce:
+- **Scelta del dispositivo:** con più dispositivi collegati gli script usano l'emulatore (`ANDROID_SERIAL`); se non c'è, si fermano.
+- **`solo_emulatore "operazione"`:** da chiamare prima di ogni `uninstall`/`pm clear`. Su un dispositivo che non è un emulatore (serial `emulator-*` o `ro.kernel.qemu=1`) esce con errore (exit 3) e spiega cosa fare a mano. Usata da `verifica.sh` e `installa.sh`. (`permesso.sh` revoca solo permessi runtime, non cancella dati.)
+- **`avvia_app`:** `am start -W` con MAIN/LAUNCHER, per non creare una seconda `MainActivity` (usata da `installa.sh` e `riavvia-processo.sh`).
 
 Esempio di ciclo:
 ```
