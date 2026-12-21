@@ -23,7 +23,9 @@ frontale (id 1) `FULL`, lock AE e AWB, ma **0 regioni AWB** (per questo non si u
 ## Interop V2 (CameraX 1.7)
 - `camera.cameraInfo.cameraCharacteristics` → le caratteristiche.
 - `camera.cameraControl.applyCamera2Interop { setCaptureRequestOption(KEY, valore); clearCaptureRequestOption(KEY); repeatingCaptureCallback = cb }`
-  (suspend): le opzioni vengono aggiunte a **tutte** le richieste, anteprima e scatto.
+  (suspend): le opzioni vengono **aggiunte** (non sostituiscono le altre) a **tutte** le richieste, anteprima e scatto, e
+  **sopravvivono all'unbind**: al bind successivo vengono riapplicate. Per questo `attach` le azzera a ogni bind. Il future si
+  completa solo quando arriva un risultato con le nuove opzioni: **senza camera collegata resta sospeso** finché non ne torna una.
 - `ImageCapture.Builder().camera2Interop { stillCaptureCallback = cb }`: il callback riceve il risultato dello scatto vero.
   Va dato al builder **prima** del bind: per questo `ExposureLocker` nasce col ViewModel e si collega alla camera dopo (`attach`).
 - Nel lambda `setRepeatingCaptureCallback(x)` in Kotlin è la **proprietà** `repeatingCaptureCallback = x` (l'overload a un argomento
@@ -31,6 +33,6 @@ frontale (id 1) `FULL`, lock AE e AWB, ma **0 regioni AWB** (per questo non si u
 
 ## Il ciclo dello scatto (`ExposureLocker`)
 fuoco al centro (`startFocusAndMetering`, solo AF, max 2 s) → `AE_LOCK`/`AWB_LOCK` → attesa dello stato `LOCKED` nel callback ripetuto
-(max 1 s) → scatto → lettura del risultato dello still (max 0,5 s, altrimenti l'ultima conferma dell'anteprima) → sblocco
+(un solo tempo massimo di 1,5 s su richiesta + conferma; se dopo il fuoco la camera si è staccata, `lock()` esce subito) → scatto → lettura del risultato dello still (max 0,5 s, altrimenti l'ultima conferma dell'anteprima) → sblocco
 (`clearCaptureRequestOption` + `cancelFocusAndMetering`). Ogni attesa ha un tempo massimo: si scatta comunque.
 Il lock vale **dentro lo scatto**, non tra sessioni diverse (la misura si rifà ogni volta): non rende confrontabili foto di giorni diversi.

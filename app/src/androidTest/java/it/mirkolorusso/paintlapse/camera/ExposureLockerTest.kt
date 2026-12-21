@@ -26,6 +26,8 @@ import java.io.File
 import java.util.UUID
 import java.util.concurrent.Executors
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
@@ -92,10 +94,13 @@ class ExposureLockerTest {
             .camera2Interop { stillCaptureCallback = locker.stillCallback }
             .build()
         analysis = ImageAnalysis.Builder().build().apply { setAnalyzer(executor) { it.close() } }
-        withContext(Dispatchers.Main) {
-            owner = TestOwner().also { it.registry.currentState = Lifecycle.State.RESUMED }
-            camera = provider.bindToLifecycle(owner, selector, capture, analysis)
-        }
+        withContext(Dispatchers.Main) { owner = TestOwner().also { it.registry.currentState = Lifecycle.State.RESUMED } }
+        rebind(selector)
+    }
+
+    /** (Ri)collega gli stessi use case e lo stesso locker, come fa il ViewModel a ogni apertura della schermata. */
+    private fun rebind(selector: CameraSelector) = runBlocking {
+        withContext(Dispatchers.Main) { camera = provider.bindToLifecycle(owner, selector, capture, analysis) }
         locker.attach(camera)
         // Il callback ripetuto si registra solo se la camera dichiara un blocco (altrimenti non serve): aspetta un fotogramma vero.
         if (store.record.value.aeLockAvailable == true) withTimeout(10_000) { locker.previewReadings.first { it != null } }
@@ -143,6 +148,7 @@ class ExposureLockerTest {
 
         val (lock, ms) = shoot(locker)
         Log.i("ExposureLockerTest", "frontale: scatto con blocco in $ms ms, confermato=$lock")
+        assertEquals("l'HAL dell'emulatore riporta LOCKED: il blocco è confermato", ExposureLock(true, true), lock)
         assertEquals("il registro coincide con l'ultima diagnostica", lock.ae, store.record.value.lastAeLocked)
         assertEquals(lock.awb, store.record.value.lastAwbLocked)
 
@@ -184,6 +190,39 @@ class ExposureLockerTest {
         }
         // E uno scatto successivo funziona.
         shoot(locker)
+    }
+
+    @Test
+    fun unbind_durante_il_fuoco_fa_terminare_lock_e_non_blocca_la_sessione_nuova() {
+        bind(CameraSelector.DEFAULT_FRONT_CAMERA)
+        assumeTrue(store.record.value.aeLockAvailable == true)
+        runBlocking {
+            val job = async(Dispatchers.Default) {
+                val start = SystemClock.elapsedRealtime()
+                locker.lock()
+                SystemClock.elapsedRealtime() - start
+            }
+            delay(60)
+            // Come CameraViewModel all'uscita: detach, poi unbind (BACK, HOME che ferma il lifecycle).
+            locker.detach()
+            withContext(Dispatchers.Main) { provider.unbind(capture, analysis) }
+            val limit = FOCUS_TIMEOUT_MS + LOCK_CONFIRM_TIMEOUT_MS + 1_000
+            val ms = withTimeoutOrNull(limit) { job.await() }
+            Log.i("ExposureLockerTest", "unbind durante il fuoco: lock() terminato in $ms ms")
+            assertNotNull("lock() deve terminare entro ${limit} ms (prima restava sospeso finché non tornava una camera)", ms)
+            job.cancel()
+        }
+        // Il ritorno della camera: l'azzeramento di `attach` toglie ogni blocco, e nessuno lo rimette (nessuna coroutine zombie).
+        rebind(CameraSelector.DEFAULT_FRONT_CAMERA)
+        runBlocking {
+            val unlocked = withTimeoutOrNull(3_000) { locker.previewReadings.first { it != null && it.aeRequested != true && it.awbRequested != true } }
+            assertNotNull("dopo il rientro i fotogrammi non richiedono il blocco", unlocked)
+            delay(1_500)
+            val last = locker.previewReadings.value
+            assertFalse("nessun blocco applicato alla sessione nuova", last?.aeRequested == true || last?.awbRequested == true)
+        }
+        // E lo scatto successivo funziona e blocca davvero.
+        assertEquals(ExposureLock(true, true), shoot(locker).first)
     }
 
     @Test

@@ -53,3 +53,12 @@ Verifiche rifatte: `verifica.sh assembleDebug lint testDebugUnitTest connectedDe
 - `scripts/sessioni.sh` (merge `chore/strumenti-sessioni`): corretto. È solo lettura, limitato ai dispositivi di sviluppo, `run-as` verificato e `python3 -I`.
   La copia di db, `-wal` e `-shm` non è atomica: con l'app attiva può dare un'istantanea incoerente. Per la diagnostica è accettabile.
 - BACKLOG: la nota sul telefono di lei è chiara e corretta.
+
+## Esito delle correzioni
+1. **Importante — corretto.** Un solo `withTimeoutOrNull(1,5 s)` su richiesta + conferma; dopo il fuoco, se `camera !== cam` `lock()` esce subito senza chiedere nulla. Test `unbind_durante_il_fuoco_…`: `lock()` termina in ~65 ms, il rientro azzera le opzioni, nessun blocco sulla sessione nuova, scatto successivo `true/true`; con il codice vecchio il test fallisce.
+2. **Minore — corretto.** Commento, README e concetti riscritti (opzioni sommate e persistenti all'unbind; future di CameraX non cancellati dall'`await`).
+3. **Minore — corretto.** La scrittura della diagnostica (in `attach` e `result`) passa da `withContext(Dispatchers.IO)`; tenuto `commit()`.
+4. **Minore — misurato, non cambiato.** Release su emulatore con posteriore emulata: azzeramento al bind 147 + 473 ms ≈ 0,6 s. Da misurare sul Pixel (nota in README e BACKLOG); l'ottimizzazione resta proposta.
+5. **Minore — corretto.** `assertEquals(ExposureLock(true, true), lock)` nel test frontale; la nota sulle `SharedPreferences` è nel README.
+6. **Minore — fatto.** `scripts/emulatore.sh camera-emulata` (merge `chore/emulatore-camera-lock`): posteriore con lock dichiarato (verificato con `dumpsys media.camera`). Ramo con blocco provato in **release** sull'emulatore: `ae=true awb=true (fonte STILL) → ramo LOCKED`. Scatto in release sul Pixel aggiunto alla lista «Serve Mirko».
+7. **Minore — corretto.** `.idea/misc.xml` ripristinato come in `develop`.

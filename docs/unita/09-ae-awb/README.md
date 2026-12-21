@@ -40,8 +40,14 @@ Nota per la feature 2 (il lock non rende confrontabili sessioni diverse) già in
 - **Scatto + BACK subito** (posteriore): `ERROR_CAMERA_CLOSED` come nell'unità 08, nessun crash, camera `libera` (`fotocamera.sh`),
   nessun file residuo. `ciclo-camera.sh`: tutti OK (rotazione, HOME, processo ucciso, BACK).
 - **Release (R8)**: `assembleRelease`, `controlla-dex.sh` → `dex OK`, `installa.sh release`, un quadro e uno scatto: log
-  `PaintLapseCamera` presente (R8 non lo toglie), riga in Aggiornamenti corretta. In release il ramo con blocco **non è
-  provato** (serve la frontale o il Pixel).
+  `PaintLapseCamera` presente (R8 non lo toglie), riga in Aggiornamenti corretta.
+- **Ramo con blocco in release** (emulatore con `scripts/emulatore.sh camera-emulata`: posteriore id 0, `LEVEL_3`, lock AE/AWB
+  dichiarati): `installa.sh release`, un quadro, uno scatto → log `confermato ae=true awb=true (fonte STILL) → ramo LOCKED`
+  (ISO 100, 4361 µs) e riga in Aggiornamenti «esposizione e bianco bloccati». R8 non rompe il ramo.
+  **Costo dell'azzeramento al bind** (release, emulatore): opzioni 147 ms + fuoco 473 ms ≈ **0,6 s** prima di poter toccare «Scatta»
+  (non osservato come ritardo percepibile in uso normale; sul Pixel da misurare, vedi sotto). Emulatore poi riportato a virtualscene.
+- **Unbind durante il fuoco** (test `unbind_durante_il_fuoco_…`): `lock()` esce in ~65 ms senza chiedere il blocco, il rientro azzera
+  le opzioni, nessun blocco sulla sessione nuova, lo scatto successivo blocca (`true/true`). Con il codice vecchio il test fallisce.
 - `sessioni.sh` provato su build debug (output sopra); su release esce con «run-as non disponibile», come `foto.sh`.
 
 ## Decisioni prese in autonomia
@@ -55,15 +61,22 @@ Nota per la feature 2 (il lock non rende confrontabili sessioni diverse) già in
 - **Sblocco in parallelo al salvataggio** (`launch(NonCancellable)` in `ShotSaver`, atteso alla fine) invece che prima: toglie
   ~0,7 s dal tempo percepito. `lock()`/`result()`/`unlock()` sono avvolti in `safely`: un errore del blocco non perde lo scatto.
 - `setRepeatingCaptureCallback`/`setStillCaptureCallback` a un argomento in Kotlin sono proprietà (`repeatingCaptureCallback = …`):
-  l'overload a funzione non si risolve (vedi il concetto). Il callback ripetuto si ridichiara a ogni `apply` per prudenza
-  (se `apply` sostituisse le opzioni invece di unirle); non verificato se serva davvero.
+  l'overload a funzione non si risolve (vedi il concetto). **Verificato** (sorgenti CameraX 1.7): `applyCamera2Interop` **unisce** le
+  opzioni e queste sopravvivono all'unbind; per questo `attach` azzera a ogni bind. Ridichiarare il callback a ogni `apply` è
+  innocuo (resta per semplicità), ma non serve.
+- **Un solo tempo massimo su richiesta del blocco + conferma** (`LOCK_CONFIRM_TIMEOUT_MS`, 1,5 s), più uscita anticipata se dopo
+  il fuoco la camera è cambiata (`camera !== cam`). Scartato: timeout separato sull'apply (due tempi da ragionare, stesso effetto).
+- La diagnostica (`commit()` su disco) si scrive su `Dispatchers.IO`, non sul main thread; scartato `apply()` (il processo può morire subito).
 - Riga di diagnostica anche con gli aggiornamenti disattivati (build debug/staging senza URL); riusa `UpdateMessage` come
   «testo + argomenti».
 
 ## Da provare sul Pixel / A25 (con Mirko; già in «Serve Mirko»)
 - Pixel: `adb logcat -s PaintLapseCamera` all'apertura (livello hardware, lock, regioni, capacità) e a ogni scatto (fuoco, `fonte
   STILL`/`PREVIEW`, ISO e tempo uguali tra due scatti ravvicinati); `sessioni.sh` → `ae=1 awb=1`; tempo aggiunto dal blocco (se oltre
-  ~2,5 s ridurre `FOCUS_TIMEOUT_MS`); fuoco su tela poco contrastata.
+  ~2,5 s ridurre `FOCUS_TIMEOUT_MS`); fuoco su tela poco contrastata; **tempo prima di «Scatta»** all'apertura (l'azzeramento
+  al bind costa ~0,6 s sull'emulatore: se si nota, saltare `cancelFocusAndMetering` quando nessuno scatto è rimasto interrotto).
+- **Uno scatto con `installa.sh release`** sul Pixel (non solo debug): `fonte STILL` nel log e riga in Aggiornamenti.
+- Dopo i test strumentati in debug, la riga in Aggiornamenti mostra la frontale: i test scrivono nelle `SharedPreferences` vere dell'app.
 - A25 all'installazione (release, il log non è tolto): caratteristiche nel log e riga in ⋮ → Aggiornamenti.
 
 ## Concetti

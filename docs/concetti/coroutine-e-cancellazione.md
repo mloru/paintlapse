@@ -40,8 +40,9 @@ Limite: se la camera si chiude *durante* la cattura (non dopo), CameraX fallisce
 ## Tempi massimi e `ListenableFuture` (unità 09)
 - `withTimeoutOrNull(ms) { ... }` interrompe il blocco allo scadere e restituisce `null`: serve a «aspetta la conferma, ma non più
   di 1 s». Paragone PHP: `curl` con `CURLOPT_TIMEOUT`, ma per qualunque attesa. L'attesa cancellata annulla anche il lavoro dentro.
-- CameraX restituisce `ListenableFuture` (Guava): `kotlinx-coroutines-guava` aggiunge `future.await()`, che **cancella il future**
-  se la coroutine viene cancellata (cosa che `concurrent-futures-ktx` non fa).
+- CameraX restituisce `ListenableFuture` (Guava): `kotlinx-coroutines-guava` aggiunge `future.await()`. Ma i future di CameraX sono
+  «non propaganti la cancellazione»: `await()` cancellato **smette di aspettare, non ferma** l'operazione della fotocamera.
+  Un `await()` su un future che non si completa mai (camera staccata) va quindi avvolto in `withTimeoutOrNull`.
 - Pulizia che deve avvenire sempre: `launch(NonCancellable) { ... }` o `withContext(NonCancellable)`, ma **con un suo tempo massimo**:
   non cancellabile vuol dire che un'attesa infinita blocca davvero. In `ShotSaver` lo sblocco parte appena finito lo scatto, in
   parallelo al salvataggio, e si attende alla fine.

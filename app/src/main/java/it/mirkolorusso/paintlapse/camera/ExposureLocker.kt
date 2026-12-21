@@ -25,6 +25,7 @@ import it.mirkolorusso.paintlapse.photo.lockSupport
 import it.mirkolorusso.paintlapse.photo.satisfies
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -39,7 +40,8 @@ const val CAMERA_LOG_TAG = "PaintLapseCamera"
 
 /** Tempi massimi: oltre, si scatta lo stesso (meglio una foto senza blocco che nessuna foto). */
 internal const val FOCUS_TIMEOUT_MS = 2_000L
-internal const val LOCK_CONFIRM_TIMEOUT_MS = 1_000L
+/** Un solo tempo per la richiesta del blocco **e** l'attesa della conferma (la richiesta può restare sospesa se la camera si stacca). */
+internal const val LOCK_CONFIRM_TIMEOUT_MS = 1_500L
 internal const val STILL_RESULT_TIMEOUT_MS = 500L
 internal const val CLEANUP_TIMEOUT_MS = 1_000L
 
@@ -96,12 +98,15 @@ class ExposureLocker(private val diagnostics: CameraDiagnosticsStore) : ShotExpo
             awbAvailable = characteristics?.get(CameraCharacteristics.CONTROL_AWB_LOCK_AVAILABLE),
         )
         if (characteristics != null) logCharacteristics(camera, characteristics)
-        diagnostics.update {
-            it.copy(
-                hardwareLevel = characteristics?.get(CameraCharacteristics.INFO_SUPPORTED_HARDWARE_LEVEL)?.let(::hardwareLevelName),
-                aeLockAvailable = support.ae,
-                awbLockAvailable = support.awb,
-            )
+        // `commit()` scrive su disco in modo sincrono: mai sul main thread (attach gira in un LaunchedEffect).
+        withContext(Dispatchers.IO) {
+            diagnostics.update {
+                it.copy(
+                    hardwareLevel = characteristics?.get(CameraCharacteristics.INFO_SUPPORTED_HARDWARE_LEVEL)?.let(::hardwareLevelName),
+                    aeLockAvailable = support.ae,
+                    awbLockAvailable = support.awb,
+                )
+            }
         }
         // Senza blocchi disponibili non si è mai impostato nulla: niente da azzerare (e niente attesa inutile prima di «Scatta»).
         if (support.any) release(camera, "azzeramento dopo il bind")
@@ -128,23 +133,30 @@ class ExposureLocker(private val diagnostics: CameraDiagnosticsStore) : ShotExpo
         val focusOk = focus(cam)
         val focusMs = SystemClock.elapsedRealtime() - start
 
-        val requested = try {
-            cam.cameraControl.applyCamera2Interop {
-                if (wanted.ae) setCaptureRequestOption(CaptureRequest.CONTROL_AE_LOCK, true)
-                if (wanted.awb) setCaptureRequestOption(CaptureRequest.CONTROL_AWB_LOCK, true)
-                // Ogni apply può sostituire le opzioni invece di unirle: il callback si ridichiara sempre.
-                repeatingCaptureCallback = repeatingCallback
+        // La camera si è staccata durante il fuoco (BACK, HOME, unbind): non c'è più nulla da bloccare. Senza questo
+        // controllo la richiesta resterebbe sospesa finché non torna una camera, e verrebbe applicata alla sessione nuova.
+        if (camera !== cam) {
+            engaged = false
+            Log.i(CAMERA_LOG_TAG, "scatto: fotocamera staccata durante il fuoco, nessun blocco richiesto")
+            return
+        }
+
+        // Un solo tempo massimo su richiesta + conferma. Se scade durante la richiesta, l'`await` smette di aspettare ma
+        // CameraX non annulla l'operazione (future «nonCancellationPropagating»): al bind successivo `attach` azzera comunque le opzioni.
+        val confirmedReading = try {
+            withTimeoutOrNull(LOCK_CONFIRM_TIMEOUT_MS) {
+                cam.cameraControl.applyCamera2Interop {
+                    if (wanted.ae) setCaptureRequestOption(CaptureRequest.CONTROL_AE_LOCK, true)
+                    if (wanted.awb) setCaptureRequestOption(CaptureRequest.CONTROL_AWB_LOCK, true)
+                    // Le opzioni si sommano (non sostituiscono) e sopravvivono all'unbind; il callback è un'opzione come le altre, già registrata da `attach`.
+                    repeatingCaptureCallback = repeatingCallback
+                }
+                previewReading.first { it.satisfies(wanted) }
             }
-            true
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
             Log.w(CAMERA_LOG_TAG, "scatto: richiesta del blocco fallita, si scatta senza", e)
-            false
-        }
-        val confirmedReading = if (requested) {
-            withTimeoutOrNull(LOCK_CONFIRM_TIMEOUT_MS) { previewReading.first { it.satisfies(wanted) } }
-        } else {
             null
         }
         val totalMs = SystemClock.elapsedRealtime() - start
@@ -170,13 +182,15 @@ class ExposureLocker(private val diagnostics: CameraDiagnosticsStore) : ShotExpo
         withContext(NonCancellable) { release(cam, "sblocco dopo lo scatto") }
     }
 
-    private fun record(lock: ExposureLock, source: ReadingSource, reading: LockReading?): ExposureLock {
+    private suspend fun record(lock: ExposureLock, source: ReadingSource, reading: LockReading?): ExposureLock {
         Log.i(
             CAMERA_LOG_TAG,
             "scatto: confermato ae=${lock.ae} awb=${lock.awb} (fonte $source) → ramo ${branchOf(lock)}; " +
                 "esposizione ${reading?.exposureTimeNs?.let { it / 1000 }} µs, ISO ${reading?.iso}",
         )
-        diagnostics.update { it.copy(lastShotAt = System.currentTimeMillis(), lastAeLocked = lock.ae, lastAwbLocked = lock.awb) }
+        withContext(Dispatchers.IO) {
+            diagnostics.update { it.copy(lastShotAt = System.currentTimeMillis(), lastAeLocked = lock.ae, lastAwbLocked = lock.awb) }
+        }
         return lock
     }
 
@@ -205,7 +219,7 @@ class ExposureLocker(private val diagnostics: CameraDiagnosticsStore) : ShotExpo
             cam.cameraControl.applyCamera2Interop {
                 clearCaptureRequestOption(CaptureRequest.CONTROL_AE_LOCK)
                 clearCaptureRequestOption(CaptureRequest.CONTROL_AWB_LOCK)
-                repeatingCaptureCallback = repeatingCallback
+                repeatingCaptureCallback = repeatingCallback // registrato qui al bind, vale finché la camera è collegata
             }
         }
         step("$what: messa a fuoco") { cam.cameraControl.cancelFocusAndMetering().await() }
