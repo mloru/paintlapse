@@ -10,3 +10,6 @@
 #-keepclassmembers class fqcn.of.javascript.interface.for.webview {
 #   public *;
 #}
+# R8 + packageScope: le classi "parte" delle facade Kotlin (CollectionsKt__*) vengono spostate in
+# pacchetti diversi dalla superclasse -> IllegalAccessError all'avvio. Si tengono i nomi.
+-keepnames class kotlin.collections.**Kt__** { *; }

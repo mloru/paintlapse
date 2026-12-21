@@ -41,3 +41,9 @@ nell'APK (uno zip con dex, risorse, manifest). R8 produce direttamente il dex.
 `adb install -r app/build/outputs/apk/release/app-release.apk`, poi `adb shell am start -n
 it.mirkolorusso.paintlapse/.MainActivity` e `adb logcat -d | grep AndroidRuntime`:
 se non c'è nessuna riga, nessun crash di runtime.
+
+## Caso reale: `IllegalAccessError` su `CollectionsKt__*` (unità 02)
+Con `packageScope` che include `kotlin.**`, aggiungendo kotlinx.serialization la release crashava
+all'avvio: R8 spostava una classe-parte delle facade Kotlin (`CollectionsKt__MutableCollectionsJVMKt`)
+in un altro pacchetto rispetto alla superclasse. Soluzione mirata in `keepRules/rules.keep`:
+`-keepnames class kotlin.collections.**Kt__** { *; }`. Il debug non lo mostra: la release va provata.

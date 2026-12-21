@@ -9,3 +9,9 @@ Un file per concetto, con paragoni PHP/Laravel. Ogni unità linka quelli che usa
 | Firma APK, keystore, alias, apksigner, `adb install -r` | [firma-apk.md](firma-apk.md) |
 | Auto Backup e trasferimento tra dispositivi | [backup-android.md](backup-android.md) |
 | `applicationId` e chiave definitivi | [applicationid-e-chiave.md](applicationid-e-chiave.md) |
+| Composable, stato, state hoisting | [composable-e-stato.md](composable-e-stato.md) |
+| Navigation 3 (back stack di chiavi) | [navigation3.md](navigation3.md) |
+| Ciclo di vita dell'Activity, rotazione, morte del processo | [activity-e-rotazione.md](activity-e-rotazione.md) |
+| kotlinx.serialization, data class/object | [kotlinx-serialization.md](kotlinx-serialization.md) |
+| `strings.xml` | [strings-xml.md](strings-xml.md) |
+| Test strumentati Compose | [test-strumentati-compose.md](test-strumentati-compose.md) |
