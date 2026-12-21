@@ -1,3 +1,6 @@
 <resources>
     <string name="app_name">PaintLapse</string>
+    <string name="lista_titolo">I miei quadri</string>
+    <string name="quadro_sessioni">%1$d sessioni</string>
+    <string name="camera_segnaposto">Fotocamera del quadro %1$d</string>
 </resources>
