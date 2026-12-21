@@ -26,7 +26,6 @@ L'allineamento (feature 2) non è in 1.0: l'overlay usa l'ultimo scatto non alli
 Idee future: esporta/importa archivio dei quadri.
 
 ## Serve Mirko
-- **Backup della chiave di firma (urgente, prima di qualsiasi installazione sul telefono di lei):** copiare `~/keystores/paintlapse-release.jks` su due supporti separati; salvare nel password manager la password (in `keystore.properties`, chiave `storePassword`, uguale a `keyPassword`) e l'alias `paintlapse`. Dettagli nel README dell'unità 01.
 - Scrivere il seriale del Pixel (`adb devices`) in `scripts/dispositivi-sviluppo.txt` (modello: `.esempio`); senza, gli script rifiutano di installare sul Pixel.
 - Rivedere le unità fatte (vedi il README di ciascuna) e fare il merge di `develop` in `master`.
 - Prove sul Pixel: unità 08 (vedi «Da provare sul Pixel» nel README: log `PaintLapseCamera`, 2000 px, 4 rotazioni; `scripts/foto.sh` funziona anche sul Pixel se il suo seriale è in `dispositivi-sviluppo.txt`), poi unità 03, 04 (aggiornamento via `adb reverse`: prima installazione con o senza conferma? stato su Samsung con Auto Blocker), 09 (con **uno scatto in release**: `installa.sh release`, `fonte STILL` nel log e riga in Aggiornamenti; tempo prima di «Scatta» all'apertura), 10; poi il criterio della feature 1 (20 scatti a mano libera).
