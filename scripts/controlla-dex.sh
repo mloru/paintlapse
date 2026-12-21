@@ -4,7 +4,7 @@
 set -euo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/_comune.sh"
 APK="${1:-$(find "$ROOT/app/build/outputs/apk/release" -name '*.apk' 2>/dev/null | head -n1)}"
-[ -f "$APK" ] || { echo "errore: APK non trovato (compila: scripts/verifica.sh assembleRelease)"; exit 1; }
+[ -f "$APK" ] || { echo "errore: APK non trovato (compila: scripts/verifica.sh assembleRelease -PconsentiUrlVuoto)"; exit 1; }
 DX="$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -n1)dexdump"
 D="$(mktemp -d)"; trap 'rm -rf "$D"' EXIT
 unzip -q -o "$APK" 'classes*.dex' -d "$D"

@@ -52,3 +52,14 @@
   con URL vuoto produce solo un avviso: APK con la firma giusta, versionCode 1, che non si aggiornerà mai. Se finisse sul
   telefono di lei sarebbe un vicolo cieco. Valutare un `versionName` riconoscibile (es. `1.0-locale`) quando mancano `-P`, così
   l'app lo mostra e l'errore si vede.
+
+## Esito delle correzioni
+1. **Corretto.** `rilascia.sh` richiede versionCode > massimo tra archivio, tag `v*` (versionCode nel messaggio) e manifest pubblicato (`curl` da URL); manifest non leggibile = errore, salvo `--primo-rilascio` (solo senza tag né archivio, e se online non esiste già). Provato con `curl` finto: 404, rete assente, versionCode 5 online, archivio e tag persi.
+2. **Corretto.** URL registrato in `url.txt` (rilasci/, archivio) e nel messaggio del tag; dal secondo rilascio un URL diverso è rifiutato, `--cambia-url` lo ammette con avviso; `--url` diverso da gradle.properties solo con `--consenti-branch`.
+3. **Corretto.** README 11 («Il giorno della prima installazione», 14 passi) e voce BACKLOG riscritti: Opzioni sviluppatore/Debug USB, Auto Blocker, un solo dispositivo, solo APK di `rilasci/<N>/`, `INSTALL_FAILED_UPDATE_INCOMPATIBLE` = fermarsi, primo aggiornamento, rimando alla decisione su Auto Blocker, Debug USB spento a fine.
+4. **Corretto.** versionCode ≤ 2100000000, controllato prima di qualsiasi build.
+5. **Corretto.** Nuovo `scripts/controlla-pubblicazione.sh <N>` (manifest identico + sha256 dell'APK online), citato nel riepilogo dello script.
+6. **Corretto.** Cartella base dell'archivio creata con `mkdir -m 700`; `PAINTLAPSE_ARCHIVIO` relativo rifiutato.
+7. **Corretto.** Stato `in revisione` e nota 11 in BACKLOG aggiornate.
+8. **Corretto.** README: «da solo» solo con Auto Blocker disattivato e permesso concesso; rimando a «Serve Mirko».
+- **Fuori dal diff — corretto.** `assembleRelease` con `updateManifestUrl` vuoto ora è un errore Gradle; `-PconsentiUrlVuoto` per i controlli di sviluppo (aggiornati `controlla-dex.sh` e la documentazione; `rilascia.sh` passa sempre l'URL). Verificato: senza flag fallisce, con flag compila. Non fatto: `versionName` riconoscibile per release locali (l'errore rende il caso impossibile senza flag).

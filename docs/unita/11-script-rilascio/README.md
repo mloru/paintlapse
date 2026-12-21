@@ -26,13 +26,19 @@ git diff develop...HEAD -- . ':!docs'
 |---|---|
 | `updateManifestUrl` vuoto (gradle.properties) | rifiutato |
 | URL `http://…`; URL che finisce con `/` | rifiutati |
-| versionCode uguale o minore dell'ultimo archiviato; non numerico | rifiutati |
+| versionCode uguale o minore dell'ultimo archiviato; non numerico; > 2100000000 | rifiutati |
 | versionName con spazi o `/`; note vuote | rifiutati |
 | working tree sporca; tag già esistente; branch `feature/…` senza `--consenti-branch` | rifiutati, nulla creato |
 | URL `https://example.invalid/paintlapse/update.json`, versionCode 11 | OK in 81 s: `apksigner verify` conferma l'impronta `5a1e1279…620c`; sha256 del manifest = `sha256sum` del file; `mapping.txt` presente (53 MB); archivio identico a `rilasci/11/` con permessi 700; tag `v1.0-prova` creato; working tree pulita; `aapt2` legge versionCode 11 / `1.0-prova` |
 | Rilancio con lo stesso versionCode | rifiutato (non cresce) |
 | `adb install -r rilasci/11/…apk` sopra la release 1 sull'emulatore | `Success`, dati mantenuti: stessa firma, versionCode più alto |
 | `scripts/verifica.sh testDebugUnitTest --tests '*UpdateManifestTest'` | OK |
+Dopo le correzioni della revisione (archivio di prova, `curl` finto per simulare il manifest online; build reali):
+primo rilascio con `--primo-rilascio` e manifest irraggiungibile OK (avviso); senza il flag, manifest irraggiungibile o 404 → rifiutato;
+secondo rilascio con versionCode uguale → rifiutato; con URL diverso → rifiutato (con `--cambia-url` passa il controllo URL);
+manifest online con versionCode 5 → rifiuta il 3; archivio e tag persi ma manifest online = 1 → rifiuta l'1; solo tag presente → `--primo-rilascio` rifiutato;
+secondo rilascio reale (versionCode 2) OK con `url.txt` nell'archivio e URL nel tag; `controlla-pubblicazione.sh`: manifest diverso, APK assente e APK alterato → errore, tutto uguale → OK.
+`assembleRelease` con `updateManifestUrl` vuoto: errore; con `-PconsentiUrlVuoto`: OK.
 Cancellati a fine verifica: tag di prova, `rilasci/`, archivio di prova. Non provato: `keystore.properties` assente (lo script si ferma
 con un errore prima di compilare; non è stato simulato per non toccare il file dei segreti).
 
@@ -42,15 +48,57 @@ con un URL locale non proverebbe più l'APK da pubblicare. Quel percorso è già
 Qui si prova ciò che è specifico: manifest coerente col parser, firma, installabilità sopra la build precedente.
 
 ## Il giorno della prima installazione
+Prima parte, sul PC (nessun rischio per il telefono di lei):
 1. Crea il repository GitHub pubblico dei rilasci (solo APK e manifest, niente codice).
 2. Metti in `gradle.properties` `updateManifestUrl=https://…/update.json` (l'URL pubblico **definitivo** del file: è dentro l'APK
-   e non si cambia senza un nuovo rilascio) e committa.
-3. Dal branch `master` (o `develop`): `scripts/rilascia.sh 1 1.0 "Prima versione"`. Leggi il riepilogo.
-4. Pubblica con i comandi stampati (copia APK e manifest nel clone, commit, push). Controlla con `curl -fsSI <URL>` che l'URL risponda.
-5. Sul Samsung: disattiva temporaneamente Auto Blocker, collega il telefono, `adb install -r rilasci/1/paintlapse-1.0.apk`,
-   poi riattiva Auto Blocker se vuoi (ma ogni aggiornamento automatico verrà bloccato: vedi «Serve Mirko»).
-6. Backup: la cartella `~/paintlapse-rilasci/` insieme alla chiave (contiene i `mapping.txt`).
-Per un rilascio successivo: stesso comando con versionCode più alto (`2`, `3`…); il telefono lo prende da solo.
+   e non si cambia senza un nuovo rilascio; lo script lo registra e dal secondo rilascio rifiuta un URL diverso) e committa.
+3. Dal branch `master` (o `develop`): `scripts/rilascia.sh --primo-rilascio 1 1.0 "Prima versione"`. Leggi il riepilogo.
+   `--primo-rilascio` serve perché il manifest non esiste ancora online (404): senza, lo script si ferma. È accettato solo se
+   non esistono tag `v*` né rilasci nell'archivio.
+4. Pubblica con i comandi stampati (copia APK e manifest nel clone, commit, push), poi `scripts/controlla-pubblicazione.sh 1`:
+   scarica manifest e APK dall'URL pubblico e verifica che coincidano con `rilasci/1/`.
+
+Seconda parte, sul Samsung di lei (con lei presente o con il suo telefono in mano). **Regola unica: sul suo telefono entra
+solo l'APK di `rilasci/<N>/`, con `adb install -r`. Mai «Run» da Android Studio, mai `adb uninstall`.**
+5. **Opzioni sviluppatore e Debug USB.** Impostazioni → Informazioni sul telefono → Informazioni sul software → tocca 7 volte
+   «Numero build» (chiede il PIN). Poi Impostazioni → Opzioni sviluppatore → attiva «Debug USB». (I nomi dei menu One UI vanno
+   controllati sul telefono: possono differire.)
+6. **Auto Blocker disattivato, solo per l'installazione.** Impostazioni → Sicurezza e privacy → Blocco automatico (Auto Blocker)
+   → disattiva. Con Auto Blocker attivo `adb install` viene bloccato.
+7. Collega il telefono al PC; sul telefono compare «Consentire il debug USB?»: spunta «Consenti sempre da questo computer» e conferma.
+8. **Un solo dispositivo:** `adb devices` deve elencare una sola riga con `device` (non `unauthorized`). Scollega il Pixel e spegni
+   l'emulatore; in alternativa `adb -s <seriale> install -r …` con il seriale del Samsung.
+9. Installa: `adb install -r rilasci/1/paintlapse-1.0.apk`. Deve rispondere `Success`.
+   - **Se risponde `INSTALL_FAILED_UPDATE_INCOMPATIBLE`: fermati.** C'è già sul telefono una build firmata con un'altra chiave
+     (debug, staging o altro). L'unica via è disinstallarla, ma **cancella tutti i dati di PaintLapse** (quadri e foto, senza
+     recupero): non farlo, e non accettare mai «disinstalla e riprova» di Android Studio. Annota l'errore e chiedi.
+   - `INSTALL_FAILED_VERSION_DOWNGRADE`: c'è una versione più nuova; stessa regola, fermati.
+10. Apri PaintLapse una volta sul telefono: deve partire e mostrare la lista vuota.
+11. **Primo aggiornamento automatico.** Dopo un'installazione via ADB Android non considera ADB un «installatore di fiducia»:
+    al primo aggiornamento l'app chiede il permesso «Installa app sconosciute» (si apre la schermata di sistema: lei attiva
+    «Consenti da questa origine» per PaintLapse) e può chiedere una conferma di installazione; dai successivi in poi nessuna
+    richiesta. Va provato sul Samsung (vedi «Serve Mirko», unità 05).
+12. **Auto Blocker dopo l'installazione:** se lo riattivi, ogni aggiornamento automatico verrà bloccato (l'app lo segnala).
+    Se riattivarlo o no è la decisione aperta in `docs/BACKLOG.md` → «Serve Mirko»: non decidere in autonomia.
+13. **Disattiva il Debug USB** (Opzioni sviluppatore) e scollega il telefono.
+14. Backup: la cartella `~/paintlapse-rilasci/` insieme alla chiave (contiene i `mapping.txt`).
+
+**Rilasci successivi:** `scripts/rilascia.sh <N> <versionName> "<note>"` con versionCode più alto (`2`, `3`…), pubblica,
+`scripts/controlla-pubblicazione.sh <N>`. Il telefono lo scarica da solo **se** Auto Blocker è disattivato e il permesso «Installa
+app sconosciute» è stato concesso (punti 11-12); il worker gira al massimo ogni 24 h e solo con wifi, l'apertura dell'app controlla subito.
+
+## Cosa controlla lo script contro i rilasci sbagliati
+- **versionCode:** deve superare il massimo tra archivio privato, tag `v*` (il messaggio contiene «versionCode N») e manifest
+  pubblicato, letto con `curl` dall'URL. Se il manifest non è leggibile (rete, 404) lo script **si ferma**: mai un salto silenzioso.
+  Solo `--primo-rilascio` lo ammette, e solo se non esistono né tag né archivio (e il manifest online, se risponde, non esiste).
+  Perché: un telefono ignora in silenzio ogni manifest ≤ alla versione installata; riusare un numero blocca gli aggiornamenti.
+- **URL del manifest:** registrato in `rilasci/<N>/url.txt`, nell'archivio e nel messaggio del tag. Dal secondo rilascio un URL
+  diverso è rifiutato; `--cambia-url` lo ammette (con avviso: i telefoni già installati continueranno a leggere il vecchio URL).
+  `--url` diverso da `gradle.properties` vale solo con `--consenti-branch` (prove).
+- **Limiti:** versionCode ≤ 2100000000 (massimo di Android); `PAINTLAPSE_ARCHIVIO` deve essere un percorso assoluto, la
+  cartella base è creata con permessi 700.
+- **Release a mano con URL vuoto:** `assembleRelease` senza `updateManifestUrl` ora **fallisce** (APK con la firma giusta ma
+  che non si aggiornerebbe mai). Per i controlli di sviluppo: `scripts/verifica.sh assembleRelease -PconsentiUrlVuoto`.
 
 ## Decisioni prese in autonomia
 - **`--url` e `--consenti-branch`** (non nel piano). `--url` permette di provare lo script senza modificare `gradle.properties`;
@@ -58,7 +106,8 @@ Per un rilascio successivo: stesso comando con versionCode più alto (`2`, `3`�
 - **`updateManifestUrl` è l'URL del file manifest**, non solo la cartella: l'`apkUrl` è `<cartella>/paintlapse-<versionName>.apk`
   (assoluto, mai relativo). Il file pubblicato si chiama come l'ultimo segmento dell'URL.
 - **Archivio configurabile** con `PAINTLAPSE_ARCHIVIO` (default `~/paintlapse-rilasci`), così le prove non lasciano nulla nella home.
-- **Il versionCode deve crescere rispetto all'archivio**, non rispetto ai tag git: l'archivio è ciò che davvero è stato consegnato.
+- **Il versionCode cresce rispetto a tre fonti** (archivio, tag, manifest online) e il controllo di rete non si salta: se l'archivio
+  va perso, il manifest pubblicato e i tag lo ricordano. Alternativa scartata: opzione `--offline` per saltare il controllo.
 - **Rifiuta invece di sovrascrivere** `rilasci/<N>` e l'archivio esistenti: un rilascio già prodotto non si rifà con lo stesso numero.
 - **Controllo in più:** l'URL del manifest deve comparire nel dex dell'APK (altrimenti la build ignorerebbe `-PupdateManifestUrl`).
 - Il piano diceva `scripts/verifica.sh` e `assembleRelease`: sono due build separate (la prima, debug+lint+test, non porta i `-P`).
