@@ -3,6 +3,7 @@ package it.mirkolorusso.paintlapse
 import android.content.Context
 import it.mirkolorusso.paintlapse.data.AppDatabase
 import it.mirkolorusso.paintlapse.data.PaintingRepository
+import it.mirkolorusso.paintlapse.photo.ShotSaver
 import it.mirkolorusso.paintlapse.update.ApkInspector
 import it.mirkolorusso.paintlapse.update.Downloader
 import it.mirkolorusso.paintlapse.update.UpdateCoordinator
@@ -14,6 +15,7 @@ import java.io.File
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 
 /**
  * Dependency injection a mano: qui si costruiscono gli oggetti condivisi dell'app.
@@ -28,6 +30,15 @@ class AppContainer(context: Context, private val isAppInForeground: () -> Boolea
     val database: AppDatabase by lazy { AppDatabase.build(appContext) }
 
     val paintingRepository: PaintingRepository by lazy { PaintingRepository(database) }
+
+    val shotSaver: ShotSaver by lazy {
+        ShotSaver(appContext.filesDir, appContext.cacheDir, paintingRepository, appScope)
+    }
+
+    /** Pulizia dei temporanei degli scatti interrotti, fuori dal thread principale. */
+    fun cleanUpShots() {
+        appScope.launch(Dispatchers.IO) { shotSaver.cleanUp() }
+    }
 
     val updateStore: UpdateStore by lazy { UpdateStore(appContext) }
 
