@@ -1,0 +1,5 @@
+# Seriali dei dispositivi di sviluppo (output di `adb devices`), uno per riga; i commenti con #.
+# Copia questo file in scripts/dispositivi-sviluppo.txt (ignorato da git) e scrivi il seriale del Pixel.
+# NON aggiungere il Samsung di lei.
+# esempio:
+# 1A2B3C4D5E6F
