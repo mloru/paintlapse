@@ -8,6 +8,15 @@ TASKS=("$@"); [ $# -gt 0 ] || TASKS=(assembleDebug lint testDebugUnitTest)
 mkdir -p verifiche
 LOG=verifiche/gradle-ultimo.log
 if ./gradlew -q --console=plain "${TASKS[@]}" >"$LOG" 2>&1; then
+  for t in "${TASKS[@]}"; do
+    if [[ "$t" == *connected*AndroidTest ]]; then
+      N=$(cat app/build/outputs/androidTest-results/connected/*/TEST-*.xml app/build/outputs/androidTest-results/connected/TEST-*.xml 2>/dev/null | grep -o -E '<testsuite [^>]*tests="[0-9]+"' | grep -o -E 'tests="[0-9]+"' | grep -o '[0-9]*' | paste -sd+ | bc 2>/dev/null || true)
+      if [ -z "${N:-}" ] || [ "$N" -eq 0 ]; then
+        echo "ERRORE: $t ha eseguito 0 test (controlla emulatore/filtri)"; exit 1
+      fi
+      echo "test strumentati eseguiti: $N"
+    fi
+  done
   echo "verifica OK: ${TASKS[*]}"; exit 0
 fi
 echo "verifica FALLITA: ${TASKS[*]}"
