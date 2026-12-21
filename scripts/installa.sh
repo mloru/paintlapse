@@ -8,13 +8,14 @@ APK="$(find "$ROOT/app/build/outputs/apk/$V" -name '*.apk' 2>/dev/null | head -n
 [ -n "$APK" ] || { echo "errore: nessun APK $V (compila prima: scripts/verifica.sh assemble${V^})"; exit 1; }
 OUT="$(adb install -r "$APK" 2>&1 || true)"
 if echo "$OUT" | grep -q INSTALL_FAILED_UPDATE_INCOMPATIBLE; then
+  solo_emulatore "disinstallare per cambio firma"
   echo "ATTENZIONE: firma diversa, disinstallo: i dati dell'app sull'emulatore si perdono"
   adb uninstall "$PKG" >/dev/null
   OUT="$(adb install "$APK" 2>&1 || true)"
 fi
 echo "$OUT" | grep -q Success || { echo "errore installazione:"; echo "$OUT" | tail -n 5; exit 1; }
 adb logcat -c
-adb shell am start -n "$PKG/.MainActivity" >/dev/null
+avvia_app >/dev/null
 sleep 3
 CR="$(adb logcat -d | grep -E 'AndroidRuntime|FATAL' | head -n 30 || true)"
 if [ -n "$CR" ]; then echo "$CR"; exit 1; fi
