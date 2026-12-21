@@ -19,6 +19,7 @@ Processo: [processo.md](processo.md). Ogni unità ha la cartella `docs/unita/NN-
 | 08 | scatto, ridimensionamento a ~2000 px, salvataggio in `filesDir` | fatto | sessione salvata con foto ridotta |
 | 09 | blocco AE/AWB con Camera2Interop, ramo registrato | fatto | ramo usato salvato e visibile; fallback senza crash |
 | 10 | overlay dell'ultimo scatto con opacità regolabile (default 40%) | fatto | overlay visibile e regolabile sull'emulatore |
+| 11 | script di rilascio `rilascia.sh` (prepara APK, manifest e archivio locale; non pubblica) | in corso (implementazione) | con un URL https di prova produce APK firmato, manifest coerente e archivio con `mapping.txt`; rifiuta URL vuoto o http |
 
 L'allineamento (feature 2) non è in 1.0: l'overlay usa l'ultimo scatto non allineato.
 
