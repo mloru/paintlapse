@@ -11,4 +11,36 @@
     <string name="camera_riprova">Riprova</string>
     <string name="camera_apri_impostazioni">Apri impostazioni</string>
     <string name="camera_non_disponibile">Questo telefono non ha una fotocamera posteriore utilizzabile.</string>
+    <string name="menu_altre_opzioni">Altre opzioni</string>
+    <string name="menu_aggiornamenti">Aggiornamenti</string>
+    <string name="indietro">Indietro</string>
+
+    <!-- Aggiornamenti: schermata e banner (testi scelti dall'esito, vedi UpdateMessages.kt) -->
+    <string name="update_titolo">Aggiornamenti</string>
+    <string name="update_contatto">Mirko</string>
+    <string name="update_versione_installata">Versione installata: %1$s</string>
+    <string name="update_ultimo_controllo">Ultimo controllo: %1$s</string>
+    <string name="update_mai">mai</string>
+    <string name="update_mai_controllato">Non ho ancora controllato se ci sono aggiornamenti.</string>
+    <string name="update_disattivati">Gli aggiornamenti automatici non sono attivi in questa versione dell\'app.</string>
+    <string name="update_controlla_ora">Controlla ora</string>
+    <string name="update_ho_capito">Ho capito</string>
+    <string name="update_piu_tardi">Più tardi</string>
+    <string name="update_azione_impostazioni">Apri impostazioni</string>
+    <string name="update_azione_aggiorna_ora">Aggiorna ora</string>
+    <string name="update_azione_riprova">Riprova</string>
+    <string name="update_in_corso_controllo">Controllo se ci sono aggiornamenti…</string>
+    <string name="update_in_corso_download">Scarico l\'aggiornamento: %1$d%%</string>
+    <string name="update_in_corso_installazione">Sto installando l\'aggiornamento…</string>
+    <string name="update_aggiornata">PaintLapse è aggiornata.</string>
+    <string name="update_installata">L\'aggiornamento è stato installato.</string>
+    <string name="update_aggiornata_versione">PaintLapse è stata aggiornata alla versione %1$s.</string>
+    <string name="update_serve_permesso">Per aggiornarsi da sola, PaintLapse ha bisogno del permesso «Installa app sconosciute». Tocca Apri impostazioni e attiva «Consenti da questa origine».</string>
+    <string name="update_pronta">È pronto un aggiornamento. Toccando Aggiorna ora l\'app si chiude per qualche secondo e poi puoi riaprirla.</string>
+    <string name="update_programmata">Un aggiornamento verrà installato da solo quando esci dall\'app.</string>
+    <string name="update_bloccata_samsung">Il telefono ha bloccato l\'installazione. Vai in Impostazioni, poi Sicurezza e privacy, poi Blocco automatico, e disattivalo. Torna qui, tocca Riprova e a fine aggiornamento riattivalo.</string>
+    <string name="update_bloccata">Il telefono ha bloccato l\'installazione. Controlla le impostazioni di sicurezza, poi tocca Riprova.</string>
+    <string name="update_spazio">Non c\'è abbastanza spazio sul telefono per aggiornare. Libera un po\' di spazio e tocca Riprova.</string>
+    <string name="update_riprovera">Non riesco a controllare gli aggiornamenti in questo momento (rete assente o lenta). Riproverò da solo più tardi.</string>
+    <string name="update_errore_generico">L\'aggiornamento non è andato a buon fine, ma non devi fare nulla: avvisa %1$s e digli il codice %2$s.</string>
 </resources>

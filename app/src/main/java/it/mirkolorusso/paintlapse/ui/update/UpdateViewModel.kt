@@ -1,0 +1,98 @@
+package it.mirkolorusso.paintlapse.ui.update
+
+import android.content.Intent
+import android.os.Build
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import it.mirkolorusso.paintlapse.R
+import it.mirkolorusso.paintlapse.update.InstalledVersion
+import it.mirkolorusso.paintlapse.update.UpdateCoordinator
+import it.mirkolorusso.paintlapse.update.UpdateRecord
+import it.mirkolorusso.paintlapse.update.UpdateState
+import it.mirkolorusso.paintlapse.update.isBusy
+import it.mirkolorusso.paintlapse.update.isDismissed
+import it.mirkolorusso.paintlapse.update.updatedNotice
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+
+data class UpdateUiState(
+    /** `false` = release senza repository dei rilasci: la schermata lo dice e non offre «Controlla ora». */
+    val enabled: Boolean,
+    val installed: InstalledVersion,
+    /** Istante dell'ultimo esito registrato (0 = mai). */
+    val lastCheckAt: Long,
+    /** Testo dell'ultimo esito (sempre presente: la schermata lo mostra anche se il banner è chiuso). */
+    val message: UpdateMessage,
+    /** Banner da mostrare in lista, o `null`. */
+    val banner: UpdateMessage?,
+    /** Il banner è l'avviso «aggiornata alla versione X» e non un esito. */
+    val bannerIsUpdatedNotice: Boolean,
+    /** Giro in corso: `Checking`, `Downloading`, `Installing`. */
+    val busyState: UpdateState?,
+    /** Conferma di sistema da lanciare ora (solo dopo «Aggiorna ora»). */
+    val confirmIntent: Intent?,
+)
+
+/**
+ * Ponte tra [UpdateCoordinator] e la UI: unisce esito persistito e stato del giro in un unico `UpdateUiState`.
+ * Paragone PHP: un controller con stato che prepara la «view model» per la Blade.
+ */
+class UpdateViewModel(private val coordinator: UpdateCoordinator, private val enabled: Boolean) : ViewModel() {
+    private val installed = coordinator.installedVersion()
+    private val isSamsung = Build.MANUFACTURER.equals("samsung", ignoreCase = true)
+
+    /** Lei ha toccato «Aggiorna ora»: solo allora una conferma di sistema può essere lanciata (una volta). */
+    private val awaitingConfirm = MutableStateFlow(false)
+
+    val uiState: StateFlow<UpdateUiState> = combine(coordinator.record, coordinator.state, awaitingConfirm, ::build)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), build(coordinator.record.value, coordinator.state.value, false))
+
+    init {
+        // L'attesa della conferma finisce con qualunque esito che non sia la conferma stessa.
+        viewModelScope.launch {
+            coordinator.state.collect { s ->
+                if (s !is UpdateState.NeedsUserAction && !isBusy(s)) awaitingConfirm.value = false
+            }
+        }
+    }
+
+    private fun build(record: UpdateRecord, state: UpdateState, awaiting: Boolean): UpdateUiState {
+        val message = updateMessage(record, installed.code, isSamsung)
+        val notice = updatedNotice(record, installed.code)
+        val banner = when {
+            notice -> UpdateMessage(R.string.update_aggiornata_versione, listOf(installed.name))
+            message.showInBanner && !isDismissed(record) -> message
+            else -> null
+        }
+        return UpdateUiState(
+            enabled = enabled,
+            installed = installed,
+            lastCheckAt = record.at,
+            message = message,
+            banner = banner.takeIf { !isBusy(state) },
+            bannerIsUpdatedNotice = notice,
+            busyState = state.takeIf { isBusy(it) },
+            confirmIntent = (state as? UpdateState.NeedsUserAction)?.intent.takeIf { awaiting },
+        )
+    }
+
+    fun checkNow() = coordinator.checkNow()
+
+    fun installNow() {
+        awaitingConfirm.value = true
+        coordinator.installNow()
+    }
+
+    /** L'intent di conferma è stato lanciato: non va rilanciato (rotazione, ricomposizione). */
+    fun onConfirmLaunched() {
+        awaitingConfirm.value = false
+    }
+
+    fun dismissBanner() {
+        if (uiState.value.bannerIsUpdatedNotice) coordinator.acknowledgeUpdated() else coordinator.dismissBanner()
+    }
+}
