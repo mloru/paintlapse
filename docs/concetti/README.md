@@ -19,3 +19,9 @@ Un file per concetto, con paragoni PHP/Laravel. Ogni unità linka quelli che usa
 | ViewModel, StateFlow, flusso unidirezionale | [viewmodel-e-stateflow.md](viewmodel-e-stateflow.md) |
 | Coroutine, cancellazione, `try/finally` | [coroutine-e-cancellazione.md](coroutine-e-cancellazione.md) |
 | CameraX: use case, lifecycle, anteprima | [camerax-e-lifecycle.md](camerax-e-lifecycle.md) |
+| PackageInstaller, aggiornamento silenzioso, permesso «app sconosciute» | [packageinstaller-e-autoaggiornamento.md](packageinstaller-e-autoaggiornamento.md) |
+| BroadcastReceiver, Intent, PendingIntent | [broadcastreceiver-e-pendingintent.md](broadcastreceiver-e-pendingintent.md) |
+| Build type `staging`, source set, `BuildConfig` | [build-type-staging.md](build-type-staging.md) |
+| Network security config (HTTP in chiaro solo in staging) | [network-security-config.md](network-security-config.md) |
+| `Application`, `AppContainer`, DI manuale | [application-e-di-manuale.md](application-e-di-manuale.md) |
+| I/O bloccante, `Dispatchers.IO` | [io-bloccante-dispatchers-io.md](io-bloccante-dispatchers-io.md) |

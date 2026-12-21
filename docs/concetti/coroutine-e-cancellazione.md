@@ -20,3 +20,9 @@ Due regole:
 - nel `finally` la coroutine è già cancellata: un'altra sospensione lì dentro verrebbe subito interrotta, quindi si usa
   `withContext(NonCancellable)`. Qui serve anche `Dispatchers.Main.immediate`: `unbind` di CameraX pretende il main
   thread (un test lo ha scoperto: la cancellazione può arrivare da un altro thread).
+
+## `Mutex` e I/O (unità 04)
+`UpdateManager.checkAndInstall` usa un `Mutex.tryLock()`: se un giro è già in corso restituisce lo stato corrente invece
+di accodarsi (paragone: un lock file con `flock(LOCK_NB)`). La rete gira in `Dispatchers.IO` con `ensureActive()`:
+vedi [io-bloccante-dispatchers-io.md](io-bloccante-dispatchers-io.md). In `checkAndInstall` `CancellationException` ha un
+`catch` prima di quello generico, e viene rilanciata.

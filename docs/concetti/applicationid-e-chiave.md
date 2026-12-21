@@ -21,3 +21,8 @@ della feature 0 (`PackageInstaller`) ha lo stesso vincolo.
 - La build installata sul telefono di lei è firmata con la chiave di release **fin dal primo giorno**:
   la build debug (chiave diversa) non si può aggiornare con una release e viceversa, serve
   disinstallare. Sull'emulatore è normale farlo; sul telefono di lei no.
+
+## Perché serve anche all'aggiornamento (unità 04)
+L'auto-aggiornamento confronta pacchetto e certificati: con un `applicationId` o una chiave diversi l'APK nuovo è, per
+il sistema, un'altra app e viene rifiutato. Staging e release condividono id e chiave apposta: per questo un `versionCode`
+di prova troppo alto può bloccare la release (downgrade).
