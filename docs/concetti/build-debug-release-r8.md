@@ -51,3 +51,7 @@ Con `packageScope` (compilazione parziale) la release crashava all'avvio: R8 spo
 `CollectionsKt__MutableCollectionsJVMKt` in un altro pacchetto rispetto alla superclasse package-private.
 Una regola keep curava solo il sintomo; la causa era `packageScope`, tolto. Il debug non lo mostra: la
 release va provata, e `scripts/controlla-dex.sh` lo rileva staticamente su tutto il dex.
+
+## `staging` (unità 04)
+Terzo build type, copia della release con URL di prova e attività di debug: vedi [build-type-staging.md](build-type-staging.md).
+Prova su codice minificato: parsing JSON e `PackageInstaller` funzionano con R8 attivo senza regole keep aggiuntive.

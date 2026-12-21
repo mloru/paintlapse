@@ -38,3 +38,9 @@ allora (firmando il nuovo APK con una *lineage*): oggi basta conservare la chiav
   firma di un APK e mostra l'impronta; deve coincidere con quella del certificato.
 - `adb install -r`: installa **sopra** la versione esistente mantenendo i dati. Se la firma
   è diversa fallisce; senza `-r` fallisce se il pacchetto esiste già.
+
+## Firma e aggiornamento automatico (unità 04)
+`PackageInstaller` accetta un aggiornamento solo se è firmato con gli stessi certificati dell'app installata. L'app lo
+controlla **prima** di installare (`ApkInspector`: SHA-256 di `signingInfo.apkContentsSigners` dell'APK scaricato contro
+quelli installati), così una firma diversa dà un errore nostro (`APK_INVALID`). Provato con un APK ri-firmato con una
+chiave usa e getta (`pubblica-locale.sh N --firma-diversa`). Se la chiave cambiasse, nessun aggiornamento sarebbe più possibile.
