@@ -59,7 +59,13 @@ fun AppNavigation() {
                     bottomBar = { UpdateBanner() },
                 )
             }
-            entry<Camera> { key -> CameraScreen(paintingId = key.paintingId) }
+            entry<Camera> { key ->
+                CameraScreen(
+                    paintingId = key.paintingId,
+                    // Dopo lo scatto si torna alla lista, che mostra «N sessioni».
+                    onShotSaved = { if (backStack.size > 1) backStack.removeLastOrNull() },
+                )
+            }
             entry<Updates> { UpdateScreen(onBack = { backStack.removeLastOrNull() }) }
         },
     )

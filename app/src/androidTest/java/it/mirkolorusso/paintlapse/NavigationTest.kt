@@ -1,8 +1,8 @@
 package it.mirkolorusso.paintlapse
 
 import android.Manifest
-import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
@@ -41,9 +41,11 @@ class NavigationTest {
         rule.onNode(hasSetTextAction()).performTextInput(titolo)
         rule.onNodeWithText("Crea").performClick()
 
-        rule.waitUntil(5_000) { rule.cameraTitleShown() }
+        rule.waitUntil(5_000) { rule.cameraShown() }
+        rule.onNodeWithText(titolo).assertIsDisplayed()
         rule.activityRule.scenario.recreate()
-        assertTrue(rule.cameraTitleShown())
+        assertTrue(rule.cameraShown())
+        rule.onNodeWithText(titolo).assertIsDisplayed()
 
         pressBack()
         rule.onNodeWithText(titolo).assertIsDisplayed()
@@ -57,17 +59,12 @@ class NavigationTest {
     fun titoloVuoto_creaIlQuadroPredefinito() {
         rule.onNodeWithText("Nuovo quadro", useUnmergedTree = true).performClick()
         rule.onNodeWithText("Crea").performClick()
-        rule.waitUntil(5_000) { rule.cameraTitleShown() }
+        rule.waitUntil(5_000) { rule.cameraShown() }
         pressBack()
         rule.onNodeWithText("Quadro del ", substring = true).assertIsDisplayed()
     }
 }
 
-/** Titolo della camera «Quadro N»: la regex esclude la riga di lista «Quadro del 21 dicembre». */
-private fun androidx.compose.ui.test.junit4.ComposeTestRule.cameraTitleShown(): Boolean =
-    onAllNodes(
-        androidx.compose.ui.test.SemanticsMatcher("testo «Quadro N»") { node ->
-            node.config.getOrNull(androidx.compose.ui.semantics.SemanticsProperties.Text)
-                ?.any { it.text.matches(Regex("Quadro \\d+")) } == true
-        },
-    ).fetchSemanticsNodes().isNotEmpty()
+/** La schermata di scatto è visibile: c'è il pulsante «Scatta» (il titolo è quello del quadro, uguale a quello in lista). */
+private fun androidx.compose.ui.test.junit4.ComposeTestRule.cameraShown(): Boolean =
+    onAllNodes(hasContentDescription("Scatta")).fetchSemanticsNodes().isNotEmpty()
