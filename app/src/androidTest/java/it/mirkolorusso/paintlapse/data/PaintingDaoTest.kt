@@ -1,10 +1,9 @@
 package it.mirkolorusso.paintlapse.data
 
 import java.time.Instant
-import kotlinx.coroutines.async
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.take
-import kotlinx.coroutines.flow.toList
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 import org.junit.Assert.assertEquals
@@ -60,16 +59,28 @@ class PaintingDaoTest : DbTestBase() {
     }
 
     @Test
-    fun flowRiemetteDopoInsertEUpdate() = runBlocking {
-        val emissioni = async { dao.observeAll().take(3).toList() }
-        // La prima emissione (lista vuota) arriva prima delle modifiche: aspetto che sia partita.
-        kotlinx.coroutines.delay(300)
+    fun finishNonRifinisceUnQuadroGiaFinito() = runBlocking {
         val id = dao.insert(Painting(title = "A", startedAt = t(1)))
-        kotlinx.coroutines.delay(300)
-        dao.finish(id, t(9))
-        val r = withTimeout(5000) { emissioni.await() }
-        assertEquals(0, r[0].size)
-        assertEquals(PaintingStatus.IN_PROGRESS, r[1].single().status)
-        assertEquals(PaintingStatus.FINISHED, r[2].single().status)
+        dao.finish(id, t(5000))
+        dao.finish(id, t(9000))
+        assertEquals(t(5000), dao.getById(id)!!.finishedAt)
+    }
+
+    @Test
+    fun flowRiemetteDopoInsertEUpdate() = runBlocking {
+        val emissioni = Channel<List<Painting>>(Channel.UNLIMITED)
+        val raccolta = launch { dao.observeAll().collect { emissioni.send(it) } }
+        try {
+            withTimeout(5000) {
+                // Aspetto ogni emissione prima della modifica successiva: niente delay a tempo.
+                assertEquals(0, emissioni.receive().size)
+                val id = dao.insert(Painting(title = "A", startedAt = t(1)))
+                assertEquals(PaintingStatus.IN_PROGRESS, emissioni.receive().single().status)
+                dao.finish(id, t(9))
+                assertEquals(PaintingStatus.FINISHED, emissioni.receive().single().status)
+            }
+        } finally {
+            raccolta.cancel()
+        }
     }
 }

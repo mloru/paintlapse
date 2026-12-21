@@ -22,8 +22,12 @@ mai migrazioni distruttive, test di migrazione. Room 2.8.5 + KSP 2.3.16 (vedi pi
 - WorkManager (che porta Room 2.7.0 transitiva) con Room 2.8.5: build staging (R8) installata, job periodico presente, nessun crash.
 - Da provare sul Pixel: nulla di specifico (nessuna UI); il primo uso reale sarà con l'unità 07.
 
+## Da ricordare per le unità successive
+- Mai `@Insert(onConflict = REPLACE)` su `Painting` (cancella le sessioni via CASCADE): commento in `PaintingDao`.
+- Il futuro `deletePainting` deve cancellare anche `filesDir/paintings/<id>/` dopo la transazione (la CASCADE non tocca i file).
+
 ## Decisioni prese in autonomia
-- `kotlinx-coroutines-test` **non aggiunta** (il piano la prevedeva): i test usano `runBlocking`, perché `runTest` e i thread di Room non vanno d'accordo con i timeout. Alternativa: `runTest` con `Dispatchers.Unconfined`/`setQueryExecutor`, più cerimonia.
+- `kotlinx-coroutines-test` **non aggiunta** né nel catalogo (il piano la prevedeva); `room-ktx` tolta (vuota in 2.8.5, `withTransaction` è in `room-runtime`): i test usano `runBlocking`, perché `runTest` e i thread di Room non vanno d'accordo con i timeout. Alternativa: `runTest` con `Dispatchers.Unconfined`/`setQueryExecutor`, più cerimonia.
 - `controlla-schema.sh` è agganciato a `verifica.sh` (esce con errore se uno schema committato è modificato).
 - `PaintingRepository.addSession` accetta anche `alignedPath`, `alignmentScore`, `note` (opzionali): la 08 salva solo l'originale, la feature 2 li riempirà.
 - Nella query `finish`/ordinamento il codice `'IN_CORSO'`/`'FINITO'` è scritto come letterale SQL (stesso valore dei `code` dell'enum, coperto da `ConvertersTest` e dal test di ordinamento).

@@ -17,8 +17,10 @@ Paragone PHP: `php artisan migrate`, ma senza `migrate:fresh` e senza staging.
    rinomine/cancellazioni richiedono una `spec`). Se non basta: `Migration` scritta a mano con SQL.
 3. Compila: nasce `N+1.json` → committalo. `scripts/controlla-schema.sh` (anche dentro `verifica.sh`) segnala un json
    modificato, uno nuovo non tracciato, o una versione senza json.
-4. Scrivi il test in `MigrationTest`: `createDatabase(NAME, N)`, righe con SQL grezzo, `runMigrationsAndValidate(NAME, N+1, true)`.
-   Il test con `createDatabase(NAME, 1)` + `AppDatabase.build(...)` fallisce se un'entità cambia senza alzare la versione.
+4. Scrivi il test in `MigrationTest`: `createDatabase(NAME, N)`, righe con SQL grezzo, `runMigrationsAndValidate(NAME, N+1, true)`,
+   e aggiungi a `IDENTITY_HASH` l'hash di `N+1.json`.
+   Chi fa fallire un'entità cambiata senza alzare la versione è `identityHashCongelatoPerVersione`: confronta l'hash congelato
+   a mano con quello in `room_master_table`. `createDatabase(NAME, 1)` da solo non basta: legge `1.json`, che la build riscrive.
 
 ## KSP
 Room genera codice (`AppDatabase_Impl`, i DAO concreti) con **KSP** (Kotlin Symbol Processing): legge le annotazioni durante

@@ -54,3 +54,13 @@ Nessun `fallbackToDestructiveMigration*` in nessun percorso; schema `1.json` ver
   fragile ma oggi corretta.
 - Fuori dal diff: in release `worker-aggiornamento.sh stato` dà "nessun job" (`UpdateCoordinator.schedule()` con
   `enabled = false`); il README parla della staging, quindi coerente, ma va ricordato per la 1.0.
+
+## Esito delle correzioni
+1. Corretto (già in `develop`, branch `fix/controlla-schema`): `verifica.sh` rilancia `controlla-schema.sh` dopo Gradle; lo script controlla la storia git (commit che modificano/cancellano un json, cartella sparita). Provato in un repo temporaneo.
+2. Corretto: `MigrationTest.identityHashCongelatoPerVersione` confronta `IDENTITY_HASH` con `room_master_table`; testi corretti (KDoc e `migrazioni-room.md`). Provato: con un campo in più in `Session` senza alzare la versione il test FALLISCE e `controlla-schema.sh` segnala `1.json` modificato; modifica annullata.
+3. Corretto: commento "mai REPLACE" in `PaintingDao`; pulizia di `filesDir/paintings/<id>/` annotata in `PaintingDao` e README.
+4. Corretto: commento-modello di `MigrationTest` (spec per l'helper, riapertura con `AppDatabase.build`).
+5. Corretto: tolte `room-ktx` e `kotlinx-coroutines-test` (catalogo e gradle); README aggiornato.
+6. Corretto: test del Flow con `Channel`, senza `delay`.
+7. Corretto: `companion object` con `const val`, import, `assertTrue`/`assertFalse`.
+8. Corretto: `finish` con `AND status = 'IN_CORSO'` + test `finishNonRifinisceUnQuadroGiaFinito`.
