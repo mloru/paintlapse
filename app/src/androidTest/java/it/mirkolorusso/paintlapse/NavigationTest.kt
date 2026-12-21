@@ -1,10 +1,12 @@
 package it.mirkolorusso.paintlapse
 
-import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import android.Manifest
+import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.espresso.Espresso.pressBack
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.rule.GrantPermissionRule
 import it.mirkolorusso.paintlapse.ui.paintings.fakePaintings
 import org.junit.Rule
 import org.junit.Test
@@ -12,7 +14,11 @@ import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4::class)
 class NavigationTest {
-    @get:Rule
+    // Senza permesso il dialogo di sistema coprirebbe l'app e pressBack chiuderebbe il dialogo.
+    @get:Rule(order = 0)
+    val permesso: GrantPermissionRule = GrantPermissionRule.grant(Manifest.permission.CAMERA)
+
+    @get:Rule(order = 1)
     val rule = createAndroidComposeRule<MainActivity>()
 
     @Test

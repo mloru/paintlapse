@@ -10,11 +10,14 @@ import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.camera.lifecycle.awaitInstance
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.ViewModel
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.withContext
 
 /** 4:3 (il formato pieno del sensore); `ImageCapture` riuserà lo stesso selettore nell'unità 08. */
 val CAMERA_RESOLUTION: ResolutionSelector = ResolutionSelector.Builder()
@@ -54,8 +57,12 @@ class CameraViewModel : ViewModel() {
         try {
             awaitCancellation()
         } finally {
-            provider.unbind(preview) // solo l'anteprima, non unbindAll: gli use case futuri restano
-            _uiState.update { it.copy(surfaceRequest = null) }
+            // Nel finally la coroutine è già cancellata: NonCancellable la lascia finire, e unbind
+            // vuole il main thread qualunque sia il dispatcher da cui arriva la cancellazione.
+            withContext(NonCancellable + Dispatchers.Main.immediate) {
+                provider.unbind(preview) // solo l'anteprima, non unbindAll: gli use case futuri restano
+                _uiState.update { it.copy(surfaceRequest = null) }
+            }
         }
     }
 }
