@@ -64,3 +64,25 @@ cancellato); testi italiani chiari; script (`solo_dispositivi_sviluppo` in `work
 5. **Corretto** — `DebugWorkerReceiver` con `android:permission="android.permission.DUMP"`; `worker-aggiornamento.sh esegui` funziona ancora dalla shell.
 6. **Testo corretto, decisione a Mirko** — testo Auto Blocker neutro («disattiva temporaneamente Blocco automatico… poi torna qui e tocca Riprova»), aggiunto anche al testo del permesso; i nomi dei menu One UI restano da verificare sul Samsung. In BACKLOG "Serve Mirko": decisione su Auto Blocker.
 7. **Corretto** — README: il primo aggiornamento dopo `adb install` sull'emulatore non chiede conferma; criterio della feature 0 provato solo lì, da provare su Pixel e A25.
+
+## Verifica delle correzioni (Opus, 2026-12-21)
+**Esito: OK, nessun difetto bloccante.** `scripts/verifica.sh` → `verifica OK: assembleDebug lint testDebugUnitTest`.
+1. **OK** — `UpdateRules.kt:33,37,41`: l'esito tardivo eredita la versione della `SCHEDULED`; `skipVersion` la salta, quindi
+   avvio e worker non riscaricano né riprogrammano: l'errore resta visibile. Salto solo per i trigger automatici: per
+   `BLOCKED`/`STORAGE` il banner ha «Riprova» (`UpdateMessages.kt:52-56`) → `installNow` con `skipVersionCode = null`, e
+   «Controlla ora» resta in «Aggiornamenti»; dopo che lei sistema permesso o Auto Blocker il pulsante funziona. `ABORTED`
+   → «Aggiorna ora». Errori riprovabili (`TIMEOUT`) non saltati, ma al massimo un giro per avvio/worker. Esiti superati
+   da una versione più nuova: `isStale` li scarta.
+2. **OK** — `UpdateInstaller.kt:102`: ogni `RuntimeException` della differita → abbandono + `NOT_ALLOWED` → `ReadyToInstall`
+   → «Aggiorna ora» (`NOW`) e worker (`READY_TO_INSTALL` non lo ferma; a app in background usa `NOW`).
+3. **OK** — `UpdateRules.kt:18-21`: `isBusy` → `RETRY` solo con `runAttemptCount < MAX_WORKER_RETRIES`; test copre 0, 1, 2.
+4. **OK** — `UpdateInstaller.kt:79`: `timing()` valutato dopo copia e `fsync`, subito prima del commit; `isAppInForeground`
+   legge un `AtomicInteger` (sicuro dal thread IO).
+5. **OK** — `src/staging/AndroidManifest.xml`: `android:permission="android.permission.DUMP"`.
+
+Note non bloccanti (preesistenti, nessuna correzione richiesta ora):
+- `UpdateManager.kt:98-101`: se l'esito della differita arrivasse tra `commitSessionAfterInstallConstraintsAreMet` e
+  `finish(Scheduled)` (lei esce dall'app in quei millisecondi), `finish` sovrascriverebbe il fallimento con `SCHEDULED`:
+  errore nascosto per 24 h, poi nuovo giro visibile. Nessun ciclo; finestra trascurabile.
+- `NEEDS_USER_ACTION` tardivo (conferma chiesta dalla differita): dopo 24 h l'avvio riscarica e riprogramma, al massimo una
+  volta al giorno e con il banner visibile a ogni giro. Da tenere d'occhio sul Pixel/A25 se la differita chiede conferma.
