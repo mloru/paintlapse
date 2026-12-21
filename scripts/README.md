@@ -6,13 +6,15 @@ Funzionano da qualunque cartella. SDK in `/opt/android-sdk`. Le uscite vanno in 
 | Script | Uso | Cosa fa |
 |---|---|---|
 | `emulatore.sh [stop]` | `scripts/emulatore.sh` | Avvia l'AVD Samsung_Galaxy_A25 (senza finestra) se non c'è, attende il boot, sblocca. `stop` lo spegne. |
-| `verifica.sh [task...]` | `scripts/verifica.sh assembleDebug` | Gradle (default: assembleDebug lint testDebugUnitTest). Log in `verifiche/gradle-ultimo.log`. Anche con esito OK stampa gli avvisi `w:` del compilatore Kotlin (conteggio + max 20). Errore se `connected*AndroidTest` esegue 0 test. |
+| `verifica.sh [task...]` | `scripts/verifica.sh assembleDebug` | Gradle (default: assembleDebug lint testDebugUnitTest). Log in `verifiche/gradle-ultimo.log`. Anche con esito OK stampa gli avvisi `w:` del compilatore Kotlin (conteggio + max 20). Errore se `connected*AndroidTest` esegue 0 test; prima di un `connected*AndroidTest` disinstalla l'app se quella installata non è debuggable (release). |
 | `installa.sh debug\|release` | `scripts/installa.sh debug` | Installa l'APK già compilato, avvia l'app, segnala crash. Se la firma cambia disinstalla (dati persi). |
 | `screenshot.sh NN nome` | `scripts/screenshot.sh 02 lista` | Salva `verifiche/02/lista.png`. |
 | `ui.sh` | `scripts/ui.sh` | Elenca `testo \| content-desc \| bounds` dei nodi UI, per `adb shell input tap X Y`. |
 | `tocca.sh "testo"` | `scripts/tocca.sh "Nuovo quadro"` | Tap al centro del nodo con quel testo/content-desc (esatto, poi parziale). Errore se non trovato. |
 | `ruota.sh 0\|1` | `scripts/ruota.sh 1` | Disattiva la rotazione automatica e imposta `user_rotation` (0 verticale, 1 orizzontale). |
 | `riavvia-processo.sh` | `scripts/riavvia-processo.sh` | HOME, `am kill` ripetuto finché `pidof` è vuoto (timeout ~10 s, errore se resta vivo), stampa i PID, riavvia l'app. |
+| `permesso.sh grant\|revoke\|reset\|fisso\|stato [PERM]` | `scripts/permesso.sh reset` | Permesso runtime dell'app (default CAMERA). `reset` = revoke + azzera i flag (come mai chiesto); `fisso` = revoke + user-fixed (come "negato per sempre"); `stato` = riga di dumpsys. Stampa sempre lo stato finale; errore se l'app non dichiara il permesso. |
+| `fotocamera.sh` | `scripts/fotocamera.sh` | `libera` oppure `in uso: <pacchetto>`, dal log eventi di `dumpsys media.camera` (ultimo CONNECT/DISCONNECT per dispositivo). |
 | `controlla-dex.sh [apk]` | `scripts/controlla-dex.sh` | Con dexdump cerca classi con superclasse package-private in altro pacchetto (default APK release). Output `dex OK` o le violazioni. Usa `controlla-dex.py`. |
 | `chiudi-unita.sh <branch>` | `scripts/chiudi-unita.sh feature/02-x` | Merge `--no-ff` del branch in `develop` (working tree pulita richiesta). Non tocca il backlog. |
 
