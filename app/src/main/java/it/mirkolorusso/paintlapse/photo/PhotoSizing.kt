@@ -30,3 +30,16 @@ fun scaledToLongSide(size: PixelSize, longSide: Int = SAVED_LONG_SIDE): PixelSiz
 }
 
 private fun Double.roundToPositiveInt(): Int = Math.round(this).toInt().coerceAtLeast(1)
+
+/**
+ * Dimensioni ridotte in modo che la foto stia dentro [limit] (come `ContentScale.Fit`), con le stesse proporzioni.
+ * Non ingrandisce mai. Serve a decodificare l'overlay a una risoluzione utile allo schermo, non a quella del file.
+ */
+fun fitWithin(photo: PixelSize, limit: PixelSize): PixelSize {
+    val factor = minOf(limit.width.toDouble() / photo.width, limit.height.toDouble() / photo.height)
+    if (factor >= 1.0) return photo
+    return PixelSize(
+        width = (photo.width * factor).roundToPositiveInt(),
+        height = (photo.height * factor).roundToPositiveInt(),
+    )
+}

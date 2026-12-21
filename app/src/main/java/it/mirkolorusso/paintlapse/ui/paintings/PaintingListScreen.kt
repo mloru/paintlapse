@@ -113,8 +113,12 @@ fun PaintingListScreen(
         },
         bottomBar = bottomBar,
         floatingActionButton = {
+            // Il Text interno non arriva a uiautomator (nodo cliccabile senza testo): la descrizione sul pulsante
+            // lo rende trovabile da script e da TalkBack, che con una contentDescription legge quella e ignora il testo interno.
+            val newPaintingLabel = stringResource(R.string.nuovo_quadro)
             ExtendedFloatingActionButton(
                 onClick = { dialogOpen = true },
+                modifier = Modifier.semantics { contentDescription = newPaintingLabel },
                 // Decorativo: TalkBack legge solo «Nuovo quadro».
                 icon = { Text("+", Modifier.clearAndSetSemantics {}, style = MaterialTheme.typography.titleLarge) },
                 text = { Text(stringResource(R.string.nuovo_quadro)) },

@@ -14,6 +14,11 @@
     <string name="nuovo_quadro_crea">Crea</string>
     <string name="nuovo_quadro_annulla">Annulla</string>
     <string name="camera_scatta">Scatta</string>
+    <string name="camera_primo_scatto">Primo scatto: fotografa la tela ancora vuota</string>
+    <string name="camera_overlay_etichetta">Foto precedente %1$s</string>
+    <string name="camera_overlay_opacita">Opacità della foto precedente</string>
+    <string name="camera_overlay_nascondi">Nascondi</string>
+    <string name="camera_overlay_mostra">Mostra</string>
     <string name="camera_foto_salvata">Foto salvata</string>
     <string name="camera_errore_chiusa">La fotocamera si è chiusa durante lo scatto. Riprova.</string>
     <string name="camera_errore_scatto">Non riesco a scattare la foto. Riprova.</string>

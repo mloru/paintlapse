@@ -45,3 +45,12 @@ Il `Camera` restituito da `bindToLifecycle` dà `cameraInfo` (caratteristiche, `
 dopo ogni bind si azzerano opzioni e messa a fuoco rimaste da uno scatto interrotto. Dettagli in
 [camera2-interop-e-3a.md](camera2-interop-e-3a.md). `FocusMeteringAction` con `FLAG_AF` e `disableAutoCancel()` mette a fuoco
 senza toccare AE/AWB; il risultato (`isFocusSuccessful`) non decide nulla: a fuoco o no, si scatta.
+
+## Campo visivo e overlay (unità 10)
+L'overlay dell'ultima foto combacia con l'anteprima solo se anteprima e scatto inquadrano la **stessa porzione di scena**.
+`useCase.resolutionInfo` dà `resolution` (il buffer) e `cropRect` (la parte del buffer che CameraX mostra/salva): con lo stesso
+`ResolutionSelector` 4:3 sullo stesso sensore, i due `cropRect` coprono l'intero buffer (emulatore: `[0,0][1280,960]` entrambi).
+`logFieldOfView` li scrive nel log `PaintLapseCamera` e fa `Log.w` se le proporzioni (lato lungo / corto, indipendenti dalla
+rotazione) differiscono di più dell'1%: sul Pixel e sull'A25 va guardato (50 MP in remosaic potrebbero avere un FOV diverso).
+Scartato `ViewPort` + `UseCaseGroup`: forza lo stesso FOV ritagliando *anche la foto salvata*, inutile se già coincidono e cambierebbe
+le foto. Overlay e `CameraXViewfinder` stanno nello stesso `Box` con la stessa `ContentScale.Fit`/`Center`: stesso rettangolo.

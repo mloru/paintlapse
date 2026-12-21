@@ -25,3 +25,14 @@ Attenzione: `android.media.ExifInterface` risponde `"0"` (non `null`) per «orie
 ## Riciclare
 `bitmap.recycle()` in un `finally` appena finito di usarlo libera subito la memoria nativa; non si aspetta il garbage
 collector.
+
+## Bitmap hardware, overlay (unità 10)
+Con l'allocatore di **default** `ImageDecoder` crea un bitmap *hardware*: i pixel stanno in memoria grafica (GPU), non
+nell'heap dell'app, e si possono solo disegnare (non leggere pixel per pixel, non `compress`). È ciò che serve a un overlay
+mostrato e basta: l'overlay dell'ultimo scatto si decodifica con `setTargetSize(fitWithin(foto, schermo))`, cioè alla misura dello
+schermo (mai ingrandita) e non a quella del file. `fitWithin` (`photo/PhotoSizing.kt`) è la gemella di `scaledToLongSide`:
+stessa idea, ma il limite è un rettangolo e non un lato.
+- **Niente `recycle()` con Compose:** il bitmap è in uno `StateFlow` e Compose potrebbe ancora disegnarlo; basta togliere il
+  riferimento (il garbage collector libera il resto). `recycle()` vale per bitmap tenuti in mano da noi in un blocco `try/finally`.
+- **Decodifica su `Dispatchers.IO`** ([io-bloccante-dispatchers-io.md](io-bloccante-dispatchers-io.md)); file mancante o illeggibile
+  → `IOException` → nessun overlay e un `Log.w`. Nei test strumentati un bitmap hardware si controlla solo per presenza.

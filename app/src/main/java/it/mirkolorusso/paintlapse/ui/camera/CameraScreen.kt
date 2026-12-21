@@ -8,7 +8,12 @@ import android.provider.Settings
 import androidx.camera.compose.CameraXViewfinder
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -22,8 +27,11 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderState
 import androidx.compose.material3.Surface as MaterialSurface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -37,9 +45,12 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import kotlin.math.roundToInt
 import androidx.core.net.toUri
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -131,7 +142,10 @@ private tailrec fun android.content.Context.findActivity(): Activity? = when (th
     else -> null
 }
 
-/** Anteprima 4:3 intera (bande nere ai lati se serve): mostra esattamente ciò che verrà scattato. */
+/**
+ * Anteprima 4:3 intera (bande nere ai lati se serve): mostra esattamente ciò che verrà scattato. Allineata in alto:
+ * lo spazio nero che avanza sta sotto, dove vanno il pannello e lo scatto, senza coprire il bordo inferiore della tela.
+ */
 @Composable
 private fun CameraPreview(viewModel: CameraViewModel, uiState: CameraUiState) {
     val context = LocalContext.current
@@ -148,19 +162,47 @@ private fun CameraPreview(viewModel: CameraViewModel, uiState: CameraUiState) {
             CameraXViewfinder(
                 surfaceRequest = request,
                 contentScale = ContentScale.Fit,
-                alignment = Alignment.Center,
+                alignment = Alignment.TopCenter,
                 modifier = Modifier.fillMaxSize().testTag("anteprima"),
+            )
+        }
+        // Stesso Box, stessa Fit/TopCenter dell'anteprima: foto e anteprima sono entrambe 3:4 e occupano lo stesso rettangolo.
+        // Solo con la camera in funzione (non sul nero), e senza intercettare i tocchi (Image non è cliccabile).
+        val overlay = uiState.overlay
+        if (request != null && overlay != null && uiState.overlayVisible) {
+            Image(
+                bitmap = overlay,
+                contentDescription = null,
+                contentScale = ContentScale.Fit,
+                alignment = Alignment.TopCenter,
+                alpha = uiState.opacity,
+                modifier = Modifier.fillMaxSize().testTag("overlay"),
             )
         }
         if (uiState.unavailable) {
             Text(stringResource(R.string.camera_non_disponibile), color = Color.White)
         } else {
-            ShutterButton(
-                saving = uiState.saving,
-                enabled = uiState.cameraReady && !uiState.saving && !uiState.saved,
-                onClick = viewModel::capture,
-                modifier = Modifier.align(Alignment.BottomCenter).padding(24.dp),
-            )
+            Column(
+                modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth(),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                when {
+                    uiState.hasPreviousShot == false -> FirstShotHint()
+                    uiState.overlay != null -> OverlayControls(
+                        opacity = uiState.opacity,
+                        visible = uiState.overlayVisible,
+                        onOpacityChange = viewModel::onOpacityChange,
+                        onOpacityChangeFinished = viewModel::onOpacityChangeFinished,
+                        onToggle = viewModel::toggleOverlay,
+                    )
+                }
+                ShutterButton(
+                    saving = uiState.saving,
+                    enabled = uiState.cameraReady && !uiState.saving && !uiState.saved,
+                    onClick = viewModel::capture,
+                    modifier = Modifier.padding(24.dp),
+                )
+            }
         }
         if (uiState.saved) {
             MaterialSurface(
@@ -176,6 +218,63 @@ private fun CameraPreview(viewModel: CameraViewModel, uiState: CameraUiState) {
                 )
             }
         }
+    }
+}
+
+private val PanelColor = Color.Black.copy(alpha = 0.6f)
+
+/** Primo scatto: la tela è ancora vuota, non c'è nulla da sovrapporre. */
+@Composable
+private fun FirstShotHint() {
+    Text(
+        stringResource(R.string.camera_primo_scatto),
+        color = Color.White,
+        style = MaterialTheme.typography.bodyMedium,
+        modifier = Modifier.background(PanelColor, MaterialTheme.shapes.small).padding(horizontal = 16.dp, vertical = 8.dp),
+    )
+}
+
+/** Etichetta, valore, «Nascondi»/«Mostra» e slider 0–100% a passi di 5 (steps = 19 → 20 intervalli). */
+@Composable
+private fun OverlayControls(
+    opacity: Float,
+    visible: Boolean,
+    onOpacityChange: (Float) -> Unit,
+    onOpacityChangeFinished: () -> Unit,
+    onToggle: () -> Unit,
+) {
+    val percent = "${(opacity * 100).roundToInt()}%"
+    val sliderDescription = stringResource(R.string.camera_overlay_opacita)
+    // SliderState tiene il valore dentro lo slider; qui lo si riallinea a ogni ricomposizione: la fonte di verità resta il ViewModel.
+    val sliderState = remember { SliderState(value = opacity, steps = 19) }
+    sliderState.value = opacity
+    Column(Modifier.fillMaxWidth().background(PanelColor).padding(horizontal = 16.dp)) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                stringResource(R.string.camera_overlay_etichetta, percent),
+                color = Color.White,
+                style = MaterialTheme.typography.bodyMedium,
+                // Lo slider porta già nome e valore: TalkBack non deve leggere la percentuale due volte.
+                modifier = Modifier.clearAndSetSemantics {},
+            )
+            TextButton(onClick = onToggle) {
+                Text(stringResource(if (visible) R.string.camera_overlay_nascondi else R.string.camera_overlay_mostra), color = Color.White)
+            }
+        }
+        Slider(
+            state = sliderState,
+            onValueChange = onOpacityChange,
+            onValueChangeFinished = onOpacityChangeFinished,
+            enabled = visible,
+            modifier = Modifier.semantics {
+                contentDescription = sliderDescription
+                stateDescription = percent
+            },
+        )
     }
 }
 
