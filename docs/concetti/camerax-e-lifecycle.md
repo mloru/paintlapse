@@ -3,7 +3,7 @@
 CameraX nasconde Camera2 dietro due idee.
 
 ## Use case
-Ogni funzione è un "use case" indipendente: `Preview` (anteprima), più avanti `ImageCapture` (scatto, unità 08).
+Ogni funzione è un "use case" indipendente: `Preview` (anteprima) e `ImageCapture` (scatto, unità 08).
 Si **collegano** alla fotocamera insieme con `bindToLifecycle(owner, selettore, preview, ...)`. Il selettore
 sceglie la camera (`DEFAULT_BACK_CAMERA`); se non esiste lancia `IllegalArgumentException`.
 Paragone: i use case sono come i middleware che si montano sulla stessa richiesta.
@@ -14,7 +14,7 @@ quando va in background (HOME: dopo 2-3 s), la riapre al ritorno. Non serve gest
 Il `LifecycleOwner` è quello della voce di Navigation 3, non l'Activity: al BACK scende a `CREATED` (CameraX chiude
 già la camera) e poi a `DESTROYED`. L'`unbind(preview)` quando la coroutine di binding viene cancellata resta giusto
 come pulizia esplicita (azzera anche `surfaceRequest`; vedi [coroutine-e-cancellazione](coroutine-e-cancellazione.md)).
-Si toglie solo l'anteprima, non `unbindAll()`, per non spegnere use case di altre schermate.
+Si tolgono solo i nostri use case (`unbind(preview, imageCapture)`), non `unbindAll()`, per non spegnere quelli di altre schermate.
 
 ## Anteprima in Compose
 `Preview.setSurfaceProvider { request -> ... }` consegna un `SurfaceRequest`; il ViewModel lo mette nello stato e
@@ -23,3 +23,16 @@ ciò che si vede è ciò che verrà scattato. `ResolutionSelector` con `RATIO_4_
 
 ## Verificare che la camera si liberi
 `scripts/fotocamera.sh [libera|uso]` legge `dumpsys media.camera` e dice chi ha la camera aperta.
+
+## Scatto: `ImageCapture` (unità 08)
+- Stesso `ResolutionSelector` dell'anteprima (4:3): ciò che si vede è ciò che si salva. `FLASH_MODE_OFF` esplicito (riflessi sulla
+  tela). `CAPTURE_MODE_MAXIMIZE_QUALITY`: il soggetto è fermo e conta il dettaglio, non qualche centinaio di ms (sull'emulatore
+  uno scatto dura ~1 s). `MINIMIZE_LATENCY` è per soggetti in movimento.
+- `imageCapture.takePicture(OutputFileOptions)` è una funzione `suspend` (camera-core 1.7): scrive il JPEG in un file e lancia
+  `ImageCaptureException` se fallisce. Se la camera si chiude durante lo scatto (BACK o rotazione) l'errore è
+  `ERROR_CAMERA_CLOSED`: nessun file, messaggio «riprova».
+- **`targetRotation`** dice a CameraX come scrivere l'EXIF. Si imposta al tocco con la rotazione del display (`view.display.rotation`),
+  non con un `OrientationEventListener` (col telefono piatto sopra la tela darebbe `UNKNOWN`): la foto ha l'orientamento
+  dell'anteprima che lei vede.
+- Il log `PaintLapseCamera` riporta la risoluzione scelta da CameraX per scatto e anteprima: sull'emulatore 1280×960, sul Pixel
+  e sull'A25 si vedrà se arriva a 50 MP.

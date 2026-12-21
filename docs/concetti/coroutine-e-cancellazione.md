@@ -26,3 +26,13 @@ Due regole:
 di accodarsi (paragone: un lock file con `flock(LOCK_NB)`). La rete gira in `Dispatchers.IO` con `ensureActive()`:
 vedi [io-bloccante-dispatchers-io.md](io-bloccante-dispatchers-io.md). In `checkAndInstall` `CancellationException` ha un
 `catch` prima di quello generico, e viene rilanciata.
+
+## Lavoro che sopravvive alla schermata (unità 08)
+`viewModelScope` muore quando la schermata esce (BACK): una foto a metà verrebbe persa. Per questo `ShotSaver` lancia il lavoro
+nello **scope applicativo** (`appScope.async(Dispatchers.IO) { ... }`, in `AppContainer`) e il ViewModel fa solo `await()`.
+Se il ViewModel viene distrutto, `await()` viene cancellato ma l'`async` **continua**: la foto si salva comunque e la lista,
+che osserva il database, si aggiorna da sola. Paragone PHP: un job in coda (`dispatch()`) invece del codice dentro la richiesta
+HTTP: chiudere il browser non lo ferma.
+Nel ViewModel `catch (e: CancellationException) { throw e }` viene **prima** di `catch (e: Exception)`, altrimenti la
+cancellazione verrebbe scambiata per un errore di salvataggio.
+Limite: se la camera si chiude *durante* la cattura (non dopo), CameraX fallisce e la foto non esiste: lì non c'è nulla da salvare.
