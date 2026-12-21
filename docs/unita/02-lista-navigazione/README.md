@@ -13,20 +13,21 @@ non conoscono la navigazione (ricevono callback). Serve da scheletro per la Came
 3. `ui/camera/CameraScreen.kt`: segnaposto.
 4. `navigation/AppNavigation.kt`: le due chiavi, il back stack e `NavDisplay`. È l'unico file che "sa" della navigazione.
 5. `MainActivity.kt`: ridotta a tema + `AppNavigation()`.
-6. `androidTest/.../NavigationTest.kt`; `res/values/strings.xml`; `keepRules/rules.keep` (regola R8).
+6. `androidTest/.../NavigationTest.kt`; `res/values/strings.xml`; `keepRules/rules.keep` (ora solo commenti).
 
 ## Verifiche
 - `scripts/verifica.sh` (assembleDebug, lint, test unitari): OK. Non ci sono più test unitari (solo gli esempi, rimossi).
 - `connectedDebugAndroidTest` sull'emulatore: `NavigationTest` 1/1 passato.
 - Debug a mano (emulatore): lista con i 3 titoli; tap → segnaposto "quadro 2"; rotazione → resta;
-  `riavvia-processo.sh` → resta il segnaposto; BACK → lista; BACK → esce senza crash.
-- Release: stesso percorso, OK **dopo** la regola R8 (vedi decisioni). Screenshot in `verifiche/02/` (fuori da git).
+  `riavvia-processo.sh` (ora verifica che il PID sparisca davvero) → resta il segnaposto; BACK → lista; BACK → esce senza crash.
+- Release: stesso percorso, OK (`controlla-dex.sh`: dex OK; morte del processo verificata con PID sparito). Screenshot in `verifiche/02/` (fuori da git).
 - Da provare sul Pixel con Mirko: nulla di specifico; la navigazione è identica.
 
 ## Decisioni prese in autonomia
-- **Regola R8** `-keepnames class kotlin.collections.**Kt__** { *; }`: la release crashava all'avvio
-  (`IllegalAccessError`) per l'interazione tra `packageScope` e le classi Kotlin. Scartato: togliere
-  `packageScope` (cambia il comportamento di R8 su tutta l'app) o disattivare R8 (vietato dal progetto).
+- **R8 senza `packageScope`** (`optimization { enable = true }`) e nessuna regola keep: con `packageScope`
+  la release crashava (`IllegalAccessError`, bug della compilazione parziale). È la configurazione standard;
+  R8 rinomina anche il codice dell'app, quindi `mapping.txt` va conservato per ogni release. Mirko può
+  ribaltare la scelta (servirebbero `scripts/controlla-dex.sh` e regole allargate). Vedi concetto R8.
 - `TopAppBar` richiede ancora `@OptIn(ExperimentalMaterial3Api::class)` (API Material 3 sperimentale).
 - Il test usa `createAndroidComposeRule<MainActivity>` e `pressBack()` di Espresso (già nelle dipendenze).
 - Dichiarato `kotlinx-serialization-core` 1.9.0 come da piano.

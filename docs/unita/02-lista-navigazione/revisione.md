@@ -76,3 +76,12 @@ alla radice il BACK esce dall'app. Versioni risolte coerenti (serialization-core
 - `CLAUDE.md` assegna a Mirko Compose, ViewModel e test ("non scrivere codice"); qui li ha scritti
   l'implementatore, secondo il processo autonomo. Il README potrebbe indicare quei file come candidati da
   riscrivere o da fare propri.
+
+## Esito delle correzioni
+1. Tolti `packageScope` e regola keep (resta `enable = true`); release: `controlla-dex.sh` "dex OK", lista→segnaposto→rotazione→morte processo (PID sparito)→BACK senza crash. Aggiornati README e concetto R8; `mapping.txt` in BACKLOG.
+2. README corretto; `riavvia-processo.sh` già sistemato (ripete `am kill`, stampa i PID).
+3. `plurals` `quadro_sessioni` (one/other) con `pluralStringResource`.
+4. `LazyColumn(contentPadding = innerPadding)`.
+5. Test rinominato in snake_case, aggiunto `assertDoesNotExist()` dopo `pressBack()`; 1/1 passato.
+6. Chiariti `navigation3.md` e `kotlinx-serialization.md` (serializer a compile time, regole keep dalle librerie).
+Extra: `proguard-rules.pro` → `keepRules/rules.keep` nel concetto R8. Non fatto: nota su file di Mirko nel README (CLAUDE.md).

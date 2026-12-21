@@ -20,18 +20,22 @@ In release gira **R8**, che fa tre cose sul bytecode:
 
 Effetto collaterale: ciò che viene usato solo via **reflection** (stringhe che nominano classi,
 come le facade o il container Laravel) R8 non lo vede e lo cancella. Si risolve con regole *keep*
-in `proguard-rules.pro`. Per questo la release va sempre provata davvero, non solo compilata:
+in `app/src/main/keepRules/rules.keep`. Per questo la release va sempre provata davvero, non solo compilata:
 un crash può comparire solo lì. Regola del progetto: se R8 rompe qualcosa, si aggiunge una regola
 mirata, **non** lo si disattiva.
 
-In `app/build.gradle.kts` il blocco `optimization { enable = true; packageScope = … }`
-è la configurazione di R8 di AGP 9.
+In `app/build.gradle.kts` il blocco `optimization { enable = true }` è la configurazione di R8 di AGP 9,
+senza `packageScope`: R8 tratta **tutto**, codice dell'app compreso (rinomina anche le nostre classi).
 
-**Attenzione a `packageScope`**: limita R8 ai pacchetti elencati (qui solo `androidx`, `kotlin`,
-`kotlinx`). Verificato togliendolo: senza, `mapping.txt` contiene 8 voci `it.mirkolorusso…` (codice
-dell'app trattato da R8); con, zero. Quindi oggi shrinking e offuscamento **non toccano il codice
-dell'app**, solo le librerie. Va bene finché l'app è piccola; se si vuole proteggere anche il nostro
-codice, basta togliere `packageScope` (poi riprovare la release, per le regole keep).
+**Perché niente `packageScope`**: limitando R8 a certi pacchetti si attiva la compilazione *parziale*,
+dove R8 può spostare una classe e lasciare la sua superclasse package-private in un altro pacchetto:
+crash `IllegalAccessError` a runtime, magari solo su un percorso poco usato. La configurazione standard
+(senza scope) è la più collaudata.
+
+**`mapping.txt`**: con l'offuscamento serve per leggere gli stack trace. Va **conservato per ogni
+versione rilasciata** (`app/build/outputs/mapping/release/`), fuori dal repo pubblico dei rilasci.
+Decisione ribaltabile da Mirko: rimettere `packageScope` richiede però `scripts/controlla-dex.sh` a ogni
+release e regole keep allargate (`kotlin.**Kt__**`, `kotlinx.**Kt__**`), comunque incomplete.
 
 ## DEX
 Il codice Kotlin/Java diventa bytecode `.class`, poi `.dex` (formato di Android), poi finisce
@@ -43,7 +47,7 @@ it.mirkolorusso.paintlapse/.MainActivity` e `adb logcat -d | grep AndroidRuntime
 se non c'è nessuna riga, nessun crash di runtime.
 
 ## Caso reale: `IllegalAccessError` su `CollectionsKt__*` (unità 02)
-Con `packageScope` che include `kotlin.**`, aggiungendo kotlinx.serialization la release crashava
-all'avvio: R8 spostava una classe-parte delle facade Kotlin (`CollectionsKt__MutableCollectionsJVMKt`)
-in un altro pacchetto rispetto alla superclasse. Soluzione mirata in `keepRules/rules.keep`:
-`-keepnames class kotlin.collections.**Kt__** { *; }`. Il debug non lo mostra: la release va provata.
+Con `packageScope` (compilazione parziale) la release crashava all'avvio: R8 spostava
+`CollectionsKt__MutableCollectionsJVMKt` in un altro pacchetto rispetto alla superclasse package-private.
+Una regola keep curava solo il sintomo; la causa era `packageScope`, tolto. Il debug non lo mostra: la
+release va provata, e `scripts/controlla-dex.sh` lo rileva staticamente su tutto il dex.

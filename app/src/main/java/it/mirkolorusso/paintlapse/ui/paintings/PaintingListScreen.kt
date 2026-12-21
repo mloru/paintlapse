@@ -1,7 +1,6 @@
 package it.mirkolorusso.paintlapse.ui.paintings
 
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -11,6 +10,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import it.mirkolorusso.paintlapse.R
@@ -27,12 +27,16 @@ fun PaintingListScreen(
         modifier = modifier,
         topBar = { TopAppBar(title = { Text(stringResource(R.string.lista_titolo)) }) },
     ) { innerPadding ->
-        LazyColumn(modifier = Modifier.padding(innerPadding)) {
+        LazyColumn(contentPadding = innerPadding) {
             items(paintings, key = { it.id }) { painting ->
                 ListItem(
                     headlineContent = { Text(painting.title) },
                     supportingContent = {
-                        Text(stringResource(R.string.quadro_sessioni, painting.sessions))
+                        Text(pluralStringResource(
+                                R.plurals.quadro_sessioni,
+                                painting.sessions,
+                                painting.sessions,
+                            ))
                     },
                     modifier = Modifier.clickable { onPaintingClick(painting.id) },
                 )

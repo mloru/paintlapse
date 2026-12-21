@@ -32,3 +32,4 @@ Idee future: esporta/importa archivio dei quadri.
 
 ## Note per le unità
 - 03: aggiungere `lifecycle-viewmodel-navigation3` 2.11.1 con gli `entryDecorators` (vedi piano 02); `bindToLifecycle` con il `LocalLifecycleOwner` della NavEntry.
+- 04/05: il rilascio deve conservare `mapping.txt` di ogni versione (fuori dal repo pubblico) e lanciare scripts/controlla-dex.sh.

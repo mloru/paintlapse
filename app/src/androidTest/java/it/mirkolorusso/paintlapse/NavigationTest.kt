@@ -16,7 +16,7 @@ class NavigationTest {
     val rule = createAndroidComposeRule<MainActivity>()
 
     @Test
-    fun listaToCameraSopravvivealRecreateETornaIndietro() {
+    fun dalla_lista_alla_camera_sopravvive_al_recreate_e_torna_indietro() {
         val quadro = fakePaintings[1]
         val segnaposto = rule.activity.getString(R.string.camera_segnaposto, quadro.id)
 
@@ -27,6 +27,7 @@ class NavigationTest {
         rule.onNodeWithText(segnaposto).assertExists()
 
         pressBack()
+        rule.onNodeWithText(segnaposto).assertDoesNotExist()
         rule.onNodeWithText(quadro.title).assertExists()
     }
 }

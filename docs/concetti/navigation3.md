@@ -15,5 +15,5 @@ Le schermate non conoscono la navigazione: ricevono callback (state hoisting). S
 `navigation/AppNavigation.kt` sa che `onPaintingClick` fa `backStack.add(...)`.
 
 Le chiavi si salvano con kotlinx.serialization: vedi [kotlinx-serialization.md](kotlinx-serialization.md).
-Con R8 la deserializzazione delle chiavi usa la reflection: vedi i rischi in
-[build-debug-release-r8.md](build-debug-release-r8.md).
+I serializer sono generati a compile time (niente reflection) e le regole keep arrivano con le
+librerie; verificato in release. Vedi [build-debug-release-r8.md](build-debug-release-r8.md).
