@@ -16,12 +16,15 @@ const val UPDATE_TAG = "PaintLapseUpdate"
 
 /** Quando installare. L'installazione sostituisce l'app e ne chiude il processo: non deve capitare mentre lei la usa. */
 enum class InstallTiming {
-    /** Subito (azione esplicita dell'utente: «Aggiorna ora»). */
+    /** Subito: «Aggiorna ora», oppure il worker con l'app in background (nessuno la sta usando). */
     NOW,
-    /** Appena l'app non è in primo piano. Se il sistema rifiuta la differita, si rinuncia ([CommitResult.NOT_ALLOWED]). */
+    /**
+     * Appena l'app passa dal primo piano allo sfondo (avvio dell'app, «Controlla ora»). Il sistema la rivaluta solo a
+     * quel passaggio: chiamarla con l'app già in background la lascia in attesa finché lei non riapre e riesce dall'app
+     * (provato su emulatore). Se il sistema la rifiuta (non siamo «installer of record», primo aggiornamento dopo
+     * `adb install`) si rinuncia: [CommitResult.NOT_ALLOWED].
+     */
     WHEN_APP_CLOSED,
-    /** Come [WHEN_APP_CLOSED], ma se la differita è rifiutata si installa subito (worker: nessuno sta usando l'app). */
-    WHEN_APP_CLOSED_ELSE_NOW,
 }
 
 enum class CommitResult {
@@ -29,7 +32,7 @@ enum class CommitResult {
     COMMITTED_NOW,
     /** Programmata: l'esito arriverà quando l'app sarà in background, forse in un altro processo. */
     DEFERRED,
-    /** Differita rifiutata dal sistema e ripiego non consentito: la sessione è stata abbandonata. */
+    /** Differita rifiutata dal sistema: la sessione è stata abbandonata. */
     NOT_ALLOWED,
 }
 
@@ -72,7 +75,7 @@ class UpdateInstaller(private val context: Context) {
                     Intent(ACTION_INSTALL_RESULT).setClass(context, InstallResultReceiver::class.java),
                     PendingIntent.FLAG_MUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
                 ).intentSender
-                if (timing == InstallTiming.NOW) commitNow(installer, id, sender) else commitDeferred(installer, id, sender, timing)
+                if (timing == InstallTiming.NOW) commitNow(installer, id, sender) else commitDeferred(installer, id, sender)
             } catch (e: IOException) {
                 abandonQuietly(installer, id)
                 throw UpdateException(UpdateError.STORAGE, "creazione o copia nella sessione fallita", e)
@@ -87,7 +90,7 @@ class UpdateInstaller(private val context: Context) {
         return CommitResult.COMMITTED_NOW
     }
 
-    private fun commitDeferred(installer: PackageInstaller, id: Int, sender: IntentSender, timing: InstallTiming): CommitResult {
+    private fun commitDeferred(installer: PackageInstaller, id: Int, sender: IntentSender): CommitResult {
         val constraints = PackageInstaller.InstallConstraints.Builder().setAppNotForegroundRequired().build()
         return try {
             installer.commitSessionAfterInstallConstraintsAreMet(id, sender, constraints, DEFERRED_TIMEOUT_MS)
@@ -96,12 +99,8 @@ class UpdateInstaller(private val context: Context) {
         } catch (e: SecurityException) {
             // Non siamo «installer of record» (primo aggiornamento dopo `adb install`).
             Log.w(UPDATE_TAG, "installazione differita rifiutata: ${e.message}")
-            if (timing == InstallTiming.WHEN_APP_CLOSED_ELSE_NOW) {
-                commitNow(installer, id, sender)
-            } else {
-                abandonQuietly(installer, id)
-                CommitResult.NOT_ALLOWED
-            }
+            abandonQuietly(installer, id)
+            CommitResult.NOT_ALLOWED
         }
     }
 

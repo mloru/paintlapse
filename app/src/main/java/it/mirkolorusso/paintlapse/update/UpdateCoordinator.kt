@@ -81,8 +81,9 @@ class UpdateCoordinator(
 
     /** Chiamato dal worker. Il risultato dice a WorkManager se riprovare (vedi [workerDecision]). */
     suspend fun runFromWorker(runAttemptCount: Int): WorkerDecision {
-        // Con l'app visibile niente ripiego sul commit immediato: resta «pronta» e lei vedrà il banner.
-        val timing = if (isAppInForeground()) InstallTiming.WHEN_APP_CLOSED else InstallTiming.WHEN_APP_CLOSED_ELSE_NOW
+        // App in background: nessuno la usa, si installa subito (la differita resterebbe in attesa di un passaggio
+        // primo piano → sfondo che potrebbe non arrivare mai). App visibile: differita, scatta quando lei esce.
+        val timing = if (isAppInForeground()) InstallTiming.WHEN_APP_CLOSED else InstallTiming.NOW
         val result = autoCheck("worker (tentativo $runAttemptCount)", timing, fromWorker = true)
         return workerDecision(result, runAttemptCount).also { Log.i(UPDATE_TAG, "worker: esito=$result decisione=$it") }
     }
