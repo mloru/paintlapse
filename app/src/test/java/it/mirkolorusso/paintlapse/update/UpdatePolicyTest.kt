@@ -38,11 +38,11 @@ class UpdatePolicyTest {
         assertEquals(UpdateError.APK_INVALID, errorForInstallStatus(PackageInstaller.STATUS_FAILURE_INVALID))
         assertEquals(UpdateError.STORAGE, errorForInstallStatus(PackageInstaller.STATUS_FAILURE_STORAGE))
         assertEquals(UpdateError.INSTALL_FAILED, errorForInstallStatus(PackageInstaller.STATUS_FAILURE))
-        assertEquals(UpdateError.INSTALL_FAILED, errorForInstallStatus(PackageInstaller.STATUS_FAILURE_TIMEOUT))
+        assertEquals(UpdateError.TIMEOUT, errorForInstallStatus(PackageInstaller.STATUS_FAILURE_TIMEOUT))
         assertEquals(UpdateError.INSTALL_FAILED, errorForInstallStatus(9999))
     }
 
-    @Test fun soloLaReteERiprovabile() {
-        assertEquals(listOf(UpdateError.NETWORK), UpdateError.entries.filter { it.retryable })
+    @Test fun soloReteETimeoutSonoRiprovabili() {
+        assertEquals(listOf(UpdateError.NETWORK, UpdateError.TIMEOUT), UpdateError.entries.filter { it.retryable })
     }
 }
