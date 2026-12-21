@@ -21,7 +21,10 @@ Processo: [processo.md](processo.md). Ogni unità ha la cartella `docs/unita/NN-
 
 L'allineamento (feature 2) non è in 1.0: l'overlay usa l'ultimo scatto non allineato.
 
+Idee future: esporta/importa archivio dei quadri.
+
 ## Serve Mirko
+- **Backup della chiave di firma (urgente, prima di qualsiasi installazione sul telefono di lei):** copiare `~/keystores/paintlapse-release.jks` su due supporti separati; salvare nel password manager la password (in `keystore.properties`, chiave `storePassword`, uguale a `keyPassword`) e l'alias `paintlapse`. Dettagli nel README dell'unità 01.
 - Rivedere le unità fatte (vedi il README di ciascuna) e fare il merge di `develop` in `master`.
 - Prove sul Pixel: unità 03, 08, 09, 10; poi il criterio della feature 1 (20 scatti a mano libera).
 - Prima del rilascio 1.0: creare il repository GitHub pubblico per i rilasci.
