@@ -7,7 +7,7 @@
     </plurals>
     <string name="camera_titolo">Quadro %1$d</string>
     <string name="camera_permesso_negato">Per fotografare il quadro serve il permesso di usare la fotocamera. Le foto restano sul telefono.</string>
-    <string name="camera_permesso_negato_sempre">Il permesso della fotocamera è stato negato e Android non lo chiede più. Puoi concederlo dalle impostazioni dell\'app: Autorizzazioni, poi Fotocamera.</string>
+    <string name="camera_permesso_negato_sempre">La fotocamera non è autorizzata. Tocca Riprova; se Android non mostra la richiesta, attivala dalle impostazioni: Autorizzazioni, poi Fotocamera.</string>
     <string name="camera_riprova">Riprova</string>
     <string name="camera_apri_impostazioni">Apri impostazioni</string>
     <string name="camera_non_disponibile">Questo telefono non ha una fotocamera posteriore utilizzabile.</string>

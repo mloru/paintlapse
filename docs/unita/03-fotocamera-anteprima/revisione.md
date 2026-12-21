@@ -52,3 +52,11 @@ blocco AE/AWB dopo ogni bind**, perché la rotazione fa unbind + bind (decidere 
   Usare `am start -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -n …` in entrambi. Da ricordare
   anche per la feature 0 (riavvio dopo l'aggiornamento).
 - `fotocamera.sh` legge campi a posizione fissa di `dumpsys media.camera`: da riprovare sul Pixel (Android 17).
+
+## Esito delle correzioni
+1. Corretto: testo "La fotocamera non è autorizzata. Tocca Riprova; se Android non mostra la richiesta, attivala dalle impostazioni: Autorizzazioni, poi Fotocamera." (vero sia dopo chiusura del dialogo sia dopo negazione definitiva).
+2. Risolto dal branch `fix/strumenti-sicurezza` (`solo_emulatore` in `_comune.sh`, usata da `verifica.sh` e `installa.sh`; più dispositivi → si usa l'emulatore), già in `develop` e unito qui.
+3. Corretto: `Log.w(TAG, "bind fallito", e)` nel catch di `bindToLifecycle`.
+4. Corretto: `docs/concetti/camerax-e-lifecycle.md` ora spiega che l'owner è la voce di Nav3 (BACK → CREATED → DESTROYED) e che l'`unbind` è pulizia esplicita.
+5. Corretto: lambda `request` in `remember(launcher)`.
+Fuori dal diff: avvio con MAIN/LAUNCHER e `ciclo-camera.sh` fatti in `fix/strumenti-sicurezza` (ciclo OK sull'emulatore anche dopo le correzioni); nota per la 09 aggiunta al BACKLOG.

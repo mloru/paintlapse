@@ -1,6 +1,7 @@
 package it.mirkolorusso.paintlapse.ui.camera
 
 import android.content.Context
+import android.util.Log
 import androidx.camera.core.CameraSelector
 import androidx.camera.core.Preview
 import androidx.camera.core.SurfaceRequest
@@ -18,6 +19,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.withContext
+
+private const val TAG = "CameraViewModel"
 
 /** 4:3 (il formato pieno del sensore); `ImageCapture` riuserà lo stesso selettore nell'unità 08. */
 val CAMERA_RESOLUTION: ResolutionSelector = ResolutionSelector.Builder()
@@ -50,7 +53,8 @@ class CameraViewModel : ViewModel() {
         try {
             provider.bindToLifecycle(lifecycleOwner, CameraSelector.DEFAULT_BACK_CAMERA, preview)
         } catch (e: IllegalArgumentException) {
-            // Nessuna fotocamera posteriore. (CancellationException è un'altra eccezione: qui non c'entra.)
+            // Nessuna fotocamera posteriore, ma anche combinazioni di use case non supportate: il log è l'unica traccia.
+            Log.w(TAG, "bind fallito", e)
             _uiState.update { it.copy(unavailable = true) }
             return
         }

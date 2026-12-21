@@ -78,7 +78,8 @@ fun rememberCameraPermission(): CameraPermission {
         }
     }
 
-    return CameraPermission(state) { launcher.launch(Manifest.permission.CAMERA) }
+    val request = remember(launcher) { { launcher.launch(Manifest.permission.CAMERA) } }
+    return CameraPermission(state, request)
 }
 
 private fun readState(context: Context, activity: Activity?, asked: Boolean): CameraPermissionState = when {

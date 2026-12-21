@@ -31,7 +31,7 @@ Idee future: esporta/importa archivio dei quadri.
 - Prima del rilascio 1.0: creare il repository GitHub pubblico per i rilasci.
 
 ## Note per le unità
-- strumenti: creare `scripts/ciclo-camera.sh` (sequenza BACK/HOME/rotazione/riavvio con `fotocamera.sh`), proposto nell'unità 03.
+- 09: tenere il `Camera` restituito da `bindToLifecycle` e ribloccare AE/AWB dopo ogni bind (la rotazione rifà il binding).
 - 08/09: `CameraViewModel` ha già `CAMERA_RESOLUTION` (4:3) da riusare per `ImageCapture`; `unbind` va sempre eseguito sul main thread (vedi `bindToCamera`); un nuovo use case va passato anche a `bindToLifecycle` e a `unbind`.
 - 03: aggiungere `lifecycle-viewmodel-navigation3` 2.11.1 con gli `entryDecorators` (vedi piano 02); `bindToLifecycle` con il `LocalLifecycleOwner` della NavEntry.
 - 04/05: il rilascio deve conservare `mapping.txt` di ogni versione (fuori dal repo pubblico) e lanciare scripts/controlla-dex.sh.

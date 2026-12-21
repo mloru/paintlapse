@@ -11,8 +11,9 @@ Paragone: i use case sono come i middleware che si montano sulla stessa richiest
 ## Il lifecycle comanda
 Con `bindToLifecycle` CameraX segue il ciclo di vita del `LifecycleOwner`: apre la camera in `STARTED`, la chiude
 quando va in background (HOME: dopo 2-3 s), la riapre al ritorno. Non serve gestire `onPause` a mano.
-Ma uscire **dalla schermata** (BACK) non ferma l'Activity: per questo si fa `unbind(preview)` quando la
-coroutine di binding viene cancellata (vedi [coroutine-e-cancellazione](coroutine-e-cancellazione.md)).
+Il `LifecycleOwner` è quello della voce di Navigation 3, non l'Activity: al BACK scende a `CREATED` (CameraX chiude
+già la camera) e poi a `DESTROYED`. L'`unbind(preview)` quando la coroutine di binding viene cancellata resta giusto
+come pulizia esplicita (azzera anche `surfaceRequest`; vedi [coroutine-e-cancellazione](coroutine-e-cancellazione.md)).
 Si toglie solo l'anteprima, non `unbindAll()`, per non spegnere use case di altre schermate.
 
 ## Anteprima in Compose
