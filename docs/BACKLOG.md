@@ -13,7 +13,7 @@ Processo: [processo.md](processo.md). Ogni unità ha la cartella `docs/unita/NN-
 | 02b | compileSdk 37.1 + Compose BOM 2026.12.00 (piattaforma installata da Mirko) | fatto | build, test e release OK; decisione dell'unità 01 aggiornata |
 | 03 | permesso fotocamera + anteprima CameraX | fatto | anteprima sull'emulatore; permesso negato e negato per sempre gestiti; fotocamera rilasciata uscendo |
 | 04 | aggiornamento: manifest, download, SHA-256, installazione con PackageInstaller | fatto | sull'emulatore, una build 2 servita da un server locale si installa sopra la build 1 |
-| 05 | aggiornamento: controllo all'avvio e giornaliero (WorkManager), errori in italiano | in corso (revisione) | worker pianificato con vincolo rete non a consumo; errori mostrati e non ritentati all'infinito |
+| 05 | aggiornamento: controllo all'avvio e giornaliero (WorkManager), errori in italiano | fatto | worker pianificato con vincolo rete non a consumo; errori mostrati e non ritentati all'infinito |
 | 06 | Room: Painting e Session | da fare | test sul DAO passano sull'emulatore |
 | 07 | lista reale + "Nuovo quadro" | da fare | creare un quadro lo mostra nella lista e sopravvive al riavvio |
 | 08 | scatto, ridimensionamento a ~2000 px, salvataggio in `filesDir` | da fare | sessione salvata con foto ridotta |
