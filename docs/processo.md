@@ -20,11 +20,20 @@ Un'unità alla volta: i subagenti condividono la stessa working tree.
 per lo stesso motivo, l'implementatore successivo passa a Opus `high`. La scelta va annotata in
 `revisione.md`.
 
+## Strumenti (per non sprecare token)
+- **Istruzioni per ruolo:** `docs/agenti/{pianificatore,implementatore,revisore,correttore}.md`.
+  Si lancia un subagente con: "Segui `docs/agenti/<ruolo>.md`. Unità: NN-nome. Branch: … Note: …".
+- **Script:** `scripts/` (vedi `scripts/README.md`) per emulatore, verifica, installazione,
+  screenshot, UI, merge. Hanno un output minimo: usarli invece dei comandi a mano.
+- **Regola:** un'operazione che si ripete, o che si ripeterà, si formalizza in uno script
+  (parametrizzato), in un file di istruzioni o in un comando. Vale anche per i subagenti:
+  propongono strumenti nuovi nella risposta finale e il coordinatore li aggiunge in un branch `chore/`.
+
 ## Ciclo di un'unità
 1. **Piano** (subagente `Plan`, che non scrive file: il testo lo salva l'agente principale) → `docs/unita/NN-nome/piano.md`: obiettivo, file da toccare, passi, criterio di completamento, rischi. Max ~80 righe.
 2. **Branch** `feature/NN-nome` (o `fix/NN-nome`) da `develop`.
 3. **Implementazione**: commit piccoli e leggibili, ognuno compila. Messaggi in italiano.
-4. **Verifica**: `./gradlew assembleDebug lint testDebugUnitTest`, poi prova sull'emulatore (vedi sotto). Screenshot in `verifiche/NN/` (esclusa da git).
+4. **Verifica**: `scripts/verifica.sh`, poi prova sull'emulatore (vedi sotto). Screenshot in `verifiche/NN/` (esclusa da git).
 5. **README** dell'unità per Mirko → `docs/unita/NN-nome/README.md`.
 6. **Revisione** da subagente nuovo: legge `piano.md`, il diff (`git diff develop...HEAD`) e il README; scrive `docs/unita/NN-nome/revisione.md` (problemi per gravità, esito). Non corregge.
 7. **Correzioni** dei problemi seri; `revisione.md` aggiornata con l'esito di ciascuno.
