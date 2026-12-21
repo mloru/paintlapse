@@ -39,6 +39,22 @@ solo_emulatore() {
   exit 3
 }
 
+# Da chiamare prima di ogni operazione che installa o modifica lo stato dell'app/del dispositivo:
+# consentita solo su emulatore o su un seriale elencato in scripts/dispositivi-sviluppo.txt (locale, fuori da git).
+# $1 = descrizione dell'operazione.
+solo_dispositivi_sviluppo() {
+  e_emulatore && return 0
+  local s f="$ROOT/scripts/dispositivi-sviluppo.txt"
+  s="$(adb get-serialno 2>/dev/null | tr -d '\r')"
+  if [ -n "$s" ] && [ -f "$f" ] && grep -v '^[[:space:]]*#' "$f" | tr -d '\r' | awk '{print $1}' | grep -qxF "$s"; then
+    return 0
+  fi
+  echo "RIFIUTATO: «${1:-operazione}» su '${s:-nessun dispositivo}': non è un emulatore né un dispositivo di sviluppo." >&2
+  echo "Se è il Pixel di sviluppo: aggiungi il seriale (da 'adb devices') in scripts/dispositivi-sviluppo.txt, una riga per seriale" >&2
+  echo "(modello: scripts/dispositivi-sviluppo.txt.esempio). Se è il telefono di lei: non toccarlo con gli script." >&2
+  exit 4
+}
+
 # Avvia l'app come dal launcher (niente seconda MainActivity nel task).
 avvia_app() {
   adb shell am start -W -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -n "$PKG/.MainActivity" 2>&1

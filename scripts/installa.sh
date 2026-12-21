@@ -6,6 +6,7 @@ source "$(dirname "${BASH_SOURCE[0]}")/_comune.sh"
 V="${1:-}"; [ "$V" = debug ] || [ "$V" = release ] || [ "$V" = staging ] || { echo "uso: installa.sh debug|release|staging"; exit 2; }
 APK="$(find "$ROOT/app/build/outputs/apk/$V" -name '*.apk' 2>/dev/null | head -n1)"
 [ -n "$APK" ] || { echo "errore: nessun APK $V (compila prima: scripts/verifica.sh assemble${V^})"; exit 1; }
+solo_dispositivi_sviluppo "installare l'APK $V"
 OUT="$(adb install -r "$APK" 2>&1 || true)"
 if echo "$OUT" | grep -q INSTALL_FAILED_UPDATE_INCOMPATIBLE; then
   solo_emulatore "disinstallare per cambio firma"

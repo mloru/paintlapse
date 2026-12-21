@@ -30,6 +30,7 @@ while [ $# -gt 0 ]; do
   esac
   shift
 done
+[ "$SOLO" = 1 ] || solo_dispositivi_sviluppo "pubblicare in locale (adb reverse; lo staging punta a 127.0.0.1)"
 "$ROOT/scripts/verifica.sh" assembleStaging "-PversionCode=$N" "-PversionName=1.0-staging$N" | tail -n 5
 SRC="$(find "$ROOT/app/build/outputs/apk/staging" -name '*.apk' | head -n1)"
 [ -n "$SRC" ] || { echo "errore: APK staging non trovato"; exit 1; }
