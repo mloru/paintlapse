@@ -60,7 +60,14 @@ class CaptureTest {
         assertTrue("nessun .tmp rimasto: $leftovers", leftovers.isEmpty())
         assertTrue(File(app.cacheDir, ShotFiles.CACHE_DIR).listFiles().orEmpty().isEmpty())
         assertNotNull(session.takenAt)
+        // Camera posteriore dell'emulatore: nessun blocco dichiarato → ramo normalizzazione, registrato nella sessione e nella diagnostica.
         assertFalse(session.aeLocked)
+        assertFalse(session.awbLocked)
+        val diagnostics = app.container.cameraDiagnosticsStore.record.value
+        assertEquals(false, diagnostics.aeLockAvailable)
+        assertEquals(false, diagnostics.awbLockAvailable)
+        assertTrue(diagnostics.lastShotAt > 0)
+        assertFalse(diagnostics.lastAeLocked)
     }
 
     private fun androidx.compose.ui.test.junit4.ComposeTestRule.pulsanteScattaAttivo(): Boolean =

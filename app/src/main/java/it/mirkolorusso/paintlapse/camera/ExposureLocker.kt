@@ -27,6 +27,8 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.guava.await
 import kotlinx.coroutines.withContext
@@ -60,6 +62,9 @@ class ExposureLocker(private val diagnostics: CameraDiagnosticsStore) : ShotExpo
 
     /** Ultima lettura dell'anteprima (callback ripetuto). `null` finché non arriva un fotogramma dopo [lock]. */
     private val previewReading = MutableStateFlow<LockReading?>(null)
+
+    /** Sola lettura, per i test e il log. */
+    val previewReadings: StateFlow<LockReading?> = previewReading.asStateFlow()
 
     /** Lettura dello scatto vero (callback dello still), una per scatto. */
     @Volatile private var stillReading: CompletableDeferred<LockReading>? = null
@@ -194,15 +199,25 @@ class ExposureLocker(private val diagnostics: CameraDiagnosticsStore) : ShotExpo
 
     /** Toglie blocchi e messa a fuoco. Con tempo massimo e senza lanciare: serve anche dopo errori e cancellazioni. */
     private suspend fun release(cam: Camera, what: String) {
+        // Due passi indipendenti, ciascuno con il suo tempo massimo: se il primo si blocca il secondo parte lo stesso.
+        step("$what: opzioni") {
+            cam.cameraControl.applyCamera2Interop {
+                clearCaptureRequestOption(CaptureRequest.CONTROL_AE_LOCK)
+                clearCaptureRequestOption(CaptureRequest.CONTROL_AWB_LOCK)
+                repeatingCaptureCallback = repeatingCallback
+            }
+        }
+        step("$what: messa a fuoco") { cam.cameraControl.cancelFocusAndMetering().await() }
+    }
+
+    private suspend fun step(what: String, block: suspend () -> Unit) {
+        val start = SystemClock.elapsedRealtime()
         try {
-            withTimeoutOrNull(CLEANUP_TIMEOUT_MS) {
-                cam.cameraControl.applyCamera2Interop {
-                    clearCaptureRequestOption(CaptureRequest.CONTROL_AE_LOCK)
-                    clearCaptureRequestOption(CaptureRequest.CONTROL_AWB_LOCK)
-                    repeatingCaptureCallback = repeatingCallback
-                }
-                cam.cameraControl.cancelFocusAndMetering().await()
-            } ?: Log.w(CAMERA_LOG_TAG, "$what: tempo scaduto")
+            if (withTimeoutOrNull(CLEANUP_TIMEOUT_MS) { block() } == null) {
+                Log.w(CAMERA_LOG_TAG, "$what: tempo scaduto (${CLEANUP_TIMEOUT_MS} ms)")
+            } else {
+                Log.d(CAMERA_LOG_TAG, "$what: ${SystemClock.elapsedRealtime() - start} ms")
+            }
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
