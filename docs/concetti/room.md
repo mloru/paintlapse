@@ -24,3 +24,10 @@ una query SQL sbagliata non compila.
 Test strumentati con database **in memoria** (`Room.inMemoryDatabaseBuilder`): veloci, isolati, spariscono a fine test.
 Paragone: SQLite `:memory:` nei test PHPUnit di Laravel. Girano sull'emulatore perché usano il vero SQLite di Android.
 `runBlocking` e non `runTest`: Room lavora su thread veri, e il tempo virtuale di `runTest` farebbe scadere i timeout.
+
+## Query di proiezione (unità 07)
+Una `@Query` può restituire una data class che **non è un'entità**: Room abbina le colonne del risultato alle proprietà
+per nome (`SELECT ... COUNT(s.id) AS sessionCount` → `PaintingOverview.sessionCount`). Paragone: un DTO riempito da una
+`select` con `join` + `group by`, invece di un modello Eloquent con `withCount('sessions')`. Nessuna tabella nuova, quindi
+nessuna migrazione e `1.json` invariato. Il `Flow` osserva **tutte** le tabelle della query: aggiungere una sessione fa
+riemettere la lista.
