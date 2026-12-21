@@ -17,7 +17,7 @@ Processo: [processo.md](processo.md). Ogni unità ha la cartella `docs/unita/NN-
 | 06 | Room: Painting e Session | fatto | test sul DAO passano sull'emulatore |
 | 07 | lista reale + "Nuovo quadro" | fatto | creare un quadro lo mostra nella lista e sopravvive al riavvio |
 | 08 | scatto, ridimensionamento a ~2000 px, salvataggio in `filesDir` | fatto | sessione salvata con foto ridotta |
-| 09 | blocco AE/AWB con Camera2Interop, ramo registrato | da fare | ramo usato salvato e visibile; fallback senza crash |
+| 09 | blocco AE/AWB con Camera2Interop, ramo registrato | in corso (piano) | ramo usato salvato e visibile; fallback senza crash |
 | 10 | overlay dell'ultimo scatto con opacità regolabile (default 40%) | da fare | overlay visibile e regolabile sull'emulatore |
 
 L'allineamento (feature 2) non è in 1.0: l'overlay usa l'ultimo scatto non allineato.
