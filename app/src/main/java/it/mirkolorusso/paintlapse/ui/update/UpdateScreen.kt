@@ -51,6 +51,7 @@ fun UpdateScreen(onBack: () -> Unit, modifier: Modifier = Modifier, vm: UpdateVi
             Text(stringResource(R.string.update_versione_installata, ui.installed.name))
             if (!ui.enabled) {
                 Text(stringResource(R.string.update_disattivati))
+                CameraLine(ui.cameraLine)
                 return@Column
             }
             val last = if (ui.lastCheckAt > 0) {
@@ -65,8 +66,15 @@ fun UpdateScreen(onBack: () -> Unit, modifier: Modifier = Modifier, vm: UpdateVi
                 Button(onClick = { onAction(action) }) { Text(stringResource(action.label)) }
             }
             OutlinedButton(onClick = vm::checkNow, enabled = !busy) { Text(stringResource(R.string.update_controlla_ora)) }
+            CameraLine(ui.cameraLine)
         }
     }
+}
+
+/** Una riga discreta per chi sviluppa: il ramo della fotocamera (lei non ha motivo di aprire questa schermata). */
+@Composable
+private fun CameraLine(line: UpdateMessage) {
+    Text(line.resolve(), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
 }
 
 @Composable
