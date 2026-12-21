@@ -16,6 +16,10 @@ Regola: il modello e l'effort più bassi che non peggiorano il risultato.
 
 Un'unità alla volta: i subagenti condividono la stessa working tree.
 
+**Escalation:** se un'unità non supera la revisione due volte, o la verifica fallisce più volte
+per lo stesso motivo, l'implementatore successivo passa a Opus `high`. La scelta va annotata in
+`revisione.md`.
+
 ## Ciclo di un'unità
 1. **Piano** (subagente `Plan`, che non scrive file: il testo lo salva l'agente principale) → `docs/unita/NN-nome/piano.md`: obiettivo, file da toccare, passi, criterio di completamento, rischi. Max ~80 righe.
 2. **Branch** `feature/NN-nome` (o `fix/NN-nome`) da `develop`.
@@ -53,6 +57,12 @@ Le prove sul Pixel si fanno con Mirko presente: annotarle in "Serve Mirko".
 - Serve una decisione o un'azione di Mirko → annotarla in BACKLOG "Serve Mirko", passare all'unità successiva non dipendente.
 - Permesso negato → stessa cosa, con il comando esatto da far eseguire.
 - Azioni verso l'esterno (push, repository pubblici, installazione sul telefono di lei): mai in autonomia.
+
+## Stato sempre su disco (compattazione, limiti d'uso, crash)
+Ciò che conta non deve vivere solo nella conversazione: la compattazione può perdere dettagli.
+- Prima di ogni fase, aggiornare lo stato in BACKLOG: `in corso (piano|implementazione|verifica|revisione|correzioni)`.
+- Ogni risultato utile va scritto subito nel file dell'unità: impronte, comandi, scelte, esiti.
+- I subagenti chiudono la fase con un commit, oppure lasciano la working tree pulita.
 
 ## Ripresa dopo un'interruzione
 1. `git status` e `git branch --show-current`.
