@@ -18,7 +18,9 @@ APK="$1"; URL="$2"; NOTE="${3:-}"
 [ -f "$APK" ] || { echo "errore: APK non trovato: $APK" >&2; exit 1; }
 AAPT2="$(ls -d "$ANDROID_HOME"/build-tools/*/aapt2 2>/dev/null | sort -V | tail -n1)"
 [ -n "$AAPT2" ] || { echo "errore: aapt2 non trovato in $ANDROID_HOME/build-tools" >&2; exit 1; }
-BADGING="$("$AAPT2" dump badging "$APK" | grep -m1 '^package:')"
+# Prima l'output intero in una variabile: con grep -m1 in pipe, aapt2 prende SIGPIPE e pipefail uccide lo script.
+BADGING="$("$AAPT2" dump badging "$APK")"
+BADGING="$(grep -m1 '^package:' <<<"$BADGING")"
 VC="$(sed -n "s/.*versionCode='\([0-9]*\)'.*/\1/p" <<<"$BADGING")"
 VN="$(sed -n "s/.*versionName='\([^']*\)'.*/\1/p" <<<"$BADGING")"
 [ -n "$VC" ] || { echo "errore: versionCode non letto dall'APK" >&2; exit 1; }
