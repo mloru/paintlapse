@@ -31,6 +31,5 @@ Idee future: esporta/importa archivio dei quadri.
 - Prima del rilascio 1.0: creare il repository GitHub pubblico per i rilasci.
 
 ## Note per le unità
-- strumenti: `verifica.sh connected*AndroidTest` esegue 0 test se sull'emulatore c'è la release (firma diversa): disinstallare prima, come fa `installa.sh`.
 - 03: aggiungere `lifecycle-viewmodel-navigation3` 2.11.1 con gli `entryDecorators` (vedi piano 02); `bindToLifecycle` con il `LocalLifecycleOwner` della NavEntry.
 - 04/05: il rilascio deve conservare `mapping.txt` di ogni versione (fuori dal repo pubblico) e lanciare scripts/controlla-dex.sh.
