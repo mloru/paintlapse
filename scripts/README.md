@@ -6,7 +6,7 @@ Funzionano da qualunque cartella. SDK in `/opt/android-sdk`. Le uscite vanno in 
 | Script | Uso | Cosa fa |
 |---|---|---|
 | `emulatore.sh [stop]` | `scripts/emulatore.sh` | Avvia l'AVD Samsung_Galaxy_A25 (senza finestra) se non c'è, attende il boot, sblocca. `stop` lo spegne. |
-| `verifica.sh [task...]` | `scripts/verifica.sh assembleDebug` | Gradle (default: assembleDebug lint testDebugUnitTest). Log in `verifiche/gradle-ultimo.log`. Errore se `connected*AndroidTest` esegue 0 test. |
+| `verifica.sh [task...]` | `scripts/verifica.sh assembleDebug` | Gradle (default: assembleDebug lint testDebugUnitTest). Log in `verifiche/gradle-ultimo.log`. Anche con esito OK stampa gli avvisi `w:` del compilatore Kotlin (conteggio + max 20). Errore se `connected*AndroidTest` esegue 0 test. |
 | `installa.sh debug\|release` | `scripts/installa.sh debug` | Installa l'APK già compilato, avvia l'app, segnala crash. Se la firma cambia disinstalla (dati persi). |
 | `screenshot.sh NN nome` | `scripts/screenshot.sh 02 lista` | Salva `verifiche/02/lista.png`. |
 | `ui.sh` | `scripts/ui.sh` | Elenca `testo \| content-desc \| bounds` dei nodi UI, per `adb shell input tap X Y`. |
