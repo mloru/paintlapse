@@ -38,5 +38,6 @@ fun errorForInstallStatus(status: Int): UpdateError = when (status) {
     PackageInstaller.STATUS_FAILURE_INCOMPATIBLE -> UpdateError.INCOMPATIBLE
     PackageInstaller.STATUS_FAILURE_INVALID -> UpdateError.APK_INVALID
     PackageInstaller.STATUS_FAILURE_STORAGE -> UpdateError.STORAGE
-    else -> UpdateError.INSTALL_FAILED // STATUS_FAILURE, TIMEOUT e codici futuri
+    PackageInstaller.STATUS_FAILURE_TIMEOUT -> UpdateError.TIMEOUT
+    else -> UpdateError.INSTALL_FAILED // STATUS_FAILURE e codici futuri
 }

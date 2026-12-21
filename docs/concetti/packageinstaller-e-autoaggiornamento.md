@@ -30,3 +30,16 @@ comunque una firma diversa, ma così l'errore è nostro e preciso (`APK_INVALID`
 ## L'app aggiornata uccide sé stessa
 Durante l'installazione il processo vecchio viene terminato: l'esito `SUCCESS` arriva a un **processo nuovo**
 (nei log, un pid diverso). La prova che è andata bene è il `versionCode` installato, non lo stato in memoria.
+
+## Installare quando l'app non è in uso (unità 05)
+Installare **sostituisce l'app e ne chiude il processo**: farlo mentre lei la usa sarebbe fastidioso. L'API
+`commitSessionAfterInstallConstraintsAreMet(id, sender, InstallConstraints, timeout)` (API 34) attende che i vincoli
+siano soddisfatti (`setAppNotForegroundRequired()` = l'app non è in primo piano) e poi fa il commit. Provato sull'emulatore:
+- **Installer of record.** Il sistema la accetta solo se l'app è l'installatore del proprio pacchetto. Dopo un
+  `adb install` (installatore nullo) lancia `SecurityException: Caller has no access to package…`; dopo il primo
+  aggiornamento fatto dall'app va. Noi: differita rifiutata → `ReadyToInstall`, e il worker installa subito.
+- **Si rivaluta solo al passaggio primo piano → sfondo.** Una sessione differita creata con l'app già in background
+  resta in attesa finché lei non riapre l'app e ne esce (nel frattempo il worker, che gira a app chiusa, installa subito).
+- L'esito arriva comunque al receiver, spesso **in un processo nuovo**; per questo l'esito si salva su disco
+  ([sharedpreferences.md](sharedpreferences.md)) e si applica anche se nessun giro è in corso.
+- `timeout` (24 h) scaduto → `STATUS_FAILURE_TIMEOUT`, per noi `UpdateError.TIMEOUT` (riprovabile).

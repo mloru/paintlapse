@@ -10,6 +10,8 @@ import androidx.navigation3.ui.NavDisplay
 import it.mirkolorusso.paintlapse.ui.camera.CameraScreen
 import it.mirkolorusso.paintlapse.ui.paintings.PaintingListScreen
 import it.mirkolorusso.paintlapse.ui.paintings.fakePaintings
+import it.mirkolorusso.paintlapse.ui.update.UpdateBanner
+import it.mirkolorusso.paintlapse.ui.update.UpdateScreen
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -17,6 +19,9 @@ data object PaintingList : NavKey
 
 @Serializable
 data class Camera(val paintingId: Long) : NavKey
+
+@Serializable
+data object Updates : NavKey
 
 @Composable
 fun AppNavigation() {
@@ -35,9 +40,12 @@ fun AppNavigation() {
                 PaintingListScreen(
                     paintings = fakePaintings,
                     onPaintingClick = { id -> backStack.add(Camera(id)) },
+                    onOpenUpdates = { backStack.add(Updates) },
+                    bottomBar = { UpdateBanner() },
                 )
             }
             entry<Camera> { key -> CameraScreen(paintingId = key.paintingId) }
+            entry<Updates> { UpdateScreen(onBack = { backStack.removeLastOrNull() }) }
         },
     )
 }
