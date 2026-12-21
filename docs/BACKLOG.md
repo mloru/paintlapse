@@ -1,7 +1,7 @@
 # Backlog
 
 Stati: `da fare` · `in corso` · `in revisione` · `fatto` · `bloccato` (motivo in "Serve Mirko").
-Processo: [processo.md](processo.md). Ogni unità ha la cartella `docs/unita/NN-nome/`.
+Processo: [processo.md](processo.md). Riepilogo per Mirko: [prossimi-passi.md](prossimi-passi.md). Ogni unità ha la cartella `docs/unita/NN-nome/`.
 
 ## Versione 1.0 (Natale 2026)
 
