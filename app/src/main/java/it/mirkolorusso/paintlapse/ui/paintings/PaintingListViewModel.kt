@@ -1,5 +1,6 @@
 package it.mirkolorusso.paintlapse.ui.paintings
 
+import android.util.Log
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.ViewModel
@@ -10,6 +11,7 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import it.mirkolorusso.paintlapse.PaintLapseApp
 import it.mirkolorusso.paintlapse.data.PaintingOverview
 import it.mirkolorusso.paintlapse.data.PaintingRepository
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -57,6 +59,11 @@ class PaintingListViewModel(private val repository: PaintingRepository) : ViewMo
     /** Evento «apri la camera di questo quadro», modellato come stato: resta finché la UI non lo consuma. */
     val openCamera: StateFlow<Long?> = _openCamera
 
+    private val _createFailed = MutableStateFlow(false)
+
+    /** Ultima creazione fallita (disco pieno, database in errore…): la UI mostra un messaggio e poi lo consuma. */
+    val createFailed: StateFlow<Boolean> = _createFailed
+
     private var creating = false
 
     /** Crea il quadro e chiede alla UI di aprirne la camera. Un secondo tocco durante la creazione è ignorato. */
@@ -67,10 +74,20 @@ class PaintingListViewModel(private val repository: PaintingRepository) : ViewMo
         viewModelScope.launch {
             try {
                 _openCamera.value = repository.createPainting(normalizeTitle(input, fallbackTitle))
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.w("PaintingList", "creazione del quadro fallita", e)
+                _createFailed.value = true
             } finally {
                 creating = false
             }
         }
+    }
+
+    /** La UI ha mostrato il messaggio di errore. */
+    fun onCreateFailedShown() {
+        _createFailed.value = false
     }
 
     /** La UI ha navigato: l'evento è consumato (altrimenti una rotazione lo ripeterebbe). */
