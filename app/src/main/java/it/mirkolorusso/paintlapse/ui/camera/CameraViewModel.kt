@@ -2,6 +2,7 @@ package it.mirkolorusso.paintlapse.ui.camera
 
 import android.content.Context
 import android.util.Log
+import android.view.Surface
 import androidx.camera.core.CameraSelector
 import androidx.camera.core.ImageCapture
 import androidx.camera.core.Preview
@@ -78,13 +79,17 @@ class CameraViewModel(
         }
     }
 
+    // Rotazione sempre ROTATION_0: la schermata di scatto è bloccata in verticale (vedi CameraScreen), quindi ogni foto ha
+    // lo stesso orientamento rispetto al telefono e l'overlay dell'ultimo scatto combacia con l'anteprima.
     private val preview: Preview = Preview.Builder()
         .setResolutionSelector(CAMERA_RESOLUTION)
+        .setTargetRotation(Surface.ROTATION_0)
         .build()
         .apply { setSurfaceProvider { request -> _uiState.update { it.copy(surfaceRequest = request) } } }
 
     private val imageCapture: ImageCapture = ImageCapture.Builder()
         .setResolutionSelector(CAMERA_RESOLUTION)
+        .setTargetRotation(Surface.ROTATION_0)
         // Soggetto fermo, uno scatto per sessione: contano rumore e dettaglio, non qualche centinaio di ms.
         .setCaptureMode(ImageCapture.CAPTURE_MODE_MAXIMIZE_QUALITY)
         // Il flash darebbe riflessi sulla tela.
@@ -92,15 +97,14 @@ class CameraViewModel(
         .build()
 
     /**
-     * Scatta e salva. [rotation] è la rotazione del display (`Surface.ROTATION_*`) al momento del tocco.
-     * Il lavoro gira nello scope applicativo ([ShotSaver]): se lei esce subito, la foto viene salvata lo stesso
+     * Scatta e salva. Il lavoro gira nello scope applicativo ([ShotSaver]): se lei esce subito, la foto viene salvata lo stesso
      * e questo ViewModel smette solo di aspettare.
      */
-    fun capture(rotation: Int) {
+    fun capture() {
         val state = _uiState.value
         if (!state.cameraReady || state.saving || state.saved) return
         _uiState.update { it.copy(saving = true, error = null) }
-        val job = shotSaver.captureAndSave(imageCapture, paintingId, rotation, exposureLock)
+        val job = shotSaver.captureAndSave(imageCapture, paintingId, exposureLock)
         viewModelScope.launch {
             try {
                 job.await()

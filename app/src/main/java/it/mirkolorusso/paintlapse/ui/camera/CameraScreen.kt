@@ -1,13 +1,14 @@
 package it.mirkolorusso.paintlapse.ui.camera
 
+import android.app.Activity
+import android.content.ContextWrapper
 import android.content.Intent
+import android.content.pm.ActivityInfo
 import android.provider.Settings
-import android.view.Surface
 import androidx.camera.compose.CameraXViewfinder
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -25,6 +26,7 @@ import androidx.compose.material3.Surface as MaterialSurface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -33,7 +35,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -61,6 +62,8 @@ fun CameraScreen(
     val permission = rememberCameraPermission()
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val snackbarHost = remember { SnackbarHostState() }
+
+    LockPortrait()
 
     // Messaggio dell'errore: il testo si risolve qui (serve il Context), poi l'errore si consuma nel ViewModel.
     val error = uiState.error
@@ -103,19 +106,43 @@ fun CameraScreen(
     }
 }
 
+/**
+ * Blocca in verticale l'Activity finché questa schermata è in composizione, poi ripristina il valore di prima
+ * (la lista resta libera di ruotare). Paragone PHP: un `try/finally` che imposta e rimette un'impostazione globale.
+ * Così tutte le foto di un quadro hanno lo stesso orientamento rispetto al telefono e non si ruota durante lo scatto.
+ */
+@Composable
+private fun LockPortrait() {
+    val context = LocalContext.current
+    DisposableEffect(context) {
+        val activity = context.findActivity() ?: return@DisposableEffect onDispose { }
+        // Il valore da ripristinare viene dal manifest, non da `activity.requestedOrientation`: dopo la morte del processo
+        // il sistema conserva l'ultimo valore richiesto e il nuovo processo leggerebbe «verticale» (e lo ripristinerebbe).
+        val previous = activity.packageManager.getActivityInfo(activity.componentName, 0).screenOrientation
+        activity.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+        onDispose { activity.requestedOrientation = previous }
+    }
+}
+
+/** Il `Context` di Compose può essere un wrapper (tema, ecc.): si risale fino all'Activity. */
+private tailrec fun android.content.Context.findActivity(): Activity? = when (this) {
+    is Activity -> this
+    is ContextWrapper -> baseContext.findActivity()
+    else -> null
+}
+
 /** Anteprima 4:3 intera (bande nere ai lati se serve): mostra esattamente ciò che verrà scattato. */
 @Composable
 private fun CameraPreview(viewModel: CameraViewModel, uiState: CameraUiState) {
     val context = LocalContext.current
     // Il LifecycleOwner della voce di navigazione: uscendo la coroutine viene cancellata e la camera si libera.
     val lifecycleOwner = LocalLifecycleOwner.current
-    val view = LocalView.current
 
     LaunchedEffect(lifecycleOwner) {
         viewModel.bindToCamera(context.applicationContext, lifecycleOwner)
     }
 
-    BoxWithConstraints(modifier = Modifier.fillMaxSize().background(Color.Black), contentAlignment = Alignment.Center) {
+    Box(modifier = Modifier.fillMaxSize().background(Color.Black), contentAlignment = Alignment.Center) {
         val request = uiState.surfaceRequest
         if (request != null) {
             CameraXViewfinder(
@@ -128,16 +155,11 @@ private fun CameraPreview(viewModel: CameraViewModel, uiState: CameraUiState) {
         if (uiState.unavailable) {
             Text(stringResource(R.string.camera_non_disponibile), color = Color.White)
         } else {
-            // In orizzontale il pulsante sta sul lato corto (a destra), in verticale in basso al centro.
-            val landscape = maxWidth > maxHeight
             ShutterButton(
                 saving = uiState.saving,
                 enabled = uiState.cameraReady && !uiState.saving && !uiState.saved,
-                // La rotazione si legge al tocco: ciò che si vede (anteprima ruotata) è ciò che si salva.
-                onClick = { viewModel.capture(view.display?.rotation ?: Surface.ROTATION_0) },
-                modifier = Modifier
-                    .align(if (landscape) Alignment.CenterEnd else Alignment.BottomCenter)
-                    .padding(24.dp),
+                onClick = viewModel::capture,
+                modifier = Modifier.align(Alignment.BottomCenter).padding(24.dp),
             )
         }
         if (uiState.saved) {

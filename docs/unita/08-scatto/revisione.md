@@ -52,3 +52,14 @@
   sull'A25 è probabile uno scatto a 12,5 MP. Lo dirà il log `PaintLapseCamera`, come previsto nel README.
 - Testi italiani, snackbar in alto, conferma di 1 s e ritorno alla lista: OK. La guardia contro il doppio scatto è sia nella UI
   sia nel ViewModel.
+
+## Esito delle correzioni
+1. **Importante — risolto** (decisione del coordinatore): la sola schermata di scatto è bloccata in verticale (`LockPortrait`, `DisposableEffect` in `CameraScreen.kt`; la lista ruota ancora) e `targetRotation` di `Preview` e `ImageCapture` è sempre `ROTATION_0`; tolti il parametro `rotation` e il layout orizzontale del pulsante. Il valore da ripristinare viene dal manifest (`ActivityInfo.screenOrientation`), non da `requestedOrientation`: dopo la morte del processo il sistema conserva «verticale» e la lista restava bloccata (trovato in prova). Provato: `ruota.sh 0` e `1` → file 960×1280 senza EXIF in entrambi i casi, un solo bind per apertura (nessun ciclo), lista libera dopo l'uscita e dopo morte del processo in camera. Nota BACKLOG 10, `camerax-e-lifecycle.md` e README aggiornati; se lei tiene il telefono di traverso le foto sono tutte ruotate allo stesso modo (raddrizzamento con la feature 2).
+2. **Risolto**: `DecodeException` catturata prima di `IOException`.
+3. **Risolto**: `recordSession` iniettabile in `ShotSaver`; test `databaseFallitoDopoIlRename_ilFileVieneCancellato`.
+4. **Risolto**: `LowStorage` se `usableSpace() < MIN_FREE_BYTES` dopo un errore (niente più confronto sul testo); catturata anche `SQLiteFullException`; test `databasePienoConPocoSpazio_siRispondeLowStorage`.
+5. **Risolto**: `fsync` della cartella dopo il rename (best effort, errore solo nel log).
+6. **Risolto**: `cleanUp` filtra per età (10 minuti) anche `cache/scatti`; test aggiornato.
+7. **Risolto**: frase di `bitmap-e-memoria.md` corretta (riduzione 1/2, 1/4, 1/8 poi Skia, bitmap intermedio, picco ~25 MB).
+
+Verifica: `verifica.sh assembleDebug lint testDebugUnitTest connectedDebugAndroidTest` OK, **46 test strumentati**; `ciclo-camera.sh` OK; release (`controlla-dex.sh` → dex OK) installata, un quadro e uno scatto → «1 sessione».

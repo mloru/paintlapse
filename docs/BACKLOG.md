@@ -37,7 +37,6 @@ Idee future: esporta/importa archivio dei quadri.
 - Prima del rilascio 1.0: creare il repository GitHub pubblico per i rilasci.
 
 ## Note per le unità
-- strumenti: `tocca.sh` deve preferire i nodi cliccabili con corrispondenza esatta (oggi «Nuovo quadro» colpisce il testo dello stato vuoto invece del FAB).
 - 09: tenere il `Camera` restituito da `bindToLifecycle` e ribloccare AE/AWB dopo ogni bind (la rotazione rifà il binding).
 - 08/09: `CameraViewModel` ha già `CAMERA_RESOLUTION` (4:3) da riusare per `ImageCapture`; `unbind` va sempre eseguito sul main thread (vedi `bindToCamera`); un nuovo use case va passato anche a `bindToLifecycle` e a `unbind`.
 - 05: il motore è `UpdateManager` (vedi README 04): mappare `UpdateError` in testi italiani, retry solo se `retryable` (solo `NETWORK`); `NeedsPermission` → «Apri impostazioni» (`ACTION_MANAGE_UNKNOWN_APP_SOURCES`); `NeedsUserAction` va lanciato da un'attività in primo piano (da un worker serve una notifica o rimandare); il successo arriva a un processo nuovo. Valutare `commitSessionAfterInstallConstraintsAreMet`. Il permesso `UPDATE_PACKAGES_WITHOUT_USER_ACTION` è già nel manifest.
@@ -48,5 +47,5 @@ Idee future: esporta/importa archivio dei quadri.
 - 06: WorkManager 2.12.0 porta `room-runtime` 2.7.0: usare una versione di Room ≥ 2.7 e allinearla.
 - Idea scartata nel 05 per tempo: mostrare in lista il `versionName` della versione pronta (il record non ce l'ha: andrebbe aggiunto a `UpdateRecord`).
 - 09: `CameraViewModel.exposureLock` (`ExposureLock(ae, awb)`, in `photo/`) è passato a `ShotSaver` a ogni scatto: dopo il bind va aggiornato con il ramo usato (oggi sempre `false/false`). `cameraReady` diventa vero dopo il bind; ribloccare dopo ogni bind (la rotazione lo rifà).
-- 10: la foto salvata ha l'orientamento del display al momento del tocco (`view.display.rotation` → `targetRotation`), senza EXIF: l'overlay si disegna senza conti. `Session.originalPath` è relativo a `filesDir`; `ShotFiles` costruisce i path. Nessuna foto allineata in 1.0: l'overlay usa `lastSession(paintingId).originalPath`.
+- 10: la schermata di scatto è bloccata in verticale e `targetRotation` è sempre `ROTATION_0`: le foto hanno sempre lo stesso orientamento del sensore in verticale (JPEG senza EXIF, 3:4), quindi l'overlay combacia con l'anteprima senza conti. `Session.originalPath` è relativo a `filesDir`; `ShotFiles` costruisce i path. Nessuna foto allineata in 1.0: l'overlay usa `lastSession(paintingId).originalPath`.
 - 08 (fatto): eccezioni di `create` e dello scatto gestite; `ResetAppDatabaseRule` cancella anche le foto.

@@ -29,10 +29,12 @@ ciò che si vede è ciò che verrà scattato. `ResolutionSelector` con `RATIO_4_
   tela). `CAPTURE_MODE_MAXIMIZE_QUALITY`: il soggetto è fermo e conta il dettaglio, non qualche centinaio di ms (sull'emulatore
   uno scatto dura ~1 s). `MINIMIZE_LATENCY` è per soggetti in movimento.
 - `imageCapture.takePicture(OutputFileOptions)` è una funzione `suspend` (camera-core 1.7): scrive il JPEG in un file e lancia
-  `ImageCaptureException` se fallisce. Se la camera si chiude durante lo scatto (BACK o rotazione) l'errore è
+  `ImageCaptureException` se fallisce. Se la camera si chiude durante lo scatto (BACK) l'errore è
   `ERROR_CAMERA_CLOSED`: nessun file, messaggio «riprova».
-- **`targetRotation`** dice a CameraX come scrivere l'EXIF. Si imposta al tocco con la rotazione del display (`view.display.rotation`),
-  non con un `OrientationEventListener` (col telefono piatto sopra la tela darebbe `UNKNOWN`): la foto ha l'orientamento
-  dell'anteprima che lei vede.
+- **`targetRotation`** dice a CameraX come scrivere l'EXIF. Qui è sempre `Surface.ROTATION_0` (impostata su `Preview` e `ImageCapture`
+  nel builder) e la schermata di scatto è bloccata in verticale (`DisposableEffect` che imposta `requestedOrientation = PORTRAIT`
+  e lo ripristina uscendo): ogni foto ha lo stesso orientamento rispetto al telefono. Leggere la rotazione del display al tocco
+  non va bene: col telefono piatto sopra la tela resta quella dell'ultima inclinazione e cambia a caso tra le sessioni, e
+  l'overlay dell'ultimo scatto (unità 10) risulterebbe ruotato. Un `OrientationEventListener` darebbe `UNKNOWN` da piatto.
 - Il log `PaintLapseCamera` riporta la risoluzione scelta da CameraX per scatto e anteprima: sull'emulatore 1280×960, sul Pixel
   e sull'A25 si vedrà se arriva a 50 MP.

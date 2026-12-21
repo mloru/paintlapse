@@ -7,8 +7,9 @@ Un sensore da 50 MP produce un JPEG di ~12,5 MP (4080×3060 o più). **Decodific
 enorme esaurisce la memoria prima ancora di ridimensionare.
 
 ## Decodificare già ridotto
-`ImageDecoder.decodeBitmap(source) { decoder, info, _ -> decoder.setTargetSize(w, h) }`: libjpeg decodifica direttamente
-alla dimensione richiesta, quindi in memoria ci sono solo i ~2000×1500 px finali (12 MB), mai i 50 MP. `info.size` dà le
+`ImageDecoder.decodeBitmap(source) { decoder, info, _ -> decoder.setTargetSize(w, h) }`: libjpeg riduce direttamente solo
+a 1/2, 1/4 o 1/8, poi Skia ridimensiona fino alla misura richiesta: può esistere un bitmap intermedio (per esempio 2040×1530)
+oltre a quello finale ~2000×1500 (12 MB). Il picco resta ~25 MB, e mai i 50 MP interi. `info.size` dà le
 dimensioni dall'header, senza decodificare. Il calcolo di `w` e `h` è una funzione pura, `scaledToLongSide`
 (`photo/PhotoSizing.kt`), provata con test JVM (mai ingrandire, proporzioni mantenute, arrotondamento).
 `ALLOCATOR_SOFTWARE` serve perché un bitmap *hardware* non si può comprimere con `Bitmap.compress`.

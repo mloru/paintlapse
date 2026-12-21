@@ -1,6 +1,7 @@
 package it.mirkolorusso.paintlapse.photo
 
 import android.database.sqlite.SQLiteConstraintException
+import android.database.sqlite.SQLiteFullException
 import android.graphics.Bitmap
 import android.graphics.ImageDecoder
 import android.util.Log
@@ -11,8 +12,10 @@ import it.mirkolorusso.paintlapse.data.PaintingRepository
 import java.io.File
 import java.io.FileOutputStream
 import java.io.IOException
+import java.nio.channels.FileChannel
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption
+import java.nio.file.StandardOpenOption
 import java.time.Clock
 import java.time.Duration
 import java.time.Instant
@@ -68,6 +71,17 @@ class ShotSaver(
     private val scope: CoroutineScope,
     private val clock: Clock = Clock.systemUTC(),
     private val usableSpace: () -> Long = { filesDir.usableSpace },
+    /** Registra la sessione nel database. Iniettabile per provare il ramo «file scritto, database fallito». */
+    private val recordSession: suspend (paintingId: Long, originalPath: String, aeLocked: Boolean, awbLocked: Boolean, takenAt: Instant) -> Long =
+        { paintingId, originalPath, aeLocked, awbLocked, takenAt ->
+            repository.addSession(
+                paintingId = paintingId,
+                originalPath = originalPath,
+                aeLocked = aeLocked,
+                awbLocked = awbLocked,
+                takenAt = takenAt,
+            )
+        },
 ) {
     private val photosDir get() = File(filesDir, ShotFiles.ROOT_DIR)
     private val tempDir get() = File(cacheDir, ShotFiles.CACHE_DIR)
@@ -79,14 +93,13 @@ class ShotSaver(
     fun captureAndSave(
         imageCapture: ImageCapture,
         paintingId: Long,
-        rotation: Int,
         exposure: ExposureLock,
     ): Deferred<Long> = scope.async(Dispatchers.IO) {
         if (usableSpace() < MIN_FREE_BYTES) throw ShotException(ShotError.LowStorage)
         val raw = File(tempDir.apply { mkdirs() }, "${UUID.randomUUID()}.jpg")
         try {
-            // La rotazione serve a CameraX per scrivere l'EXIF giusto: la applica ImageDecoder in saveFromFile.
-            imageCapture.targetRotation = rotation
+            // La `targetRotation` di ImageCapture è fissa (ROTATION_0, la schermata di scatto è bloccata in verticale):
+            // CameraX scrive l'EXIF e `ImageDecoder` lo applica in saveFromFile.
             try {
                 imageCapture.takePicture(ImageCapture.OutputFileOptions.Builder(raw).build())
             } catch (e: ImageCaptureException) {
@@ -123,13 +136,8 @@ class ShotSaver(
                     writeScaledJpeg(source, staging)
                     // ATOMIC_MOVE = rename(2): il file finale compare intero o non compare.
                     Files.move(staging.toPath(), target.toPath(), StandardCopyOption.ATOMIC_MOVE)
-                    val sessionId = repository.addSession(
-                        paintingId = paintingId,
-                        originalPath = relativePath,
-                        aeLocked = exposure.ae,
-                        awbLocked = exposure.awb,
-                        takenAt = takenAt,
-                    )
+                    syncDirectory(target.parentFile!!)
+                    val sessionId = recordSession(paintingId, relativePath, exposure.ae, exposure.awb, takenAt)
                     committed = true
                     sessionId
                 } finally {
@@ -141,15 +149,27 @@ class ShotSaver(
                 throw e
             } catch (e: SQLiteConstraintException) {
                 throw ShotException(ShotError.PaintingMissing, e)
-            } catch (e: IOException) {
-                Log.w(TAG, "salvataggio fallito", e)
-                val full = e.message?.contains("ENOSPC") == true || e.message?.contains("No space", ignoreCase = true) == true
-                throw ShotException(if (full) ShotError.LowStorage else ShotError.SaveFailed, e)
             } catch (e: ImageDecoder.DecodeException) {
+                // Prima di IOException, di cui è una sottoclasse: altrimenti questo ramo non scatterebbe mai.
                 Log.w(TAG, "immagine illeggibile", e)
                 throw ShotException(ShotError.SaveFailed, e)
+            } catch (e: IOException) {
+                Log.w(TAG, "salvataggio fallito", e)
+                throw ShotException(failureFor(), e)
+            } catch (e: SQLiteFullException) {
+                Log.w(TAG, "database pieno", e)
+                throw ShotException(failureFor(), e)
             }
         }
+
+    /** Disco pieno si riconosce dallo spazio rimasto, non dal testo dell'eccezione (varia con la versione e la lingua). */
+    private fun failureFor(): ShotError = if (usableSpace() < MIN_FREE_BYTES) ShotError.LowStorage else ShotError.SaveFailed
+
+    /** `fsync` della cartella: rende durevole il rename. Best effort, se non riesce la foto è comunque salvata. */
+    private fun syncDirectory(dir: File) {
+        runCatching { FileChannel.open(dir.toPath(), StandardOpenOption.READ).use { it.force(true) } }
+            .onFailure { Log.w(TAG, "fsync della cartella non riuscito", it) }
+    }
 
     /** Decodifica già ridotta (mai 50 MP in memoria), applica l'orientamento EXIF e scrive un JPEG senza EXIF. */
     private fun writeScaledJpeg(source: File, out: File) {
@@ -172,13 +192,14 @@ class ShotSaver(
     }
 
     /**
-     * Da chiamare all'avvio del processo: toglie i temporanei degli scatti interrotti. Non cancella mai i `.jpg`:
+     * Da chiamare all'avvio del processo: toglie i temporanei degli scatti interrotti (in cache e in `paintings/`),
+     * ma solo quelli più vecchi di [STALE_TMP_AGE]: uno più giovane potrebbe essere uno scatto in corso. Non cancella mai i `.jpg`:
      * un errore nel confronto con il database butterebbe via foto vere.
      */
     fun cleanUp() {
         runCatching {
-            tempDir.listFiles()?.forEach { it.delete() }
             val limit = clock.millis() - STALE_TMP_AGE.toMillis()
+            tempDir.listFiles { f -> f.lastModified() < limit }?.forEach { it.delete() }
             photosDir.listFiles()?.forEach { paintingDir ->
                 paintingDir.listFiles { f -> f.extension == "tmp" && f.lastModified() < limit }?.forEach { it.delete() }
             }

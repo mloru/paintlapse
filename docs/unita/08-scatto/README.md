@@ -25,10 +25,10 @@ l'unità 09 non implementa il blocco.
   sorgente intatta, nessun EXIF nel file, sessione e riferimento corretti, `takenAt` = data nel nome; secondo scatto: riferimento
   invariato; 800×600 non ingrandita; quadro inesistente / file illeggibile / poco spazio → errore mappato e **nessun file**;
   pulizia: `.tmp` vecchio e cache orfana tolti, `.tmp` recente e `.jpg` intatti.
-- A mano con `foto.sh`: telefono in verticale → file 960×1280 diritto, uguale all'anteprima; `ruota.sh 1` + scatto → 1280×960,
-  uguale all'anteprima (la camera virtuale dell'emulatore **non ruota** con il display: la scena appare di lato sia in anteprima
-  sia nel file, ed è la prova che «ciò che si vede è ciò che si salva»). Niente EXIF (Pillow: 0 tag), `cache/scatti/` vuota,
-  nessun `.tmp`. Le foto sono piccole (1280×960) perché la camera virtuale non fa di più: **i 2000 px reali si vedono solo sul Pixel**.
+- A mano con `foto.sh` (dopo le correzioni della revisione): con `ruota.sh 0` e con `ruota.sh 1` lo scatto è sempre 960×1280, senza
+  EXIF (Pillow: 0 tag): la schermata di scatto resta in verticale e la lista ruota liberamente. Un solo bind della camera per
+  apertura (log `PaintLapseCamera`), nessun ciclo di ricreazione. `cache/scatti/` vuota, nessun `.tmp`. Nota: con la rotazione
+  bloccata da `ruota.sh` il sistema riporta `user_rotation` a 0 quando si apre la schermata di scatto (è il sistema, non l'app). Le foto sono piccole (1280×960) perché la camera virtuale non fa di più: **i 2000 px reali si vedono solo sul Pixel**.
 - **Doppio/triplo tocco** (3 tap in una sola `adb shell`): una sola sessione.
 - **Scatto + rotazione subito**: `ImageCaptureException: Camera is closed` (`ERROR_CAMERA_CLOSED`), snackbar «La fotocamera si è
   chiusa durante lo scatto. Riprova.», nessun file, nessun crash. Stesso esito con BACK nel primo secondo (la cattura dura ~1,4 s
@@ -38,7 +38,7 @@ l'unità 09 non implementa il blocco.
 - `riavvia-processo.sh`: sessioni e file intatti; `ciclo-camera.sh`: OK; pulizia all'avvio provata (`.tmp` del 2020 e file in
   `cache/scatti` spariti, `.tmp` recente tenuto).
 - **Release (R8)**: `assembleRelease`, `controlla-dex.sh` (dex OK), `installa.sh release`: nuovo quadro, tre scatti (due in
-  verticale, uno in orizzontale) → «3 sessioni», log senza errori. `run-as` non esiste in release, quindi dimensioni e file
+  verticale, uno con ruota.sh 1) → «3 sessioni», log senza errori. `run-as` non esiste in release, quindi dimensioni e file
   della release non sono ispezionabili: vale la verifica in debug.
 
 ## Decisioni prese in autonomia
@@ -46,8 +46,12 @@ l'unità 09 non implementa il blocco.
   imposta nel ViewModel (`exposureLock`, ora `ExposureLock()` = `false/false`).
 - **Snackbar in alto**, dentro il box della camera, non nel posto predefinito di `Scaffold`: in basso copriva il pulsante per 4 s
   e impediva di riprovare subito. Scartato: lasciarla in basso con il pulsante spostato.
-- **Pulsante a destra in orizzontale**, in basso al centro in verticale (aggiunta non nel piano): al centro basso in orizzontale
-  copriva l'anteprima.
+- **Schermata di scatto bloccata in verticale** (decisione del coordinatore dopo la revisione): `DisposableEffect` che imposta
+  `requestedOrientation = PORTRAIT` e all'uscita ripristina il valore del manifest (la lista resta libera di ruotare);
+  `targetRotation` di `Preview` e `ImageCapture` è sempre `ROTATION_0`. Se lei tiene il telefono di traverso, **tutte** le foto
+  del quadro sono ruotate allo stesso modo (l'overlay dell'unità 10 combacia); il raddrizzamento arriva con l'allineamento
+  (feature 2). Scartato: leggere la rotazione del display al tocco (cambiava a caso tra le sessioni, e ruotare durante la cattura
+  perdeva lo scatto) e registrarla nella `Session` (migrazione). Il pulsante orizzontale aggiunto nell'unità è stato tolto.
 - Rischio del piano (`info.size` con EXIF ruotato): **non esiste**, `info.size` è già nelle dimensioni orientate; nessun ripiego
   con `setTargetSampleSize`.
 - Se `target.exists()` si rifiuta (`ATOMIC_MOVE` su Linux sovrascriverebbe in silenzio): due scatti nello stesso millisecondo sono
@@ -56,7 +60,7 @@ l'unità 09 non implementa il blocco.
 
 ## Da provare sul Pixel (con Mirko)
 Risoluzione nel log (`adb logcat -s PaintLapseCamera`: 50 MP o no?), file a 2000 px, tempo di scatto+salvataggio, orientamento
-nelle 4 rotazioni (verticale, orizzontale, capovolto) e con rotazione automatica spenta, ~0,5–1 MB a foto. Se lo scatto a piena
+con il telefono di traverso e con la rotazione automatica spenta (la schermata resta verticale, la foto è sempre 3:4), ~0,5–1 MB a foto. Se lo scatto a piena
 risoluzione fosse lentissimo: `ResolutionSelector` limitata a 4000×3000 solo per `ImageCapture`.
 
 ## Concetti

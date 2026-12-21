@@ -1,13 +1,13 @@
 package it.mirkolorusso.paintlapse.photo
 
 import android.content.Context
+import android.database.sqlite.SQLiteFullException
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
 import android.media.ExifInterface
-import android.view.Surface
 import androidx.camera.core.ImageCapture
 import androidx.test.core.app.ApplicationProvider
 import it.mirkolorusso.paintlapse.data.DbTestBase
@@ -177,10 +177,42 @@ class ShotSaverTest : DbTestBase() {
     }
 
     @Test
+    fun databaseFallitoDopoIlRename_ilFileVieneCancellato() = runBlocking {
+        val id = repo.createPainting("A")
+        val failing = ShotSaver(filesDir, cacheDir, repo, CoroutineScope(job), recordSession = { _, _, _, _, _ -> throw IllegalStateException("db rotto") })
+        try {
+            failing.saveFromFile(jpeg(800, 600), id, takenAt, ExposureLock())
+            fail("doveva fallire")
+        } catch (e: IllegalStateException) {
+            assertEquals("db rotto", e.message)
+        }
+        assertTrue("nessuna foto senza sessione", savedFiles().isEmpty())
+        assertEquals(null, repo.lastSession(id))
+    }
+
+    @Test
+    fun databasePienoConPocoSpazio_siRispondeLowStorage() = runBlocking {
+        val id = repo.createPainting("A")
+        var free = Long.MAX_VALUE
+        val failing = ShotSaver(
+            filesDir, cacheDir, repo, CoroutineScope(job),
+            usableSpace = { free },
+            recordSession = { _, _, _, _, _ -> free = MIN_FREE_BYTES - 1; throw SQLiteFullException("database or disk is full") },
+        )
+        try {
+            failing.saveFromFile(jpeg(800, 600), id, takenAt, ExposureLock())
+            fail("doveva fallire")
+        } catch (e: ShotException) {
+            assertEquals(ShotError.LowStorage, e.error)
+        }
+        assertTrue(savedFiles().isEmpty())
+    }
+
+    @Test
     fun pocoSpazio_siRifiutaDiScattareENonLasciaNulla() = runBlocking {
         val id = repo.createPainting("A")
         val poorSaver = ShotSaver(filesDir, cacheDir, repo, CoroutineScope(job), usableSpace = { MIN_FREE_BYTES - 1 })
-        val job = poorSaver.captureAndSave(ImageCapture.Builder().build(), id, Surface.ROTATION_0, ExposureLock())
+        val job = poorSaver.captureAndSave(ImageCapture.Builder().build(), id, ExposureLock())
         try {
             job.await()
             fail("doveva fallire")
@@ -198,13 +230,16 @@ class ShotSaverTest : DbTestBase() {
         val dir = File(filesDir, "paintings/$id")
         val vecchio = File(dir, "vecchio.jpg.tmp").apply { writeText("x"); setLastModified(System.currentTimeMillis() - 3_600_000) }
         val recente = File(dir, "recente.jpg.tmp").apply { writeText("x") }
-        val inCache = File(File(cacheDir, ShotFiles.CACHE_DIR).apply { mkdirs() }, "a.jpg").apply { writeText("x") }
+        val cache = File(cacheDir, ShotFiles.CACHE_DIR).apply { mkdirs() }
+        val inCache = File(cache, "a.jpg").apply { writeText("x"); setLastModified(System.currentTimeMillis() - 3_600_000) }
+        val inCacheRecente = File(cache, "b.jpg").apply { writeText("x") }
 
         saver.cleanUp()
 
         assertFalse(vecchio.exists())
         assertTrue("potrebbe essere un salvataggio in corso", recente.exists())
         assertFalse(inCache.exists())
+        assertTrue("potrebbe essere uno scatto in corso", inCacheRecente.exists())
         assertNotNull(savedFiles().single { it.extension == "jpg" })
     }
 }
