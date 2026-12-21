@@ -91,9 +91,11 @@ android {
     }
 }
 
-// -PversionCode=N e -PversionName=X valgono SOLO per staging: la release resta legata a defaultConfig.
+// -PversionCode=N e -PversionName=X valgono per staging e release (scripts/rilascia.sh); senza le property
+// restano i default di defaultConfig, e la debug non le legge mai.
 androidComponents {
-    onVariants(selector().withBuildType("staging")) { variant ->
+    onVariants { variant ->
+        if (variant.buildType == "debug") return@onVariants
         providers.gradleProperty("versionCode").orNull?.toInt()?.let { code ->
             variant.outputs.forEach { it.versionCode.set(code) }
         }
