@@ -20,6 +20,7 @@ for t in "${TASKS[@]}"; do
     break
   fi
 done
+"$(dirname "${BASH_SOURCE[0]}")/controlla-schema.sh" || exit 1
 if ./gradlew --console=plain "${TASKS[@]}" >"$LOG" 2>&1; then
   for t in "${TASKS[@]}"; do
     if [[ "$t" == *connected*AndroidTest ]]; then
