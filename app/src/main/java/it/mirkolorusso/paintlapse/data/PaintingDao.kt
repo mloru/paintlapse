@@ -21,6 +21,20 @@ interface PaintingDao {
     @Query("SELECT * FROM painting ORDER BY (status = 'IN_CORSO') DESC, started_at DESC")
     fun observeAll(): Flow<List<Painting>>
 
+    /**
+     * Lista con il conteggio delle sessioni (LEFT JOIN: un quadro senza sessioni dà 0). Stesso ordinamento di [observeAll].
+     * Room osserva entrambe le tabelle: aggiungere una sessione fa riemettere la lista.
+     */
+    @Query(
+        """
+        SELECT p.id AS id, p.title AS title, p.started_at AS startedAt, p.status AS status, COUNT(s.id) AS sessionCount
+        FROM painting p LEFT JOIN session s ON s.painting_id = p.id
+        GROUP BY p.id
+        ORDER BY (p.status = 'IN_CORSO') DESC, p.started_at DESC
+        """,
+    )
+    fun observeOverviews(): Flow<List<PaintingOverview>>
+
     @Query("SELECT * FROM painting WHERE id = :id")
     fun observeById(id: Long): Flow<Painting?>
 

@@ -18,6 +18,9 @@ class PaintingRepository(
 
     fun observePaintings(): Flow<List<Painting>> = paintings.observeAll()
 
+    /** Righe della lista (quadro + numero di sessioni), sempre aggiornate. */
+    fun observeOverviews(): Flow<List<PaintingOverview>> = paintings.observeOverviews()
+
     fun observePainting(id: Long): Flow<Painting?> = paintings.observeById(id)
 
     fun observeSessions(paintingId: Long): Flow<List<Session>> = sessions.observeByPainting(paintingId)
