@@ -11,7 +11,7 @@ Processo: [processo.md](processo.md). Ogni unità ha la cartella `docs/unita/NN-
 | 01 | build: dipendenze aggiornate, backup cloud disattivato, firma di release | fatto | build debug e release firmata compilano; l'app parte sull'emulatore |
 | 02 | lista dei quadri finta + navigazione (Navigation 3) | fatto | lista → schermata segnaposto con id → indietro; regge la rotazione |
 | 02b | compileSdk 37.1 + Compose BOM 2026.12.00 (piattaforma installata da Mirko) | fatto | build, test e release OK; decisione dell'unità 01 aggiornata |
-| 03 | permesso fotocamera + anteprima CameraX | in corso (revisione) | anteprima sull'emulatore; permesso negato e negato per sempre gestiti; fotocamera rilasciata uscendo |
+| 03 | permesso fotocamera + anteprima CameraX | fatto | anteprima sull'emulatore; permesso negato e negato per sempre gestiti; fotocamera rilasciata uscendo |
 | 04 | aggiornamento: manifest, download, SHA-256, installazione con PackageInstaller | da fare | sull'emulatore, una build 2 servita da un server locale si installa sopra la build 1 |
 | 05 | aggiornamento: controllo all'avvio e giornaliero (WorkManager), errori in italiano | da fare | worker pianificato con vincolo rete non a consumo; errori mostrati e non ritentati all'infinito |
 | 06 | Room: Painting e Session | da fare | test sul DAO passano sull'emulatore |
