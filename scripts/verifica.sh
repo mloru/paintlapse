@@ -22,6 +22,8 @@ for t in "${TASKS[@]}"; do
 done
 "$(dirname "${BASH_SOURCE[0]}")/controlla-schema.sh" || exit 1
 if ./gradlew --console=plain "${TASKS[@]}" >"$LOG" 2>&1; then
+  # Gradle (KSP) riscrive in silenzio gli schemi: ricontrollo dopo la build
+  "$(dirname "${BASH_SOURCE[0]}")/controlla-schema.sh" || { echo "(schema cambiato dalla build)"; exit 1; }
   for t in "${TASKS[@]}"; do
     if [[ "$t" == *connected*AndroidTest ]]; then
       N=$(cat app/build/outputs/androidTest-results/connected/*/TEST-*.xml app/build/outputs/androidTest-results/connected/TEST-*.xml 2>/dev/null | grep -o -E '<testsuite [^>]*tests="[0-9]+"' | grep -o -E 'tests="[0-9]+"' | grep -o '[0-9]*' | paste -sd+ | bc 2>/dev/null || true)
