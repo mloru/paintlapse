@@ -8,7 +8,7 @@ Regola: il modello e l'effort più bassi che non peggiorano il risultato.
 | Fase | Chi | Modello / effort |
 |---|---|---|
 | Coordinamento (backlog, avvio subagenti, merge, blocchi, ripresa) | agente principale | Sonnet, `medium` (`/model sonnet`, `/effort medium`) |
-| Piano dell'unità | subagente `Plan` | Opus, `high` (il piano guida tutto il resto) |
+| Piano dell'unità | subagente `general-purpose` (scrive e committa `piano.md`) | Opus, `high` (il piano guida tutto il resto) |
 | Implementazione + verifica + README | subagente `general-purpose` | Sonnet, `medium`; `high` per aree tecniche delicate (PackageInstaller, Camera2Interop, MediaCodec, OpenCV) |
 | Revisione | subagente `general-purpose` nuovo (contesto pulito) | Opus, `medium`; `high` per le aree delicate |
 | Correzioni dopo la revisione | subagente `general-purpose` | Sonnet, `medium` |
@@ -30,8 +30,8 @@ per lo stesso motivo, l'implementatore successivo passa a Opus `high`. La scelta
   propongono strumenti nuovi nella risposta finale e il coordinatore li aggiunge in un branch `chore/`.
 
 ## Ciclo di un'unità
-1. **Piano** (subagente `Plan`, che non scrive file: il testo lo salva l'agente principale) → `docs/unita/NN-nome/piano.md`: obiettivo, file da toccare, passi, criterio di completamento, rischi. Max ~80 righe.
-2. **Branch** `feature/NN-nome` (o `fix/NN-nome`) da `develop`.
+1. **Branch** `feature/NN-nome` creato dal coordinatore; poi **piano** (scritto e committato dal pianificatore) → `docs/unita/NN-nome/piano.md`: obiettivo, file da toccare, passi, criterio di completamento, rischi. Max ~80 righe.
+2. (Per i bugfix: branch `fix/NN-nome`.)
 3. **Implementazione**: commit piccoli e leggibili, ognuno compila. Messaggi in italiano.
 4. **Verifica**: `scripts/verifica.sh`, poi prova sull'emulatore (vedi sotto). Screenshot in `verifiche/NN/` (esclusa da git).
 5. **README** dell'unità per Mirko → `docs/unita/NN-nome/README.md`.
