@@ -55,3 +55,12 @@ cancellato); testi italiani chiari; script (`solo_dispositivi_sviluppo` in `work
 
 ## Fuori dal diff
 - `INTERNET` resta dichiarato anche nella release senza URL (dalla 04): innocuo, ma da ricordare per la consegna.
+
+## Esito delle correzioni
+1. **Corretto** — `recordFor`: `Failed`/`NeedsUserAction` senza versione ereditano quella della `SCHEDULED` precedente, quindi `skipVersion` salta la versione; test `esitoTardivoDiUnaDifferitaEreditaLaVersioneEVieneSaltato`.
+2. **Corretto** — `commitDeferred` intercetta ogni `RuntimeException` (log con classe e messaggio) → abbandono + `NOT_ALLOWED` → «Aggiorna ora» e worker. `skipVersion` non serve più per quel ramo (nessun `Failed` non riprovabile ne esce).
+3. **Corretto** — `workerDecision`: stato transitorio (`isBusy`) → `RETRY` entro `MAX_WORKER_RETRIES`; test `workerConGiroInCorsoRiprovaMaConLimite`.
+4. **Corretto** — `checkAndInstall`/`commit` prendono `() -> InstallTiming`, valutato subito prima del commit (dopo download e copia); il worker legge `isAppInForeground()` lì. Riprovato sull'emulatore: avvio → «Aggiorna ora» → 2; worker con app in background → `timing=NOW` → 5.
+5. **Corretto** — `DebugWorkerReceiver` con `android:permission="android.permission.DUMP"`; `worker-aggiornamento.sh esegui` funziona ancora dalla shell.
+6. **Testo corretto, decisione a Mirko** — testo Auto Blocker neutro («disattiva temporaneamente Blocco automatico… poi torna qui e tocca Riprova»), aggiunto anche al testo del permesso; i nomi dei menu One UI restano da verificare sul Samsung. In BACKLOG "Serve Mirko": decisione su Auto Blocker.
+7. **Corretto** — README: il primo aggiornamento dopo `adb install` sull'emulatore non chiede conferma; criterio della feature 0 provato solo lì, da provare su Pixel e A25.

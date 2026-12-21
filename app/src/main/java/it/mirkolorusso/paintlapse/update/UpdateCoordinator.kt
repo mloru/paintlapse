@@ -69,13 +69,13 @@ class UpdateCoordinator(
         startChecked = true
         val installed = installedVersion().code
         store.update { if (it.lastLaunchedVersion == 0L) it.copy(lastLaunchedVersion = installed) else it }
-        scope.launch { autoCheck("avvio", InstallTiming.WHEN_APP_CLOSED) }
+        scope.launch { autoCheck("avvio") { InstallTiming.WHEN_APP_CLOSED } }
     }
 
     /** Tornando all'app: se serviva il permesso «app sconosciute» e ora c'è, si ricontrolla. */
     fun onResume() {
         if (store.record.value.outcome == UpdateOutcome.NEEDS_PERMISSION && context.packageManager.canRequestPackageInstalls()) {
-            scope.launch { autoCheck("ritorno dalle impostazioni", InstallTiming.WHEN_APP_CLOSED) }
+            scope.launch { autoCheck("ritorno dalle impostazioni") { InstallTiming.WHEN_APP_CLOSED } }
         }
     }
 
@@ -83,21 +83,23 @@ class UpdateCoordinator(
     suspend fun runFromWorker(runAttemptCount: Int): WorkerDecision {
         // App in background: nessuno la usa, si installa subito (la differita resterebbe in attesa di un passaggio
         // primo piano → sfondo che potrebbe non arrivare mai). App visibile: differita, scatta quando lei esce.
-        val timing = if (isAppInForeground()) InstallTiming.WHEN_APP_CLOSED else InstallTiming.NOW
-        val result = autoCheck("worker (tentativo $runAttemptCount)", timing, fromWorker = true)
+        // La scelta si fa al commit, non all'inizio: durante il download lei può aver aperto l'app.
+        val result = autoCheck("worker (tentativo $runAttemptCount)", fromWorker = true) {
+            if (isAppInForeground()) InstallTiming.WHEN_APP_CLOSED else InstallTiming.NOW
+        }
         return workerDecision(result, runAttemptCount).also { Log.i(UPDATE_TAG, "worker: esito=$result decisione=$it") }
     }
 
     /** «Controlla ora»: controllo manuale, non salta nessuna versione; installa quando l'app si chiude. */
     fun checkNow() {
         Log.i(UPDATE_TAG, "trigger=manuale (controlla ora)")
-        scope.launch { manager.checkAndInstall(InstallTiming.WHEN_APP_CLOSED, skipVersionCode = null) }
+        scope.launch { manager.checkAndInstall({ InstallTiming.WHEN_APP_CLOSED }, skipVersionCode = null) }
     }
 
     /** «Aggiorna ora» / «Riprova»: installa subito (l'app si chiude per qualche secondo). */
     fun installNow() {
         Log.i(UPDATE_TAG, "trigger=manuale (aggiorna ora)")
-        scope.launch { manager.checkAndInstall(InstallTiming.NOW, skipVersionCode = null) }
+        scope.launch { manager.checkAndInstall({ InstallTiming.NOW }, skipVersionCode = null) }
     }
 
     /** «Ho capito» sul banner dell'esito: non riappare finché l'esito non cambia. */
@@ -109,7 +111,7 @@ class UpdateCoordinator(
         store.update { it.copy(lastLaunchedVersion = installed) }
     }
 
-    private suspend fun autoCheck(trigger: String, timing: InstallTiming, fromWorker: Boolean = false): UpdateState {
+    private suspend fun autoCheck(trigger: String, fromWorker: Boolean = false, timing: () -> InstallTiming): UpdateState {
         if (!enabled) return UpdateState.Disabled // release senza repository dei rilasci: niente da fare, nemmeno un log
         val installed = installedVersion().code
         val rec = store.record.value
@@ -117,7 +119,7 @@ class UpdateCoordinator(
             Log.i(UPDATE_TAG, "trigger=$trigger: salto, c'è già un'installazione in attesa (${rec.outcome})")
             return UpdateState.Idle
         }
-        Log.i(UPDATE_TAG, "trigger=$trigger timing=$timing")
+        Log.i(UPDATE_TAG, "trigger=$trigger")
         return manager.checkAndInstall(timing, skipVersion(rec, installed))
     }
 }

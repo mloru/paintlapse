@@ -41,7 +41,7 @@ class UpdateManager(
      * Esegue un giro completo. Restituisce lo stato finale **di questo giro**: `UpToDate`, `NeedsPermission`,
      * `NeedsUserAction` (l'intent va lanciato da un'attività), `Failed`, `Installed`.
      * Dopo `NeedsUserAction` l'esito definitivo arriva solo tramite [state].
-     * [timing] dice quando installare; con [InstallTiming.NOW] si attende l'esito, altrimenti si ritorna a
+     * [timing] dice quando installare (valutato subito prima del commit); con [InstallTiming.NOW] si attende l'esito, altrimenti si ritorna a
      * installazione programmata (`Scheduled`) o impossibile da programmare (`ReadyToInstall`).
      * [skipVersionCode] (solo trigger automatici): una versione già fallita in modo non riprovabile non si riscarica:
      * se il manifest dice ancora quella, il giro termina in `Idle` senza scaricare.
@@ -49,7 +49,7 @@ class UpdateManager(
      * (`Checking`, `Downloading`, `Installing`), che il chiamante deve leggere come «occupato», non come esito.
      */
     suspend fun checkAndInstall(
-        timing: InstallTiming = InstallTiming.NOW,
+        timing: () -> InstallTiming = { InstallTiming.NOW },
         skipVersionCode: Long? = null,
     ): UpdateState {
         if (manifestUrl.isBlank()) return UpdateState.Disabled

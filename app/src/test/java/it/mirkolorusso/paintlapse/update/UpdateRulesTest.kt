@@ -26,7 +26,14 @@ class UpdateRulesTest {
         }
         assertEquals(WorkerDecision.SUCCESS, workerDecision(UpdateState.UpToDate, 0))
         assertEquals(WorkerDecision.SUCCESS, workerDecision(UpdateState.Scheduled(3), 0))
-        assertEquals(WorkerDecision.SUCCESS, workerDecision(UpdateState.Checking, 0))
+    }
+
+    @Test fun workerConGiroInCorsoRiprovaMaConLimite() {
+        for (s in listOf(UpdateState.Checking, UpdateState.Downloading(10), UpdateState.Installing)) {
+            assertEquals(WorkerDecision.RETRY, workerDecision(s, 0))
+            assertEquals(WorkerDecision.RETRY, workerDecision(s, 1))
+            assertEquals(WorkerDecision.SUCCESS, workerDecision(s, 2))
+        }
     }
 
     @Test fun statiTransitoriSonoOccupatoENonSiRegistrano() {
@@ -54,6 +61,19 @@ class UpdateRulesTest {
         assertEquals(
             3L, recordFor(UpdateState.NeedsUserAction(Intent(), 3), 100, prev)!!.versionCode,
         )
+    }
+
+    @Test fun esitoTardivoDiUnaDifferitaEreditaLaVersioneEVieneSaltato() {
+        val programmata = rec(UpdateOutcome.SCHEDULED, vc = 3, at = 0)
+        // BLOCKED (Auto Blocker riattivato) arriva senza versione: il record la prende dalla «programmata».
+        val fallita = recordFor(UpdateState.Failed(UpdateError.BLOCKED, null), 100, programmata)!!
+        assertEquals(UpdateOutcome.FAILED, fallita.outcome)
+        assertEquals(3L, fallita.versionCode)
+        assertEquals("l'avvio non la riscarica", 3L, skipVersion(fallita, 2))
+        assertEquals(3L, recordFor(UpdateState.NeedsUserAction(Intent(), null), 100, programmata)!!.versionCode)
+        // Senza una «programmata» alle spalle la versione resta sconosciuta; se la conosce, vince la sua.
+        assertNull(recordFor(UpdateState.Failed(UpdateError.BLOCKED, null), 100, rec(UpdateOutcome.UP_TO_DATE))!!.versionCode)
+        assertEquals(4L, recordFor(UpdateState.Failed(UpdateError.BLOCKED, 4), 100, programmata)!!.versionCode)
     }
 
     @Test fun controlliAutomaticiNonRiscaricanoUnaInstallazioneInAttesa() {

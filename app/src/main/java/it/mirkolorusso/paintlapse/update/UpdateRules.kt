@@ -12,11 +12,13 @@ enum class WorkerDecision { SUCCESS, RETRY }
 
 /**
  * Cosa risponde il worker a WorkManager. Mai `failure()`: un errore non riprovabile non deve fermare il job
- * periodico di domani. Si riprova solo se l'errore lo è e i tentativi non sono finiti: niente retry infinito.
+ * periodico di domani. Si riprova se l'errore lo è, oppure se un altro giro era in corso (stato transitorio:
+ * il controllo di oggi non è stato fatto), e solo finché i tentativi non sono finiti: niente retry infinito.
  */
-fun workerDecision(state: UpdateState, runAttemptCount: Int): WorkerDecision =
-    if (state is UpdateState.Failed && state.error.retryable && runAttemptCount < MAX_WORKER_RETRIES) WorkerDecision.RETRY
-    else WorkerDecision.SUCCESS
+fun workerDecision(state: UpdateState, runAttemptCount: Int): WorkerDecision {
+    val retryable = (state is UpdateState.Failed && state.error.retryable) || isBusy(state)
+    return if (retryable && runAttemptCount < MAX_WORKER_RETRIES) WorkerDecision.RETRY else WorkerDecision.SUCCESS
+}
 
 /** Stato transitorio di un giro in corso: chi lo legge deve capire «occupato», non «esito». */
 fun isBusy(state: UpdateState): Boolean =
@@ -26,14 +28,17 @@ fun isBusy(state: UpdateState): Boolean =
 fun recordFor(state: UpdateState, now: Long, previous: UpdateRecord): UpdateRecord? {
     fun r(outcome: UpdateOutcome, error: UpdateError? = null, vc: Long? = null) =
         previous.copy(outcome = outcome, error = error, versionCode = vc, at = now)
+    // Esito tardivo di una differita (arriva quando nessun giro lo aspetta): non conosce la versione, ma la
+    // «programmata» che sostituisce sì. Senza, `skipVersion` non la salterebbe e l'errore verrebbe coperto.
+    val lateVersion = previous.versionCode.takeIf { previous.outcome == UpdateOutcome.SCHEDULED }
     return when (state) {
         UpdateState.UpToDate -> r(UpdateOutcome.UP_TO_DATE)
         UpdateState.NeedsPermission -> r(UpdateOutcome.NEEDS_PERMISSION)
-        is UpdateState.NeedsUserAction -> r(UpdateOutcome.NEEDS_USER_ACTION, vc = state.versionCode)
+        is UpdateState.NeedsUserAction -> r(UpdateOutcome.NEEDS_USER_ACTION, vc = state.versionCode ?: lateVersion)
         is UpdateState.ReadyToInstall -> r(UpdateOutcome.READY_TO_INSTALL, vc = state.versionCode)
         is UpdateState.Scheduled -> r(UpdateOutcome.SCHEDULED, vc = state.versionCode)
         UpdateState.Installed -> r(UpdateOutcome.INSTALLED, vc = previous.versionCode)
-        is UpdateState.Failed -> r(UpdateOutcome.FAILED, state.error, state.versionCode)
+        is UpdateState.Failed -> r(UpdateOutcome.FAILED, state.error, state.versionCode ?: lateVersion)
         UpdateState.Disabled, UpdateState.Idle -> null
         UpdateState.Checking, is UpdateState.Downloading, UpdateState.Installing -> null
     }

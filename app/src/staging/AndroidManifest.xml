@@ -2,10 +2,11 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <application android:networkSecurityConfig="@xml/network_security_config">
-        <!-- Solo staging: lancia il worker di aggiornamento a mano (scripts/worker-aggiornamento.sh). -->
+        <!-- Solo staging: lancia il worker di aggiornamento a mano (scripts/worker-aggiornamento.sh). DUMP: ce l'ha la shell di adb, non le altre app. -->
         <receiver
             android:name=".update.DebugWorkerReceiver"
-            android:exported="true" />
+            android:exported="true"
+            android:permission="android.permission.DUMP" />
     </application>
 
 </manifest>

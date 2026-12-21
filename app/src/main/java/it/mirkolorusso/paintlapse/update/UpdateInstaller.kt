@@ -44,11 +44,11 @@ class UpdateInstaller(private val context: Context) {
     fun canRequestInstalls(): Boolean = context.packageManager.canRequestPackageInstalls()
 
     /**
-     * Abbandona le sessioni vecchie, crea la nuova, copia l'APK e la conferma secondo [timing]. Chiama
+     * Abbandona le sessioni vecchie, crea la nuova, copia l'APK e la conferma secondo [timing] (valutato subito prima del commit). Chiama
      * [onSessionCreated] con l'id della sessione **prima** del commit (l'esito potrebbe arrivare subito dopo).
      * Ritorna appena il commit (o la programmazione) è partito.
      */
-    suspend fun commit(apk: File, timing: InstallTiming, onSessionCreated: (Int) -> Unit): CommitResult =
+    suspend fun commit(apk: File, timing: () -> InstallTiming, onSessionCreated: (Int) -> Unit): CommitResult =
         withContext(Dispatchers.IO) {
             val installer = context.packageManager.packageInstaller
             // Sessioni rimaste da un tentativo precedente (es. conferma mai data) non devono accumularsi.
@@ -61,7 +61,7 @@ class UpdateInstaller(private val context: Context) {
             var id = -1
             try {
                 id = installer.createSession(params)
-                Log.i(UPDATE_TAG, "sessione $id creata, ${apk.length()} byte, timing=$timing")
+                Log.i(UPDATE_TAG, "sessione $id creata, ${apk.length()} byte")
                 onSessionCreated(id)
                 installer.openSession(id).use { session ->
                     session.openWrite("base.apk", 0, apk.length()).use { out ->
@@ -75,7 +75,10 @@ class UpdateInstaller(private val context: Context) {
                     Intent(ACTION_INSTALL_RESULT).setClass(context, InstallResultReceiver::class.java),
                     PendingIntent.FLAG_MUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
                 ).intentSender
-                if (timing == InstallTiming.NOW) commitNow(installer, id, sender) else commitDeferred(installer, id, sender)
+                // Il timing si decide qui, subito prima del commit (la copia può durare: lei potrebbe aver aperto l'app).
+                val chosen = timing()
+                Log.i(UPDATE_TAG, "sessione $id: commit con timing=$chosen")
+                if (chosen == InstallTiming.NOW) commitNow(installer, id, sender) else commitDeferred(installer, id, sender)
             } catch (e: IOException) {
                 abandonQuietly(installer, id)
                 throw UpdateException(UpdateError.STORAGE, "creazione o copia nella sessione fallita", e)
@@ -96,9 +99,11 @@ class UpdateInstaller(private val context: Context) {
             installer.commitSessionAfterInstallConstraintsAreMet(id, sender, constraints, DEFERRED_TIMEOUT_MS)
             Log.i(UPDATE_TAG, "sessione $id programmata: si installa quando l'app non è in primo piano")
             CommitResult.DEFERRED
-        } catch (e: SecurityException) {
-            // Non siamo «installer of record» (primo aggiornamento dopo `adb install`).
-            Log.w(UPDATE_TAG, "installazione differita rifiutata: ${e.message}")
+        } catch (e: RuntimeException) {
+            // Di solito SecurityException: non siamo «installer of record» (primo aggiornamento dopo `adb install`).
+            // Qualunque altro errore dell'API differita (non provata su tutti i telefoni) vale lo stesso: si torna a
+            // «Aggiorna ora» e al worker, invece di un fallimento non riprovabile che farebbe saltare la versione.
+            Log.w(UPDATE_TAG, "installazione differita rifiutata: ${e.javaClass.simpleName}: ${e.message}")
             abandonQuietly(installer, id)
             CommitResult.NOT_ALLOWED
         }

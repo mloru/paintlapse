@@ -7,7 +7,8 @@ dall'app aperta **quando lei ne esce** (installazione differita), dal worker **s
 si salva in `SharedPreferences` e si vede in italiano: un banner in fondo alla lista dei quadri (chiudibile) e la schermata
 ⋮ → «Aggiornamenti» (versione, ultimo controllo, esito, «Controlla ora»). Niente notifiche, niente retry infinito: il worker
 riprova al massimo 2 volte e solo per rete/timeout; un errore non riprovabile non viene più riscaricato dai trigger
-automatici (i pulsanti manuali sì). Criterio della feature 0 rispettato: build 2 installata sopra la 1 senza intervento.
+automatici (i pulsanti manuali sì). Criterio della feature 0 rispettato **solo sull'emulatore**: build 2 installata sopra la 1 senza intervento.
+**Attenzione:** CLAUDE.md prevede che il primo aggiornamento dopo `adb install` chieda una conferma; sull'emulatore **non** l'ha chiesta (né con «Aggiorna ora» né dal worker). Va provato sul Pixel e poi sull'A25.
 
 ## Come rivederla
 `git log --oneline develop..HEAD`, poi in quest'ordine:
@@ -35,7 +36,8 @@ automatici (i pulsanti manuali sì). Criterio della feature 0 rispettato: build 
   `--sha-errato` → `HASH_MISMATCH` col codice; riaperta l'app, «versione 8 già fallita: salto il download» e banner chiuso assente, ma
   l'esito è leggibile in «Aggiornamenti»; «Controlla ora» invece riscarica; `--firma-diversa` → `APK_INVALID`; rete assente → testo
   «riproverò da solo» nella schermata, senza banner. Rotazione: nessun nuovo controllo. Release: nessun job, nessun log, schermata «non attivi».
-- **Non provato sull'emulatore** (coperto solo da test JVM): conferma annullata (`ABORTED`), `BLOCKED` con testo Samsung, `STORAGE`.
+- **Non provato sull'emulatore** (coperto solo da test JVM): conferma annullata (`ABORTED`), `BLOCKED` con testo Samsung, `STORAGE`. I nomi dei menu One UI nei testi («Sicurezza e privacy → Blocco automatico», «Consenti da questa origine») sono scritti a memoria: da verificare sul Samsung.
+- **Dopo la revisione:** esito tardivo della differita senza versione (eredita quella della «programmata»), differita con qualunque eccezione → «Aggiorna ora», worker con giro in corso → `RETRY`, timing deciso al commit (non all'inizio del giro), `DebugWorkerReceiver` protetto da `DUMP`. Vedi `revisione.md`.
 - Server, `adb reverse` e rete ripristinati; emulatore acceso con la **release** installata.
 
 ## Decisioni prese in autonomia
@@ -63,4 +65,5 @@ Nuovi: [workmanager](../../concetti/workmanager.md), [sharedpreferences](../../c
 
 ## Strumenti (scripts/README.md)
 Nuovi: `rete.sh consumo|normale|stato`, `worker-aggiornamento.sh stato|esegui`; riscritto `controlla-aggiornamento.sh` (⋮ → Aggiornamenti → Controlla ora).
-Ciclo tipico: `pubblica-locale.sh 1 --solo-build` → `installa.sh staging` → `appops set … REQUEST_INSTALL_PACKAGES allow` → `pubblica-locale.sh 2` → riapertura → `pubblica-locale.sh stop`.
+Aggiunti dopo (branch `chore/strumenti-staging`): `reinstalla-staging.sh [N]` e `prova-aggiornamento.sh N`.
+Ciclo tipico: `reinstalla-staging.sh 1` → `prova-aggiornamento.sh 2` → `pubblica-locale.sh stop`.
