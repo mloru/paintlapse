@@ -18,7 +18,7 @@ class NavigationTest {
     @Test
     fun dalla_lista_alla_camera_sopravvive_al_recreate_e_torna_indietro() {
         val quadro = fakePaintings[1]
-        val segnaposto = rule.activity.getString(R.string.camera_segnaposto, quadro.id)
+        val segnaposto = rule.activity.getString(R.string.camera_titolo, quadro.id)
 
         rule.onNodeWithText(quadro.title).performClick()
         rule.onNodeWithText(segnaposto).assertExists()
