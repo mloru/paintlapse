@@ -69,3 +69,12 @@
 6. Corretto: `createSession`/`openSession` dentro il `try`, con `abandonSession(id)` su errore (`IOException` → `STORAGE`).
 7. Corretto: la conferma si rilancia una sola volta per richiesta (`rememberSaveable` sull'identità dell'intent).
 8. Corretto: documento sui concetti aggiornato («installer di record oppure l'app aggiorna sé stessa»).
+
+## Verifica delle correzioni
+Correzioni verificate: OK (problemi 1, 4, 5, 6; `verifica.sh` OK). Controllati: correlazione per `EXTRA_SESSION_ID`;
+ordine abbandono → `createSession` → `register` → commit (nessun esito può precedere la registrazione); esito tardivo
+dopo il timeout e in un processo nuovo applicato (nessuna attesa, nessun giro); esiti di sessioni vecchie ignorati sia
+prima sia dopo la registrazione; `AtomicReference` + `Mutex.isLocked` senza stati a metà rilevanti; sessione creata
+abbandonata su `IOException`/`RuntimeException`, l'abbandono delle vecchie fuori dal `try` non crea sessioni.
+Nota non bloccante: in `onInstallResult` `versionCode` è letto da `current()` separatamente da `deliver()`; un esito
+tardivo senza giro porta `versionCode = null` (solo informativo).
