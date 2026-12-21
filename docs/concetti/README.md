@@ -25,3 +25,5 @@ Un file per concetto, con paragoni PHP/Laravel. Ogni unità linka quelli che usa
 | Network security config (HTTP in chiaro solo in staging) | [network-security-config.md](network-security-config.md) |
 | `Application`, `AppContainer`, DI manuale | [application-e-di-manuale.md](application-e-di-manuale.md) |
 | I/O bloccante, `Dispatchers.IO` | [io-bloccante-dispatchers-io.md](io-bloccante-dispatchers-io.md) |
+| WorkManager: job periodico, vincoli, backoff, unique work | [workmanager.md](workmanager.md) |
+| `SharedPreferences` e `commit()` contro `apply()` | [sharedpreferences.md](sharedpreferences.md) |
