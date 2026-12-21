@@ -31,5 +31,6 @@ Idee future: esporta/importa archivio dei quadri.
 - Prima del rilascio 1.0: creare il repository GitHub pubblico per i rilasci.
 
 ## Note per le unità
+- 08/09: `CameraViewModel` ha già `CAMERA_RESOLUTION` (4:3) da riusare per `ImageCapture`; `unbind` va sempre eseguito sul main thread (vedi `bindToCamera`); un nuovo use case va passato anche a `bindToLifecycle` e a `unbind`.
 - 03: aggiungere `lifecycle-viewmodel-navigation3` 2.11.1 con gli `entryDecorators` (vedi piano 02); `bindToLifecycle` con il `LocalLifecycleOwner` della NavEntry.
 - 04/05: il rilascio deve conservare `mapping.txt` di ogni versione (fuori dal repo pubblico) e lanciare scripts/controlla-dex.sh.

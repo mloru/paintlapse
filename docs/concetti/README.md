@@ -15,3 +15,7 @@ Un file per concetto, con paragoni PHP/Laravel. Ogni unità linka quelli che usa
 | kotlinx.serialization, data class/object | [kotlinx-serialization.md](kotlinx-serialization.md) |
 | `strings.xml` | [strings-xml.md](strings-xml.md) |
 | Test strumentati Compose | [test-strumentati-compose.md](test-strumentati-compose.md) |
+| Permessi runtime, `uses-permission`, `uses-feature` | [permessi-runtime.md](permessi-runtime.md) |
+| ViewModel, StateFlow, flusso unidirezionale | [viewmodel-e-stateflow.md](viewmodel-e-stateflow.md) |
+| Coroutine, cancellazione, `try/finally` | [coroutine-e-cancellazione.md](coroutine-e-cancellazione.md) |
+| CameraX: use case, lifecycle, anteprima | [camerax-e-lifecycle.md](camerax-e-lifecycle.md) |
