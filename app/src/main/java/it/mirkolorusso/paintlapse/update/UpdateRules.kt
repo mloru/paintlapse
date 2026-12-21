@@ -1,0 +1,74 @@
+package it.mirkolorusso.paintlapse.update
+
+import java.util.concurrent.TimeUnit
+
+/** Quante volte il worker può chiedere un nuovo tentativo dopo un errore riprovabile (3 esecuzioni in tutto). */
+const val MAX_WORKER_RETRIES = 2
+
+/** Dopo quanto un esito «in attesa» (programmata, da confermare) non frena più i controlli automatici. */
+private val PENDING_GRACE_MS = TimeUnit.HOURS.toMillis(24)
+
+enum class WorkerDecision { SUCCESS, RETRY }
+
+/**
+ * Cosa risponde il worker a WorkManager. Mai `failure()`: un errore non riprovabile non deve fermare il job
+ * periodico di domani. Si riprova solo se l'errore lo è e i tentativi non sono finiti: niente retry infinito.
+ */
+fun workerDecision(state: UpdateState, runAttemptCount: Int): WorkerDecision =
+    if (state is UpdateState.Failed && state.error.retryable && runAttemptCount < MAX_WORKER_RETRIES) WorkerDecision.RETRY
+    else WorkerDecision.SUCCESS
+
+/** Stato transitorio di un giro in corso: chi lo legge deve capire «occupato», non «esito». */
+fun isBusy(state: UpdateState): Boolean =
+    state is UpdateState.Checking || state is UpdateState.Downloading || state is UpdateState.Installing
+
+/** Traduce uno stato del motore nel record da salvare; `null` per gli stati che non sono un esito. */
+fun recordFor(state: UpdateState, now: Long, previous: UpdateRecord): UpdateRecord? {
+    fun r(outcome: UpdateOutcome, error: UpdateError? = null, vc: Long? = null) =
+        previous.copy(outcome = outcome, error = error, versionCode = vc, at = now)
+    return when (state) {
+        UpdateState.UpToDate -> r(UpdateOutcome.UP_TO_DATE)
+        UpdateState.NeedsPermission -> r(UpdateOutcome.NEEDS_PERMISSION)
+        is UpdateState.NeedsUserAction -> r(UpdateOutcome.NEEDS_USER_ACTION, vc = state.versionCode)
+        is UpdateState.ReadyToInstall -> r(UpdateOutcome.READY_TO_INSTALL, vc = state.versionCode)
+        is UpdateState.Scheduled -> r(UpdateOutcome.SCHEDULED, vc = state.versionCode)
+        UpdateState.Installed -> r(UpdateOutcome.INSTALLED, vc = previous.versionCode)
+        is UpdateState.Failed -> r(UpdateOutcome.FAILED, state.error, state.versionCode)
+        UpdateState.Disabled, UpdateState.Idle -> null
+        UpdateState.Checking, is UpdateState.Downloading, UpdateState.Installing -> null
+    }
+}
+
+/** L'esito riguarda una versione già installata (o più vecchia): non c'è più nulla da fare. */
+fun isStale(record: UpdateRecord, installedVersionCode: Long): Boolean =
+    record.versionCode != null && record.versionCode <= installedVersionCode
+
+/**
+ * I trigger automatici (avvio, worker) devono controllare? No se un'installazione è già programmata o in attesa
+ * di conferma da meno di 24 h: riscaricare l'APK a ogni apertura sarebbe spreco (e annullerebbe la sessione).
+ */
+fun shouldAutoCheck(record: UpdateRecord, installedVersionCode: Long, now: Long): Boolean {
+    val waiting = record.outcome in setOf(
+        UpdateOutcome.SCHEDULED, UpdateOutcome.READY_TO_INSTALL, UpdateOutcome.NEEDS_USER_ACTION,
+    ) && !isStale(record, installedVersionCode)
+    return !(waiting && now - record.at < PENDING_GRACE_MS)
+}
+
+/**
+ * Versione che i trigger automatici non devono riscaricare: quella già fallita in modo **non** riprovabile
+ * (hash errato, firma diversa, conferma annullata…). I pulsanti manuali non la saltano.
+ */
+fun skipVersion(record: UpdateRecord, installedVersionCode: Long): Long? =
+    record.versionCode?.takeIf {
+        record.outcome == UpdateOutcome.FAILED && record.error?.retryable == false && it > installedVersionCode
+    }
+
+/** Identifica l'esito mostrato: se cambia, il banner chiuso riappare. */
+fun dismissKey(record: UpdateRecord): String = "${record.outcome}:${record.error}:${record.versionCode}"
+
+/** Il banner di questo esito è stato chiuso da lei? */
+fun isDismissed(record: UpdateRecord): Boolean = record.dismissedKey == dismissKey(record)
+
+/** L'app è stata aggiornata dall'ultima volta che lei l'ha vista (e non ha ancora toccato «Ho capito»)? */
+fun updatedNotice(record: UpdateRecord, installedVersionCode: Long): Boolean =
+    record.lastLaunchedVersion in 1 until installedVersionCode
