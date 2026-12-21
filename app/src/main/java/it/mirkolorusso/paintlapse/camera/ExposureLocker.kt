@@ -163,7 +163,8 @@ class ExposureLocker(private val diagnostics: CameraDiagnosticsStore) : ShotExpo
         Log.i(
             CAMERA_LOG_TAG,
             "scatto: fuoco ${if (focusOk) "ok" else "no"} in $focusMs ms, blocco richiesto ae=${wanted.ae} awb=${wanted.awb}, " +
-                "confermato dall'anteprima=${confirmedReading != null}, prima dello scatto +$totalMs ms",
+                "confermato dall'anteprima=${confirmedReading != null} (esposizione ${confirmedReading?.exposureTimeNs?.let { it / 1000 }} µs, " +
+                "ISO ${confirmedReading?.iso}), prima dello scatto +$totalMs ms",
         )
     }
 
@@ -186,7 +187,9 @@ class ExposureLocker(private val diagnostics: CameraDiagnosticsStore) : ShotExpo
         Log.i(
             CAMERA_LOG_TAG,
             "scatto: confermato ae=${lock.ae} awb=${lock.awb} (fonte $source) → ramo ${branchOf(lock)}; " +
-                "esposizione ${reading?.exposureTimeNs?.let { it / 1000 }} µs, ISO ${reading?.iso}",
+                "esposizione ${reading?.exposureTimeNs?.let { it / 1000 }} µs, ISO ${reading?.iso}; " +
+                // Dati grezzi: dicono se è mancata la richiesta (lock=false) o la conferma (stato diverso da 3 = LOCKED).
+                "grezzo: AE lock=${reading?.aeRequested} stato=${reading?.aeState}, AWB lock=${reading?.awbRequested} stato=${reading?.awbState}",
         )
         withContext(Dispatchers.IO) {
             diagnostics.update { it.copy(lastShotAt = System.currentTimeMillis(), lastAeLocked = lock.ae, lastAwbLocked = lock.awb) }

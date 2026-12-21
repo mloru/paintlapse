@@ -200,7 +200,8 @@ private fun CameraPreview(viewModel: CameraViewModel, uiState: CameraUiState) {
                     saving = uiState.saving,
                     enabled = uiState.cameraReady && !uiState.saving && !uiState.saved,
                     onClick = viewModel::capture,
-                    modifier = Modifier.padding(24.dp),
+                    // Poco margine: su schermi corti il pannello non deve salire sopra la tela inquadrata.
+                    modifier = Modifier.padding(horizontal = 24.dp, vertical = 12.dp),
                 )
             }
         }
@@ -249,6 +250,15 @@ private fun OverlayControls(
     val sliderState = remember { SliderState(value = opacity, steps = 19) }
     sliderState.value = opacity
     Column(Modifier.fillMaxWidth().background(PanelColor).padding(horizontal = 16.dp)) {
+        if (visible) {
+            Text(
+                stringResource(R.string.camera_overlay_guida),
+                color = Color.White,
+                style = MaterialTheme.typography.bodyMedium,
+                maxLines = 1,
+                modifier = Modifier.padding(top = 4.dp),
+            )
+        }
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
