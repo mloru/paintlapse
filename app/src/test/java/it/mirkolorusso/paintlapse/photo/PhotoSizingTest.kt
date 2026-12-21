@@ -45,4 +45,18 @@ class PhotoSizingTest {
         assertThrows(IllegalArgumentException::class.java) { PixelSize(10, -1) }
         assertThrows(IllegalArgumentException::class.java) { scaledToLongSide(PixelSize(10, 10), longSide = 0) }
     }
+
+    @Test
+    fun fitWithinRiduceFinoAStareNelLimite() {
+        // 1500x2000 in uno schermo 1080x2400: limita la larghezza
+        assertEquals(PixelSize(1080, 1440), fitWithin(PixelSize(1500, 2000), PixelSize(1080, 2400)))
+        // limita l'altezza
+        assertEquals(PixelSize(900, 1200), fitWithin(PixelSize(1500, 2000), PixelSize(2000, 1200)))
+    }
+
+    @Test
+    fun fitWithinNonIngrandisceMai() {
+        assertEquals(PixelSize(300, 400), fitWithin(PixelSize(300, 400), PixelSize(1080, 2400)))
+        assertEquals(PixelSize(1080, 2400), fitWithin(PixelSize(1080, 2400), PixelSize(1080, 2400)))
+    }
 }
