@@ -53,7 +53,7 @@ Nota per la feature 2 (il lock non rende confrontabili sessioni diverse) già in
 ## Dopo le prove sul Pixel (22/12/2026, branch `fix/prove-pixel`)
 - Il Pixel 10a nello scatto riporta AE `PRECAPTURE`, non `LOCKED`, pur tenendo tempo e ISO identici (14 scatti su 14): veniva
   registrato `ae=0`. Ora `LockReading.confirmedAgainst` (`ExposureLockRules.kt`) lo conta come bloccato **solo se** tempo e ISO coincidono
-  con l'anteprima bloccata. Test: `precaptureContaSoloSeLEsposizioneNonCambia`. Da confermare con uno scatto vero: `sessioni.sh` → `ae=1`.
+  con l'anteprima bloccata. Test: `precaptureContaSoloSeLEsposizioneNonCambia`. **Confermato** sul Pixel il 23/12: stato 5 (`PRECAPTURE`), 29993 µs e ISO 164 identici → `ae=1 awb=1`.
 - Log dello scatto più ricco: esposizione e ISO dell'anteprima, stato grezzo di AE e AWB.
 - «Scatta» pronto dopo ~0,5 s sul Pixel: l'azzeramento al bind non va cambiato.
 

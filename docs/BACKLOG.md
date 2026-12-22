@@ -26,7 +26,7 @@ L'allineamento (feature 2) non è in 1.0: l'overlay usa l'ultimo scatto non alli
 Idee future: esporta/importa archivio dei quadri.
 
 ## Ripresa (notte del 22/12/2026)
-Branch `fix/prove-pixel`, **non ancora unito** a `develop` (aspetta la conferma AE sul Pixel). Mirko lavora di giorno: si prova insieme la sera.
+Branch `fix/prove-pixel`, **unito** a `develop` il 23/12/2026. Mirko lavora di giorno: si prova insieme la sera.
 
 **Fatto da Claude nella notte (emulatore):**
 - Release: build, `controlla-dex.sh`, scatto con ramo `LOCKED`, nessun crash.
@@ -34,11 +34,11 @@ Branch `fix/prove-pixel`, **non ancora unito** a `develop` (aspetta la conferma 
 - Pannello overlay reso più basso: a densità 450 con barra a tre tasti copriva l'8% della tela, ora il 3% (a 420 zero).
 - Testi su Blocco automatico: «apri Impostazioni e cerca «Blocco automatico»», così non dipendono dal nome del menu. README 09 e 10 aggiornati.
 - `CaptureTest` richiede la fotocamera `virtualscene`: con `emulatore.sh camera-emulata` fallisce (atteso).
-- Sul Pixel c'è ancora la debug precedente: installare quella nuova prima del ventesimo scatto.
+- **23/12, Pixel:** ventesimo scatto ok, `ae=1 awb=1`: criterio della feature 1 raggiunto (20 su 20). Tutte le 21 foto copiate in `testdata/` e verificate con sha256. Token al 35%.
 
 Con il Pixel collegato usare sempre `ANDROID_SERIAL=emulator-5554`; test strumentati con `adb -s emulator-5554 shell am instrument -w it.mirkolorusso.paintlapse.test/androidx.test.runner.AndroidJUnitRunner`, non con `connectedDebugAndroidTest` (svuotano il database: ultimo giro 59 su 59 OK, con il pannello nuovo).
 
-**Con Mirko, la sera:** (0) ricordargli di controllare i token con `/usage` (33% nella notte del 22/12, reset il 27/12 alle 15; oltre il 60% si tiene il resto per rilascio e consegna; feature 2 dopo il 27); (1) ventesimo scatto al maialino, `sessioni.sh` deve dare `ae=1`, poi copia in `testdata/` e merge del branch; (2) release sul Pixel: richiede di disinstallare la debug, che cancella i quadri di prova → foto copiate prima e **ok esplicito di Mirko**; (3) repository GitHub pubblico dei rilasci (lo crea Mirko o dà l'ok), `updateManifestUrl`, `rilascia.sh`, aggiornamento 1 → 2 sul Pixel.
+**Con Mirko, la sera:** (0) ricordargli di controllare i token con `/usage` (33% nella notte del 22/12, reset il 27/12 alle 15; oltre il 60% si tiene il resto per rilascio e consegna; feature 2 dopo il 27); (1) fatto; (2) release sul Pixel: richiede di disinstallare la debug, che cancella i quadri di prova → foto copiate prima e **ok esplicito di Mirko**; (3) repository GitHub pubblico dei rilasci (lo crea Mirko o dà l'ok), `updateManifestUrl`, `rilascia.sh`, aggiornamento 1 → 2 sul Pixel.
 
 **Ricerche (riassunti di ricerca web, pagine non aperte):**
 - Blocco automatico: la guida Samsung italiana scrive «Impostazioni > Privacy e sicurezza > Blocco automatico», altre fonti «Sicurezza e privacy»: nome da controllare sull'A25. Attivo di serie sui telefoni usciti con One UI 6.1.1 o successive. Con Blocco automatico attivo le app installate fuori dagli store non si aggiornano. Da One UI 8.5 può riattivarsi da solo dopo 30 minuti: pesa sulla decisione «lasciarlo disattivato», controllare la versione di One UI sul suo telefono.
