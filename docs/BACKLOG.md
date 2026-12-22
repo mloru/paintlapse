@@ -25,6 +25,25 @@ L'allineamento (feature 2) non è in 1.0: l'overlay usa l'ultimo scatto non alli
 
 Idee future: esporta/importa archivio dei quadri.
 
+## Ripresa (notte del 22/12/2026)
+Branch `fix/prove-pixel`, **non ancora unito** a `develop` (aspetta la conferma AE sul Pixel). Mirko lavora di giorno: si prova insieme la sera.
+
+**Claude, in autonomia (richiesto da Mirko, nulla ancora iniziato salvo le ricerche qui sotto):**
+1. Release dal codice attuale: `scripts/verifica.sh assembleRelease -PconsentiUrlVuoto` + `controlla-dex.sh`, poi installata e avviata sull'emulatore.
+2. Giro di aggiornamento staging N → N+1 sull'emulatore con `prova-aggiornamento.sh` (server locale; alla fine `pubblica-locale.sh stop`).
+3. Pannello overlay con la nuova guida sullo schermo dell'AVD A25: non deve coprire la tela (sul Pixel copre circa il 4% in basso).
+4. Rileggere i testi su Blocco automatico (`strings.xml` 59, 62) alla luce delle ricerche; README delle unità 09 e 10 da aggiornare con le correzioni di questo branch.
+
+Con il Pixel collegato usare sempre `ANDROID_SERIAL=emulator-5554`; test strumentati con `adb -s emulator-5554 shell am instrument -w it.mirkolorusso.paintlapse.test/androidx.test.runner.AndroidJUnitRunner`, non con `connectedDebugAndroidTest` (svuotano il database: ultimo giro 59 su 59 OK, codice di `9a23aca`).
+
+**Con Mirko, la sera:** (1) ventesimo scatto al maialino, `sessioni.sh` deve dare `ae=1`, poi copia in `testdata/` e merge del branch; (2) release sul Pixel: richiede di disinstallare la debug, che cancella i quadri di prova → foto copiate prima e **ok esplicito di Mirko**; (3) repository GitHub pubblico dei rilasci (lo crea Mirko o dà l'ok), `updateManifestUrl`, `rilascia.sh`, aggiornamento 1 → 2 sul Pixel.
+
+**Da sapere:** `.idea/gradle.xml` risulta modificato (una riga `GradleMigrationSettings`, non scritta da Claude, probabilmente Android Studio): `rilascia.sh` rifiuta la working tree sporca, Mirko decide se committarla o annullarla.
+
+**Ricerche (riassunti di ricerca web, pagine non aperte):**
+- Blocco automatico: la guida Samsung italiana scrive «Impostazioni > Privacy e sicurezza > Blocco automatico», altre fonti «Sicurezza e privacy»: nome da controllare sull'A25. Attivo di serie sui telefoni usciti con One UI 6.1.1 o successive. Con Blocco automatico attivo le app installate fuori dagli store non si aggiornano. Da One UI 8.5 può riattivarsi da solo dopo 30 minuti: pesa sulla decisione «lasciarlo disattivato», controllare la versione di One UI sul suo telefono.
+- Fotocamera principale: A25 sensore 1/2,76", f/1.8, pixel 0,64 µm; Pixel 10a 1/2", f/1.7, 0,8 µm. Pixel favorito con poca luce. Stabilizzazione ottica dell'A25: fonti discordi.
+
 ## Serve Mirko
 - **Completare il backup della chiave di firma** (oggi `.jks` e `keystore.properties` sono solo su Google Drive, insieme): (1) seconda copia di `~/keystores/paintlapse-release.jks` fuori da Drive (chiavetta o password manager); (2) password (`storePassword` in `keystore.properties`) e alias `paintlapse` nel password manager, poi togliere `keystore.properties` da Drive o metterlo in un archivio cifrato. Verifica di una copia: `sha256sum` = `ba23c723154aa40a22e3ac57a7f20337a4e95945b56af2119e3342c31545b5bb`.
 - Scrivere il seriale del Pixel (`adb devices`) in `scripts/dispositivi-sviluppo.txt` (modello: `.esempio`); senza, gli script rifiutano di installare sul Pixel.
