@@ -21,6 +21,7 @@ import it.mirkolorusso.paintlapse.photo.ReadingSource
 import it.mirkolorusso.paintlapse.photo.ShotExposure
 import it.mirkolorusso.paintlapse.photo.branchOf
 import it.mirkolorusso.paintlapse.photo.chooseReading
+import it.mirkolorusso.paintlapse.photo.confirmedAgainst
 import it.mirkolorusso.paintlapse.photo.lockSupport
 import it.mirkolorusso.paintlapse.photo.satisfies
 import kotlinx.coroutines.CancellationException
@@ -64,6 +65,9 @@ class ExposureLocker(private val diagnostics: CameraDiagnosticsStore) : ShotExpo
 
     /** Ultima lettura dell'anteprima (callback ripetuto). `null` finché non arriva un fotogramma dopo [lock]. */
     private val previewReading = MutableStateFlow<LockReading?>(null)
+
+    /** Lettura dell'anteprima che ha confermato il blocco dello scatto in corso: termine di paragone per lo scatto vero. */
+    @Volatile private var lockedReading: LockReading? = null
 
     /** Sola lettura, per i test e il log. */
     val previewReadings: StateFlow<LockReading?> = previewReading.asStateFlow()
@@ -122,6 +126,7 @@ class ExposureLocker(private val diagnostics: CameraDiagnosticsStore) : ShotExpo
         val cam = camera ?: return
         val wanted = support
         stillReading = null
+        lockedReading = null
         previewReading.value = null
         if (!wanted.any) {
             Log.i(CAMERA_LOG_TAG, "scatto: nessun blocco AE/AWB dichiarato dalla fotocamera → ramo normalizzazione")
@@ -159,11 +164,13 @@ class ExposureLocker(private val diagnostics: CameraDiagnosticsStore) : ShotExpo
             Log.w(CAMERA_LOG_TAG, "scatto: richiesta del blocco fallita, si scatta senza", e)
             null
         }
+        lockedReading = confirmedReading
         val totalMs = SystemClock.elapsedRealtime() - start
         Log.i(
             CAMERA_LOG_TAG,
             "scatto: fuoco ${if (focusOk) "ok" else "no"} in $focusMs ms, blocco richiesto ae=${wanted.ae} awb=${wanted.awb}, " +
-                "confermato dall'anteprima=${confirmedReading != null}, prima dello scatto +$totalMs ms",
+                "confermato dall'anteprima=${confirmedReading != null} (esposizione ${confirmedReading?.exposureTimeNs?.let { it / 1000 }} µs, " +
+                "ISO ${confirmedReading?.iso}), prima dello scatto +$totalMs ms",
         )
     }
 
@@ -172,7 +179,7 @@ class ExposureLocker(private val diagnostics: CameraDiagnosticsStore) : ShotExpo
         if (!engaged) return record(ExposureLock(), ReadingSource.NONE, null)
         val still = withTimeoutOrNull(STILL_RESULT_TIMEOUT_MS) { stillReading?.await() }
         val (reading, source) = chooseReading(still, previewReading.value)
-        return record(reading?.confirmed ?: ExposureLock(), source, reading)
+        return record(reading?.confirmedAgainst(lockedReading) ?: ExposureLock(), source, reading)
     }
 
     override suspend fun unlock() {
@@ -186,7 +193,9 @@ class ExposureLocker(private val diagnostics: CameraDiagnosticsStore) : ShotExpo
         Log.i(
             CAMERA_LOG_TAG,
             "scatto: confermato ae=${lock.ae} awb=${lock.awb} (fonte $source) → ramo ${branchOf(lock)}; " +
-                "esposizione ${reading?.exposureTimeNs?.let { it / 1000 }} µs, ISO ${reading?.iso}",
+                "esposizione ${reading?.exposureTimeNs?.let { it / 1000 }} µs, ISO ${reading?.iso}; " +
+                // Dati grezzi: dicono se è mancata la richiesta (lock=false) o la conferma (stato diverso da 3 = LOCKED).
+                "grezzo: AE lock=${reading?.aeRequested} stato=${reading?.aeState}, AWB lock=${reading?.awbRequested} stato=${reading?.awbState}",
         )
         withContext(Dispatchers.IO) {
             diagnostics.update { it.copy(lastShotAt = System.currentTimeMillis(), lastAeLocked = lock.ae, lastAwbLocked = lock.awb) }

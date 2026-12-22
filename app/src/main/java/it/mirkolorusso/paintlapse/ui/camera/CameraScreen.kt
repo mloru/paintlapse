@@ -200,7 +200,8 @@ private fun CameraPreview(viewModel: CameraViewModel, uiState: CameraUiState) {
                     saving = uiState.saving,
                     enabled = uiState.cameraReady && !uiState.saving && !uiState.saved,
                     onClick = viewModel::capture,
-                    modifier = Modifier.padding(24.dp),
+                    // Poco margine: su schermi corti il pannello non deve salire sopra la tela inquadrata.
+                    modifier = Modifier.padding(horizontal = 24.dp, vertical = 12.dp),
                 )
             }
         }
@@ -254,13 +255,23 @@ private fun OverlayControls(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(
-                stringResource(R.string.camera_overlay_etichetta, percent),
-                color = Color.White,
-                style = MaterialTheme.typography.bodyMedium,
-                // Lo slider porta già nome e valore: TalkBack non deve leggere la percentuale due volte.
-                modifier = Modifier.clearAndSetSemantics {},
-            )
+            // Due righe accanto al pulsante (alto già 48 dp): una riga in più sopra coprirebbe il bordo basso della tela.
+            Column(Modifier.weight(1f)) {
+                if (visible) {
+                    Text(
+                        stringResource(R.string.camera_overlay_guida),
+                        color = Color.White,
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                }
+                Text(
+                    stringResource(R.string.camera_overlay_etichetta, percent),
+                    color = Color.White,
+                    style = MaterialTheme.typography.bodyMedium,
+                    // Lo slider porta già nome e valore: TalkBack non deve leggere la percentuale due volte.
+                    modifier = Modifier.clearAndSetSemantics {},
+                )
+            }
             TextButton(onClick = onToggle) {
                 Text(stringResource(if (visible) R.string.camera_overlay_nascondi else R.string.camera_overlay_mostra), color = Color.White)
             }

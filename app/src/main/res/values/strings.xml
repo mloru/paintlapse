@@ -15,7 +15,8 @@
     <string name="nuovo_quadro_annulla">Annulla</string>
     <string name="camera_scatta">Scatta</string>
     <string name="camera_primo_scatto">Primo scatto: fotografa la tela ancora vuota</string>
-    <string name="camera_overlay_etichetta">Foto precedente %1$s</string>
+    <string name="camera_overlay_guida">Basta avvicinarsi alla foto precedente</string>
+    <string name="camera_overlay_etichetta">Opacità della foto precedente: %1$s</string>
     <string name="camera_overlay_opacita">Opacità della foto precedente</string>
     <string name="camera_overlay_nascondi">Nascondi</string>
     <string name="camera_overlay_mostra">Mostra</string>
@@ -55,10 +56,10 @@
     <string name="update_aggiornata">PaintLapse è aggiornata.</string>
     <string name="update_installata">L\'aggiornamento è stato installato.</string>
     <string name="update_aggiornata_versione">PaintLapse è stata aggiornata alla versione %1$s.</string>
-    <string name="update_serve_permesso">Per aggiornarsi da sola, PaintLapse ha bisogno del permesso «Installa app sconosciute». Tocca Apri impostazioni e attiva «Consenti da questa origine». Se l\'interruttore non si attiva, disattiva temporaneamente Blocco automatico (Impostazioni, poi Sicurezza e privacy, poi Blocco automatico) e riprova.</string>
+    <string name="update_serve_permesso">Per aggiornarsi da sola, PaintLapse ha bisogno del permesso «Installa app sconosciute». Tocca Apri impostazioni e attiva «Consenti da questa origine». Se l\'interruttore non si attiva, disattiva temporaneamente Blocco automatico (apri Impostazioni e cerca «Blocco automatico») e riprova.</string>
     <string name="update_pronta">È pronto un aggiornamento. Toccando Aggiorna ora l\'app si chiude per qualche secondo e poi puoi riaprirla.</string>
     <string name="update_programmata">Un aggiornamento verrà installato da solo quando esci dall\'app.</string>
-    <string name="update_bloccata_samsung">Il telefono ha bloccato l\'installazione. Disattiva temporaneamente Blocco automatico (Impostazioni, poi Sicurezza e privacy, poi Blocco automatico), poi torna qui e tocca Riprova.</string>
+    <string name="update_bloccata_samsung">Il telefono ha bloccato l\'installazione. Disattiva temporaneamente Blocco automatico (apri Impostazioni e cerca «Blocco automatico»), poi torna qui e tocca Riprova.</string>
     <string name="update_bloccata">Il telefono ha bloccato l\'installazione. Controlla le impostazioni di sicurezza, poi tocca Riprova.</string>
     <string name="update_spazio">Non c\'è abbastanza spazio sul telefono per aggiornare. Libera un po\' di spazio e tocca Riprova.</string>
     <string name="update_riprovera">Non riesco a controllare gli aggiornamenti in questo momento (rete assente o lenta). Riproverò da solo più tardi.</string>

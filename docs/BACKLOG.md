@@ -25,6 +25,25 @@ L'allineamento (feature 2) non è in 1.0: l'overlay usa l'ultimo scatto non alli
 
 Idee future: esporta/importa archivio dei quadri.
 
+## Ripresa (notte del 22/12/2026)
+Branch `fix/prove-pixel`, **unito** a `develop` il 23/12/2026. Mirko lavora di giorno: si prova insieme la sera.
+
+**Fatto da Claude nella notte (emulatore):**
+- Release: build, `controlla-dex.sh`, scatto con ramo `LOCKED`, nessun crash.
+- Aggiornamento staging: 1 → 2 con «Aggiorna ora» (atteso dopo adb), 2 → 3 **da solo** uscendo dall'app; quadri conservati. Sul Pixel resta da provare.
+- Pannello overlay reso più basso: a densità 450 con barra a tre tasti copriva l'8% della tela, ora il 3% (a 420 zero).
+- Testi su Blocco automatico: «apri Impostazioni e cerca «Blocco automatico»», così non dipendono dal nome del menu. README 09 e 10 aggiornati.
+- `CaptureTest` richiede la fotocamera `virtualscene`: con `emulatore.sh camera-emulata` fallisce (atteso).
+- **23/12, Pixel:** ventesimo scatto ok, `ae=1 awb=1`: criterio della feature 1 raggiunto (20 su 20). Tutte le 21 foto copiate in `testdata/` e verificate con sha256. Token al 35%.
+
+Con il Pixel collegato usare sempre `ANDROID_SERIAL=emulator-5554`; test strumentati con `adb -s emulator-5554 shell am instrument -w it.mirkolorusso.paintlapse.test/androidx.test.runner.AndroidJUnitRunner`, non con `connectedDebugAndroidTest` (svuotano il database: ultimo giro 59 su 59 OK, con il pannello nuovo).
+
+**Con Mirko, la sera:** (0) ricordargli di controllare i token con `/usage` (33% nella notte del 22/12, reset il 27/12 alle 15; oltre il 60% si tiene il resto per rilascio e consegna; feature 2 dopo il 27); (1) fatto; (2) release sul Pixel: richiede di disinstallare la debug, che cancella i quadri di prova → foto copiate prima e **ok esplicito di Mirko**; (3) repository GitHub pubblico dei rilasci (lo crea Mirko o dà l'ok), `updateManifestUrl`, `rilascia.sh`, aggiornamento 1 → 2 sul Pixel.
+
+**Ricerche (riassunti di ricerca web, pagine non aperte):**
+- Blocco automatico: la guida Samsung italiana scrive «Impostazioni > Privacy e sicurezza > Blocco automatico», altre fonti «Sicurezza e privacy»: nome da controllare sull'A25. Attivo di serie sui telefoni usciti con One UI 6.1.1 o successive. Con Blocco automatico attivo le app installate fuori dagli store non si aggiornano. Da One UI 8.5 può riattivarsi da solo dopo 30 minuti: pesa sulla decisione «lasciarlo disattivato», controllare la versione di One UI sul suo telefono.
+- Fotocamera principale: A25 sensore 1/2,76", f/1.8, pixel 0,64 µm; Pixel 10a 1/2", f/1.7, 0,8 µm. Pixel favorito con poca luce. Stabilizzazione ottica dell'A25: fonti discordi.
+
 ## Serve Mirko
 - **Completare il backup della chiave di firma** (oggi `.jks` e `keystore.properties` sono solo su Google Drive, insieme): (1) seconda copia di `~/keystores/paintlapse-release.jks` fuori da Drive (chiavetta o password manager); (2) password (`storePassword` in `keystore.properties`) e alias `paintlapse` nel password manager, poi togliere `keystore.properties` da Drive o metterlo in un archivio cifrato. Verifica di una copia: `sha256sum` = `ba23c723154aa40a22e3ac57a7f20337a4e95945b56af2119e3342c31545b5bb`.
 - Scrivere il seriale del Pixel (`adb devices`) in `scripts/dispositivi-sviluppo.txt` (modello: `.esempio`); senza, gli script rifiutano di installare sul Pixel.
@@ -42,6 +61,10 @@ Idee future: esporta/importa archivio dei quadri.
 
 ## Note per le unità
 - feature 2 e 4 (uso reale, da Mirko): lei scatta spesso con lampade puntate sulla tela o molto vicine. Attesi riflessi speculari sull'acrilico (zone bruciate che cambiano tra scatti), luce non uniforme centro/bordi, LED caldi. Impatti: allineamento (riflessi come falsi cambiamenti), normalizzazione Lab sul solo bordo (il bordo non rappresenta il centro), zone dimenticate (un riflesso bianco sembra tela vuota). Il set di test deve includere scatti con lampade vicine come le usa lei.
+- feature 1 e 2 (uso reale, da Mirko, prove sul Pixel del 22/12/2026): si scatta a mano libera e da vicino, quindi un piccolo movimento sposta parecchio l'inquadratura (nei primi 4 scatti circa 3–4% della larghezza, stima a occhio). L'overlay è una guida, non deve pretendere la coincidenza: la precisione spetta all'allineamento. Due casi che l'allineamento non recupera: tela tagliata fuori dal bordo (serve margine attorno) e foto mossa (esposizione vista: 1/33 s con le lampade). Da valutare: avviso «foto mossa, rifai» subito dopo lo scatto.
+- feature 2 e 4 (luce variabile, da Mirko, 22/12/2026): la stanza resta la stessa, ma la luce cambia molto tra sessioni: notte con tutte le luci accese davanti e dietro al quadro (condizione delle prove del 22/12), solo alcune accese, oppure giorno con poca luce naturale e luci spente. Cambiano colore, intensità, tempo di posa (di giorno a luci spente probabile più rischio di mosso) e **posizione delle ombre** (nelle foto del 22/12 un'ombra netta attraversa la tela a sinistra). Conseguenze: normalizzare sempre, anche con AE/AWB bloccati; una sola correzione globale non toglie ombre e gradienti, serve valutarne una locale; le soglie (mosso, zone dimenticate, score di allineamento) non vanno tarate solo sulle foto di stanotte. Set di test: almeno 3 condizioni (tutte le luci, solo alcune, giorno a luci spente).
+- Prove sul Pixel 10a, 22/12/2026 (debug, notte): 19 scatti di «Quadrò con l'accento» tutti salvati a 1500×2000, a vista nessuno mosso; copiati in `testdata/2026-12-22-notte/` (1–13 tutte le luci, 14–19 mix di luci diverse, 12 e 18 inclinati, 13 e 17 vicini, 19 lontano). Overlay al 100% identico alla foto; anteprima e foto stessa scala. Scatta attivo dopo ~0,5 s, blocco prima dello scatto ~0,4 s. Tastiera, accento e apostrofo ok. **AE:** nello scatto il Pixel riporta `PRECAPTURE` e non `LOCKED`, ma tempo e ISO sono identici all'anteprima bloccata (14 su 14): ora conta come bloccato (`confirmedAgainst`). Le sessioni salvate prima della correzione hanno `ae=0`. **Mancano:** il ventesimo scatto (conferma anche la correzione AE, `ae=1`), scatti di giorno a luci spente (non bloccanti), uno scatto in release (cancella i dati della debug: farlo per ultimo), aggiornamento automatico.
+- A25 (da Mirko, 22/12/2026): nitidezza, rumore, tempi di posa e colori visti finora sono del Pixel 10a, **non valgono per il suo telefono**: nessuna soglia va fissata su queste foto. Alla consegna, 2–3 scatti di controllo sull'A25 (nitidezza, «Foto salvata», riga in ⋮ → Aggiornamenti). Scatti di giorno: Mirko è via dalla mattina alla sera, quindi non bloccano la 1.0; si fanno in un giorno libero, prima di progettare la feature 2.
 - 10: FAB «Nuovo quadro» sistemato (content-desc): `tocca.sh "Nuovo quadro"` ora funziona.
 - 09 (fatto): `ExposureLocker.attach(camera)` dopo ogni bind (azzera opzioni e fuoco rimasti); il blocco si fa al tocco di «Scatta».
 - 08/09: `CameraViewModel` ha già `CAMERA_RESOLUTION` (4:3) da riusare per `ImageCapture`; `unbind` va sempre eseguito sul main thread (vedi `bindToCamera`); un nuovo use case va passato anche a `bindToLifecycle` e a `unbind`.

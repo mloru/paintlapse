@@ -40,6 +40,19 @@ class ExposureLockRulesTest {
         assertEquals(ExposureLock(true, false), r.confirmed)
     }
 
+    @Test fun precaptureContaSoloSeLEsposizioneNonCambia() {
+        val locked = LockReading(aeRequested = true, aeState = aeLocked, exposureTimeNs = 29_993_000, iso = 143)
+        val still = locked.copy(aeState = CaptureResult.CONTROL_AE_STATE_PRECAPTURE)
+        assertTrue(still.confirmedAgainst(locked).ae)
+        assertFalse(still.copy(iso = 150).confirmedAgainst(locked).ae)
+        assertFalse(still.copy(exposureTimeNs = 20_000_000).confirmedAgainst(locked).ae)
+        assertFalse(still.copy(aeRequested = false).confirmedAgainst(locked).ae)
+        assertFalse(still.copy(iso = null).confirmedAgainst(locked.copy(iso = null)).ae)
+        assertFalse(still.confirmedAgainst(null).ae)
+        // Il paragone vale solo con un'anteprima davvero bloccata.
+        assertFalse(still.confirmedAgainst(locked.copy(aeState = CaptureResult.CONTROL_AE_STATE_CONVERGED)).ae)
+    }
+
     @Test fun satisfies_guardaSoloCioCheSiVoleva() {
         val soloAe = LockReading(aeRequested = true, aeState = aeLocked)
         assertTrue(soloAe.satisfies(LockSupport(ae = true, awb = false)))

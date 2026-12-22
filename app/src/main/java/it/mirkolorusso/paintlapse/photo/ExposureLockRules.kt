@@ -39,6 +39,21 @@ data class LockReading(
     val confirmed: ExposureLock get() = ExposureLock(ae = aeConfirmed, awb = awbConfirmed)
 }
 
+/**
+ * Il blocco confermato per lo scatto, confrontato con la lettura [locked] presa dall'anteprima appena bloccata.
+ *
+ * In `MAXIMIZE_QUALITY` CameraX fa partire una misurazione (precapture) prima della foto: il Pixel 10a riporta allora
+ * `PRECAPTURE` e non `LOCKED`, pur senza cambiare l'esposizione (come promette la documentazione di `CONTROL_AE_LOCK`).
+ * Quello stato vale come bloccato solo se tempo e ISO sono identici a quelli dell'anteprima bloccata.
+ */
+fun LockReading.confirmedAgainst(locked: LockReading?): ExposureLock {
+    val sameExposure = locked != null && locked.aeConfirmed &&
+        exposureTimeNs != null && exposureTimeNs == locked.exposureTimeNs &&
+        iso != null && iso == locked.iso
+    val heldDuringPrecapture = aeRequested == true && aeState == CaptureResult.CONTROL_AE_STATE_PRECAPTURE && sameExposure
+    return confirmed.copy(ae = aeConfirmed || heldDuringPrecapture)
+}
+
 /** Tutti i blocchi che volevamo (e che sono disponibili) sono confermati: si può smettere di aspettare. */
 fun LockReading?.satisfies(wanted: LockSupport): Boolean =
     this != null && (!wanted.ae || aeConfirmed) && (!wanted.awb || awbConfirmed)

@@ -37,6 +37,16 @@ da uiautomator/TalkBack. **Schema Room invariato** (`controlla-schema.sh` OK), n
   (rischio: 50 MP in remosaic). Overlay allineato tenendo il telefono fermo; fluidità dello slider; memoria
   (`adb shell dumpsys meminfo it.mirkolorusso.paintlapse` con overlay aperto). Criterio feature 1: 20 scatti a mano libera.
 
+## Dopo le prove sul Pixel (22/12/2026, branch `fix/prove-pixel`)
+- Non era chiaro a cosa servisse lo slider: ora si legge «Basta avvicinarsi alla foto precedente» e «Opacità della foto precedente: N%»
+  (testo proposto da Mirko).
+- Guida ed etichetta stanno su due righe **accanto** a «Nascondi». Con la guida su una riga propria il pannello copriva il bordo basso della
+  tela: ~4% sul Pixel, fino all'8% su uno schermo come l'A25 (1080×2340) a densità 450 con la barra a tre tasti. Ora in quel caso è il 3%, e
+  zero a densità 420.
+- **Attenzione:** l'AVD A25 usa densità 320, più bassa di quella attesa sul telefono vero: per i controlli di spazio provare anche
+  `adb shell wm density 420` e `450` (poi `reset`) e la barra a tre tasti.
+- Sul Pixel overlay e foto combaciano (scala 1.0000).
+
 ## Decisioni prese in autonomia
 - **Slider con `SliderState`:** Material3 depreca `Slider(value, …)`. Uso quello con `SliderState`, riallineato a ogni ricomposizione
   (`state.value = opacity`): la fonte di verità resta il ViewModel (salvataggio a gesto finito), niente `@Suppress`.

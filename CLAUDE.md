@@ -16,6 +16,7 @@ posteriori, imparando dal lavoro fatto.
   paragoni PHP/Laravel (coroutine contro codice sincrono, data class contro DTO, Room contro
   Eloquent, ViewModel contro controller con stato, Compose contro Blade/Livewire).
 - **Passi piccoli e verificabili** sull'emulatore; le prove sul Pixel si fanno con Mirko presente.
+- **Contesto entro il 60–70%**, poi si salva lo stato e si compatta: regola completa in `docs/processo.md`, «Contesto».
 - Kotlin idiomatico, niente "PHP in Kotlin".
 
 ## Vincoli (non negoziabili)
@@ -23,6 +24,9 @@ posteriori, imparando dal lavoro fatto.
 - **L'unica chiamata esterna è l'LLM** (feature 5) e riceve solo la tela ritagliata e
   raddrizzata, mai lo scatto originale con la stanza intorno. L'utente è diffidente verso l'AI:
   ogni invio deve essere esplicito e visibile.
+- **Sul telefono di lei: solo release, solo `adb install -r`.** Ci entra solo l'APK di `rilasci/<N>/`.
+  Mai `adb uninstall`, mai "Cancella dati", mai build debug o staging, mai "Run" da Android Studio:
+  cancellerebbero tutti i quadri e le foto, senza recupero.
 - **Niente gamification**: niente streak, punteggi, notifiche o promemoria. È un hobby rilassante.
 - **Dispositivo di destinazione**: Samsung Galaxy A25 con Android 16 (API 36). Sviluppo e test su
   Pixel 10a con Android 17 e su emulatore API 36. `applicationId`: `it.mirkolorusso.paintlapse`. Nome visualizzato: PaintLapse.
