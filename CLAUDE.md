@@ -79,7 +79,7 @@ L'utente ha già un quadro in corso: l'app le servirà dal kit successivo.
 
 ### 0. Aggiornamento automatico (versione 1.0)
 - Manifest JSON statico (`versionCode`, `versionName`, `apkUrl`, `sha256`, `notes`) pubblicato
-  insieme all'APK in un repository GitHub pubblico dedicato ai soli rilasci.
+  insieme all'APK nelle GitHub Releases di `mloru/paintlapse` (deciso da Mirko il 23/12/2026): il repository deve restare pubblico.
 - Il controllo avviene all'avvio dell'app e una volta al giorno con WorkManager (solo con rete non a consumo).
 - Download nella cache, verifica dello SHA-256, installazione con una sessione `PackageInstaller`
   con `setRequireUserAction(USER_ACTION_NOT_REQUIRED)`. Permesso `REQUEST_INSTALL_PACKAGES`.

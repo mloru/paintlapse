@@ -3,7 +3,8 @@
 # Prepara in locale una versione da pubblicare: APK release firmato, manifest, mapping.txt, archivio privato
 # e tag git annotato v<versionName>. NON fa push e non pubblica nulla: stampa i comandi per farlo.
 #   --url URL           manifest di aggiornamento (https); default: updateManifestUrl di gradle.properties.
-#                       L'apkUrl del manifest sta nella stessa cartella di questo URL. Un URL diverso da
+#                       L'apkUrl del manifest sta nella stessa cartella di questo URL (con GitHub Releases: nella
+#                       release v<versionName>). Un URL diverso da
 #                       gradle.properties è ammesso solo con --consenti-branch (prove).
 #   --consenti-branch   salta il controllo «branch master o develop» (solo per provare lo script)
 #   --primo-rilascio    il manifest pubblicato può non esistere (404) o non essere raggiungibile; ammesso solo se
@@ -59,6 +60,13 @@ BASE="${URL%/*}"
 MANIFEST_NOME="${URL##*/}"
 APK_NOME="paintlapse-$NAME.apk"
 APK_URL="$BASE/$APK_NOME"
+# GitHub Releases: il manifest si legge da «latest», l'APK dalla release della sua versione (tag v<versionName>):
+# così un manifest appena letto resta valido anche se nel frattempo esce una release più nuova.
+RELEASES=""
+if [[ "$URL" =~ ^(https://github\.com/[^/]+/[^/]+/releases)/latest/download/[^/]+$ ]]; then
+  RELEASES="${BASH_REMATCH[1]}"
+  APK_URL="$RELEASES/download/v$NAME/$APK_NOME"
+fi
 
 # --- 3. Versioni, archivio, tag, manifest pubblicato ---------------------------
 ARCH="${PAINTLAPSE_ARCHIVIO:-$HOME/paintlapse-rilasci}"
@@ -197,30 +205,38 @@ printf '%s\n' "$URL" >"$OUT/url.txt"
 mv "$OUT" "$ROOT/rilasci/$CODE"
 mkdir -m 700 "$ARCH/$CODE"
 cp "$ROOT/rilasci/$CODE/"* "$ARCH/$CODE/"
+# Solo i file pubblici, con i nomi definitivi: è la cartella da caricare (mapping.txt resta fuori).
+mkdir "$ROOT/rilasci/$CODE/pubblica"
+cp "$ROOT/rilasci/$CODE/$APK_NOME" "$ROOT/rilasci/$CODE/pubblica/"
+cp "$ROOT/rilasci/$CODE/manifest.json" "$ROOT/rilasci/$CODE/pubblica/$MANIFEST_NOME"
 echo "4/4 tag git…"
 git tag -a "$TAG" -m "PaintLapse $NAME (versionCode $CODE)" -m "URL del manifest: $URL"
 
 # --- 7. Riepilogo e comandi da eseguire a mano --------------------------------
 R="rilasci/$CODE"
 SHA="$(python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1]))["sha256"])' "$R/manifest.json")"
+if [ -n "$RELEASES" ]; then
+  COME_PUBBLICARE="Per pubblicare su GitHub Releases:
+  git push origin $TAG
+  apri $RELEASES/new?tag=$TAG , titolo «PaintLapse $NAME», trascina i due file di $ROOT/$R/pubblica/
+  NON spuntare «Set as a pre-release» (gli aggiornamenti leggono «latest») e pubblica."
+else
+  COME_PUBBLICARE="Per pubblicare: carica i due file di $ROOT/$R/pubblica/ nella cartella $BASE/
+Consigliato, nel repository dell'app: git push origin $TAG"
+fi
 cat <<EOT
 
 Pronto: PaintLapse $NAME (versionCode $CODE), firmato con la chiave di rilascio (impronta verificata).
   APK       $R/$APK_NOME   sha256 $SHA
   Manifest  $R/manifest.json   (da pubblicare come $MANIFEST_NOME)
-  Mapping   $R/mapping.txt   PRIVATO: non va nel repository dei rilasci
+  Mapping   $R/mapping.txt   PRIVATO: non va pubblicato
   URL       $R/url.txt   (registrato anche nell'archivio e nel tag: non cambia più)
   Archivio  $ARCH/$CODE   (copia privata: includila nei backup insieme alla chiave)
   Tag       $TAG   (solo locale)
 
-Non è stato pubblicato nulla. Per pubblicare, nel clone del repository dei rilasci:
-  cp $ROOT/$R/$APK_NOME  <clone>/
-  cp $ROOT/$R/manifest.json  <clone>/$MANIFEST_NOME
-  cd <clone> && git add $APK_NOME $MANIFEST_NOME && git commit -m "PaintLapse $NAME" && git push
+Non è stato pubblicato nulla. $COME_PUBBLICARE
 Poi controlla che ciò che è online sia identico (manifest e sha256 dell'APK):
   scripts/controlla-pubblicazione.sh $CODE
-Consigliato, nel repository dell'app: git push origin $TAG
-  (il tag registra versionCode e URL: se perdi l'archivio, un clone nuovo li ritrova)
 
 Prima installazione sul telefono di lei: segui «Il giorno della prima installazione» in
 docs/unita/11-script-rilascio/README.md (Opzioni sviluppatore, Debug USB, Auto Blocker, un solo dispositivo).
