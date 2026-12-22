@@ -40,6 +40,10 @@ Con il Pixel collegato usare sempre `ANDROID_SERIAL=emulator-5554`; test strumen
 
 **Con Mirko, la sera:** (0) ricordargli di controllare i token con `/usage` (33% nella notte del 22/12, reset il 27/12 alle 15; oltre il 60% si tiene il resto per rilascio e consegna; feature 2 dopo il 27); (1) fatto; (2) release sul Pixel: richiede di disinstallare la debug, che cancella i quadri di prova → foto copiate prima e **ok esplicito di Mirko**; (3) GitHub Releases di `mloru/paintlapse` (deciso da Mirko: niente repository separato, quello del codice resta pubblico), `updateManifestUrl` impostato, `rilascia.sh`, pubblicazione, aggiornamento 1 → 2 sul Pixel.
 
+**Idee di Mirko (23/12, dopo l'uso sul Pixel):**
+- Vedere le foto precedenti di un quadro (oggi in lista c'è solo il conteggio): candidata per la versione 2.
+- Generare il video (feature 3), scegliendo tra più transizioni, tra cui **stop-motion** (stacco netto tra le foto, senza dissolvenza): per Mirko forse è l'idea originale. Dopo Natale, con l'allineamento.
+
 **Ricerche (riassunti di ricerca web, pagine non aperte):**
 - Blocco automatico: la guida Samsung italiana scrive «Impostazioni > Privacy e sicurezza > Blocco automatico», altre fonti «Sicurezza e privacy»: nome da controllare sull'A25. Attivo di serie sui telefoni usciti con One UI 6.1.1 o successive. Con Blocco automatico attivo le app installate fuori dagli store non si aggiornano. Da One UI 8.5 può riattivarsi da solo dopo 30 minuti: pesa sulla decisione «lasciarlo disattivato», controllare la versione di One UI sul suo telefono.
 - Fotocamera principale: A25 sensore 1/2,76", f/1.8, pixel 0,64 µm; Pixel 10a 1/2", f/1.7, 0,8 µm. Pixel favorito con poca luce. Stabilizzazione ottica dell'A25: fonti discordi.
