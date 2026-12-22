@@ -28,17 +28,17 @@ Idee future: esporta/importa archivio dei quadri.
 ## Ripresa (notte del 22/12/2026)
 Branch `fix/prove-pixel`, **non ancora unito** a `develop` (aspetta la conferma AE sul Pixel). Mirko lavora di giorno: si prova insieme la sera.
 
-**Claude, in autonomia (richiesto da Mirko, nulla ancora iniziato salvo le ricerche qui sotto):**
-1. Release dal codice attuale: `scripts/verifica.sh assembleRelease -PconsentiUrlVuoto` + `controlla-dex.sh`, poi installata e avviata sull'emulatore.
-2. Giro di aggiornamento staging N → N+1 sull'emulatore con `prova-aggiornamento.sh` (server locale; alla fine `pubblica-locale.sh stop`).
-3. Pannello overlay con la nuova guida sullo schermo dell'AVD A25: non deve coprire la tela (sul Pixel copre circa il 4% in basso).
-4. Rileggere i testi su Blocco automatico (`strings.xml` 59, 62) alla luce delle ricerche; README delle unità 09 e 10 da aggiornare con le correzioni di questo branch.
+**Fatto da Claude nella notte (emulatore):**
+- Release: build, `controlla-dex.sh`, scatto con ramo `LOCKED`, nessun crash.
+- Aggiornamento staging: 1 → 2 con «Aggiorna ora» (atteso dopo adb), 2 → 3 **da solo** uscendo dall'app; quadri conservati. Sul Pixel resta da provare.
+- Pannello overlay reso più basso: a densità 450 con barra a tre tasti copriva l'8% della tela, ora il 3% (a 420 zero).
+- Testi su Blocco automatico: «apri Impostazioni e cerca «Blocco automatico»», così non dipendono dal nome del menu. README 09 e 10 aggiornati.
+- `CaptureTest` richiede la fotocamera `virtualscene`: con `emulatore.sh camera-emulata` fallisce (atteso).
+- Sul Pixel c'è ancora la debug precedente: installare quella nuova prima del ventesimo scatto.
 
-Con il Pixel collegato usare sempre `ANDROID_SERIAL=emulator-5554`; test strumentati con `adb -s emulator-5554 shell am instrument -w it.mirkolorusso.paintlapse.test/androidx.test.runner.AndroidJUnitRunner`, non con `connectedDebugAndroidTest` (svuotano il database: ultimo giro 59 su 59 OK, codice di `9a23aca`).
+Con il Pixel collegato usare sempre `ANDROID_SERIAL=emulator-5554`; test strumentati con `adb -s emulator-5554 shell am instrument -w it.mirkolorusso.paintlapse.test/androidx.test.runner.AndroidJUnitRunner`, non con `connectedDebugAndroidTest` (svuotano il database: ultimo giro 59 su 59 OK, con il pannello nuovo).
 
-**Con Mirko, la sera:** (1) ventesimo scatto al maialino, `sessioni.sh` deve dare `ae=1`, poi copia in `testdata/` e merge del branch; (2) release sul Pixel: richiede di disinstallare la debug, che cancella i quadri di prova → foto copiate prima e **ok esplicito di Mirko**; (3) repository GitHub pubblico dei rilasci (lo crea Mirko o dà l'ok), `updateManifestUrl`, `rilascia.sh`, aggiornamento 1 → 2 sul Pixel.
-
-**Da sapere:** `.idea/gradle.xml` risulta modificato (una riga `GradleMigrationSettings`, non scritta da Claude, probabilmente Android Studio): `rilascia.sh` rifiuta la working tree sporca, Mirko decide se committarla o annullarla.
+**Con Mirko, la sera:** (0) ricordargli di controllare i token con `/usage` (33% nella notte del 22/12, reset il 27/12 alle 15; oltre il 60% si tiene il resto per rilascio e consegna; feature 2 dopo il 27); (1) ventesimo scatto al maialino, `sessioni.sh` deve dare `ae=1`, poi copia in `testdata/` e merge del branch; (2) release sul Pixel: richiede di disinstallare la debug, che cancella i quadri di prova → foto copiate prima e **ok esplicito di Mirko**; (3) repository GitHub pubblico dei rilasci (lo crea Mirko o dà l'ok), `updateManifestUrl`, `rilascia.sh`, aggiornamento 1 → 2 sul Pixel.
 
 **Ricerche (riassunti di ricerca web, pagine non aperte):**
 - Blocco automatico: la guida Samsung italiana scrive «Impostazioni > Privacy e sicurezza > Blocco automatico», altre fonti «Sicurezza e privacy»: nome da controllare sull'A25. Attivo di serie sui telefoni usciti con One UI 6.1.1 o successive. Con Blocco automatico attivo le app installate fuori dagli store non si aggiornano. Da One UI 8.5 può riattivarsi da solo dopo 30 minuti: pesa sulla decisione «lasciarlo disattivato», controllare la versione di One UI sul suo telefono.

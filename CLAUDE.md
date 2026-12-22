@@ -16,6 +16,7 @@ posteriori, imparando dal lavoro fatto.
   paragoni PHP/Laravel (coroutine contro codice sincrono, data class contro DTO, Room contro
   Eloquent, ViewModel contro controller con stato, Compose contro Blade/Livewire).
 - **Passi piccoli e verificabili** sull'emulatore; le prove sul Pixel si fanno con Mirko presente.
+- **Contesto entro il 60–70%**, poi si salva lo stato e si compatta: regola completa in `docs/processo.md`, «Contesto».
 - Kotlin idiomatico, niente "PHP in Kotlin".
 
 ## Vincoli (non negoziabili)

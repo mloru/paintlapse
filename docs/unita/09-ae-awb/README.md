@@ -50,6 +50,13 @@ Nota per la feature 2 (il lock non rende confrontabili sessioni diverse) già in
   le opzioni, nessun blocco sulla sessione nuova, lo scatto successivo blocca (`true/true`). Con il codice vecchio il test fallisce.
 - `sessioni.sh` provato su build debug (output sopra); su release esce con «run-as non disponibile», come `foto.sh`.
 
+## Dopo le prove sul Pixel (22/12/2026, branch `fix/prove-pixel`)
+- Il Pixel 10a nello scatto riporta AE `PRECAPTURE`, non `LOCKED`, pur tenendo tempo e ISO identici (14 scatti su 14): veniva
+  registrato `ae=0`. Ora `LockReading.confirmedAgainst` (`ExposureLockRules.kt`) lo conta come bloccato **solo se** tempo e ISO coincidono
+  con l'anteprima bloccata. Test: `precaptureContaSoloSeLEsposizioneNonCambia`. Da confermare con uno scatto vero: `sessioni.sh` → `ae=1`.
+- Log dello scatto più ricco: esposizione e ISO dell'anteprima, stato grezzo di AE e AWB.
+- «Scatta» pronto dopo ~0,5 s sul Pixel: l'azzeramento al bind non va cambiato.
+
 ## Decisioni prese in autonomia
 - **`ExposureLocker` nasce col ViewModel e si collega dopo il bind** (`attach(camera)`), invece di essere creato dopo il bind come
   scriveva il piano: il callback dello still va dato a `ImageCapture.Builder` prima del bind. Scartato: ricostruire l'`ImageCapture`.

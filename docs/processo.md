@@ -65,6 +65,13 @@ Le prove sul Pixel si fanno con Mirko presente: annotarle in "Serve Mirko".
 - Agente principale: legge solo riepiloghi e BACKLOG; piani, codice e revisioni li fanno i subagenti.
 - Ai subagenti si passano percorsi di file, non contenuti. Ogni subagente chiude con un riepilogo di max 15 righe.
 - I documenti restano brevi e separati; si legge solo quello che serve.
+- **Quando compattare (regola di Mirko, 21–22/12/2026):**
+  - Contesto entro il **60–70%**, poi si compatta: meglio a lavoro concluso (fine unità, cambio di argomento), dopo aver salvato lo
+    stato in BACKLOG e fatto il commit.
+  - Si può sforare **un po'** solo se fermarsi a metà farebbe perdere qualcosa che non conviene o non basta scrivere su disco.
+  - Argomento del tutto nuovo: meglio `/clear` o una sessione nuova, si riparte da BACKLOG. Non compattare di continuo: anche il riassunto costa.
+  - Claude non vede la percentuale e non può lanciare `/compact`: a fine blocco di lavoro, o quando il contesto si allunga, salva e
+    **avvisa Mirko**, che controlla con `/context`.
 
 ## Blocchi
 - Serve una decisione o un'azione di Mirko → annotarla in BACKLOG "Serve Mirko", passare all'unità successiva non dipendente.
