@@ -49,13 +49,14 @@ Qui si prova ciò che è specifico: manifest coerente col parser, firma, install
 
 ## Il giorno della prima installazione
 Prima parte, sul PC (nessun rischio per il telefono di lei):
-1. Crea il repository GitHub pubblico dei rilasci (solo APK e manifest, niente codice).
-2. Metti in `gradle.properties` `updateManifestUrl=https://…/update.json` (l'URL pubblico **definitivo** del file: è dentro l'APK
+1. (Fatto) Si pubblica nelle **GitHub Releases di `mloru/paintlapse`**, che deve restare **pubblico** e con lo stesso nome:
+   se diventa privato o si rinomina, gli aggiornamenti rischiano di fermarsi.
+2. (Fatto) In `gradle.properties` `updateManifestUrl=https://github.com/mloru/paintlapse/releases/latest/download/update.json` (l'URL pubblico **definitivo** del file: è dentro l'APK
    e non si cambia senza un nuovo rilascio; lo script lo registra e dal secondo rilascio rifiuta un URL diverso) e committa.
 3. Dal branch `master` (o `develop`): `scripts/rilascia.sh --primo-rilascio 1 1.0 "Prima versione"`. Leggi il riepilogo.
    `--primo-rilascio` serve perché il manifest non esiste ancora online (404): senza, lo script si ferma. È accettato solo se
    non esistono tag `v*` né rilasci nell'archivio.
-4. Pubblica con i comandi stampati (copia APK e manifest nel clone, commit, push), poi `scripts/controlla-pubblicazione.sh 1`:
+4. Pubblica come stampato dallo script (push del tag, nuova release su GitHub con i due file di `rilasci/1/pubblica/`, mai «pre-release»), poi `scripts/controlla-pubblicazione.sh 1`:
    scarica manifest e APK dall'URL pubblico e verifica che coincidano con `rilasci/1/`.
 
 Seconda parte, sul Samsung di lei (con lei presente o con il suo telefono in mano). **Regola unica: sul suo telefono entra
