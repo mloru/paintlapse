@@ -107,6 +107,7 @@ L'utente ha già un quadro in corso: l'app le servirà dal kit successivo.
 
 ### 3. Video timelapse (prima che lei finisca il quadro successivo)
 - Formato 1080 px di altezza, proporzioni della tela, 30 fps, H.264, yuv420p.
+- Due transizioni a scelta: **stop-motion** (stacco netto, predefinita) e dissolvenza. I tempi qui sotto sono quelli della dissolvenza.
 - Tempi: tela vuota 1,2 s; per ogni sessione una dissolvenza di 0,4 s (smoothstep)
   seguita da 0,45 s di fermo immagine; quadro finito 2,5 s.
 - Condivisione tramite FileProvider e Intent di condivisione (WhatsApp).

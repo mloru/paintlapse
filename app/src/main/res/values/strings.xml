@@ -34,6 +34,13 @@
     <string name="camera_non_disponibile">Questo telefono non ha una fotocamera posteriore utilizzabile.</string>
     <string name="menu_altre_opzioni">Altre opzioni</string>
     <string name="menu_aggiornamenti">Aggiornamenti</string>
+    <string name="quadro_foto">Foto</string>
+    <string name="foto_nessuna">Non ci sono ancora foto di questo quadro.</string>
+    <string name="foto_illeggibile">Non riesco ad aprire questa foto.</string>
+    <string name="foto_descrizione">Foto del %1$s</string>
+    <string name="foto_posizione">%1$d di %2$d</string>
+    <string name="foto_precedente">Precedente</string>
+    <string name="foto_successiva">Successiva</string>
     <string name="indietro">Indietro</string>
 
     <!-- Aggiornamenti: schermata e banner (testi scelti dall'esito, vedi UpdateMessages.kt) -->

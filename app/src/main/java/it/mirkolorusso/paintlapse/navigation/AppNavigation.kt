@@ -13,6 +13,8 @@ import androidx.navigation3.ui.NavDisplay
 import it.mirkolorusso.paintlapse.ui.camera.CameraScreen
 import it.mirkolorusso.paintlapse.ui.paintings.PaintingListScreen
 import it.mirkolorusso.paintlapse.ui.paintings.rememberPaintingListViewModel
+import it.mirkolorusso.paintlapse.ui.photos.PhotosScreen
+import it.mirkolorusso.paintlapse.ui.photos.rememberPhotosViewModel
 import it.mirkolorusso.paintlapse.ui.update.UpdateBanner
 import it.mirkolorusso.paintlapse.ui.update.UpdateScreen
 import kotlinx.serialization.Serializable
@@ -22,6 +24,9 @@ data object PaintingList : NavKey
 
 @Serializable
 data class Camera(val paintingId: Long) : NavKey
+
+@Serializable
+data class Photos(val paintingId: Long) : NavKey
 
 @Serializable
 data object Updates : NavKey
@@ -55,6 +60,7 @@ fun AppNavigation() {
                 PaintingListScreen(
                     uiState = uiState,
                     onPaintingClick = { id -> backStack.add(Camera(id)) },
+                    onPhotosClick = { id -> backStack.add(Photos(id)) },
                     onCreatePainting = vm::create,
                     onOpenUpdates = { backStack.add(Updates) },
                     bottomBar = { UpdateBanner() },
@@ -68,6 +74,11 @@ fun AppNavigation() {
                     // Dopo lo scatto si torna alla lista, che mostra «N sessioni».
                     onShotSaved = { if (backStack.size > 1) backStack.removeLastOrNull() },
                 )
+            }
+            entry<Photos> { key ->
+                val vm = rememberPhotosViewModel(key.paintingId)
+                val uiState by vm.uiState.collectAsStateWithLifecycle()
+                PhotosScreen(uiState, onBack = { if (backStack.size > 1) backStack.removeLastOrNull() })
             }
             entry<Updates> { UpdateScreen(onBack = { backStack.removeLastOrNull() }) }
         },
