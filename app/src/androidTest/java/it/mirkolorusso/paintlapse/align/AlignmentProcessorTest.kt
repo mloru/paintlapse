@@ -9,6 +9,7 @@ import it.mirkolorusso.paintlapse.ResetAppDatabaseRule
 import it.mirkolorusso.paintlapse.data.AlignmentStatus
 import it.mirkolorusso.paintlapse.data.CanvasCorners
 import it.mirkolorusso.paintlapse.data.alignmentStatus
+import it.mirkolorusso.paintlapse.data.canKeepCut
 import java.io.File
 import java.time.Instant
 import kotlinx.coroutines.runBlocking
@@ -48,13 +49,32 @@ class AlignmentProcessorTest {
         }
     }
 
+    /** Seconda foto del set con il lato destro della tela fuori dall'inquadratura (manca circa il 4%). */
+    private fun addCut(index: Int): Long {
+        val whole = Imgcodecs.imread(PhotoSet.painting()[1].path)
+        val file = File(app.cacheDir, "tagliata.jpg")
+        Imgcodecs.imwrite(file.path, whole.submat(0, whole.rows(), 0, 1330))
+        return add(file, index).also { file.delete() }
+    }
+
+    /** Le foto intere non devono mai finire tra quelle tagliate per un errore di pochi pixel sui bordi. */
+    @Test
+    fun soloLaFotoTagliataDelSetVieneEsclusa() {
+        PhotoSet.painting().forEachIndexed { i, photo -> add(photo, i) }
+        process()
+        val excluded = sessions().withIndex().filter { it.value.alignmentStatus != AlignmentStatus.ALIGNED }
+        assertEquals("quote: ${excluded.map { it.value.visibleShare }}", listOf(16), excluded.map { it.index })
+        assertTrue(excluded.single().value.canKeepCut)
+    }
+
     private fun sessions() = runBlocking { repository.getSessions(db.seededId) }
     private fun process() = runBlocking { processor.processPending() }
 
     /** Il criterio di completamento della feature 2. */
     @Test
     fun setDiProvaSottoIDuePixel() {
-        PhotoSet.painting().forEachIndexed { i, photo -> add(photo, i) }
+        // La 17 ha la tela tagliata a sinistra: qui si misura l'allineamento, quindi si tengono tutte.
+        PhotoSet.painting().forEachIndexed { i, photo -> add(photo, i).also { runBlocking { repository.keepCut(it) } } }
         process()
 
         val done = sessions()
@@ -80,14 +100,18 @@ class AlignmentProcessorTest {
 
     /** Difetto visto sul Pixel: una riga scura dove la parte mancante si completa con il fotogramma precedente. */
     @Test
-    fun laParteMancanteNonLasciaUnaRigaScura() {
+    fun fotoTagliataEsclusaFinoAllaSceltaEPoiCompletataSenzaRighe() {
         val photos = PhotoSet.painting()
         add(photos[0], 0)
-        val whole = Imgcodecs.imread(photos[1].path)
-        val cut = File(app.cacheDir, "tagliata.jpg")
-        Imgcodecs.imwrite(cut.path, whole.submat(0, whole.rows(), 0, 1330))
-        add(cut, 1)
-        cut.delete()
+        addCut(1)
+        process()
+
+        // Da sola resta fuori dal video: il pezzo mancante, preso da una foto vecchia, potrebbe essere sbagliato.
+        val excluded = sessions()[1]
+        assertTrue(excluded.canKeepCut)
+        assertTrue("quota visibile ${excluded.visibleShare}", excluded.visibleShare!! in 0.93..0.985)
+
+        runBlocking { repository.keepCut(excluded.id) }
         process()
         val done = sessions()
         assertEquals(List(2) { AlignmentStatus.ALIGNED }, done.map { it.alignmentStatus })

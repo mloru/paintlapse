@@ -27,10 +27,14 @@ interface SessionDao {
     @Query("SELECT DISTINCT painting_id FROM session WHERE aligned_path IS NULL AND alignment_score IS NULL ORDER BY painting_id")
     suspend fun paintingsWithPending(): List<Long>
 
-    @Query("UPDATE session SET aligned_path = :path, alignment_score = :score WHERE id = :id")
-    suspend fun setAlignment(id: Long, path: String?, score: Double?)
+    @Query("UPDATE session SET aligned_path = :path, alignment_score = :score, visible_share = :visibleShare WHERE id = :id")
+    suspend fun setAlignment(id: Long, path: String?, score: Double?, visibleShare: Double?)
+
+    /** Rimette in attesa la foto, stavolta con il permesso di completarla. */
+    @Query("UPDATE session SET keep_cut = 1, aligned_path = NULL, alignment_score = NULL, visible_share = NULL WHERE id = :id")
+    suspend fun keepCut(id: Long)
 
     /** Rimette tutto in attesa: con bordi diversi i fotogrammi di prima non valgono più. */
-    @Query("UPDATE session SET aligned_path = NULL, alignment_score = NULL WHERE painting_id = :paintingId")
+    @Query("UPDATE session SET aligned_path = NULL, alignment_score = NULL, visible_share = NULL WHERE painting_id = :paintingId")
     suspend fun resetAlignment(paintingId: Long)
 }

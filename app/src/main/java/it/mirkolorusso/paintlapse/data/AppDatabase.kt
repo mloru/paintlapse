@@ -1,6 +1,7 @@
 package it.mirkolorusso.paintlapse.data
 
 import android.content.Context
+import androidx.room.AutoMigration
 import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
@@ -15,9 +16,10 @@ import androidx.room.TypeConverters
  */
 @Database(
     entities = [Painting::class, Session::class],
-    version = 1,
+    version = 2,
     exportSchema = true,
-    autoMigrations = [],
+    // 1 → 2 (app 1.3.0): due colonne nuove in `session`, nessun dato toccato.
+    autoMigrations = [AutoMigration(from = 1, to = 2)],
 )
 @TypeConverters(Converters::class)
 abstract class AppDatabase : RoomDatabase() {

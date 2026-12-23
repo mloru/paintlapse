@@ -96,12 +96,18 @@ class PaintingRepository(
     /** Registra un fotogramma, ma solo se i bordi sono ancora quelli usati per calcolarlo. False = da buttare. */
     suspend fun setAligned(session: Session, corners: CanvasCorners, path: String, score: Double): Boolean = db.withTransaction {
         if (paintings.getById(session.paintingId)?.corners != corners) return@withTransaction false
-        sessions.setAlignment(session.id, path, score)
+        sessions.setAlignment(session.id, path, score, visibleShare = null)
         true
     }
 
     /** Provato e non riuscito: non si riprova finché non cambiano i bordi. */
-    suspend fun markNotAligned(sessionId: Long, score: Double) = sessions.setAlignment(sessionId, null, score)
+    suspend fun markNotAligned(sessionId: Long, score: Double) = sessions.setAlignment(sessionId, null, score, visibleShare = null)
+
+    /** Allineabile, ma manca un pezzo di tela: fuori dal video finché lei non dice di tenerla. */
+    suspend fun markCut(sessionId: Long, score: Double, visibleShare: Double) = sessions.setAlignment(sessionId, null, score, visibleShare)
+
+    /** «Tienila così». Dopo va richiesto l'allineamento. */
+    suspend fun keepCut(sessionId: Long) = sessions.keepCut(sessionId)
 
     suspend fun finishPainting(id: Long) = paintings.finish(id, Instant.now(clock))
 }

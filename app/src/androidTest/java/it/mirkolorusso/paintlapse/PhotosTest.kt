@@ -97,6 +97,27 @@ class PhotosTest {
         rule.onNodeWithText("Foto").assertDoesNotExist()
     }
 
+    /** Esclusa perché tagliata: lei può riammetterla dal visore. */
+    @Test
+    fun fotoTagliataSiPuoUsareLoStesso() {
+        aggiungiFoto(1)
+        runBlocking {
+            val repository = app.container.paintingRepository
+            val session = repository.lastSession(db.seededId)!!
+            repository.markCut(session.id, 0.9, 0.95)
+        }
+        // Senza bordi il visore chiederebbe prima quelli.
+        runBlocking {
+            val dao = app.container.database.paintingDao()
+            dao.setCanvas(db.seededId, "altro.jpg", 0.1, 0.1, 0.9, 0.1, 0.9, 0.9, 0.1, 0.9)
+        }
+        apriFoto()
+        aspettaTesto("Manca un pezzo di tela: questa foto è fuori dal video.")
+        rule.onNodeWithText("Usala lo stesso").performClick()
+        rule.waitUntil(10_000) { rule.onAllNodes(hasText("Usala lo stesso")).fetchSemanticsNodes().isEmpty() }
+        assertTrue(runBlocking { app.container.paintingRepository.lastSession(db.seededId) }!!.keepCut)
+    }
+
     /** Bordi non trovati (foto tutta rossa) → indicazione, correzione a mano, foto raddrizzata. */
     @Test
     fun siIndicanoIBordiAMano() {

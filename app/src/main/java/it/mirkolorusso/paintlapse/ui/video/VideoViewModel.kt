@@ -1,0 +1,117 @@
+package it.mirkolorusso.paintlapse.ui.video
+
+import android.util.Log
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
+import it.mirkolorusso.paintlapse.PaintLapseApp
+import it.mirkolorusso.paintlapse.data.PaintingRepository
+import it.mirkolorusso.paintlapse.video.Transition
+import it.mirkolorusso.paintlapse.video.VideoGallery
+import it.mirkolorusso.paintlapse.video.VideoMaker
+import java.io.File
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+
+/** Copia del video pronto nella galleria. */
+enum class GallerySave { IDLE, SAVING, SAVED, FAILED }
+
+data class VideoUiState(
+    val title: String = "",
+    /** Foto raddrizzate disponibili; null finché il database non risponde. */
+    val photos: Int? = null,
+    val transition: Transition = Transition.STOP_MOTION,
+    /** 0..1 durante il montaggio, altrimenti null. */
+    val progress: Float? = null,
+    val video: File? = null,
+    val failed: Boolean = false,
+    val gallery: GallerySave = GallerySave.IDLE,
+)
+
+/** Montaggio del video. Gira finché la schermata è aperta: dura pochi secondi, e uscendo si annulla. */
+class VideoViewModel(
+    paintingId: Long,
+    repository: PaintingRepository,
+    private val maker: VideoMaker,
+    private val gallery: VideoGallery,
+    private val filesDir: File,
+) : ViewModel() {
+    private val _uiState = MutableStateFlow(VideoUiState())
+    val uiState: StateFlow<VideoUiState> = _uiState.asStateFlow()
+    private var frames: List<File> = emptyList()
+    private var job: Job? = null
+
+    init {
+        viewModelScope.launch {
+            repository.observePainting(paintingId).collect { p -> _uiState.update { it.copy(title = p?.title.orEmpty()) } }
+        }
+        viewModelScope.launch {
+            repository.observeSessions(paintingId).collect { sessions ->
+                frames = sessions.mapNotNull { s -> s.alignedPath?.let { File(filesDir, it) } }
+                _uiState.update { it.copy(photos = frames.size) }
+            }
+        }
+    }
+
+    /** Il video già pronto non corrisponde più alla scelta: si toglie. */
+    fun choose(transition: Transition) {
+        if (_uiState.value.progress != null || transition == _uiState.value.transition) return
+        _uiState.update { it.copy(transition = transition, video = null, failed = false, gallery = GallerySave.IDLE) }
+    }
+
+    fun create() {
+        val state = _uiState.value
+        if (job?.isActive == true || frames.size < 2) return
+        _uiState.update { it.copy(progress = 0f, video = null, failed = false, gallery = GallerySave.IDLE) }
+        job = viewModelScope.launch {
+            try {
+                val video = maker.make(frames, state.title, state.transition) { p -> _uiState.update { it.copy(progress = p) } }
+                _uiState.update { it.copy(progress = null, video = video) }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) { // MediaCodec lancia IllegalStateException e CodecException, oltre a IOException
+                Log.w("VideoViewModel", "video non riuscito", e)
+                _uiState.update { it.copy(progress = null, failed = true) }
+            }
+        }
+    }
+
+    fun saveToGallery() {
+        val state = _uiState.value
+        val video = state.video ?: return
+        if (state.gallery == GallerySave.SAVING || state.gallery == GallerySave.SAVED) return
+        _uiState.update { it.copy(gallery = GallerySave.SAVING) }
+        viewModelScope.launch {
+            val result = try {
+                gallery.save(video)
+                GallerySave.SAVED
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) { // MediaStore lancia IOException, ma anche IllegalState/IllegalArgumentException
+                Log.w("VideoViewModel", "salvataggio nella galleria non riuscito", e)
+                GallerySave.FAILED
+            }
+            // Nel frattempo può aver cambiato transizione: l'esito vale solo per quel video.
+            _uiState.update { if (it.video == video) it.copy(gallery = result) else it }
+        }
+    }
+}
+
+@Composable
+fun rememberVideoViewModel(paintingId: Long): VideoViewModel {
+    val app = LocalContext.current.applicationContext as PaintLapseApp
+    return viewModel(
+        factory = viewModelFactory {
+            initializer { VideoViewModel(paintingId, app.container.paintingRepository, app.container.videoMaker, app.container.videoGallery, app.filesDir) }
+        },
+    )
+}
