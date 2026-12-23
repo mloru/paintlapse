@@ -1,0 +1,47 @@
+package it.mirkolorusso.paintlapse.ui.photos
+
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
+import it.mirkolorusso.paintlapse.PaintLapseApp
+import it.mirkolorusso.paintlapse.data.PaintingRepository
+import java.io.File
+import java.time.Instant
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.stateIn
+
+/** Una foto da mostrare: dove si trova e quando è stata scattata. */
+data class PhotoItem(val sessionId: Long, val file: File, val takenAt: Instant)
+
+data class PhotosUiState(
+    val title: String = "",
+    /** Dalla più vecchia alla più recente; null finché il database non risponde. */
+    val photos: List<PhotoItem>? = null,
+)
+
+/** Foto di un quadro in ordine di scatto. Sola lettura: unisce due query osservate in un unico stato per la UI. */
+class PhotosViewModel(paintingId: Long, repository: PaintingRepository, filesDir: File) : ViewModel() {
+    val uiState: StateFlow<PhotosUiState> =
+        combine(repository.observePainting(paintingId), repository.observeSessions(paintingId)) { painting, sessions ->
+            PhotosUiState(
+                title = painting?.title.orEmpty(),
+                photos = sessions.map { PhotoItem(it.id, File(filesDir, it.originalPath), it.takenAt) },
+            )
+        }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), PhotosUiState())
+}
+
+@Composable
+fun rememberPhotosViewModel(paintingId: Long): PhotosViewModel {
+    val app = LocalContext.current.applicationContext as PaintLapseApp
+    return viewModel(
+        factory = viewModelFactory {
+            initializer { PhotosViewModel(paintingId, app.container.paintingRepository, app.filesDir) }
+        },
+    )
+}

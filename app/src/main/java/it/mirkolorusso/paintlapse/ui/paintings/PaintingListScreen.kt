@@ -1,6 +1,7 @@
 package it.mirkolorusso.paintlapse.ui.paintings
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
@@ -18,6 +19,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -67,6 +69,8 @@ fun PaintingListScreen(
     /** La creazione dell'ultimo quadro è fallita: si mostra un messaggio e poi si chiama [onCreateErrorShown]. */
     createFailed: Boolean = false,
     onCreateErrorShown: () -> Unit = {},
+    /** «Foto» su una riga: le foto già scattate di quel quadro. */
+    onPhotosClick: (Long) -> Unit = {},
     today: LocalDate = LocalDate.now(),
     zone: ZoneId = ZoneId.systemDefault(),
 ) {
@@ -134,7 +138,12 @@ fun PaintingListScreen(
                 } else {
                     LazyColumn(contentPadding = innerPadding) {
                         items(uiState.paintings, key = { it.id }) { painting ->
-                            PaintingRow(painting, zone, onClick = { onPaintingClick(painting.id) })
+                            PaintingRow(
+                                painting,
+                                zone,
+                                onClick = { onPaintingClick(painting.id) },
+                                onPhotosClick = { onPhotosClick(painting.id) },
+                            )
                         }
                         // Spazio in fondo: il pulsante non copre l'ultima riga.
                         item { Spacer(Modifier.height(88.dp)) }
@@ -163,7 +172,7 @@ private fun CenteredMessage(text: String, modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun PaintingRow(painting: PaintingOverview, zone: ZoneId, onClick: () -> Unit) {
+private fun PaintingRow(painting: PaintingOverview, zone: ZoneId, onClick: () -> Unit, onPhotosClick: () -> Unit) {
     ListItem(
         onClick = onClick,
         supportingContent = {
@@ -175,10 +184,13 @@ private fun PaintingRow(painting: PaintingOverview, zone: ZoneId, onClick: () ->
                 ),
             )
         },
-        trailingContent = if (painting.status == PaintingStatus.FINISHED) {
-            { Text(stringResource(R.string.quadro_finito)) }
-        } else {
-            null
+        trailingContent = {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                if (painting.status == PaintingStatus.FINISHED) Text(stringResource(R.string.quadro_finito))
+                if (painting.sessionCount > 0) {
+                    TextButton(onClick = onPhotosClick) { Text(stringResource(R.string.quadro_foto)) }
+                }
+            }
         },
     ) { Text(painting.title) }
 }

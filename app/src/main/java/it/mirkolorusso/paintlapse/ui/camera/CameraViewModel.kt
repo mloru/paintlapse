@@ -1,7 +1,6 @@
 package it.mirkolorusso.paintlapse.ui.camera
 
 import android.content.Context
-import android.graphics.ImageDecoder
 import android.util.Log
 import android.view.Surface
 import androidx.camera.camera2.interop.camera2Interop
@@ -16,7 +15,6 @@ import androidx.camera.lifecycle.awaitInstance
 import androidx.lifecycle.LifecycleOwner
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -29,12 +27,11 @@ import it.mirkolorusso.paintlapse.camera.CameraDiagnosticsStore
 import it.mirkolorusso.paintlapse.camera.ExposureLocker
 import it.mirkolorusso.paintlapse.data.PaintingRepository
 import it.mirkolorusso.paintlapse.photo.PixelSize
+import it.mirkolorusso.paintlapse.photo.decodePhoto
 import it.mirkolorusso.paintlapse.photo.ShotError
 import it.mirkolorusso.paintlapse.photo.ShotException
 import it.mirkolorusso.paintlapse.photo.ShotSaver
-import it.mirkolorusso.paintlapse.photo.fitWithin
 import java.io.File
-import java.io.IOException
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -119,23 +116,8 @@ class CameraViewModel(
             .map { sessions -> sessions.lastOrNull()?.originalPath }
             .distinctUntilChanged()
             .onEach { path -> _uiState.update { it.copy(hasPreviousShot = path != null) } }
-            .mapLatest { path -> path?.let { decodeOverlay(File(filesDir, it)) } }
+            .mapLatest { path -> path?.let { decodePhoto(File(filesDir, it), overlayLimit) } }
             .collect { bitmap -> _uiState.update { it.copy(overlay = bitmap) } }
-    }
-
-    /** Decodifica fuori dal thread principale. File mancante o illeggibile: nessun overlay e un log, mai un errore a lei. */
-    private suspend fun decodeOverlay(file: File): ImageBitmap? = withContext(Dispatchers.IO) {
-        try {
-            val source = ImageDecoder.createSource(file)
-            // Allocatore di default: bitmap hardware, in memoria grafica e non nell'heap dell'app.
-            ImageDecoder.decodeBitmap(source) { decoder, info, _ ->
-                val target = fitWithin(PixelSize(info.size.width, info.size.height), overlayLimit)
-                decoder.setTargetSize(target.width, target.height)
-            }.asImageBitmap()
-        } catch (e: IOException) { // include ImageDecoder.DecodeException e FileNotFoundException
-            Log.w(TAG, "overlay non leggibile: $file", e)
-            null
-        }
     }
 
     /** Durante il trascinamento: aggiorna solo lo stato. */
