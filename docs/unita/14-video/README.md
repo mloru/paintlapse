@@ -13,7 +13,7 @@ raddrizzate; ne servono almeno due. Il file sta nella cache dell'app e si può s
 5. `ui/video/`: schermata e ViewModel. `FileProvider` (nel manifest) dà all'app scelta l'accesso a quel solo file.
 
 ## Verifiche (emulatore)
-**78 test strumentati su 78**, unitari e lint OK. `VideoMakerTest` rilegge il file prodotto: codec, dimensioni, durata, colori al centro e negli angoli, stacchi al
+**80 test strumentati su 80**, unitari e lint OK. `VideoMakerTest` rilegge il file prodotto: codec, dimensioni, durata, colori al centro e negli angoli, stacchi al
 fotogramma esatto, annullamento senza file a metà. Con le 20 foto vere: 19,7 s, 1360×1080, 30 fps, BT.709, controllato con `ffprobe`. Build firmata provata sopra
 la 1.2.0: video e condivisione funzionano.
 
@@ -21,7 +21,7 @@ la 1.2.0: video e condivisione funzionano.
 - Larghezza arrotondata a multipli di 16 (al massimo 8 px): alcuni encoder hardware danno strisce verdi con altre misure.
 - 8 Mbit/s: circa 1 MB al secondo.
 - Il montaggio si annulla uscendo dalla schermata; niente WorkManager, perché dura poco e lei sta guardando.
-- Nessun pulsante «Salva nella galleria»: `CLAUDE.md` consente solo la condivisione. **Da decidere con Mirko**, perché su Samsung può essere comodo.
+- «Salva nella galleria» (chiesto da Mirko): una copia in Movies/PaintLapse con `MediaStore`, senza permessi nuovi (`video/VideoGallery.kt`).
 
 ## Da provare
 Sul Pixel e sull'A25 (encoder hardware, mai usati finora), galleria Samsung e WhatsApp: sono il criterio di completamento.

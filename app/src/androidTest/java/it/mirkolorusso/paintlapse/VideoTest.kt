@@ -1,7 +1,9 @@
 package it.mirkolorusso.paintlapse
 
+import android.content.ContentUris
 import android.graphics.Bitmap
 import android.graphics.Color
+import android.provider.MediaStore
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
@@ -69,6 +71,24 @@ class VideoTest {
         aspetta("Condividi", 30_000)
         rule.waitUntil(5_000) { rule.onAllNodes(hasTestTag("video")).fetchSemanticsNodes().isNotEmpty() }
         assertEquals(1, videoDir.listFiles()!!.size)
+
+        // Nella galleria finisce una copia identica, leggibile dalle altre app.
+        rule.onNodeWithText("Salva nella galleria").performClick()
+        aspetta("Salvato nella galleria", 10_000)
+        val video = videoDir.listFiles()!!.single()
+        val resolver = app.contentResolver
+        val collection = MediaStore.Video.Media.EXTERNAL_CONTENT_URI
+        resolver.query(
+            collection, arrayOf(MediaStore.Video.Media._ID, MediaStore.Video.Media.RELATIVE_PATH, MediaStore.Video.Media.IS_PENDING),
+            "${MediaStore.Video.Media.DISPLAY_NAME} = ?", arrayOf(video.name), null,
+        )!!.use { cursor ->
+            assertTrue("video assente dalla galleria", cursor.moveToFirst())
+            assertEquals("Movies/PaintLapse/", cursor.getString(1))
+            assertEquals(0, cursor.getInt(2))
+            val uri = ContentUris.withAppendedId(collection, cursor.getLong(0))
+            assertTrue(resolver.openInputStream(uri)!!.use { it.readBytes() }.contentEquals(video.readBytes()))
+            resolver.delete(uri, null, null) // solo la copia creata da questo test
+        }
 
         // Cambiando transizione il video pronto non vale più.
         rule.onNodeWithText("Dissolvenza", substring = true).performClick()

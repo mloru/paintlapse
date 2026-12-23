@@ -18,6 +18,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -46,7 +47,7 @@ import kotlin.math.roundToInt
 /** Crea, guarda e condivide il timelapse di un quadro. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun VideoScreen(uiState: VideoUiState, onChoose: (Transition) -> Unit, onCreate: () -> Unit, onBack: () -> Unit) {
+fun VideoScreen(uiState: VideoUiState, onChoose: (Transition) -> Unit, onCreate: () -> Unit, onSave: () -> Unit, onBack: () -> Unit) {
     val context = LocalContext.current
     val progress = uiState.progress
     KeepScreenOn(progress != null)
@@ -86,6 +87,15 @@ fun VideoScreen(uiState: VideoUiState, onChoose: (Transition) -> Unit, onCreate:
                 }
             }
             val ready = uiState.video
+            if (ready != null) {
+                OutlinedButton(
+                    onClick = onSave,
+                    enabled = uiState.gallery == GallerySave.IDLE || uiState.gallery == GallerySave.FAILED,
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Text(stringResource(uiState.gallery.label()))
+                }
+            }
             Button(
                 onClick = { if (ready != null) share(context, ready) else onCreate() },
                 enabled = progress == null,
@@ -95,6 +105,13 @@ fun VideoScreen(uiState: VideoUiState, onChoose: (Transition) -> Unit, onCreate:
             }
         }
     }
+}
+
+private fun GallerySave.label(): Int = when (this) {
+    GallerySave.IDLE -> R.string.video_salva
+    GallerySave.SAVING -> R.string.video_salvataggio
+    GallerySave.SAVED -> R.string.video_salvato
+    GallerySave.FAILED -> R.string.video_salva_errore
 }
 
 @Composable

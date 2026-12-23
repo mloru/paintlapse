@@ -44,6 +44,10 @@
     <string name="video_in_corso">Sto montando il video: %1$s</string>
     <string name="video_errore">Non sono riuscito a creare il video. Libera un po\' di spazio e riprova.</string>
     <string name="video_crea">Crea il video</string>
+    <string name="video_salva">Salva nella galleria</string>
+    <string name="video_salvataggio">Lo sto salvando…</string>
+    <string name="video_salvato">Salvato nella galleria</string>
+    <string name="video_salva_errore">Non salvato: tocca per riprovare</string>
     <string name="video_condividi">Condividi</string>
     <string name="foto_bordi">Bordi della tela</string>
     <string name="foto_in_elaborazione">La sto raddrizzando…</string>

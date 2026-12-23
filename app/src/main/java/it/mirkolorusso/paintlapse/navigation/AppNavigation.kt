@@ -106,7 +106,13 @@ fun AppNavigation() {
             entry<Video> { key ->
                 val vm = rememberVideoViewModel(key.paintingId)
                 val uiState by vm.uiState.collectAsStateWithLifecycle()
-                VideoScreen(uiState, onChoose = vm::choose, onCreate = vm::create, onBack = { if (backStack.size > 1) backStack.removeLastOrNull() })
+                VideoScreen(
+                    uiState,
+                    onChoose = vm::choose,
+                    onCreate = vm::create,
+                    onSave = vm::saveToGallery,
+                    onBack = { if (backStack.size > 1) backStack.removeLastOrNull() },
+                )
             }
             entry<Updates> { UpdateScreen(onBack = { backStack.removeLastOrNull() }) }
         },

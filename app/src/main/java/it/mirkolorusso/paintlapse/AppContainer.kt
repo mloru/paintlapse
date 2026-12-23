@@ -16,6 +16,7 @@ import it.mirkolorusso.paintlapse.update.UpdateInstaller
 import it.mirkolorusso.paintlapse.update.UpdateManager
 import it.mirkolorusso.paintlapse.update.UpdateStore
 import it.mirkolorusso.paintlapse.update.recordFor
+import it.mirkolorusso.paintlapse.video.VideoGallery
 import it.mirkolorusso.paintlapse.video.VideoMaker
 import java.io.File
 import kotlinx.coroutines.CoroutineScope
@@ -53,6 +54,8 @@ class AppContainer(context: Context, private val isAppInForeground: () -> Boolea
     val alignmentProcessor: AlignmentProcessor by lazy {
         AlignmentProcessor(appContext.filesDir, paintingRepository, AttemptCounter(appContext))
     }
+
+    val videoGallery: VideoGallery by lazy { VideoGallery(appContext) }
 
     val videoMaker: VideoMaker by lazy { VideoMaker(File(appContext.cacheDir, "video")) }
 

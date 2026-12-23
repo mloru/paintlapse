@@ -139,5 +139,5 @@ L'utente ha già un quadro in corso: l'app le servirà dal kit successivo.
 ## Cose da non fare
 - Non aggiungere permessi che non servono (niente posizione, contatti, rete in background).
 - Non salvare foto nella galleria pubblica: solo il video esportato, e solo quando
-  l'utente lo condivide.
+  l'utente lo condivide o tocca «Salva nella galleria» (deciso da Mirko il 24/12/2026).
 - Niente analytics né crash reporting verso servizi esterni.
