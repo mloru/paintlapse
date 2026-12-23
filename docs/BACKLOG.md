@@ -21,7 +21,7 @@ Processo: [processo.md](processo.md). Riepilogo per Mirko: [prossimi-passi.md](p
 | 10 | overlay dell'ultimo scatto con opacità regolabile (default 40%) | fatto | overlay visibile e regolabile sull'emulatore |
 | 11 | script di rilascio `rilascia.sh` (prepara APK, manifest e archivio locale; non pubblica) | fatto | con un URL https di prova produce APK firmato, manifest coerente e archivio con `mapping.txt`; rifiuta URL vuoto o http |
 | 12 | vedere le foto precedenti di un quadro (1.1.0, versionCode 2) | fatto | dalla lista si apre l'ultima foto e si scorrono le altre con la data |
-| 13 | allineamento degli scatti (feature 2, per la 1.2.0) | fatto sull'emulatore, manca la prova di Mirko | sulle 20 foto, residuo tra fotogrammi consecutivi < 2 px: misurato al massimo 1,60 px (95° percentile) |
+| 13 | allineamento degli scatti (feature 2, per la 1.2.0) | fatto e pubblicato (1.2.0), manca la prova sul Pixel | sulle 20 foto, residuo tra fotogrammi consecutivi < 2 px: misurato al massimo 1,60 px (95° percentile) |
 
 L'allineamento (feature 2) non è in 1.0: l'overlay usa l'ultimo scatto non allineato.
 
@@ -60,8 +60,7 @@ Con il Pixel collegato usare sempre `ANDROID_SERIAL=emulator-5554`; test strumen
 - **Feature 0 non ancora completa:** manca un aggiornamento senza alcun intervento. Prova da fare con la prossima versione: far analizzare l'APK a Play Protect su un **altro** dispositivo (prima vedere se l'emulatore ha Play Protect), poi vedere se sul Pixel si installa da solo. Se la finestra resta, spiegarla a lei alla consegna. Dopo un `ABORTED` i trigger automatici non riprovano quella versione: serve «Aggiorna ora».
 - Stato: online 1.0, 1.1.0, 1.1.1 (versionCode 3); Pixel con la **release** 1.1.1 (niente più debug: per tornare alla debug andrebbe disinstallata).
 - **Rimandati da Mirko (23/12) a domani sera o più avanti:** backup della chiave, decisione su Blocco automatico. Ricordarglieli prima della consegna.
-- **1.2.0 pronta ma non rilasciata (notte del 23/12).** Unita a `develop`. Con Mirko, la sera: (1) guardare `testdata/video-prova/stop-motion.mp4` e `dissolvenza.mp4`;
-  (2) se va bene, `scripts/rilascia.sh 4 1.2.0 "<note>"` da `develop`, invio del tag, pubblicazione di Mirko, `scripts/controlla-pubblicazione.sh 4`;
+- **1.2.0 pubblicata nella notte del 23/12** (versionCode 4; video di prova approvati da Mirko; token settimanali al 37%). Da fare con Mirko la sera:
   (3) aggiornare il Pixel: i suoi scatti si raddrizzano da soli al primo avvio; provare uno scatto nuovo e «Bordi della tela»;
   (4) riprovare l'aggiornamento senza interventi. L'emulatore attuale non ha Google Play (niente Play Protect); c'è l'immagine `android-37.0/google_apis_playstore`, da provare per far analizzare prima l'APK.
 - Provata la release (staging) come aggiornamento sopra la 1.1.1 su un secondo emulatore, AVD `PaintLapse_Release` (porta 5556): dati conservati, vecchi scatti elaborati.
