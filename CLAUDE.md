@@ -67,7 +67,7 @@ posteriori, imparando dal lavoro fatto.
    matching con ratio test contro il riferimento e l'ultimo fotogramma allineato, omografia con RANSAC; poi rifinitura con
    `findTransformECC` (MOTION_HOMOGRAPHY) in scala di grigi, prima a metà risoluzione e poi a piena.
    Se lo score è basso, l'app chiede all'utente di rifare lo scatto invece di salvare un
-   fotogramma storto.
+   fotogramma storto. Una foto con la tela tagliata resta fuori dal video, salvo scelta esplicita dell'utente.
 4. **Normalizzazione della luce.** Sempre: un guadagno per canale che varia gradualmente sulla tela, stimato in modo
    robusto sui punti non dipinti nel frattempo. Dettagli e misure in `docs/unita/13-allineamento/README.md`.
 

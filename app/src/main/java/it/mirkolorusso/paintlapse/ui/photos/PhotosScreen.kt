@@ -54,7 +54,7 @@ fun photoDate(takenAt: Instant, zone: ZoneId): String = FORMATO_DATA.format(take
 /** Le foto di un quadro, una per pagina: si apre sulla più recente e si scorre indietro nel tempo. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun PhotosScreen(uiState: PhotosUiState, onBack: () -> Unit, onEditCanvas: () -> Unit, onVideo: () -> Unit, zone: ZoneId = ZoneId.systemDefault()) {
+fun PhotosScreen(uiState: PhotosUiState, onBack: () -> Unit, onEditCanvas: () -> Unit, onVideo: () -> Unit, onKeepCut: (Long) -> Unit, zone: ZoneId = ZoneId.systemDefault()) {
     Scaffold(
         topBar = {
             TopAppBar(
@@ -75,7 +75,7 @@ fun PhotosScreen(uiState: PhotosUiState, onBack: () -> Unit, onEditCanvas: () ->
         when {
             photos == null -> Box(Modifier.fillMaxSize()) // pochi millisecondi: una scritta lampeggerebbe
             photos.isEmpty() -> Message(stringResource(R.string.foto_nessuna), Modifier.padding(innerPadding))
-            else -> PhotoPager(photos, uiState.canvasMissing, onEditCanvas, zone, Modifier.padding(innerPadding))
+            else -> PhotoPager(photos, uiState.canvasMissing, onEditCanvas, onKeepCut, zone, Modifier.padding(innerPadding))
         }
     }
 }
@@ -85,6 +85,7 @@ private fun PhotoPager(
     photos: List<PhotoItem>,
     canvasMissing: Boolean,
     onEditCanvas: () -> Unit,
+    onKeepCut: (Long) -> Unit,
     zone: ZoneId,
     modifier: Modifier = Modifier,
 ) {
@@ -104,13 +105,18 @@ private fun PhotoPager(
             textAlign = TextAlign.Center,
             style = MaterialTheme.typography.bodyLarge,
         )
-        statusText(photos[current].status, canvasMissing)?.let {
+        statusText(photos[current], canvasMissing)?.let {
             Text(
                 stringResource(it),
                 Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 4.dp),
                 textAlign = TextAlign.Center,
                 style = MaterialTheme.typography.bodyMedium,
             )
+        }
+        if (photos[current].canKeepCut) {
+            TextButton(onClick = { onKeepCut(photos[current].sessionId) }, Modifier.align(Alignment.CenterHorizontally)) {
+                Text(stringResource(R.string.foto_tagliata_tieni))
+            }
         }
         Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp), horizontalArrangement = Arrangement.SpaceBetween) {
             TextButton(onClick = { showOriginal = !showOriginal }, enabled = photos[current].aligned != null) {
@@ -135,10 +141,11 @@ private fun PhotoPager(
 }
 
 /** Null se la foto è a posto: non serve dirlo. */
-private fun statusText(status: AlignmentStatus, canvasMissing: Boolean): Int? = when {
+private fun statusText(photo: PhotoItem, canvasMissing: Boolean): Int? = when {
     canvasMissing -> R.string.foto_tela_non_trovata
-    status == AlignmentStatus.PENDING -> R.string.foto_in_elaborazione
-    status == AlignmentStatus.FAILED -> R.string.foto_non_allineata
+    photo.canKeepCut -> R.string.foto_tagliata
+    photo.status == AlignmentStatus.PENDING -> R.string.foto_in_elaborazione
+    photo.status == AlignmentStatus.FAILED -> R.string.foto_non_allineata
     else -> null
 }
 

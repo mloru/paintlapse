@@ -12,8 +12,10 @@ raddrizzate; ne servono almeno due. Il file sta nella cache dell'app e si può s
 4. `video/YuvFrame.kt`: i video non usano RGB ma luminosità + colore a mezza risoluzione.
 5. `ui/video/`: schermata e ViewModel. `FileProvider` (nel manifest) dà all'app scelta l'accesso a quel solo file.
 
+Le foto con la tela tagliata sono escluse finché lei non sceglie di usarle: vedi il README 13.
+
 ## Verifiche (emulatore)
-**80 test strumentati su 80**, unitari e lint OK. `VideoMakerTest` rilegge il file prodotto: codec, dimensioni, durata, colori al centro e negli angoli, stacchi al
+**83 test strumentati su 83**, unitari e lint OK. `VideoMakerTest` rilegge il file prodotto: codec, dimensioni, durata, colori al centro e negli angoli, stacchi al
 fotogramma esatto, annullamento senza file a metà. Con le 20 foto vere: 19,7 s, 1360×1080, 30 fps, BT.709, controllato con `ffprobe`. Build firmata provata sopra
 la 1.2.0: video e condivisione funzionano.
 

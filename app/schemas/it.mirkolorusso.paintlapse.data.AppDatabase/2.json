@@ -1,0 +1,199 @@
+{
+  "formatVersion": 1,
+  "database": {
+    "version": 2,
+    "identityHash": "0338ab02a63cc28f2ec72b8ad37c70b9",
+    "entities": [
+      {
+        "tableName": "painting",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `title` TEXT NOT NULL, `started_at` INTEGER NOT NULL, `finished_at` INTEGER, `status` TEXT NOT NULL, `reference_photo_path` TEXT, `corner_tl_x` REAL, `corner_tl_y` REAL, `corner_tr_x` REAL, `corner_tr_y` REAL, `corner_br_x` REAL, `corner_br_y` REAL, `corner_bl_x` REAL, `corner_bl_y` REAL)",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "title",
+            "columnName": "title",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "startedAt",
+            "columnName": "started_at",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "finishedAt",
+            "columnName": "finished_at",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "status",
+            "columnName": "status",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "referencePhotoPath",
+            "columnName": "reference_photo_path",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "corners.topLeftX",
+            "columnName": "corner_tl_x",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "corners.topLeftY",
+            "columnName": "corner_tl_y",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "corners.topRightX",
+            "columnName": "corner_tr_x",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "corners.topRightY",
+            "columnName": "corner_tr_y",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "corners.bottomRightX",
+            "columnName": "corner_br_x",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "corners.bottomRightY",
+            "columnName": "corner_br_y",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "corners.bottomLeftX",
+            "columnName": "corner_bl_x",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "corners.bottomLeftY",
+            "columnName": "corner_bl_y",
+            "affinity": "REAL"
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        }
+      },
+      {
+        "tableName": "session",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `painting_id` INTEGER NOT NULL, `taken_at` INTEGER NOT NULL, `original_path` TEXT NOT NULL, `aligned_path` TEXT, `alignment_score` REAL, `note` TEXT, `ae_locked` INTEGER NOT NULL, `awb_locked` INTEGER NOT NULL, `visible_share` REAL, `keep_cut` INTEGER NOT NULL DEFAULT 0, FOREIGN KEY(`painting_id`) REFERENCES `painting`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "paintingId",
+            "columnName": "painting_id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "takenAt",
+            "columnName": "taken_at",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "originalPath",
+            "columnName": "original_path",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "alignedPath",
+            "columnName": "aligned_path",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "alignmentScore",
+            "columnName": "alignment_score",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "note",
+            "columnName": "note",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "aeLocked",
+            "columnName": "ae_locked",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "awbLocked",
+            "columnName": "awb_locked",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "visibleShare",
+            "columnName": "visible_share",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "keepCut",
+            "columnName": "keep_cut",
+            "affinity": "INTEGER",
+            "notNull": true,
+            "defaultValue": "0"
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_session_painting_id_taken_at",
+            "unique": false,
+            "columnNames": [
+              "painting_id",
+              "taken_at"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_session_painting_id_taken_at` ON `${TABLE_NAME}` (`painting_id`, `taken_at`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "painting",
+            "onDelete": "CASCADE",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "painting_id"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          }
+        ]
+      }
+    ],
+    "setupQueries": [
+      "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '0338ab02a63cc28f2ec72b8ad37c70b9')"
+    ]
+  }
+}

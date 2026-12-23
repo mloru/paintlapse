@@ -163,11 +163,17 @@ class AlignmentProcessor(
             }
             is AlignResult.Aligned -> {
                 val homography = own(result.homography)
+                if (result.visibleShare < WHOLE_CANVAS && !session.keepCut) {
+                    // Il pezzo mancante si può prendere solo da una foto più vecchia: se lei ha dipinto lì, sarebbe sbagliato.
+                    Log.w(TAG, "scatto ${session.id} escluso: tela visibile %.3f".format(result.visibleShare))
+                    repository.markCut(session.id, result.score, result.visibleShare)
+                    return false
+                }
                 val frame = mat()
                 Imgproc.warpPerspective(photo, frame, homography, reference.size())
                 val visible = visibleMask(homography, photo.size(), reference.size())
                 val lit = own(LightNormalizer.normalize(frame, visible, listOfNotNull(reference, previous)))
-                // Un angolo di tela fuori dalla foto si prende dal fotogramma precedente: meglio di una striscia nera nel video.
+                // Il pezzo fuori dalla foto (margine d'errore, o tenuto per scelta sua) si prende dal fotogramma precedente.
                 val missing = mat()
                 // Sul confine i pixel sono già mescolati con il nero di fuori: si scartano, altrimenti resta una riga scura.
                 Imgproc.erode(visible, visible, own(Mat.ones(7, 7, CvType.CV_8U)))

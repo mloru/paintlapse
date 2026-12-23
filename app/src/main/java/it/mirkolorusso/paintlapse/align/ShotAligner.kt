@@ -38,15 +38,18 @@ private const val ECC_FINE_SCALE = 1.0
 /** ECC deve solo rifinire: se sposta un angolo più di così (px del fotogramma) è andato fuori strada. */
 private const val ECC_MAX_SHIFT = 25.0
 
-/** Quota minima di tela dentro la foto. Il poco che manca si completa con il fotogramma precedente. */
+/** Quota minima di tela dentro la foto: sotto, ne manca troppa anche per completarla. */
 private const val MIN_VISIBLE = 0.92
+
+/** Da qui in su la tela si considera intera: è il margine d'errore sui bordi. */
+const val WHOLE_CANVAS = 0.99
 
 /** Quota minima della foto occupata dalla tela. */
 private const val MIN_AREA = 0.04
 
 sealed interface AlignResult {
-    /** [homography]: foto → fotogramma. [score]: correlazione finale, 0..1. */
-    class Aligned(val homography: Mat, val score: Double) : AlignResult
+    /** [homography]: foto → fotogramma. [score]: correlazione finale, 0..1. [visibleShare]: quota di tela inquadrata. */
+    class Aligned(val homography: Mat, val score: Double, val visibleShare: Double) : AlignResult
 
     data class Rejected(val reason: String, val score: Double) : AlignResult
 }
@@ -104,7 +107,7 @@ object ShotAligner {
         val (fine, score) = onPrevious ?: onReference ?: return AlignResult.Rejected("rifinitura non riuscita", 0.0)
         if (score < ECC_MIN) return AlignResult.Rejected("correlazione bassa", score)
         geometryProblem(fine, photo.size(), size)?.let { return AlignResult.Rejected(it, score) }
-        AlignResult.Aligned(release(fine), score)
+        AlignResult.Aligned(release(fine), score, visibleShare(fine, photo.size(), size))
     }
 
     private class Features(val points: Array<Point>, val descriptors: Mat)
@@ -140,10 +143,13 @@ object ShotAligner {
         val quad = Quad(tl, tr, br, bl)
         if (!quad.isConvex()) return "tela deformata"
         if (quad.area() < MIN_AREA * photo.area()) return "tela troppo piccola"
-        val visible = Core.countNonZero(visibleMask(homography, photo, frame)) / frame.area()
+        val visible = visibleShare(homography, photo, frame)
         if (visible < MIN_VISIBLE) return "tela tagliata (visibile %.2f)".format(visible)
         return null
     }
+
+    private fun MatScope.visibleShare(homography: Mat, photo: Size, frame: Size): Double =
+        Core.countNonZero(visibleMask(homography, photo, frame)) / frame.area()
 
     private fun MatScope.frameCorners(frame: Size) = own(
         MatOfPoint2f(Point(0.0, 0.0), Point(frame.width, 0.0), Point(frame.width, frame.height), Point(0.0, frame.height)),

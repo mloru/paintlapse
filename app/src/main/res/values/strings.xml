@@ -26,6 +26,9 @@
     <string name="camera_rifai_testo">È salvata, ma non riesco a sovrapporla alle precedenti: forse la tela è tagliata, troppo inclinata o mossa. Se puoi, rifalla inquadrando tutta la tela.</string>
     <string name="camera_rifai">Rifai la foto</string>
     <string name="camera_va_bene">Va bene così</string>
+    <string name="camera_tagliata_titolo">Manca un pezzo di tela</string>
+    <string name="camera_tagliata_testo">Conviene rifare la foto inquadrando tutta la tela. Se la tieni così, nel video il pezzo che manca sarà quello della foto precedente: se oggi hai dipinto lì, non si vedrà.</string>
+    <string name="camera_tagliata_tieni">Tienila così</string>
     <string name="camera_tela_titolo">Non trovo i bordi della tela</string>
     <string name="camera_tela_testo">La foto è salvata. Puoi indicarmi tu i quattro angoli, oppure rifare la foto con la tela intera e uno sfondo più scuro o diverso dalla tela.</string>
     <string name="camera_tela_indica">Indica gli angoli</string>
@@ -51,7 +54,9 @@
     <string name="video_condividi">Condividi</string>
     <string name="foto_bordi">Bordi della tela</string>
     <string name="foto_in_elaborazione">La sto raddrizzando…</string>
-    <string name="foto_non_allineata">Questa foto non si allinea alle altre: resta salvata, ma fuori dal timelapse.</string>
+    <string name="foto_non_allineata">Questa foto non si allinea alle altre: resta salvata, ma fuori dal video.</string>
+    <string name="foto_tagliata">Manca un pezzo di tela: questa foto è fuori dal video.</string>
+    <string name="foto_tagliata_tieni">Usala lo stesso</string>
     <string name="foto_tela_non_trovata">Non ho trovato i bordi della tela: tocca «Bordi della tela» e indicali tu.</string>
     <string name="camera_errore_chiusa">La fotocamera si è chiusa durante lo scatto. Riprova.</string>
     <string name="camera_errore_scatto">Non riesco a scattare la foto. Riprova.</string>

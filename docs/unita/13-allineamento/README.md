@@ -32,8 +32,10 @@ Video di prova «prima/dopo»: `testdata/video-prova/` (fuori da git).
 - **Hough al posto di Otsu** per i bordi: Otsu fondeva tela, parete e foglio delle istruzioni; Hough ha preso 19 foto su 20 (nell'altra la tela è tagliata).
 - **Confronto con il primo fotogramma e con l'ultimo**: il primo è la tela vuota, e a quadro quasi finito non le somiglia più.
 - **Luce su tutta la tela, non solo sul bordo** come previsto: il bordo si dipinge. I punti dipinti si riconoscono e si scartano.
-- **Bordo mancante** (fino all'8% della tela fuori dalla foto): completato con il fotogramma precedente. Oltre: «rifai la foto».
-- **Schema del database invariato**: niente migrazione. In attesa = né file né score; non riuscito = solo lo score.
+- **Tela tagliata** (regola decisa con Mirko il 24/12, dalla 1.3.0): se manca più dell'1% la foto resta **fuori dal video**, perché il pezzo mancante si potrebbe
+  prendere solo da una foto più vecchia, cioè senza ciò che lei ha dipinto nel frattempo (le foto di prova, tutte uguali, lo nascondevano). L'app propone di rifarla;
+  fino all'8% lei può scegliere «Tienila così», subito o più tardi da «Foto» («Usala lo stesso»). Oltre l'8% non si può tenere.
+- **Schema del database invariato** nella 1.2.0; nella 1.3.0 due colonne in `session` (`visible_share`, `keep_cut`) con `AutoMigration` 1 → 2. In attesa = né file né score; non riuscito = solo lo score.
 - **Tre tentativi al massimo** se il processo muore a metà: OpenCV è codice nativo e un suo crash chiude l'app.
 - Se la prima foto non mostra la tela, diventa riferimento la prima in cui si riconosce, oppure si indicano gli angoli a mano.
 - L'overlay in fotocamera resta la foto intera precedente: serve a ritrovare l'inquadratura, e il fotogramma ritagliato non aiuterebbe.

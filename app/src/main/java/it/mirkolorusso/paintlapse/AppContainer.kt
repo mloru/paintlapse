@@ -62,6 +62,14 @@ class AppContainer(context: Context, private val isAppInForeground: () -> Boolea
     /** Da chiamare dopo ogni scatto, dopo una correzione dei bordi e all'avvio (scatti fatti prima di questa versione). */
     fun requestAlignment() = enqueueAlignment(appContext)
 
+    /** «Tienila così» su una foto tagliata. */
+    fun keepCutShot(sessionId: Long) {
+        appScope.launch {
+            paintingRepository.keepCut(sessionId)
+            requestAlignment()
+        }
+    }
+
     /** All'avvio: in coda solo se c'è davvero qualcosa da fare. */
     fun resumeAlignment() {
         appScope.launch { if (paintingRepository.paintingsToAlign().isNotEmpty()) requestAlignment() }

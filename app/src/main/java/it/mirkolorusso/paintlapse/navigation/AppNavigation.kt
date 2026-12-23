@@ -95,6 +95,7 @@ fun AppNavigation() {
                     uiState,
                     onBack = { if (backStack.size > 1) backStack.removeLastOrNull() },
                     onEditCanvas = { backStack.add(Canvas(key.paintingId)) },
+                    onKeepCut = vm.keepCutShot,
                     onVideo = { backStack.add(Video(key.paintingId)) },
                 )
             }
