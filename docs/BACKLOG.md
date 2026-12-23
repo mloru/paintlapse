@@ -28,6 +28,7 @@ L'allineamento (feature 2) non è in 1.0: l'overlay usa l'ultimo scatto non alli
 Idee future: esporta/importa archivio dei quadri.
 
 **Scatto guidato («snap», idea di Mirko, 23/12/2026):** durante l'inquadratura l'app riconosce la tela, ne mostra il contorno e segnala quando coincide con lo scatto precedente (eventualmente scatta da sola). Da valutare dopo la feature 2, di cui riusa il codice; niente punteggi, solo un aiuto visivo.
+Precisazione di Mirko: deve «offrire resistenza» vicino alla posizione giusta, senza impedire il movimento, come una calamita. Deciso: **dopo il video**. Proposta: contorno che si aggancia (soglia di uscita più larga di quella di entrata) + un colpetto di vibrazione; eventuale secondo passo, anteprima che resta agganciata entro un piccolo margine. L'allineamento resta sempre attivo; con lo snap l'overlay diventerebbe facoltativo, da decidere provando.
 
 ## Ripresa (notte del 22/12/2026)
 Branch `fix/prove-pixel`, **unito** a `develop` il 23/12/2026. Mirko lavora di giorno: si prova insieme la sera.
