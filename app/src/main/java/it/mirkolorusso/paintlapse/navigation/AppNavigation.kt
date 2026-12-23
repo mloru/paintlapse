@@ -19,6 +19,8 @@ import it.mirkolorusso.paintlapse.ui.photos.PhotosScreen
 import it.mirkolorusso.paintlapse.ui.photos.rememberPhotosViewModel
 import it.mirkolorusso.paintlapse.ui.update.UpdateBanner
 import it.mirkolorusso.paintlapse.ui.update.UpdateScreen
+import it.mirkolorusso.paintlapse.ui.video.VideoScreen
+import it.mirkolorusso.paintlapse.ui.video.rememberVideoViewModel
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -29,6 +31,9 @@ data class Camera(val paintingId: Long) : NavKey
 
 @Serializable
 data class Photos(val paintingId: Long) : NavKey
+
+@Serializable
+data class Video(val paintingId: Long) : NavKey
 
 /** Correzione dei bordi della tela. */
 @Serializable
@@ -90,12 +95,18 @@ fun AppNavigation() {
                     uiState,
                     onBack = { if (backStack.size > 1) backStack.removeLastOrNull() },
                     onEditCanvas = { backStack.add(Canvas(key.paintingId)) },
+                    onVideo = { backStack.add(Video(key.paintingId)) },
                 )
             }
             entry<Canvas> { key ->
                 val vm = rememberCanvasViewModel(key.paintingId)
                 val uiState by vm.uiState.collectAsStateWithLifecycle()
                 CanvasScreen(uiState, onMove = vm::moveCorner, onSave = vm::save, onClose = { if (backStack.size > 1) backStack.removeLastOrNull() })
+            }
+            entry<Video> { key ->
+                val vm = rememberVideoViewModel(key.paintingId)
+                val uiState by vm.uiState.collectAsStateWithLifecycle()
+                VideoScreen(uiState, onChoose = vm::choose, onCreate = vm::create, onBack = { if (backStack.size > 1) backStack.removeLastOrNull() })
             }
             entry<Updates> { UpdateScreen(onBack = { backStack.removeLastOrNull() }) }
         },

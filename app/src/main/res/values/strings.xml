@@ -35,6 +35,16 @@
     <string name="tela_salva">Salva</string>
     <string name="foto_mostra_originale">Foto intera</string>
     <string name="foto_mostra_tela">Solo la tela</string>
+    <string name="foto_video">Video</string>
+    <string name="video_titolo">Video del quadro</string>
+    <string name="video_stop_motion">Stop-motion: una foto dopo l\'altra</string>
+    <string name="video_dissolvenza">Dissolvenza: ogni foto sfuma nella successiva</string>
+    <string name="video_guida">Metto in fila %1$d foto e ne faccio un video da guardare o mandare a chi vuoi.</string>
+    <string name="video_poche_foto">Per fare il video servono almeno due foto raddrizzate. Continua a dipingere!</string>
+    <string name="video_in_corso">Sto montando il video: %1$s</string>
+    <string name="video_errore">Non sono riuscito a creare il video. Libera un po\' di spazio e riprova.</string>
+    <string name="video_crea">Crea il video</string>
+    <string name="video_condividi">Condividi</string>
     <string name="foto_bordi">Bordi della tela</string>
     <string name="foto_in_elaborazione">La sto raddrizzando…</string>
     <string name="foto_non_allineata">Questa foto non si allinea alle altre: resta salvata, ma fuori dal timelapse.</string>

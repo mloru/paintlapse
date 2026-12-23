@@ -54,7 +54,7 @@ fun photoDate(takenAt: Instant, zone: ZoneId): String = FORMATO_DATA.format(take
 /** Le foto di un quadro, una per pagina: si apre sulla più recente e si scorre indietro nel tempo. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun PhotosScreen(uiState: PhotosUiState, onBack: () -> Unit, onEditCanvas: () -> Unit, zone: ZoneId = ZoneId.systemDefault()) {
+fun PhotosScreen(uiState: PhotosUiState, onBack: () -> Unit, onEditCanvas: () -> Unit, onVideo: () -> Unit, zone: ZoneId = ZoneId.systemDefault()) {
     Scaffold(
         topBar = {
             TopAppBar(
@@ -64,6 +64,9 @@ fun PhotosScreen(uiState: PhotosUiState, onBack: () -> Unit, onEditCanvas: () ->
                         val descrizione = stringResource(R.string.indietro)
                         Text("←", Modifier.semantics { contentDescription = descrizione }, style = MaterialTheme.typography.titleLarge)
                     }
+                },
+                actions = {
+                    if (!uiState.photos.isNullOrEmpty()) TextButton(onClick = onVideo) { Text(stringResource(R.string.foto_video)) }
                 },
             )
         },

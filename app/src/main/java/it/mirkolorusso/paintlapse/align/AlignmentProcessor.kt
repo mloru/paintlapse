@@ -21,7 +21,6 @@ import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
-import org.opencv.android.OpenCVLoader
 import org.opencv.core.Core
 import org.opencv.core.Mat
 import org.opencv.core.MatOfByte
@@ -68,14 +67,11 @@ class AlignmentProcessor(
     private val attempts: AttemptCounter,
 ) {
     private val mutex = Mutex()
-    private val openCv: Boolean by lazy {
-        OpenCVLoader.initLocal().also { if (!it) Log.e(TAG, "OpenCV non disponibile su questo telefono") }
-    }
 
     /** Un giro completo su tutti i quadri. Gli scatti non riusciti non si riprovano da soli. */
     suspend fun processPending() = withContext(Dispatchers.Default) {
         mutex.withLock {
-            for (id in repository.paintingsToAlign()) if (openCv) processPainting(id)
+            for (id in repository.paintingsToAlign()) if (OpenCv.available) processPainting(id)
         }
     }
 
