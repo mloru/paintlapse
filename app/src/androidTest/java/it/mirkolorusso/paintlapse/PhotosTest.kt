@@ -3,11 +3,14 @@ package it.mirkolorusso.paintlapse
 import android.graphics.Bitmap
 import android.graphics.Color
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
@@ -17,6 +20,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import java.io.File
 import java.time.Instant
 import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.RuleChain
@@ -91,5 +95,29 @@ class PhotosTest {
     fun senzaScattiNienteTastoFoto() {
         aspettaTesto("Girasoli")
         rule.onNodeWithText("Foto").assertDoesNotExist()
+    }
+
+    /** Bordi non trovati (foto tutta rossa) → indicazione, correzione a mano, foto raddrizzata. */
+    @Test
+    fun siIndicanoIBordiAMano() {
+        aggiungiFoto(1)
+        app.container.requestAlignment()
+        apriFoto()
+        rule.waitUntil(15_000) { rule.onAllNodes(hasText("Non ho trovato i bordi", substring = true)).fetchSemanticsNodes().isNotEmpty() }
+        rule.onNodeWithText("Foto intera").assertIsNotEnabled()
+
+        rule.onNodeWithText("Bordi della tela").performClick()
+        aspettaTesto("Salva")
+        rule.waitUntil(5_000) { rule.onAllNodes(hasTestTag("angoli")).fetchSemanticsNodes().isNotEmpty() }
+        rule.onNodeWithTag("angoli").performTouchInput {
+            down(percentOffset(0.2f, 0.25f)); moveBy(androidx.compose.ui.geometry.Offset(60f, 60f)); moveBy(androidx.compose.ui.geometry.Offset(20f, 20f)); up()
+        }
+        rule.onNodeWithText("Salva").performClick()
+
+        rule.waitUntil(15_000) { runCatching { rule.onNodeWithText("Foto intera").assertIsEnabled() }.isSuccess }
+        val corners = runBlocking { app.container.paintingRepository.getPainting(db.seededId) }!!.corners!!
+        assertTrue("angolo spostato: $corners", corners.topLeftX > 0.151 && corners.bottomRightX == 0.85)
+        rule.onNodeWithText("Foto intera").performClick()
+        aspettaTesto("Solo la tela")
     }
 }

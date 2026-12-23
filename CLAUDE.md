@@ -61,17 +61,15 @@ posteriori, imparando dal lavoro fatto.
 ## Pipeline immagini
 1. **Ridimensionamento.** Appena scattata, la foto va ridotta a circa 2000 px sul lato lungo
    (il sensore da 50 MP produce file da 12,5 MP).
-2. **Ritaglio della tela (solo sul primo scatto).** Trovare i 4 angoli (soglia di Otsu,
-   chiusura morfologica, contorno più grande, convex hull, approxPolyDP) e raddrizzare con
-   `warpPerspective`. L'utente può correggere gli angoli trascinandoli a mano.
+2. **Ritaglio della tela (solo sul primo scatto).** Trovare i 4 bordi (linee di Hough: Otsu, provato, fondeva la
+   tela con lo sfondo) e raddrizzare con `warpPerspective`. L'utente può correggere gli angoli trascinandoli a mano.
 3. **Allineamento degli scatti successivi al riferimento.** Feature ORB (circa 5000),
-   matching con ratio test, omografia con RANSAC; poi rifinitura con
-   `findTransformECC` (MOTION_HOMOGRAPHY) su immagini ridotte in scala di grigi.
+   matching con ratio test contro il riferimento e l'ultimo fotogramma allineato, omografia con RANSAC; poi rifinitura con
+   `findTransformECC` (MOTION_HOMOGRAPHY) in scala di grigi, prima a metà risoluzione e poi a piena.
    Se lo score è basso, l'app chiede all'utente di rifare lo scatto invece di salvare un
    fotogramma storto.
-4. **Normalizzazione della luce.** Se non è stato possibile bloccare AE e AWB, uniformare
-   media e deviazione standard per canale in spazio Lab rispetto al riferimento, usando
-   solo i pixel del bordo esterno della tela.
+4. **Normalizzazione della luce.** Sempre: un guadagno per canale che varia gradualmente sulla tela, stimato in modo
+   robusto sui punti non dipinti nel frattempo. Dettagli e misure in `docs/unita/13-allineamento/README.md`.
 
 ## Feature, in ordine di priorità
 La versione 1.0 (Natale 2026) contiene solo le feature 0 e 1. Le altre arrivano come aggiornamenti.

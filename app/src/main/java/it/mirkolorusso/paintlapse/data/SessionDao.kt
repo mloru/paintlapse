@@ -16,4 +16,21 @@ interface SessionDao {
 
     @Query("SELECT * FROM session WHERE painting_id = :paintingId ORDER BY taken_at DESC, id DESC LIMIT 1")
     suspend fun getLast(paintingId: Long): Session?
+
+    @Query("SELECT * FROM session WHERE painting_id = :paintingId ORDER BY taken_at, id")
+    suspend fun getByPainting(paintingId: Long): List<Session>
+
+    @Query("SELECT * FROM session WHERE id = :id")
+    fun observeById(id: Long): Flow<Session?>
+
+    /** Quadri con almeno uno scatto mai elaborato. */
+    @Query("SELECT DISTINCT painting_id FROM session WHERE aligned_path IS NULL AND alignment_score IS NULL ORDER BY painting_id")
+    suspend fun paintingsWithPending(): List<Long>
+
+    @Query("UPDATE session SET aligned_path = :path, alignment_score = :score WHERE id = :id")
+    suspend fun setAlignment(id: Long, path: String?, score: Double?)
+
+    /** Rimette tutto in attesa: con bordi diversi i fotogrammi di prima non valgono più. */
+    @Query("UPDATE session SET aligned_path = NULL, alignment_score = NULL WHERE painting_id = :paintingId")
+    suspend fun resetAlignment(paintingId: Long)
 }

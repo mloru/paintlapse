@@ -34,5 +34,20 @@ data class Session(
     @ColumnInfo(name = "awb_locked") val awbLocked: Boolean,
 )
 
+/**
+ * Stato dell'allineamento, ricavato dalle due colonne: nessuna delle due = ancora da fare; il file = riuscito;
+ * solo lo score = provato ma non riuscito.
+ */
+enum class AlignmentStatus { PENDING, ALIGNED, FAILED }
+
+val Session.alignmentStatus: AlignmentStatus
+    get() = when {
+        alignedPath != null -> AlignmentStatus.ALIGNED
+        alignmentScore != null -> AlignmentStatus.FAILED
+        else -> AlignmentStatus.PENDING
+    }
+
+val Session.isPending: Boolean get() = alignmentStatus == AlignmentStatus.PENDING
+
 /** Serve la normalizzazione della luce (pipeline, punto 4) se non si sono bloccati entrambi. */
 val Session.needsLightNormalization: Boolean get() = !(aeLocked && awbLocked)

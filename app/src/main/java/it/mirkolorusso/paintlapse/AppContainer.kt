@@ -1,6 +1,9 @@
 package it.mirkolorusso.paintlapse
 
 import android.content.Context
+import it.mirkolorusso.paintlapse.align.AlignmentProcessor
+import it.mirkolorusso.paintlapse.align.AttemptCounter
+import it.mirkolorusso.paintlapse.align.enqueueAlignment
 import it.mirkolorusso.paintlapse.camera.CameraDiagnosticsStore
 import it.mirkolorusso.paintlapse.data.AppDatabase
 import it.mirkolorusso.paintlapse.data.PaintingRepository
@@ -31,14 +34,31 @@ class AppContainer(context: Context, private val isAppInForeground: () -> Boolea
 
     val database: AppDatabase by lazy { AppDatabase.build(appContext) }
 
-    val paintingRepository: PaintingRepository by lazy { PaintingRepository(database) }
+    val paintingRepository: PaintingRepository by lazy {
+        PaintingRepository(
+            database,
+            onFramesDiscarded = { paths -> paths.forEach { File(appContext.filesDir, it).delete() } },
+        )
+    }
 
     val cameraDiagnosticsStore: CameraDiagnosticsStore by lazy { CameraDiagnosticsStore(appContext) }
 
     val overlaySettingsStore: OverlaySettingsStore by lazy { OverlaySettingsStore(appContext) }
 
     val shotSaver: ShotSaver by lazy {
-        ShotSaver(appContext.filesDir, appContext.cacheDir, paintingRepository, appScope)
+        ShotSaver(appContext.filesDir, appContext.cacheDir, paintingRepository, appScope, onSaved = ::requestAlignment)
+    }
+
+    val alignmentProcessor: AlignmentProcessor by lazy {
+        AlignmentProcessor(appContext.filesDir, paintingRepository, AttemptCounter(appContext))
+    }
+
+    /** Da chiamare dopo ogni scatto, dopo una correzione dei bordi e all'avvio (scatti fatti prima di questa versione). */
+    fun requestAlignment() = enqueueAlignment(appContext)
+
+    /** All'avvio: in coda solo se c'è davvero qualcosa da fare. */
+    fun resumeAlignment() {
+        appScope.launch { if (paintingRepository.paintingsToAlign().isNotEmpty()) requestAlignment() }
     }
 
     /** Pulizia dei temporanei degli scatti interrotti, fuori dal thread principale. */

@@ -12,6 +12,8 @@ import kotlinx.coroutines.flow.Flow
 class PaintingRepository(
     private val db: AppDatabase,
     private val clock: Clock = Clock.systemUTC(),
+    /** Riceve i path relativi dei fotogrammi non più usati, da cancellare dal disco. */
+    private val onFramesDiscarded: (List<String>) -> Unit = {},
 ) {
     private val paintings = db.paintingDao()
     private val sessions = db.sessionDao()
@@ -66,6 +68,40 @@ class PaintingRepository(
         }
         id
     }
+
+    suspend fun getSessions(paintingId: Long): List<Session> = sessions.getByPainting(paintingId)
+
+    fun observeSession(id: Long): Flow<Session?> = sessions.observeById(id)
+
+    /** Quadri con scatti ancora da allineare. */
+    suspend fun paintingsToAlign(): List<Long> = sessions.paintingsWithPending()
+
+    /**
+     * Imposta foto di riferimento e bordi della tela, e rimette in attesa tutti gli scatti del quadro.
+     * I vecchi fotogrammi si cancellano solo dopo la transazione: se fallisce, restano validi.
+     */
+    suspend fun setCanvas(paintingId: Long, referencePath: String, c: CanvasCorners) {
+        val old = db.withTransaction {
+            val frames = sessions.getByPainting(paintingId).mapNotNull { it.alignedPath }
+            paintings.setCanvas(
+                paintingId, referencePath,
+                c.topLeftX, c.topLeftY, c.topRightX, c.topRightY, c.bottomRightX, c.bottomRightY, c.bottomLeftX, c.bottomLeftY,
+            )
+            sessions.resetAlignment(paintingId)
+            frames
+        }
+        onFramesDiscarded(old)
+    }
+
+    /** Registra un fotogramma, ma solo se i bordi sono ancora quelli usati per calcolarlo. False = da buttare. */
+    suspend fun setAligned(session: Session, corners: CanvasCorners, path: String, score: Double): Boolean = db.withTransaction {
+        if (paintings.getById(session.paintingId)?.corners != corners) return@withTransaction false
+        sessions.setAlignment(session.id, path, score)
+        true
+    }
+
+    /** Provato e non riuscito: non si riprova finché non cambiano i bordi. */
+    suspend fun markNotAligned(sessionId: Long, score: Double) = sessions.setAlignment(sessionId, null, score)
 
     suspend fun finishPainting(id: Long) = paintings.finish(id, Instant.now(clock))
 }
