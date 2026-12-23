@@ -4,44 +4,24 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
+import it.mirkolorusso.paintlapse.navigation.AppNavigation
 import it.mirkolorusso.paintlapse.ui.theme.PaintLapseTheme
 
 class MainActivity : ComponentActivity() {
+    private val coordinator get() = (application as PaintLapseApp).container.updateCoordinator
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        // La rotazione ricrea l'attività (savedInstanceState != null) ma non deve ricontrollare: lo decide il coordinatore.
+        coordinator.checkOnStart(isRecreation = savedInstanceState != null)
         setContent {
-            PaintLapseTheme {
-                Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    Greeting(
-                        name = "Android",
-                        modifier = Modifier.padding(innerPadding)
-                    )
-                }
-            }
+            PaintLapseTheme { AppNavigation() }
         }
     }
-}
 
-@Composable
-fun Greeting(name: String, modifier: Modifier = Modifier) {
-    Text(
-        text = "Hello $name!",
-        modifier = modifier
-    )
-}
-
-@Preview(showBackground = true)
-@Composable
-fun GreetingPreview() {
-    PaintLapseTheme {
-        Greeting("Android")
+    override fun onResume() {
+        super.onResume()
+        coordinator.onResume()
     }
 }

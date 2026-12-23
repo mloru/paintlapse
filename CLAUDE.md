@@ -6,27 +6,27 @@ paint by numbers. A ogni sessione di pittura lei scatta una foto del quadro; a f
 l'app monta un timelapse della tela che si riempie di colore.
 Non è un prodotto: niente account, niente backend, niente analytics, niente store.
 
-## Modalità di lavoro: lo sviluppatore vuole imparare
-Mirko è uno sviluppatore PHP senior (Laravel, Symfony) che non conosce Kotlin né Android.
-Questo progetto serve anche a impararli. Quindi:
-- **Aree sue: non scrivere codice.** Interfaccia Compose, ViewModel e stato, Room, test unitari.
-  Qui fai il reviewer: indica problemi e alternative idiomatiche, spiega il perché, ma lascia
-  scrivere lui. Se chiede un esempio, mostralo su un caso diverso dal suo.
-- **Aree delegate: scrivi pure il codice.** Aggiornamento automatico, encoding MediaCodec,
-  pipeline OpenCV. Prima di scrivere spiega l'approccio in poche righe, e dopo elenca i punti
-  che lui deve capire per poter mantenere quel codice.
-- **Paragoni con PHP** quando aiutano: coroutine contro codice sincrono, null safety, data class
-  contro DTO, Room contro Eloquent e migrazioni, ViewModel contro controller con stato,
-  Compose contro componenti Blade e Livewire.
-- **Prima il piano, poi il codice.** Per ogni passo proponi il piano e aspetta la conferma.
-- **Passi piccoli e verificabili.** Ogni passo deve finire con qualcosa che gira sul Pixel.
-- Kotlin idiomatico. Segnala quando lui scrive "PHP in Kotlin".
+## Modalità di lavoro: autonoma, revisionabile, didattica
+Mirko è uno sviluppatore PHP senior (Laravel, Symfony) che non conosce Kotlin né Android e ha
+poco tempo per seguire il lavoro. Claude lavora in autonomia su tutte le aree e Mirko rivede a
+posteriori, imparando dal lavoro fatto.
+- **Processo**: [docs/processo.md](docs/processo.md). Lista dei task e stato: [docs/BACKLOG.md](docs/BACKLOG.md).
+- **Niente attese di conferma** tra un'unità e l'altra: il piano si scrive in `docs/unita/NN-nome/piano.md`.
+- **Ogni unità ha un README per Mirko** con l'ordine di lettura e i concetti spiegati con
+  paragoni PHP/Laravel (coroutine contro codice sincrono, data class contro DTO, Room contro
+  Eloquent, ViewModel contro controller con stato, Compose contro Blade/Livewire).
+- **Passi piccoli e verificabili** sull'emulatore; le prove sul Pixel si fanno con Mirko presente.
+- **Contesto entro il 60–70%**, poi si salva lo stato e si compatta: regola completa in `docs/processo.md`, «Contesto».
+- Kotlin idiomatico, niente "PHP in Kotlin".
 
 ## Vincoli (non negoziabili)
 - **Tutto in locale.** Foto, dati ed elaborazione restano sul telefono.
 - **L'unica chiamata esterna è l'LLM** (feature 5) e riceve solo la tela ritagliata e
   raddrizzata, mai lo scatto originale con la stanza intorno. L'utente è diffidente verso l'AI:
   ogni invio deve essere esplicito e visibile.
+- **Sul telefono di lei: solo release, solo `adb install -r`.** Ci entra solo l'APK di `rilasci/<N>/`.
+  Mai `adb uninstall`, mai "Cancella dati", mai build debug o staging, mai "Run" da Android Studio:
+  cancellerebbero tutti i quadri e le foto, senza recupero.
 - **Niente gamification**: niente streak, punteggi, notifiche o promemoria. È un hobby rilassante.
 - **Dispositivo di destinazione**: Samsung Galaxy A25 con Android 16 (API 36). Sviluppo e test su
   Pixel 10a con Android 17 e su emulatore API 36. `applicationId`: `it.mirkolorusso.paintlapse`. Nome visualizzato: PaintLapse.
@@ -79,7 +79,7 @@ L'utente ha già un quadro in corso: l'app le servirà dal kit successivo.
 
 ### 0. Aggiornamento automatico (versione 1.0)
 - Manifest JSON statico (`versionCode`, `versionName`, `apkUrl`, `sha256`, `notes`) pubblicato
-  insieme all'APK in un repository GitHub pubblico dedicato ai soli rilasci.
+  insieme all'APK nelle GitHub Releases di `mloru/paintlapse` (deciso da Mirko il 23/12/2026): il repository deve restare pubblico.
 - Il controllo avviene all'avvio dell'app e una volta al giorno con WorkManager (solo con rete non a consumo).
 - Download nella cache, verifica dello SHA-256, installazione con una sessione `PackageInstaller`
   con `setRequireUserAction(USER_ACTION_NOT_REQUIRED)`. Permesso `REQUEST_INSTALL_PACKAGES`.
@@ -107,6 +107,7 @@ L'utente ha già un quadro in corso: l'app le servirà dal kit successivo.
 
 ### 3. Video timelapse (prima che lei finisca il quadro successivo)
 - Formato 1080 px di altezza, proporzioni della tela, 30 fps, H.264, yuv420p.
+- Due transizioni a scelta: **stop-motion** (stacco netto, predefinita) e dissolvenza. I tempi qui sotto sono quelli della dissolvenza.
 - Tempi: tela vuota 1,2 s; per ogni sessione una dissolvenza di 0,4 s (smoothstep)
   seguita da 0,45 s di fermo immagine; quadro finito 2,5 s.
 - Condivisione tramite FileProvider e Intent di condivisione (WhatsApp).

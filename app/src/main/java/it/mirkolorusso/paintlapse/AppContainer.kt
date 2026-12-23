@@ -1,0 +1,75 @@
+package it.mirkolorusso.paintlapse
+
+import android.content.Context
+import it.mirkolorusso.paintlapse.camera.CameraDiagnosticsStore
+import it.mirkolorusso.paintlapse.data.AppDatabase
+import it.mirkolorusso.paintlapse.data.PaintingRepository
+import it.mirkolorusso.paintlapse.photo.ShotSaver
+import it.mirkolorusso.paintlapse.ui.camera.OverlaySettingsStore
+import it.mirkolorusso.paintlapse.update.ApkInspector
+import it.mirkolorusso.paintlapse.update.Downloader
+import it.mirkolorusso.paintlapse.update.UpdateCoordinator
+import it.mirkolorusso.paintlapse.update.UpdateInstaller
+import it.mirkolorusso.paintlapse.update.UpdateManager
+import it.mirkolorusso.paintlapse.update.UpdateStore
+import it.mirkolorusso.paintlapse.update.recordFor
+import java.io.File
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
+
+/**
+ * Dependency injection a mano: qui si costruiscono gli oggetti condivisi dell'app.
+ * Paragone PHP: il service container di Laravel, ma scritto esplicitamente e senza magia.
+ */
+class AppContainer(context: Context, private val isAppInForeground: () -> Boolean = { false }) {
+    private val appContext = context.applicationContext
+
+    /** Scope applicativo: vive quanto il processo, un errore in una coroutine non ferma le altre. */
+    private val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+
+    val database: AppDatabase by lazy { AppDatabase.build(appContext) }
+
+    val paintingRepository: PaintingRepository by lazy { PaintingRepository(database) }
+
+    val cameraDiagnosticsStore: CameraDiagnosticsStore by lazy { CameraDiagnosticsStore(appContext) }
+
+    val overlaySettingsStore: OverlaySettingsStore by lazy { OverlaySettingsStore(appContext) }
+
+    val shotSaver: ShotSaver by lazy {
+        ShotSaver(appContext.filesDir, appContext.cacheDir, paintingRepository, appScope)
+    }
+
+    /** Pulizia dei temporanei degli scatti interrotti, fuori dal thread principale. */
+    fun cleanUpShots() {
+        appScope.launch(Dispatchers.IO) { shotSaver.cleanUp() }
+    }
+
+    val updateStore: UpdateStore by lazy { UpdateStore(appContext) }
+
+    val updateManager: UpdateManager by lazy {
+        UpdateManager(
+            manifestUrl = BuildConfig.UPDATE_MANIFEST_URL,
+            workDir = File(appContext.cacheDir, "update"),
+            downloader = Downloader(),
+            inspector = ApkInspector(appContext),
+            installer = UpdateInstaller(appContext),
+            // Unico punto in cui si registra un esito: fine giro e esiti tardivi del sistema.
+            onOutcome = { state ->
+                updateStore.update { previous -> recordFor(state, System.currentTimeMillis(), previous) ?: previous }
+            },
+        )
+    }
+
+    val updateCoordinator: UpdateCoordinator by lazy {
+        UpdateCoordinator(
+            context = appContext,
+            manager = updateManager,
+            store = updateStore,
+            enabled = BuildConfig.UPDATE_MANIFEST_URL.isNotBlank(),
+            scope = appScope,
+            isAppInForeground = isAppInForeground,
+        )
+    }
+}

@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "deny": [
+      "Bash(adb uninstall *)",
+      "Bash(adb * uninstall *)",
+      "Bash(adb * pm clear *)"
+    ]
+  }
+}

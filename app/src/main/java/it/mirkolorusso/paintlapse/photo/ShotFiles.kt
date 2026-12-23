@@ -1,0 +1,24 @@
+package it.mirkolorusso.paintlapse.photo
+
+import java.time.Instant
+import java.time.ZoneOffset
+import java.time.format.DateTimeFormatter
+
+/** Nomi e path delle foto salvate. Funzioni pure: si provano senza Android. */
+object ShotFiles {
+    /** Cartella delle foto, relativa a `filesDir`. */
+    const val ROOT_DIR = "paintings"
+
+    /** Cartella dei file temporanei degli scatti, relativa a `cacheDir`. */
+    const val CACHE_DIR = "scatti"
+
+    // UTC: il nome non cambia se lei viaggia o cambia l'ora legale, e l'ordine alfabetico è quello cronologico.
+    private val NAME_FORMAT = DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss-SSS").withZone(ZoneOffset.UTC)
+
+    /** Es. `20261221-143005-123.jpg`. */
+    fun fileName(takenAt: Instant): String = "${NAME_FORMAT.format(takenAt)}.jpg"
+
+    /** Es. `paintings/7/20261221-143005-123.jpg`: è il valore salvato in `Session.originalPath`. */
+    fun relativePath(paintingId: Long, takenAt: Instant): String =
+        "$ROOT_DIR/$paintingId/${fileName(takenAt)}"
+}

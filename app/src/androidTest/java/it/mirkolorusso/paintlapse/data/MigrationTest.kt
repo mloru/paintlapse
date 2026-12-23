@@ -1,0 +1,102 @@
+package it.mirkolorusso.paintlapse.data
+
+import android.content.Context
+import androidx.room.testing.MigrationTestHelper
+import androidx.test.core.app.ApplicationProvider
+import androidx.test.platform.app.InstrumentationRegistry
+import java.time.Instant
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+
+/**
+ * Garantisce che un database già sul telefono (schema 1.json) si apra con il codice attuale senza perdere dati.
+ *
+ * Il guardiano contro "entità cambiata senza alzare la versione" è [identityHashCongelatoPerVersione]: l'identity hash
+ * di ogni versione è scritto qui a mano, e va confrontato con quello che Room salva in `room_master_table`. NON basta
+ * `createDatabase(NAME, 1)`: legge `1.json`, che la build rigenera da solo a partire dalle entità.
+ *
+ * Modello per la v2 (quando servirà):
+ *   1. aggiungi a [IDENTITY_HASH] la riga `2 to "<identityHash di 2.json>"` (la 1 non si tocca mai);
+ *   2. se l'AutoMigration ha una `spec`, l'helper va creato così:
+ *      MigrationTestHelper(instr, AppDatabase::class.java, listOf(MiaSpec()))
+ *   3. helper.createDatabase(NAME, 1).use { /* righe di prova con execSQL */ }
+ *      helper.runMigrationsAndValidate(NAME, 2, true, /* Migration, se non è AutoMigration */)
+ *   4. riapri con AppDatabase.build(...) e leggi i dati tramite i DAO, come fa il test sotto.
+ */
+class MigrationTest {
+
+    @get:Rule
+    val helper = MigrationTestHelper(InstrumentationRegistry.getInstrumentation(), AppDatabase::class.java)
+
+    private companion object {
+        const val NAME = "migration-test.db"
+
+        /** Identity hash congelato per versione (da `app/schemas/.../N.json`). Una versione già rilasciata non cambia mai. */
+        val IDENTITY_HASH = mapOf(
+            1 to "c5b04a363813708a11a77c55bd5618d2",
+        )
+    }
+
+    @After
+    fun pulisci() {
+        ApplicationProvider.getApplicationContext<Context>().deleteDatabase(NAME)
+    }
+
+    @Test
+    fun databaseV1ConDatiSiApreEConservaTutto() = runBlocking {
+        helper.createDatabase(NAME, 1).use { d ->
+            d.execSQL(
+                "INSERT INTO painting (id, title, started_at, finished_at, status, reference_photo_path, " +
+                    "corner_tl_x, corner_tl_y, corner_tr_x, corner_tr_y, corner_br_x, corner_br_y, corner_bl_x, corner_bl_y) " +
+                    "VALUES (7, 'Vecchio quadro', 1000, 2000, 'FINITO', 'paintings/7/1.jpg', 0.1, 0.2, 0.9, 0.2, 0.9, 0.8, 0.1, 0.8)",
+            )
+            d.execSQL(
+                "INSERT INTO session (id, painting_id, taken_at, original_path, aligned_path, alignment_score, note, ae_locked, awb_locked) " +
+                    "VALUES (3, 7, 1500, 'paintings/7/1.jpg', NULL, 0.93, 'prima', 1, 0)",
+            )
+        }
+        // Riapertura con la configurazione di produzione (stesso AppDatabase.build dell'app).
+        val db = AppDatabase.build(ApplicationProvider.getApplicationContext(), NAME)
+        try {
+            val p = db.paintingDao().getById(7)!!
+            assertEquals("Vecchio quadro", p.title)
+            assertEquals(PaintingStatus.FINISHED, p.status)
+            assertEquals(Instant.ofEpochMilli(2000), p.finishedAt)
+            assertEquals(CanvasCorners(0.1, 0.2, 0.9, 0.2, 0.9, 0.8, 0.1, 0.8), p.corners)
+            val s = db.sessionDao().observeByPainting(7).first().single()
+            assertEquals(0.93, s.alignmentScore!!, 0.0)
+            assertTrue(s.aeLocked)
+            assertFalse(s.awbLocked)
+        } finally {
+            db.close()
+        }
+    }
+
+    @Test
+    fun identityHashCongelatoPerVersione() {
+        val db = AppDatabase.build(ApplicationProvider.getApplicationContext(), NAME)
+        try {
+            val sqlite = db.openHelper.writableDatabase // forza la creazione/apertura
+            val versione = sqlite.version
+            val atteso = IDENTITY_HASH[versione]
+            assertTrue("manca l'identity hash congelato per la versione $versione: aggiungilo a IDENTITY_HASH", atteso != null)
+            val reale = sqlite.query("SELECT identity_hash FROM room_master_table").use { c ->
+                c.moveToFirst()
+                c.getString(0)
+            }
+            assertEquals(
+                "lo schema è cambiato senza alzare la versione ($versione): alza version e scrivi la migrazione",
+                atteso,
+                reale,
+            )
+        } finally {
+            db.close()
+        }
+    }
+}

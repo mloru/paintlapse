@@ -1,0 +1,21 @@
+package it.mirkolorusso.paintlapse.data
+
+import androidx.room.ColumnInfo
+import androidx.room.Embedded
+import androidx.room.Entity
+import androidx.room.PrimaryKey
+import java.time.Instant
+
+/** Un quadro. Nomi di tabella e colonne espliciti: rinominare la proprietà Kotlin non cambia lo schema. */
+@Entity(tableName = "painting")
+data class Painting(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val title: String,
+    @ColumnInfo(name = "started_at") val startedAt: Instant,
+    @ColumnInfo(name = "finished_at") val finishedAt: Instant? = null,
+    val status: PaintingStatus = PaintingStatus.IN_PROGRESS,
+    /** Path relativo a `filesDir`. Null finché non c'è il primo scatto (la tela vuota). */
+    @ColumnInfo(name = "reference_photo_path") val referencePhotoPath: String? = null,
+    /** Null finché la tela non è stata riconosciuta (feature 2). */
+    @Embedded(prefix = "corner_") val corners: CanvasCorners? = null,
+)

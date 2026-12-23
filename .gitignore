@@ -16,3 +16,9 @@ local.properties
 testdata/
 *.jks
 keystore.properties
+verifiche/
+*.keystore
+/app/release/
+/.idea/inspectionProfiles
+scripts/dispositivi-sviluppo.txt
+/rilasci/

@@ -1,0 +1,86 @@
+package it.mirkolorusso.paintlapse.navigation
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigation3.runtime.NavKey
+import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
+import androidx.navigation3.runtime.entryProvider
+import androidx.navigation3.runtime.rememberNavBackStack
+import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
+import androidx.navigation3.ui.NavDisplay
+import it.mirkolorusso.paintlapse.ui.camera.CameraScreen
+import it.mirkolorusso.paintlapse.ui.paintings.PaintingListScreen
+import it.mirkolorusso.paintlapse.ui.paintings.rememberPaintingListViewModel
+import it.mirkolorusso.paintlapse.ui.photos.PhotosScreen
+import it.mirkolorusso.paintlapse.ui.photos.rememberPhotosViewModel
+import it.mirkolorusso.paintlapse.ui.update.UpdateBanner
+import it.mirkolorusso.paintlapse.ui.update.UpdateScreen
+import kotlinx.serialization.Serializable
+
+@Serializable
+data object PaintingList : NavKey
+
+@Serializable
+data class Camera(val paintingId: Long) : NavKey
+
+@Serializable
+data class Photos(val paintingId: Long) : NavKey
+
+@Serializable
+data object Updates : NavKey
+
+@Composable
+fun AppNavigation() {
+    val backStack = rememberNavBackStack(PaintingList)
+
+    NavDisplay(
+        backStack = backStack,
+        // Il ViewModel di una voce vive quanto la voce nel back stack: regge la rotazione, sparisce col back.
+        entryDecorators = listOf(
+            rememberSaveableStateHolderNavEntryDecorator(),
+            rememberViewModelStoreNavEntryDecorator(),
+        ),
+        onBack = { if (backStack.size > 1) backStack.removeLastOrNull() },
+        entryProvider = entryProvider {
+            entry<PaintingList> {
+                val vm = rememberPaintingListViewModel()
+                val uiState by vm.uiState.collectAsStateWithLifecycle()
+                val cameraToOpen by vm.openCamera.collectAsStateWithLifecycle()
+                val createFailed by vm.createFailed.collectAsStateWithLifecycle()
+                // Quadro appena creato: si apre la sua camera e l'evento si consuma, così una rotazione non lo ripete.
+                // La chiave è l'id: un secondo quadro riavvia l'effetto anche se il primo è già stato consumato.
+                LaunchedEffect(cameraToOpen) {
+                    cameraToOpen?.let { id ->
+                        backStack.add(Camera(id))
+                        vm.onCameraOpened()
+                    }
+                }
+                PaintingListScreen(
+                    uiState = uiState,
+                    onPaintingClick = { id -> backStack.add(Camera(id)) },
+                    onPhotosClick = { id -> backStack.add(Photos(id)) },
+                    onCreatePainting = vm::create,
+                    onOpenUpdates = { backStack.add(Updates) },
+                    bottomBar = { UpdateBanner() },
+                    createFailed = createFailed,
+                    onCreateErrorShown = vm::onCreateFailedShown,
+                )
+            }
+            entry<Camera> { key ->
+                CameraScreen(
+                    paintingId = key.paintingId,
+                    // Dopo lo scatto si torna alla lista, che mostra «N sessioni».
+                    onShotSaved = { if (backStack.size > 1) backStack.removeLastOrNull() },
+                )
+            }
+            entry<Photos> { key ->
+                val vm = rememberPhotosViewModel(key.paintingId)
+                val uiState by vm.uiState.collectAsStateWithLifecycle()
+                PhotosScreen(uiState, onBack = { if (backStack.size > 1) backStack.removeLastOrNull() })
+            }
+            entry<Updates> { UpdateScreen(onBack = { backStack.removeLastOrNull() }) }
+        },
+    )
+}

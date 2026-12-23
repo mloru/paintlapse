@@ -1,0 +1,100 @@
+# Backlog
+
+Stati: `da fare` · `in corso` · `in revisione` · `fatto` · `bloccato` (motivo in "Serve Mirko").
+Processo: [processo.md](processo.md). Riepilogo per Mirko: [prossimi-passi.md](prossimi-passi.md). Ogni unità ha la cartella `docs/unita/NN-nome/`.
+
+## Versione 1.0 (Natale 2026)
+
+| NN | Unità | Stato | Criterio di completamento |
+|---|---|---|---|
+| 00 | processo: documenti di lavoro | fatto | questo file e `processo.md` in `develop` |
+| 01 | build: dipendenze aggiornate, backup cloud disattivato, firma di release | fatto | build debug e release firmata compilano; l'app parte sull'emulatore |
+| 02 | lista dei quadri finta + navigazione (Navigation 3) | fatto | lista → schermata segnaposto con id → indietro; regge la rotazione |
+| 02b | compileSdk 37.1 + Compose BOM 2026.12.00 (piattaforma installata da Mirko) | fatto | build, test e release OK; decisione dell'unità 01 aggiornata |
+| 03 | permesso fotocamera + anteprima CameraX | fatto | anteprima sull'emulatore; permesso negato e negato per sempre gestiti; fotocamera rilasciata uscendo |
+| 04 | aggiornamento: manifest, download, SHA-256, installazione con PackageInstaller | fatto | sull'emulatore, una build 2 servita da un server locale si installa sopra la build 1 |
+| 05 | aggiornamento: controllo all'avvio e giornaliero (WorkManager), errori in italiano | fatto | worker pianificato con vincolo rete non a consumo; errori mostrati e non ritentati all'infinito |
+| 06 | Room: Painting e Session | fatto | test sul DAO passano sull'emulatore |
+| 07 | lista reale + "Nuovo quadro" | fatto | creare un quadro lo mostra nella lista e sopravvive al riavvio |
+| 08 | scatto, ridimensionamento a ~2000 px, salvataggio in `filesDir` | fatto | sessione salvata con foto ridotta |
+| 09 | blocco AE/AWB con Camera2Interop, ramo registrato | fatto | ramo usato salvato e visibile; fallback senza crash |
+| 10 | overlay dell'ultimo scatto con opacità regolabile (default 40%) | fatto | overlay visibile e regolabile sull'emulatore |
+| 11 | script di rilascio `rilascia.sh` (prepara APK, manifest e archivio locale; non pubblica) | fatto | con un URL https di prova produce APK firmato, manifest coerente e archivio con `mapping.txt`; rifiuta URL vuoto o http |
+| 12 | vedere le foto precedenti di un quadro (1.1.0, versionCode 2) | fatto | dalla lista si apre l'ultima foto e si scorrono le altre con la data |
+
+L'allineamento (feature 2) non è in 1.0: l'overlay usa l'ultimo scatto non allineato.
+
+Idee future: esporta/importa archivio dei quadri.
+
+## Ripresa (notte del 22/12/2026)
+Branch `fix/prove-pixel`, **unito** a `develop` il 23/12/2026. Mirko lavora di giorno: si prova insieme la sera.
+
+**Fatto da Claude nella notte (emulatore):**
+- Release: build, `controlla-dex.sh`, scatto con ramo `LOCKED`, nessun crash.
+- Aggiornamento staging: 1 → 2 con «Aggiorna ora» (atteso dopo adb), 2 → 3 **da solo** uscendo dall'app; quadri conservati. Sul Pixel resta da provare.
+- Pannello overlay reso più basso: a densità 450 con barra a tre tasti copriva l'8% della tela, ora il 3% (a 420 zero).
+- Testi su Blocco automatico: «apri Impostazioni e cerca «Blocco automatico»», così non dipendono dal nome del menu. README 09 e 10 aggiornati.
+- `CaptureTest` richiede la fotocamera `virtualscene`: con `emulatore.sh camera-emulata` fallisce (atteso).
+- **23/12, Pixel:** ventesimo scatto ok, `ae=1 awb=1`: criterio della feature 1 raggiunto (20 su 20). Tutte le 21 foto copiate in `testdata/` e verificate con sha256. Token al 35%.
+
+Con il Pixel collegato usare sempre `ANDROID_SERIAL=emulator-5554`; test strumentati con `adb -s emulator-5554 shell am instrument -w it.mirkolorusso.paintlapse.test/androidx.test.runner.AndroidJUnitRunner`, non con `connectedDebugAndroidTest` (svuotano il database: ultimo giro 59 su 59 OK, con il pannello nuovo).
+
+**Con Mirko, la sera:** (0) ricordargli di controllare i token con `/usage` (33% nella notte del 22/12, reset il 27/12 alle 15; oltre il 60% si tiene il resto per rilascio e consegna; feature 2 dopo il 27); (1) fatto; (2) release sul Pixel: richiede di disinstallare la debug, che cancella i quadri di prova → foto copiate prima e **ok esplicito di Mirko**; (3) GitHub Releases di `mloru/paintlapse` (deciso da Mirko: niente repository separato, quello del codice resta pubblico), `updateManifestUrl` impostato, `rilascia.sh`, pubblicazione, aggiornamento 1 → 2 sul Pixel.
+
+**Idee di Mirko (23/12, dopo l'uso sul Pixel):**
+- Vedere le foto precedenti: fatto, unità 12.
+- **Allineamento (feature 2) prima di Natale** se tempi e token bastano; si pubblica solo se raggiunge il criterio (< 2 px).
+- **Autorizzazione di Mirko (23/12):** Claude può inviare a `mloru/paintlapse` `develop` e i tag dei rilasci senza chiedere ogni volta. La release su GitHub la pubblica Mirko; `master` resta suo.
+- Versioni: semantic versioning in `versionName` (1.1.0 = funzione nuova, 1.1.1 = correzione); `versionCode` è un intero che cresce di 1 a ogni rilascio (1.0 = 1, 1.1.0 = 2).
+- Release 1.0 sul Pixel: due scatti ok, `ramo LOCKED`. Tag `v1.0` e `develop` inviati a GitHub; la release va pubblicata a mano da Mirko.
+- Generare il video (feature 3), scegliendo tra più transizioni, tra cui **stop-motion** (stacco netto tra le foto, senza dissolvenza): per Mirko forse è l'idea originale. Deciso: **stop-motion predefinito, dissolvenza selezionabile**. Dopo l'allineamento.
+
+**Prova dell'aggiornamento sul Pixel (23/12, 1.0 → 1.1.0 da GitHub Releases):**
+- Permesso «Installa app sconosciute» chiesto e concesso; download ok.
+- Difetto: con la barra a tre tasti i pulsanti del banner finivano sotto la barra (`UpdateBanner` senza inset). Corretto in 1.1.1. Le prove precedenti usavano solo i gesti: provare sempre anche i tre tasti.
+- **Play Protect** apre una sua finestra («app sconosciuta») e aspetta una risposta: al primo tentativo è partito il salvaschermo dopo 27 s, la finestra si è chiusa e l'installazione è stata rifiutata (`ABORTED`; l'app ripropone «Aggiorna ora»). Secondo tentativo: analisi accettata, esito «SAFE», ma installazione comunque rifiutata dopo ~20 s; terzo tentativo: installata senza domande (1.1.0, dati conservati). Ipotesi: una volta analizzato, quell'APK è riconosciuto anche sugli altri telefoni → installare ogni versione prima sul Pixel. Causa dei rifiuti: 30 s dopo l'ultimo tocco parte il salvaschermo, che chiude la finestra di Play Protect; dopo «sicura» sembra servire un'ultima conferma.
+- **1.1.0 → 1.1.1:** controllo, download e avvio automatici ok; Play Protect chiesto di nuovo (file nuovo), scaduto; poi installata con «Aggiorna ora». Pulsanti del banner ora premibili (confermato da Mirko).
+- **Feature 0 non ancora completa:** manca un aggiornamento senza alcun intervento. Prova da fare con la prossima versione: far analizzare l'APK a Play Protect su un **altro** dispositivo (prima vedere se l'emulatore ha Play Protect), poi vedere se sul Pixel si installa da solo. Se la finestra resta, spiegarla a lei alla consegna. Dopo un `ABORTED` i trigger automatici non riprovano quella versione: serve «Aggiorna ora».
+- Stato: online 1.0, 1.1.0, 1.1.1 (versionCode 3); Pixel con la **release** 1.1.1 (niente più debug: per tornare alla debug andrebbe disinstallata).
+- **Rimandati da Mirko (23/12) a domani sera o più avanti:** backup della chiave, decisione su Blocco automatico. Ricordarglieli prima della consegna.
+- **Alla ripresa dopo la compattazione:** (1) se Mirko chiude il coperchio, in background `systemd-inhibit --what=handle-lid-switch:sleep --why="Claude al lavoro su PaintLapse" --mode=block sleep infinity`, da fermare a fine lavoro; controllare che la corrente sia collegata; (2) allineamento. Niente release pubblicate da solo.
+- **Prossimo lavoro di Claude:** allineamento (feature 2) come 1.2.0, versionCode 4. Set di test: `testdata/2026-12-22-notte/` (20 foto). Si prova sull'emulatore; pubblicare solo se < 2 px.
+
+**Ricerche (riassunti di ricerca web, pagine non aperte):**
+- Blocco automatico: la guida Samsung italiana scrive «Impostazioni > Privacy e sicurezza > Blocco automatico», altre fonti «Sicurezza e privacy»: nome da controllare sull'A25. Attivo di serie sui telefoni usciti con One UI 6.1.1 o successive. Con Blocco automatico attivo le app installate fuori dagli store non si aggiornano. Da One UI 8.5 può riattivarsi da solo dopo 30 minuti: pesa sulla decisione «lasciarlo disattivato», controllare la versione di One UI sul suo telefono.
+- Fotocamera principale: A25 sensore 1/2,76", f/1.8, pixel 0,64 µm; Pixel 10a 1/2", f/1.7, 0,8 µm. Pixel favorito con poca luce. Stabilizzazione ottica dell'A25: fonti discordi.
+
+## Serve Mirko
+- **Completare il backup della chiave di firma** (oggi `.jks` e `keystore.properties` sono solo su Google Drive, insieme): (1) seconda copia di `~/keystores/paintlapse-release.jks` fuori da Drive (chiavetta o password manager); (2) password (`storePassword` in `keystore.properties`) e alias `paintlapse` nel password manager, poi togliere `keystore.properties` da Drive o metterlo in un archivio cifrato. Verifica di una copia: `sha256sum` = `ba23c723154aa40a22e3ac57a7f20337a4e95945b56af2119e3342c31545b5bb`.
+- Scrivere il seriale del Pixel (`adb devices`) in `scripts/dispositivi-sviluppo.txt` (modello: `.esempio`); senza, gli script rifiutano di installare sul Pixel.
+- Rivedere le unità fatte (vedi il README di ciascuna) e fare il merge di `develop` in `master`.
+- Prove sul Pixel: unità 08 (vedi «Da provare sul Pixel» nel README: log `PaintLapseCamera`, 2000 px, 4 rotazioni; `scripts/foto.sh` funziona anche sul Pixel se il suo seriale è in `dispositivi-sviluppo.txt`), poi unità 03, 04 (aggiornamento via `adb reverse`: prima installazione con o senza conferma? stato su Samsung con Auto Blocker), 09 (con **uno scatto in release**: `installa.sh release`, `fonte STILL` nel log e riga in Aggiornamenti; tempo prima di «Scatta» all'apertura), 10; poi il criterio della feature 1 (20 scatti a mano libera).
+- Prove sul Pixel/Samsung per l'unità 05: (a) dopo `adb install` la differita è rifiutata: l'app mostra «Aggiorna ora», il worker installa da solo a app chiusa; la prima installazione chiede conferma? (b) i nomi dei menu One UI nei testi («Sicurezza e privacy → Blocco automatico», «Consenti da questa origine») sono scritti a memoria: controllarli sul Samsung; (c) conferma annullata e `BLOCKED` con Auto Blocker non provati sull'emulatore.
+- Decidere su Auto Blocker del Samsung: se lei lo riattiva, ogni aggiornamento automatico verrà bloccato (l'app lo segnala). Opzioni: lasciarlo disattivato, oppure accettare di disattivarlo a ogni aggiornamento. Verificare sul Samsung i nomi dei menu nei testi.
+- Prova sul Pixel per l'unità 07: tastiera italiana, accenti e apostrofo nel titolo di un nuovo quadro, aspetto di lista e pulsante. Attenzione: i test strumentati (`NavigationTest`, `CameraPreviewTest`) svuotano il database dell'app di debug sul Pixel.
+- **Telefono di lei: solo la build release firmata con la chiave vera, installata con `adb install -r`.** Mai debug né staging, mai «Run» da Android Studio, mai `adb uninstall` né «Cancella dati». Motivo: una build con firma diversa non può aggiornare quella installata, e Android Studio propone «disinstalla e riprova». La disinstallazione cancella tutti i dati di PaintLapse (database dei quadri e tutte le foto), senza possibilità di recupero: niente backup su cloud e niente foto in galleria, per scelta. Le altre app e i dati del telefono non vengono toccati.
+- Pixel: verificare se la tastiera si apre da sola nel dialog «Nuovo quadro» (se no: `LocalSoftwareKeyboardController.current?.show()`).
+- Da sapere per la feature 2 (emerso nel piano 09): il blocco AE/AWB vale dentro un singolo scatto, non tra sessioni diverse (giorni e luci diverse). Quindi non rende confrontabili le sessioni: probabilmente conviene normalizzare la luce sempre, non solo quando il blocco manca. Da decidere quando si progetta la feature 2.
+- **Backup dell'archivio dei rilasci:** includere `~/paintlapse-rilasci/` nei backup (insieme alla chiave). Contiene APK, manifest e `mapping.txt` di ogni versione data a lei: senza il `mapping.txt` giusto i crash della release non si leggono.
+- **Giorno della prima installazione** (passi completi nel [README dell'unità 11](unita/11-script-rilascio/README.md)): (1)-(2) fatti: GitHub Releases di `mloru/paintlapse`, `updateManifestUrl` impostato; (3) `scripts/rilascia.sh --primo-rilascio 1 1.0 "Prima versione"` da `master`; (4) pubblicare con i comandi che lo script stampa e controllare con `scripts/controlla-pubblicazione.sh 1`; (5) sul Samsung: attivare Opzioni sviluppatore (7 tocchi su «Numero build») e Debug USB, autorizzare il PC, disattivare Auto Blocker solo per l'installazione, `adb devices` con **un solo** dispositivo, poi `adb install -r rilasci/1/paintlapse-1.0.apk`. **Regola: solo l'APK di `rilasci/<N>/`, mai Android Studio, mai `adb uninstall`.** Se compare `INSTALL_FAILED_UPDATE_INCOMPATIBLE`: fermarsi (disinstallare cancella tutti i dati). Al primo aggiornamento l'app chiede il permesso «Installa app sconosciute». Se riattivare Auto Blocker: vedi la decisione sopra (non scontato). A fine installazione disattivare il Debug USB.
+
+## Note per le unità
+- feature 2 e 4 (uso reale, da Mirko): lei scatta spesso con lampade puntate sulla tela o molto vicine. Attesi riflessi speculari sull'acrilico (zone bruciate che cambiano tra scatti), luce non uniforme centro/bordi, LED caldi. Impatti: allineamento (riflessi come falsi cambiamenti), normalizzazione Lab sul solo bordo (il bordo non rappresenta il centro), zone dimenticate (un riflesso bianco sembra tela vuota). Il set di test deve includere scatti con lampade vicine come le usa lei.
+- feature 1 e 2 (uso reale, da Mirko, prove sul Pixel del 22/12/2026): si scatta a mano libera e da vicino, quindi un piccolo movimento sposta parecchio l'inquadratura (nei primi 4 scatti circa 3–4% della larghezza, stima a occhio). L'overlay è una guida, non deve pretendere la coincidenza: la precisione spetta all'allineamento. Due casi che l'allineamento non recupera: tela tagliata fuori dal bordo (serve margine attorno) e foto mossa (esposizione vista: 1/33 s con le lampade). Da valutare: avviso «foto mossa, rifai» subito dopo lo scatto.
+- feature 2 e 4 (luce variabile, da Mirko, 22/12/2026): la stanza resta la stessa, ma la luce cambia molto tra sessioni: notte con tutte le luci accese davanti e dietro al quadro (condizione delle prove del 22/12), solo alcune accese, oppure giorno con poca luce naturale e luci spente. Cambiano colore, intensità, tempo di posa (di giorno a luci spente probabile più rischio di mosso) e **posizione delle ombre** (nelle foto del 22/12 un'ombra netta attraversa la tela a sinistra). Conseguenze: normalizzare sempre, anche con AE/AWB bloccati; una sola correzione globale non toglie ombre e gradienti, serve valutarne una locale; le soglie (mosso, zone dimenticate, score di allineamento) non vanno tarate solo sulle foto di stanotte. Set di test: almeno 3 condizioni (tutte le luci, solo alcune, giorno a luci spente).
+- Prove sul Pixel 10a, 22/12/2026 (debug, notte): 19 scatti di «Quadrò con l'accento» tutti salvati a 1500×2000, a vista nessuno mosso; copiati in `testdata/2026-12-22-notte/` (1–13 tutte le luci, 14–19 mix di luci diverse, 12 e 18 inclinati, 13 e 17 vicini, 19 lontano). Overlay al 100% identico alla foto; anteprima e foto stessa scala. Scatta attivo dopo ~0,5 s, blocco prima dello scatto ~0,4 s. Tastiera, accento e apostrofo ok. **AE:** nello scatto il Pixel riporta `PRECAPTURE` e non `LOCKED`, ma tempo e ISO sono identici all'anteprima bloccata (14 su 14): ora conta come bloccato (`confirmedAgainst`). Le sessioni salvate prima della correzione hanno `ae=0`. **Mancano:** il ventesimo scatto (conferma anche la correzione AE, `ae=1`), scatti di giorno a luci spente (non bloccanti), uno scatto in release (cancella i dati della debug: farlo per ultimo), aggiornamento automatico.
+- A25 (da Mirko, 22/12/2026): nitidezza, rumore, tempi di posa e colori visti finora sono del Pixel 10a, **non valgono per il suo telefono**: nessuna soglia va fissata su queste foto. Alla consegna, 2–3 scatti di controllo sull'A25 (nitidezza, «Foto salvata», riga in ⋮ → Aggiornamenti). Scatti di giorno: Mirko è via dalla mattina alla sera, quindi non bloccano la 1.0; si fanno in un giorno libero, prima di progettare la feature 2.
+- 10: FAB «Nuovo quadro» sistemato (content-desc): `tocca.sh "Nuovo quadro"` ora funziona.
+- 09 (fatto): `ExposureLocker.attach(camera)` dopo ogni bind (azzera opzioni e fuoco rimasti); il blocco si fa al tocco di «Scatta».
+- 08/09: `CameraViewModel` ha già `CAMERA_RESOLUTION` (4:3) da riusare per `ImageCapture`; `unbind` va sempre eseguito sul main thread (vedi `bindToCamera`); un nuovo use case va passato anche a `bindToLifecycle` e a `unbind`.
+- 05: il motore è `UpdateManager` (vedi README 04): mappare `UpdateError` in testi italiani, retry solo se `retryable` (solo `NETWORK`); `NeedsPermission` → «Apri impostazioni» (`ACTION_MANAGE_UNKNOWN_APP_SOURCES`); `NeedsUserAction` va lanciato da un'attività in primo piano (da un worker serve una notifica o rimandare); il successo arriva a un processo nuovo. Valutare `commitSessionAfterInstallConstraintsAreMet`. Il permesso `UPDATE_PACKAGES_WITHOUT_USER_ACTION` è già nel manifest.
+- 05: `checkAndInstall()` con un giro già in corso restituisce lo stato transitorio (`Checking`/`Downloading`/`Installing`): trattarlo come «occupato». Se il giro viene cancellato durante `Installing`, lo stato resta `Installing` finché arriva l'esito (anche in ritardo): decidere se riportarlo a `Idle`.
+- 04/05: `rilascia.sh` deve rifiutare `updateManifestUrl` vuoto o non https.
+- 04/05: il rilascio deve conservare `mapping.txt` di ogni versione (fuori dal repo pubblico) e lanciare scripts/controlla-dex.sh.
+- 05→rilascio: il worker gira al massimo ogni 24 h e solo con wifi: un aggiornamento può impiegare giorni ad arrivare; l'apertura dell'app controlla subito.
+- 06: WorkManager 2.12.0 porta `room-runtime` 2.7.0: usare una versione di Room ≥ 2.7 e allinearla.
+- Idea scartata nel 05 per tempo: mostrare in lista il `versionName` della versione pronta (il record non ce l'ha: andrebbe aggiunto a `UpdateRecord`).
+- 09 (fatto, superata): `CameraViewModel.exposureLock` (`ExposureLock(ae, awb)`, in `photo/`) è passato a `ShotSaver` a ogni scatto: dopo il bind va aggiornato con il ramo usato (oggi sempre `false/false`). `cameraReady` diventa vero dopo il bind; ribloccare dopo ogni bind (la rotazione lo rifà).
+- 10: la schermata di scatto è bloccata in verticale e `targetRotation` è sempre `ROTATION_0`: le foto hanno sempre lo stesso orientamento del sensore in verticale (JPEG senza EXIF, 3:4), quindi l'overlay combacia con l'anteprima senza conti. `Session.originalPath` è relativo a `filesDir`; `ShotFiles` costruisce i path. Nessuna foto allineata in 1.0: l'overlay usa `lastSession(paintingId).originalPath`.
+- 11 (in revisione): `-PversionCode`/`-PversionName` valgono ora anche per la release; `rilascia.sh` rifiuta URL vuoto o http, conserva `mapping.txt` e `url.txt` (in `rilasci/<N>/` e nell'archivio privato) dopo `controlla-dex.sh`, controlla il versionCode contro archivio + tag + manifest online. `assembleRelease` con URL vuoto ora fallisce: per i controlli di sviluppo `-PconsentiUrlVuoto`.
+- 08 (fatto): eccezioni di `create` e dello scatto gestite; `ResetAppDatabaseRule` cancella anche le foto.
