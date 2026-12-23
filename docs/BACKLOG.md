@@ -56,6 +56,8 @@ Con il Pixel collegato usare sempre `ANDROID_SERIAL=emulator-5554`; test strumen
 - **1.1.0 → 1.1.1:** controllo, download e avvio automatici ok; Play Protect chiesto di nuovo (file nuovo), scaduto; poi installata con «Aggiorna ora». Pulsanti del banner ora premibili (confermato da Mirko).
 - **Feature 0 non ancora completa:** manca un aggiornamento senza alcun intervento. Prova da fare con la prossima versione: far analizzare l'APK a Play Protect su un **altro** dispositivo (prima vedere se l'emulatore ha Play Protect), poi vedere se sul Pixel si installa da solo. Se la finestra resta, spiegarla a lei alla consegna. Dopo un `ABORTED` i trigger automatici non riprovano quella versione: serve «Aggiorna ora».
 - Stato: online 1.0, 1.1.0, 1.1.1 (versionCode 3); Pixel con la **release** 1.1.1 (niente più debug: per tornare alla debug andrebbe disinstallata).
+- **Rimandati da Mirko (23/12) a domani sera o più avanti:** backup della chiave, decisione su Blocco automatico. Ricordarglieli prima della consegna.
+- **Alla ripresa dopo la compattazione:** (1) se Mirko chiude il coperchio, in background `systemd-inhibit --what=handle-lid-switch:sleep --why="Claude al lavoro su PaintLapse" --mode=block sleep infinity`, da fermare a fine lavoro; controllare che la corrente sia collegata; (2) allineamento. Niente release pubblicate da solo.
 - **Prossimo lavoro di Claude:** allineamento (feature 2) come 1.2.0, versionCode 4. Set di test: `testdata/2026-12-22-notte/` (20 foto). Si prova sull'emulatore; pubblicare solo se < 2 px.
 
 **Ricerche (riassunti di ricerca web, pagine non aperte):**
