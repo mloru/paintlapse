@@ -22,6 +22,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import org.opencv.core.Core
+import org.opencv.core.CvType
 import org.opencv.core.Mat
 import org.opencv.core.MatOfByte
 import org.opencv.core.MatOfInt
@@ -168,6 +169,8 @@ class AlignmentProcessor(
                 val lit = own(LightNormalizer.normalize(frame, visible, listOfNotNull(reference, previous)))
                 // Un angolo di tela fuori dalla foto si prende dal fotogramma precedente: meglio di una striscia nera nel video.
                 val missing = mat()
+                // Sul confine i pixel sono già mescolati con il nero di fuori: si scartano, altrimenti resta una riga scura.
+                Imgproc.erode(visible, visible, own(Mat.ones(7, 7, CvType.CV_8U)))
                 Core.bitwise_not(visible, missing)
                 (previous ?: reference).copyTo(lit, missing)
                 save(lit, session, corners, result.score)
