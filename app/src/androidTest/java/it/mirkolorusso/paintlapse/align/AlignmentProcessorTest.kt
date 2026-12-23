@@ -67,6 +67,39 @@ class AlignmentProcessorTest {
         residuals.forEachIndexed { i, r -> assertTrue("coppia ${i + 1}: $r", r.p95 < 2.0 && r.samples > 60) }
     }
 
+    /** Difetto visto sul Pixel: la barra del cavalletto finiva dentro la tela. Posizioni controllate a occhio sulle foto. */
+    @Test
+    fun bordoBassoSullaTelaENonSulCavalletto() {
+        val photos = PhotoSet.painting()
+        for ((index, bottomLeft, bottomRight) in listOf(Triple(9, 0.6712, 0.6763), Triple(8, 0.6645, 0.6697))) {
+            val corners = CanvasDetector.detect(Imgcodecs.imread(photos[index].path))!!
+            assertEquals("foto ${index + 1}, a sinistra", bottomLeft, corners.bottomLeftY, 0.006)
+            assertEquals("foto ${index + 1}, a destra", bottomRight, corners.bottomRightY, 0.006)
+        }
+    }
+
+    /** Difetto visto sul Pixel: una riga scura dove la parte mancante si completa con il fotogramma precedente. */
+    @Test
+    fun laParteMancanteNonLasciaUnaRigaScura() {
+        val photos = PhotoSet.painting()
+        add(photos[0], 0)
+        val whole = Imgcodecs.imread(photos[1].path)
+        val cut = File(app.cacheDir, "tagliata.jpg")
+        Imgcodecs.imwrite(cut.path, whole.submat(0, whole.rows(), 0, 1330))
+        add(cut, 1)
+        cut.delete()
+        process()
+        val done = sessions()
+        assertEquals(List(2) { AlignmentStatus.ALIGNED }, done.map { it.alignmentStatus })
+
+        val (before, after) = done.map { Imgcodecs.imread(File(app.filesDir, it.alignedPath!!).path, Imgcodecs.IMREAD_GRAYSCALE) }
+        val from = before.cols() * 85 / 100
+        val darkRows = (0 until before.rows()).count { y ->
+            (from until before.cols()).any { x -> before.get(y, x)[0] - after.get(y, x)[0] > 60 }
+        }
+        assertTrue("righe con pixel scuri: $darkRows su ${before.rows()}", darkRows < before.rows() / 50)
+    }
+
     @Test
     fun fotoSenzaTelaRifiutataELeAltreProseguono() {
         val photos = PhotoSet.painting()

@@ -39,6 +39,11 @@ Video di prova «prima/dopo»: `testdata/video-prova/` (fuori da git).
 - L'overlay in fotocamera resta la foto intera precedente: serve a ritrovare l'inquadratura, e il fotogramma ritagliato non aiuterebbe.
 - Nell'APK di release solo `arm64-v8a` (Pixel e A25). OpenCV pesa circa 25 MB.
 
+## Corretto dopo la prova sul Pixel (24/12)
+- La **barra del cavalletto** finiva dentro la tela: ora, se tra due linee basse c'è una striscia di colore molto diverso dalla tela, vince quella più alta.
+- **Riga scura** dove il pezzo mancante si unisce al fotogramma precedente: i pixel sul confine si scartano.
+- Due test nuovi, che senza le correzioni falliscono. I quadri già iniziati conservano i vecchi bordi: si correggono con «Bordi della tela».
+
 ## Limiti
 - Un'**ombra netta** (una lampada che proietta un pennello) resta visibile: si correggono solo le variazioni graduali. Consiglio per lei: luce diffusa.
 - Se la prima foto ha luce molto gialla, tutto il quadro resta su quel tono.
