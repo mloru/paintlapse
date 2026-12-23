@@ -44,6 +44,7 @@ Con il Pixel collegato usare sempre `ANDROID_SERIAL=emulator-5554`; test strumen
 **Idee di Mirko (23/12, dopo l'uso sul Pixel):**
 - Vedere le foto precedenti: fatto, unità 12.
 - **Allineamento (feature 2) prima di Natale** se tempi e token bastano; si pubblica solo se raggiunge il criterio (< 2 px).
+- **Autorizzazione di Mirko (23/12):** Claude può inviare a `mloru/paintlapse` `develop` e i tag dei rilasci senza chiedere ogni volta. La release su GitHub la pubblica Mirko; `master` resta suo.
 - Versioni: semantic versioning in `versionName` (1.1.0 = funzione nuova, 1.1.1 = correzione); `versionCode` è un intero che cresce di 1 a ogni rilascio (1.0 = 1, 1.1.0 = 2).
 - Release 1.0 sul Pixel: due scatti ok, `ramo LOCKED`. Tag `v1.0` e `develop` inviati a GitHub; la release va pubblicata a mano da Mirko.
 - Generare il video (feature 3), scegliendo tra più transizioni, tra cui **stop-motion** (stacco netto tra le foto, senza dissolvenza): per Mirko forse è l'idea originale. Deciso: **stop-motion predefinito, dissolvenza selezionabile**. Dopo l'allineamento.
@@ -51,7 +52,7 @@ Con il Pixel collegato usare sempre `ANDROID_SERIAL=emulator-5554`; test strumen
 **Prova dell'aggiornamento sul Pixel (23/12, 1.0 → 1.1.0 da GitHub Releases):**
 - Permesso «Installa app sconosciute» chiesto e concesso; download ok.
 - Difetto: con la barra a tre tasti i pulsanti del banner finivano sotto la barra (`UpdateBanner` senza inset). Corretto in 1.1.1. Le prove precedenti usavano solo i gesti: provare sempre anche i tre tasti.
-- **Play Protect** apre una sua finestra («app sconosciuta») e aspetta una risposta: al primo tentativo è partito il salvaschermo dopo 27 s, la finestra si è chiusa e l'installazione è stata rifiutata (`ABORTED`; l'app ripropone «Aggiorna ora»). **Da verificare:** ricompare a ogni versione? Se sì, l'aggiornamento non è mai del tutto automatico, anche sull'A25.
+- **Play Protect** apre una sua finestra («app sconosciuta») e aspetta una risposta: al primo tentativo è partito il salvaschermo dopo 27 s, la finestra si è chiusa e l'installazione è stata rifiutata (`ABORTED`; l'app ripropone «Aggiorna ora»). Secondo tentativo: analisi accettata, esito «SAFE», ma installazione comunque rifiutata dopo ~20 s; terzo tentativo: installata senza domande (1.1.0, dati conservati). Ipotesi: una volta analizzato, quell'APK è riconosciuto anche sugli altri telefoni → installare ogni versione prima sul Pixel. **Da verificare:** ricompare a ogni versione? Se sì, l'aggiornamento non è mai del tutto automatico, anche sull'A25.
 
 **Ricerche (riassunti di ricerca web, pagine non aperte):**
 - Blocco automatico: la guida Samsung italiana scrive «Impostazioni > Privacy e sicurezza > Blocco automatico», altre fonti «Sicurezza e privacy»: nome da controllare sull'A25. Attivo di serie sui telefoni usciti con One UI 6.1.1 o successive. Con Blocco automatico attivo le app installate fuori dagli store non si aggiornano. Da One UI 8.5 può riattivarsi da solo dopo 30 minuti: pesa sulla decisione «lasciarlo disattivato», controllare la versione di One UI sul suo telefono.
