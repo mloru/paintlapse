@@ -27,6 +27,7 @@ import it.mirkolorusso.paintlapse.camera.CameraDiagnosticsStore
 import it.mirkolorusso.paintlapse.camera.ExposureLocker
 import it.mirkolorusso.paintlapse.data.AlignmentStatus
 import it.mirkolorusso.paintlapse.data.PaintingRepository
+import it.mirkolorusso.paintlapse.data.Session
 import it.mirkolorusso.paintlapse.data.alignmentStatus
 import it.mirkolorusso.paintlapse.data.isPending
 import it.mirkolorusso.paintlapse.photo.PixelSize
@@ -104,6 +105,10 @@ data class CameraUiState(
     val overlayVisible: Boolean = true,
 )
 
+/** La foto da sovrapporre: l'ultima, saltando quelle rifiutate (chi rifà una foto storta non deve ricalcarla). */
+fun overlaySession(sessions: List<Session>): Session? =
+    sessions.lastOrNull { it.alignmentStatus != AlignmentStatus.FAILED } ?: sessions.lastOrNull()
+
 class CameraViewModel(
     private val paintingId: Long,
     private val repository: PaintingRepository,
@@ -137,7 +142,7 @@ class CameraViewModel(
     @OptIn(ExperimentalCoroutinesApi::class)
     private suspend fun loadOverlay(repository: PaintingRepository) {
         repository.observeSessions(paintingId)
-            .map { sessions -> sessions.lastOrNull()?.originalPath }
+            .map { sessions -> overlaySession(sessions)?.originalPath }
             .distinctUntilChanged()
             .onEach { path -> _uiState.update { it.copy(hasPreviousShot = path != null) } }
             .mapLatest { path -> path?.let { decodePhoto(File(filesDir, it), overlayLimit) } }

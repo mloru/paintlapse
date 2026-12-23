@@ -14,6 +14,7 @@ import java.io.FileOutputStream
 import java.io.IOException
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
@@ -110,6 +111,9 @@ class AlignmentProcessor(
         val started = System.nanoTime()
         val done = try {
             block()
+        } catch (e: CancellationException) {
+            attempts.end(session.id) // fermato dal sistema, non un crash: lo scatto resta in attesa e si riproverà
+            throw e
         } catch (e: IOException) {
             Log.w(TAG, "scatto ${session.id}: errore di file", e)
             repository.markNotAligned(session.id, 0.0)
@@ -119,7 +123,6 @@ class AlignmentProcessor(
             repository.markNotAligned(session.id, 0.0)
             false
         }
-        // Se la coroutine viene cancellata non si arriva qui: il tentativo resta contato e lo scatto resta in attesa.
         attempts.end(session.id)
         Log.i(TAG, "scatto ${session.id}: ${if (done) "ok" else "non riuscito"} in ${(System.nanoTime() - started) / 1_000_000} ms")
         return done
