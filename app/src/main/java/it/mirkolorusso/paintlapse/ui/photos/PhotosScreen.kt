@@ -20,8 +20,11 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ImageBitmap
@@ -33,8 +36,10 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import it.mirkolorusso.paintlapse.R
+import it.mirkolorusso.paintlapse.data.AlignmentStatus
 import it.mirkolorusso.paintlapse.photo.PixelSize
 import it.mirkolorusso.paintlapse.photo.decodePhoto
+import java.io.File
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -49,7 +54,7 @@ fun photoDate(takenAt: Instant, zone: ZoneId): String = FORMATO_DATA.format(take
 /** Le foto di un quadro, una per pagina: si apre sulla più recente e si scorre indietro nel tempo. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun PhotosScreen(uiState: PhotosUiState, onBack: () -> Unit, zone: ZoneId = ZoneId.systemDefault()) {
+fun PhotosScreen(uiState: PhotosUiState, onBack: () -> Unit, onEditCanvas: () -> Unit, zone: ZoneId = ZoneId.systemDefault()) {
     Scaffold(
         topBar = {
             TopAppBar(
@@ -67,20 +72,28 @@ fun PhotosScreen(uiState: PhotosUiState, onBack: () -> Unit, zone: ZoneId = Zone
         when {
             photos == null -> Box(Modifier.fillMaxSize()) // pochi millisecondi: una scritta lampeggerebbe
             photos.isEmpty() -> Message(stringResource(R.string.foto_nessuna), Modifier.padding(innerPadding))
-            else -> PhotoPager(photos, zone, Modifier.padding(innerPadding))
+            else -> PhotoPager(photos, uiState.canvasMissing, onEditCanvas, zone, Modifier.padding(innerPadding))
         }
     }
 }
 
 @Composable
-private fun PhotoPager(photos: List<PhotoItem>, zone: ZoneId, modifier: Modifier = Modifier) {
+private fun PhotoPager(
+    photos: List<PhotoItem>,
+    canvasMissing: Boolean,
+    onEditCanvas: () -> Unit,
+    zone: ZoneId,
+    modifier: Modifier = Modifier,
+) {
     // Lo stato del pager è «saveable»: la pagina resta la stessa dopo una rotazione.
     val pager = rememberPagerState(initialPage = photos.lastIndex) { photos.size }
     val scope = rememberCoroutineScope()
     val current = pager.currentPage.coerceIn(photos.indices)
+    // Vale per tutte le pagine: scorrendo le foto raddrizzate si vede il quadro riempirsi senza saltare.
+    var showOriginal by rememberSaveable { mutableStateOf(false) }
     Column(modifier.fillMaxSize()) {
         HorizontalPager(pager, Modifier.weight(1f).fillMaxWidth(), key = { photos[it].sessionId }) { page ->
-            PhotoPage(photos[page], stringResource(R.string.foto_descrizione, photoDate(photos[page].takenAt, zone)))
+            PhotoPage(if (showOriginal) photos[page].original else photos[page].aligned ?: photos[page].original, stringResource(R.string.foto_descrizione, photoDate(photos[page].takenAt, zone)))
         }
         Text(
             photoDate(photos[current].takenAt, zone),
@@ -88,6 +101,20 @@ private fun PhotoPager(photos: List<PhotoItem>, zone: ZoneId, modifier: Modifier
             textAlign = TextAlign.Center,
             style = MaterialTheme.typography.bodyLarge,
         )
+        statusText(photos[current].status, canvasMissing)?.let {
+            Text(
+                stringResource(it),
+                Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 4.dp),
+                textAlign = TextAlign.Center,
+                style = MaterialTheme.typography.bodyMedium,
+            )
+        }
+        Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+            TextButton(onClick = { showOriginal = !showOriginal }, enabled = photos[current].aligned != null) {
+                Text(stringResource(if (showOriginal) R.string.foto_mostra_tela else R.string.foto_mostra_originale))
+            }
+            TextButton(onClick = onEditCanvas) { Text(stringResource(R.string.foto_bordi)) }
+        }
         Row(
             Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
@@ -104,6 +131,14 @@ private fun PhotoPager(photos: List<PhotoItem>, zone: ZoneId, modifier: Modifier
     }
 }
 
+/** Null se la foto è a posto: non serve dirlo. */
+private fun statusText(status: AlignmentStatus, canvasMissing: Boolean): Int? = when {
+    canvasMissing -> R.string.foto_tela_non_trovata
+    status == AlignmentStatus.PENDING -> R.string.foto_in_elaborazione
+    status == AlignmentStatus.FAILED -> R.string.foto_non_allineata
+    else -> null
+}
+
 private sealed interface PhotoLoad {
     data object Loading : PhotoLoad
     data object Failed : PhotoLoad
@@ -112,11 +147,11 @@ private sealed interface PhotoLoad {
 
 /** Il pager compone solo le pagine visibili: in memoria restano una o due foto, non tutte. */
 @Composable
-private fun PhotoPage(photo: PhotoItem, description: String) {
+private fun PhotoPage(file: File, description: String) {
     val metrics = LocalResources.current.displayMetrics
     val limit = PixelSize(metrics.widthPixels, metrics.heightPixels)
-    val load by produceState<PhotoLoad>(PhotoLoad.Loading, photo.file, limit) {
-        value = decodePhoto(photo.file, limit)?.let(PhotoLoad::Ready) ?: PhotoLoad.Failed
+    val load by produceState<PhotoLoad>(PhotoLoad.Loading, file, limit) {
+        value = decodePhoto(file, limit)?.let(PhotoLoad::Ready) ?: PhotoLoad.Failed
     }
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         when (val l = load) {

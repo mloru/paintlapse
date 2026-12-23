@@ -72,6 +72,10 @@ android {
     }
 
     buildTypes {
+        debug {
+            // L'emulatore è x86_64, il Pixel arm64.
+            ndk { abiFilters += listOf("arm64-v8a", "x86_64") }
+        }
         release {
             if (hasKeystore) {
                 signingConfig = signingConfigs.getByName("release")
@@ -80,7 +84,11 @@ android {
             }
             optimization {
                 enable = true
+                // OpenCV non porta regole proprie e il suo codice nativo cerca le classi Java per nome.
+                keepRules { files.add(file("opencv.pro")) }
             }
+            // Solo i telefoni (Pixel e A25 sono arm64): le altre architetture aggiungerebbero oltre 100 MB all'APK.
+            ndk { abiFilters += "arm64-v8a" }
         }
         // Come la release (R8, firma di release, stesso applicationId) ma con il manifest su un server
         // locale raggiunto con `adb reverse`. Solo per provare l'aggiornamento: vedi scripts/pubblica-locale.sh.
@@ -138,6 +146,7 @@ dependencies {
     implementation(libs.kotlinx.coroutines.guava)
     implementation(libs.kotlinx.serialization.core)
     implementation(libs.kotlinx.serialization.json)
+    implementation(libs.opencv)
     testImplementation(libs.junit)
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
