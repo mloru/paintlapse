@@ -40,6 +40,11 @@ automatici (i pulsanti manuali sì). Criterio della feature 0 rispettato **solo 
 - **Dopo la revisione:** esito tardivo della differita senza versione (eredita quella della «programmata»), differita con qualunque eccezione → «Aggiorna ora», worker con giro in corso → `RETRY`, timing deciso al commit (non all'inizio del giro), `DebugWorkerReceiver` protetto da `DUMP`. Vedi `revisione.md`.
 - Server, `adb reverse` e rete ripristinati; emulatore acceso con la **release** installata.
 
+## Dopo le prove sul Pixel (23/12/2026)
+- `UpdateBanner` applica `WindowInsets.navigationBars`: `Scaffold` non lo fa per una `bottomBar` scritta a mano, e con i tre tasti i
+  pulsanti non si potevano toccare. Verificato con i tre tasti a densità 420.
+- Play Protect può chiedere un controllo dell'app durante l'installazione: vedi BACKLOG, «Prova dell'aggiornamento sul Pixel».
+
 ## Decisioni prese in autonomia
 - **Installazione differita solo con l'app aperta; il worker installa subito.** Il piano proponeva differita + ripiego (`ELSE_NOW`).
   Provando, la differita scatta solo al passaggio primo piano → sfondo: creata dal worker (app già in background) sarebbe rimasta
