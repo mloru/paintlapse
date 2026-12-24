@@ -26,7 +26,19 @@ Processo: [processo.md](processo.md). Riepilogo per Mirko: [prossimi-passi.md](p
 
 L'allineamento (feature 2) non è in 1.0: l'overlay usa l'ultimo scatto non allineato.
 
-Idee future: esporta/importa archivio dei quadri.
+**Consegnata il 24/12/2026.** È arrivato un quadro nuovo: prima prova vera con una tela che parte bianca.
+
+## Prossimi aggiornamenti
+- **La disinstallazione non deve far perdere quadri e foto (chiesto da Mirko, 24/12/2026).** Due strade da valutare, anche insieme:
+  (1) `android:hasFragileUserData="true"` nel manifest: alla disinstallazione Android propone di conservare i dati. Da verificare su One UI, e che
+  reinstallando con la stessa firma i dati tornino; dipende da una scelta fatta in quel momento.
+  (2) copia di quadri, foto e database in una cartella scelta da lei, fuori dallo storage dell'app, con «Ripristina» dopo la reinstallazione. Copre
+  anche il cambio di telefono, se la copia viene spostata altrove. Vincoli: niente cloud automatico e niente foto nella galleria.
+  Criterio: disinstallare e reinstallare **su un emulatore** e ritrovare tutto. Finché non è pubblicato e provato resta vietato disinstallare.
+- **Da osservare con il quadro nuovo:** bordi riconosciuti su una tela bianca; allineamento mentre la tela cambia davvero (le prove finora erano su un quadro
+  quasi fermo); durata del controllo sull'A25; aggiornamenti con Blocco automatico.
+- **Proposte di Claude, ordine da confermare:** eliminare un quadro o una foto, rinominare, segnare «Finito» (oggi non si può); poi snap a calamita,
+  zone dimenticate, scheda del quadro, suggerimenti.
 
 **Scatto guidato («snap», idea di Mirko, 23/12/2026):** durante l'inquadratura l'app riconosce la tela, ne mostra il contorno e segnala quando coincide con lo scatto precedente (eventualmente scatta da sola). Da valutare dopo la feature 2, di cui riusa il codice; niente punteggi, solo un aiuto visivo.
 Precisazione di Mirko: deve «offrire resistenza» vicino alla posizione giusta, senza impedire il movimento, come una calamita. Deciso: **dopo il video**. Proposta: contorno che si aggancia (soglia di uscita più larga di quella di entrata) + un colpetto di vibrazione; eventuale secondo passo, anteprima che resta agganciata entro un piccolo margine. L'allineamento resta sempre attivo; con lo snap l'overlay diventerebbe facoltativo, da decidere provando.
