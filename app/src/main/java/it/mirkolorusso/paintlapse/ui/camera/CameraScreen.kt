@@ -242,11 +242,18 @@ private fun CameraPreview(viewModel: CameraViewModel, uiState: CameraUiState) {
                 shape = MaterialTheme.shapes.medium,
                 modifier = Modifier.align(Alignment.Center),
             ) {
-                Text(
-                    stringResource(if (uiState.check == ShotCheck.DONE) R.string.camera_foto_salvata else R.string.camera_controllo),
-                    modifier = Modifier.padding(horizontal = 24.dp, vertical = 12.dp),
-                    style = MaterialTheme.typography.titleMedium,
-                )
+                Column(Modifier.padding(horizontal = 24.dp, vertical = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                    val checking = uiState.check == ShotCheck.CHECKING
+                    Text(
+                        stringResource(if (checking) R.string.camera_controllo else R.string.camera_foto_salvata),
+                        style = MaterialTheme.typography.titleMedium,
+                    )
+                    if (checking && uiState.canSkipCheck) {
+                        TextButton(onClick = viewModel::skipCheck) {
+                            Text(stringResource(R.string.camera_non_aspettare), color = MaterialTheme.colorScheme.inversePrimary)
+                        }
+                    }
+                }
             }
         }
     }

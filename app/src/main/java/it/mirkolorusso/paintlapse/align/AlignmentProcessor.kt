@@ -2,6 +2,7 @@ package it.mirkolorusso.paintlapse.align
 
 import android.content.Context
 import android.util.Log
+import androidx.annotation.VisibleForTesting
 import androidx.core.content.edit
 import it.mirkolorusso.paintlapse.data.CanvasCorners
 import it.mirkolorusso.paintlapse.data.Painting
@@ -75,6 +76,10 @@ class AlignmentProcessor(
             for (id in repository.paintingsToAlign()) if (OpenCv.available) processPainting(id)
         }
     }
+
+    /** Solo per i test: tiene ferma l'elaborazione durante [block], come su un telefono lento. */
+    @VisibleForTesting
+    internal suspend fun <T> whilePaused(block: suspend () -> T): T = mutex.withLock { block() }
 
     private suspend fun processPainting(paintingId: Long) {
         // Ogni passaggio elabora uno scatto e rilegge lo stato: nel frattempo lei può aver scattato o corretto i bordi.
