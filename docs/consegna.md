@@ -3,7 +3,7 @@
 **Regola unica:** sul suo telefono solo `adb install -r` con un APK di `rilasci/`. Mai «disinstalla», mai «Cancella dati», mai Android Studio.
 
 ## Prima di partire
-- [ ] 1.3.0 provata sul Pixel: foto, video, galleria, WhatsApp
+- [ ] 1.3.1 aggiornata e provata sul Pixel (video, galleria e WhatsApp già provati con la 1.3.0)
 - [ ] Backup della chiave fatto
 - [ ] PC carico, cavo USB **dati**, wifi disponibile
 - [ ] Emulatore spento, Pixel scollegato
@@ -18,7 +18,7 @@
 I nomi dei menu possono cambiare un po': se non trovi una voce, usa la ricerca delle Impostazioni.
 
 ## 2. Installare
-Si installa apposta la **1.2.0**, così si vede subito se l'app si aggiorna da sola alla 1.3.0.
+Si installa apposta la **1.2.0**, così si vede subito se l'app si aggiorna da sola alla 1.3.1.
 
 ```
 cd ~/code/PaintLapse
@@ -32,10 +32,10 @@ adb install -r rilasci/4/paintlapse-1.2.0.apk
 ## 3. Provare l'aggiornamento (il controllo più importante)
 - [ ] Apri PaintLapse, con il wifi attivo
 - [ ] Alla richiesta tocca **Apri impostazioni** → «Consenti da questa origine» → torna indietro
-- [ ] Se serve, tocca **Aggiorna ora**. Se appare Play Protect, accetta l'analisi e aspetta
-- [ ] ⋮ → **Aggiornamenti**: versione installata **1.3.0**
+- [ ] Se serve, tocca **Aggiorna ora**. L'installazione parte **uscendo dall'app**. Play Protect probabilmente apre una sua finestra: accetta l'analisi e aspetta (sul Pixel circa 30 secondi)
+- [ ] ⋮ → **Aggiornamenti**: versione installata **1.3.1**
 - Se non si aggiorna: riprova una volta con «Aggiorna ora», poi installa a mano dal PC:
-  `adb install -r rilasci/5/paintlapse-1.3.0.apk`
+  `adb install -r rilasci/6/paintlapse-1.3.1.apk`
 
 ## 4. Due foto di prova
 - [ ] «Nuovo quadro» → «Prova», concedi la fotocamera
@@ -52,4 +52,5 @@ adb install -r rilasci/4/paintlapse-1.2.0.apk
 ## Da dire a lei
 - La **prima foto** di ogni quadro è la più importante: tela vuota, tutta intera, luce diffusa.
 - Poi **una foto a fine sessione**, più o meno dallo stesso punto. Se l'app chiede di rifarla, conviene.
+- Quando l'app si aggiorna può apparire **Play Protect**: basta accettare l'analisi e aspettare.
 - Le foto restano solo sul suo telefono. **Disinstallando l'app si perdono.**

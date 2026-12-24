@@ -22,6 +22,7 @@
     <string name="camera_overlay_mostra">Mostra</string>
     <string name="camera_foto_salvata">Foto salvata</string>
     <string name="camera_controllo">Foto salvata, la sto raddrizzando…</string>
+    <string name="camera_non_aspettare">Non aspettare</string>
     <string name="camera_rifai_titolo">Questa foto non si allinea</string>
     <string name="camera_rifai_testo">È salvata, ma non riesco a sovrapporla alle precedenti: forse la tela è tagliata, troppo inclinata o mossa. Se puoi, rifalla inquadrando tutta la tela.</string>
     <string name="camera_rifai">Rifai la foto</string>

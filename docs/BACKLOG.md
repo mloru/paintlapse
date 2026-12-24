@@ -63,7 +63,10 @@ Con il Pixel collegato usare sempre `ANDROID_SERIAL=emulator-5554`; test strumen
 - Stato: online 1.0, 1.1.0, 1.1.1 (versionCode 3); Pixel con la **release** 1.1.1 (niente più debug: per tornare alla debug andrebbe disinstallata).
 - **Rimandati da Mirko (23/12) a domani sera o più avanti:** backup della chiave, decisione su Blocco automatico. Ricordarglieli prima della consegna.
 - **1.3.0 pubblicata e verificata (24/12, versionCode 5):** video con «Salva nella galleria» e «Condividi», foto tagliate escluse salvo scelta di lei, barra del cavalletto fuori dalla tela, niente riga scura. Da provare con Mirko sul Pixel: video, galleria, WhatsApp, foto tagliata. Se qualcosa non va si consegna la 1.2.0.
-- **Alla ripresa:** riproporre a Mirko il blocco della sospensione (`systemd-inhibit`, tolto il 24/12); prove sul Pixel (aggiornamento, video, galleria, WhatsApp, avviso «Manca un pezzo di tela»); `scripts/invia-rami.sh` provato solo con `--prova`; backup della chiave e Blocco automatico. L'A25 si prova solo alla consegna: scheda in `docs/consegna.md`.
+- **Prove sul Pixel con la 1.3.0 (24/12):** video, galleria, WhatsApp e correzione dei bordi ok (riferito da Mirko). Dai log: 5 scatti nuovi, avvisi coerenti con la tela inquadrata, controllo al massimo in 6,6 s.
+- **1.3.0, aggiornamento:** controllo e download da soli, installazione partita uscendo dall'app, ma Play Protect ha aperto la sua finestra e atteso circa 26 s una risposta. Il criterio della feature 0 (nessun intervento) resta aperto.
+- **1.3.1 (versionCode 6):** tolto il limite di 12 s dopo il quale l'app tornava alla lista senza dire l'esito (rischio sull'A25, non visto sul Pixel); dopo 8 s compare «Non aspettare».
+- **Restano:** `scripts/invia-rami.sh` provato solo con `--prova`; backup della chiave e Blocco automatico. L'A25 si prova solo alla consegna: scheda in `docs/consegna.md`.
 - **Ricordare a Mirko, quando torna al quadro:** nel quadro «Il maialo» correggere una volta i bordi: «Foto» → «Bordi della tela» → alzare i due cerchi in basso sopra la barra di legno → «Salva». Le foto 5, 6 e 8 usciranno dal video (tagliate): si riammettono con «Usala lo stesso».
 - Token settimanali al 38% (24/12), reset il 27/12 alle 15.
 - **1.2.0 pubblicata nella notte del 23/12** (versionCode 4; video di prova approvati da Mirko; token settimanali al 37%). Da fare con Mirko la sera:

@@ -41,7 +41,9 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -54,7 +56,6 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import kotlinx.coroutines.withTimeoutOrNull
 
 private const val TAG = "CameraViewModel"
 
@@ -68,7 +69,7 @@ enum class ShotCheck {
     /** Allineamento in corso. */
     CHECKING,
 
-    /** A posto, oppure troppo lento per aspettarlo: finirà in background. */
+    /** A posto, oppure ha scelto lei di non aspettare: finirà in background. */
     DONE,
 
     /** La tela non si sovrappone alle foto precedenti: conviene rifarla. */
@@ -81,8 +82,8 @@ enum class ShotCheck {
     CANVAS_NOT_FOUND,
 }
 
-/** Oltre questo tempo non si fa aspettare lei: il lavoro continua in background. */
-private const val CHECK_TIMEOUT_MILLIS = 12_000L
+/** Dopo questo tempo si può smettere di aspettare l'esito. Non succede da solo: lei crederebbe che la foto sia a posto. */
+private const val SKIP_AFTER_MILLIS = 8_000L
 
 data class CameraUiState(
     /** Richiesta di superficie di CameraX: la vista la mostra con `CameraXViewfinder`. */
@@ -97,6 +98,8 @@ data class CameraUiState(
     val saving: Boolean = false,
     /** Null = nessuna foto appena salvata. Con [ShotCheck.DONE] la UI conferma e torna alla lista. */
     val check: ShotCheck? = null,
+    /** Il controllo va per le lunghe (telefono lento, molte foto in coda): compare «Non aspettare». */
+    val canSkipCheck: Boolean = false,
     /** Motivo dell'ultimo scatto non riuscito, finché la UI non lo ha mostrato. */
     val error: ShotError? = null,
     /** Foto dell'ultima sessione, decodificata alla dimensione dello schermo; null se non c'è o non si legge. */
@@ -126,6 +129,7 @@ class CameraViewModel(
     private val keepCutShot: (Long) -> Unit,
 ) : ViewModel() {
     private var lastSessionId: Long? = null
+    private var checkJob: Job? = null
     private val _uiState = MutableStateFlow(CameraUiState(opacity = overlaySettings.opacity))
     val uiState: StateFlow<CameraUiState> = _uiState.asStateFlow()
 
@@ -225,9 +229,17 @@ class CameraViewModel(
             try {
                 val sessionId = job.await()
                 lastSessionId = sessionId
-                _uiState.update { it.copy(saving = false, check = ShotCheck.CHECKING) }
-                val check = awaitCheck(sessionId)
-                _uiState.update { it.copy(check = check) }
+                _uiState.update { it.copy(saving = false, check = ShotCheck.CHECKING, canSkipCheck = false) }
+                checkJob = viewModelScope.launch {
+                    val patience = launch {
+                        delay(SKIP_AFTER_MILLIS)
+                        _uiState.update { it.copy(canSkipCheck = true) }
+                    }
+                    val check = awaitCheck(sessionId)
+                    patience.cancel()
+                    Log.i(TAG, "esito dello scatto $sessionId: $check")
+                    _uiState.update { it.copy(check = check) }
+                }
             } catch (e: CancellationException) {
                 throw e // schermata chiusa: il salvataggio continua nello scope applicativo
             } catch (e: Exception) {
@@ -239,15 +251,19 @@ class CameraViewModel(
     }
 
     private suspend fun awaitCheck(sessionId: Long): ShotCheck {
-        val session = withTimeoutOrNull(CHECK_TIMEOUT_MILLIS) {
-            repository.observeSession(sessionId).filterNotNull().first { !it.isPending }
-        }
+        val session = repository.observeSession(sessionId).filterNotNull().first { !it.isPending }
         return when {
-            session?.alignmentStatus != AlignmentStatus.FAILED -> ShotCheck.DONE
+            session.alignmentStatus != AlignmentStatus.FAILED -> ShotCheck.DONE
             session.canKeepCut -> ShotCheck.CUT
             repository.getPainting(paintingId)?.corners == null -> ShotCheck.CANVAS_NOT_FOUND
             else -> ShotCheck.RETAKE
         }
+    }
+
+    /** «Non aspettare»: l'esito si vedrà in «Foto». */
+    fun skipCheck() {
+        checkJob?.cancel()
+        _uiState.update { it.copy(check = ShotCheck.DONE) }
     }
 
     /** «Rifai la foto»: si torna a inquadrare. Quella di prima resta salvata, solo fuori dal video. */
