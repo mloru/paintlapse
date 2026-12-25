@@ -16,6 +16,7 @@ La prova più importante: se il ripristino ha un difetto, si perdono le foto. Cl
 **Mai disinstallare l'app dal Pixel.** Le eliminazioni si provano solo su un quadro creato apposta.
 - [ ] Dopo l'aggiornamento quadri e foto ci sono ancora tutti.
 - [ ] L'aggiornamento si installa senza toccare niente? (criterio della feature 0, ancora aperto)
+- [ ] Al primo avvio compare «Che cosa c'è di nuovo» con la versione e la data giuste; chiuso, non torna. ⋮ → «Novità» elenca tutte le versioni.
 - [ ] Icona nuova nella schermata principale, anche con le icone a tema.
 - [ ] Quadro di prova: promemoria della tela bianca quando si dà il nome e nella fotocamera; due foto; eliminarne una; rinominare; segnare finito e
   tornare indietro; eliminare il quadro.

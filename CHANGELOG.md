@@ -1,53 +1,54 @@
 # Changelog
 
-Cosa cambia in ogni versione di PaintLapse, dalla più recente. Sta solo qui: nell'app si vede solo la nota breve dell'aggiornamento.
-
 **Ultima versione pubblicata: 1.3.1.**
 
+**Questo file si legge anche nell'app:** da qui vengono l'avviso dopo ogni aggiornamento e la pagina «Novità». Va scritto per chi dipinge, non per chi
+programma: cosa si può fare e dove si trova, senza parole tecniche. Questa introduzione e «In preparazione» nell'app non compaiono.
+
 **Come si aggiorna:** chi finisce una modifica che si nota usando l'app aggiunge una riga a «In preparazione», nello stesso ramo. Solo al rilascio, dopo le
-prove, quel titolo diventa `## <versionName> (versionCode <N>) — gg/mm/aaaa` e si aggiorna la riga qui sopra: senza titolo, `scripts/rilascia.sh` si ferma.
-Le versioni già pubblicate non si riscrivono.
+prove, quel titolo diventa `## <versionName> (versionCode <N>) — gg/mm/aaaa` e si aggiorna la riga in cima: senza titolo, `scripts/rilascia.sh` si ferma.
+Nelle versioni già pubblicate si può migliorare il testo, non i fatti. Ogni voce sta su una riga sola; il formato lo controlla `ChangelogTest`.
 
 ## In preparazione (non pubblicato)
-Scritto ma non ancora provato sui telefoni.
 ### Novità
-- Si può eliminare una foto, con conferma. Se è la prima, le altre vengono riallineate a partire dalla successiva.
-- Dal menu di ogni quadro: rinomina, segna come finito (e torna indietro), elimina con tutte le sue foto.
-- Copia di sicurezza di quadri e foto in una cartella a scelta, aggiornata da sola. Dopo una reinstallazione si recupera tutto da lì.
-- Data delle foto nel video, spenta all'inizio: formato, posizione, colore, carattere e stile a scelta, con anteprima.
-- Icona nuova: il quadro del maiale e la mano che lo dipinge.
-### Migliorie
-- Promemoria più chiaro: la prima foto va fatta alla tela ancora bianca. Compare quando si dà il nome al quadro e nella fotocamera.
+- Ogni quadro ha la sua scheda: il prima e dopo da scorrere con il dito, le date, i suoi colori e una cartolina da mandare a chi vuoi. Si apre dai tre puntini accanto al quadro oppure, se è finito, toccandolo.
+- Puoi eliminare una foto venuta male: apri «Foto» e tocca «Elimina».
+- Dai tre puntini accanto a un quadro puoi cambiargli nome, segnarlo come finito o eliminarlo.
+- Puoi tenere una copia di sicurezza di quadri e foto in una cartella del telefono, che si aggiorna da sola. La trovi nei tre puntini in alto.
+- Nel video puoi mostrare la data di ogni foto, scegliendo colore, carattere e posizione.
+- L'app ha un'icona nuova: il quadro del maialino e la mano che lo dipinge.
+- Dopo ogni aggiornamento trovi qui che cosa è cambiato. Puoi rileggerlo quando vuoi: tre puntini in alto, poi «Novità».
+### Miglioramenti
+- Quando inizi un quadro, l'app ti ricorda di fotografare la tela ancora bianca.
 
 ## 1.3.1 (versionCode 6) — 24/12/2026
-La versione consegnata.
 ### Correzioni
-- Dopo ogni foto l'app dice sempre se è venuta bene, anche quando il controllo è lento. Con «Non aspettare» si può andare avanti subito.
+- Dopo ogni foto l'app ti dice sempre se è venuta bene. Se il controllo è lento, con «Non aspettare» puoi andare avanti subito.
 
 ## 1.3.0 (versionCode 5) — 24/12/2026
 ### Novità
-- Video del quadro, in stop-motion o in dissolvenza: si guarda, si salva nella galleria e si condivide.
-- Se nella foto manca un pezzo di tela, l'app lo dice e propone di rifarla. La foto resta fuori dal video, salvo scelta esplicita.
+- Puoi creare il video del tuo quadro che prende colore: lo guardi, lo salvi nella galleria o lo mandi a chi vuoi.
+- Se nella foto manca un pezzo di tela, l'app te lo dice e ti propone di rifarla. Se la tieni, resta fuori dal video finché non decidi tu di usarla.
 ### Correzioni
 - La barra del cavalletto non viene più scambiata per il bordo della tela.
-- Niente più riga scura dove si completa una tela tagliata.
+- Nelle foto un po' tagliate non compare più una riga scura.
 
 ## 1.2.0 (versionCode 4) — 23/12/2026
 ### Novità
-- Le foto vengono raddrizzate, allineate e portate alla stessa luce da sole. In «Foto» si vede solo la tela, oppure la foto intera.
-- Se l'app non trova i bordi della tela, si possono indicare a mano i quattro angoli.
-- Se una foto non si allinea, l'app propone di rifarla.
+- Le foto si raddrizzano e si allineano da sole, con la stessa luce. In «Foto» puoi vedere solo la tela oppure la foto intera.
+- Se l'app non trova i bordi della tela, puoi indicarli tu spostando i quattro angoli.
+- Se una foto non combacia con le altre, l'app ti propone di rifarla.
 
 ## 1.1.1 (versionCode 3) — 23/12/2026
 ### Correzioni
-- I pulsanti degli aggiornamenti non finiscono più sotto la barra di navigazione.
+- I pulsanti degli aggiornamenti non finiscono più sotto la barra in fondo allo schermo.
 
 ## 1.1.0 (versionCode 2) — 23/12/2026
 ### Novità
-- Si possono rivedere le foto precedenti di ogni quadro.
+- Puoi rivedere tutte le foto di ogni quadro.
 
 ## 1.0 (versionCode 1) — 23/12/2026
-Prima versione.
-- Lista dei quadri e «Nuovo quadro».
-- Scatto con la foto precedente in trasparenza, a opacità regolabile. Esposizione e bianco bloccati, se il telefono lo permette.
-- Aggiornamenti automatici da GitHub, con verifica del file scaricato.
+### Novità
+- È la prima versione: crei un quadro e lo fotografi ogni volta che dipingi.
+- Mentre inquadri, vedi in trasparenza la foto precedente: ti aiuta a rimetterti nella stessa posizione.
+- L'app si aggiorna da sola.

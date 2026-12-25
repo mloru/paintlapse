@@ -76,6 +76,7 @@ fun PaintingListScreen(
     onSetFinished: (Long, Boolean) -> Unit = { _, _ -> },
     onDelete: (Long) -> Unit = {},
     onOpenBackup: () -> Unit = {},
+    onOpenNews: () -> Unit = {},
     /** La scheda: dal menu, oppure toccando un quadro finito. */
     onCardClick: (Long) -> Unit = {},
     /** L'ultima copia di sicurezza non è riuscita: va detto qui, lei non ha motivo di aprire l'altra schermata. */
@@ -120,6 +121,13 @@ fun PaintingListScreen(
                             onClick = {
                                 menuOpen = false
                                 onOpenBackup()
+                            },
+                        )
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.novita_titolo)) },
+                            onClick = {
+                                menuOpen = false
+                                onOpenNews()
                             },
                         )
                         DropdownMenuItem(

@@ -36,6 +36,9 @@ class ResetAppDatabaseRule(private val seedTitle: String? = null) : TestRule {
             File(app.cacheDir, ShotFiles.CACHE_DIR).deleteRecursively()
             app.getSharedPreferences(OverlaySettingsStore.PREFS_NAME, Context.MODE_PRIVATE).edit().clear().commit()
             app.container.dateStampStore.save(DateStamp())
+            // Niente avviso delle novità sopra le schermate da provare.
+            app.container.news.lastSeen = Long.MAX_VALUE
+            app.container.news.refresh()
             seedTitle?.let { seededId = runBlocking { app.container.paintingRepository.createPainting(it) } }
             base.evaluate()
         }

@@ -42,7 +42,7 @@ L'allineamento (feature 2) non è in 1.0: l'overlay usa l'ultimo scatto non alli
 - **Data delle foto nel video: fatta** (25/12/2026, `docs/unita/17-data-video/`), per la 1.4.0. **Alla release ricordare a Mirko di controllare il carattere «A mano» sull'A25.**
 - **Versioni (deciso da Mirko, 25/12/2026):** l'ultima versione è la **1.3.1**, l'unica provata e consegnata; il resto è «In preparazione» nel changelog. Dopo la 1.3.1 una versione sola, la 1.4.0 (versionCode 7), con tutto quello che è pronto quando Mirko dice di
   pubblicare. In quel momento Claude gli ricorda le prove: `docs/prove-prossima-versione.md`. Sostituisce la divisione in 1.4.0 e 1.5.0.
-- **Novità nell'app (chiesto da Mirko, 25/12/2026; sostituisce «changelog non visibile dall'app»):** dopo ogni aggiornamento l'app mostra cosa c'è di nuovo,
+- **Novità nell'app: fatto** (`docs/unita/20-novita/`; chiesto da Mirko, 25/12/2026; sostituisce «changelog non visibile dall'app»):** dopo ogni aggiornamento l'app mostra cosa c'è di nuovo,
   in parole semplici; una pagina «Novità» elenca tutte le versioni con numero e data. Fonte unica `CHANGELOG.md`, da aggiornare a ogni versione. Nella 1.4.0.
 - **Nuova icona: fatta** (25/12/2026, scelta da Mirko: «La tela intera», `docs/icona/`). Nel ramo della 1.4.0. Da vedere sul Pixel, anche con le icone a tema.
 - **Luce uniforme nel video (idea di Mirko, 25/12/2026).** Il cavalletto fa ombra in alto al centro del quadro. Interruttore nella schermata «Video»: toglie

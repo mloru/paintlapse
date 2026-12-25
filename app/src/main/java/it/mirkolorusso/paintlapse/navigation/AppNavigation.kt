@@ -3,6 +3,7 @@ package it.mirkolorusso.paintlapse.navigation
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.NavKey
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
@@ -10,6 +11,7 @@ import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
+import it.mirkolorusso.paintlapse.PaintLapseApp
 import it.mirkolorusso.paintlapse.ui.backup.BackupScreen
 import it.mirkolorusso.paintlapse.ui.backup.rememberBackupViewModel
 import it.mirkolorusso.paintlapse.ui.camera.CameraScreen
@@ -17,6 +19,8 @@ import it.mirkolorusso.paintlapse.ui.card.PaintingCardScreen
 import it.mirkolorusso.paintlapse.ui.card.rememberPaintingCardViewModel
 import it.mirkolorusso.paintlapse.ui.canvas.CanvasScreen
 import it.mirkolorusso.paintlapse.ui.canvas.rememberCanvasViewModel
+import it.mirkolorusso.paintlapse.ui.news.NewsDialog
+import it.mirkolorusso.paintlapse.ui.news.NewsScreen
 import it.mirkolorusso.paintlapse.ui.paintings.PaintingListScreen
 import it.mirkolorusso.paintlapse.ui.paintings.rememberPaintingListViewModel
 import it.mirkolorusso.paintlapse.ui.photos.PhotosScreen
@@ -53,9 +57,14 @@ data object Updates : NavKey
 @Serializable
 data object Backup : NavKey
 
+/** Le novità di ogni versione. */
+@Serializable
+data object NewsPage : NavKey
+
 @Composable
 fun AppNavigation() {
     val backStack = rememberNavBackStack(PaintingList)
+    val news = (LocalContext.current.applicationContext as PaintLapseApp).container.news
 
     NavDisplay(
         backStack = backStack,
@@ -90,12 +99,16 @@ fun AppNavigation() {
                     onDelete = vm.deletePainting,
                     onOpenUpdates = { backStack.add(Updates) },
                     onCardClick = { id -> backStack.add(Card(id)) },
+                    onOpenNews = { backStack.add(NewsPage) },
                     onOpenBackup = { backStack.add(Backup) },
                     bottomBar = { UpdateBanner() },
                     createFailed = createFailed,
                     backupFailed = backup.failed,
                     onCreateErrorShown = vm::onCreateFailedShown,
                 )
+                // Solo sulla lista: non deve coprire la fotocamera.
+                val unseen by news.unseen.collectAsStateWithLifecycle()
+                if (unseen.isNotEmpty()) NewsDialog(unseen, onClose = news::markSeen)
             }
             entry<Camera> { key ->
                 CameraScreen(
@@ -160,6 +173,7 @@ fun AppNavigation() {
                     onBack = { if (backStack.size > 1) backStack.removeLastOrNull() },
                 )
             }
+            entry<NewsPage> { NewsScreen(news.all, onBack = { if (backStack.size > 1) backStack.removeLastOrNull() }) }
             entry<Updates> { UpdateScreen(onBack = { backStack.removeLastOrNull() }) }
         },
     )

@@ -11,6 +11,7 @@ import it.mirkolorusso.paintlapse.camera.CameraDiagnosticsStore
 import it.mirkolorusso.paintlapse.card.PostcardMaker
 import it.mirkolorusso.paintlapse.data.AppDatabase
 import it.mirkolorusso.paintlapse.data.PaintingRepository
+import it.mirkolorusso.paintlapse.news.News
 import it.mirkolorusso.paintlapse.photo.ShotFiles
 import it.mirkolorusso.paintlapse.photo.ShotSaver
 import it.mirkolorusso.paintlapse.ui.backup.BackupViewModel
@@ -127,6 +128,13 @@ class AppContainer(context: Context, private val isAppInForeground: () -> Boolea
     /** Pulizia dei temporanei degli scatti interrotti, fuori dal thread principale. */
     fun cleanUpShots() {
         appScope.launch(Dispatchers.IO) { shotSaver.cleanUp() }
+    }
+
+    val news: News by lazy { News(appContext) }
+
+    /** All'avvio: c'è una versione nuova di cui raccontare le novità? Legge un file, quindi fuori dal thread principale. */
+    fun checkNews() {
+        appScope.launch(Dispatchers.IO) { news.refresh() }
     }
 
     val updateStore: UpdateStore by lazy { UpdateStore(appContext) }
