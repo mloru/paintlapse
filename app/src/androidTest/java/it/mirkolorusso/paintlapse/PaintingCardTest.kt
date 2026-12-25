@@ -142,6 +142,29 @@ class PaintingCardTest {
         rule.onNodeWithText("Nuova foto").performScrollTo().assertIsDisplayed()
     }
 
+    /** Mentre la foto si carica il suo spazio c'è già: altrimenti i pulsanti sotto si spostano proprio mentre lei li tocca. */
+    @Test
+    fun iPulsantiNonSiSpostanoQuandoArrivaLaFoto() {
+        aggiungi(1, 0.0)
+        aggiungi(2, 0.6)
+        val tops = mutableListOf<Float>()
+        apriDalMenu()
+        // Prima misura appena la scheda compare, le altre a foto caricata.
+        rule.waitUntil(10_000) { rule.onAllNodes(hasText("Iniziato il", substring = true)).fetchSemanticsNodes().also { n -> n.firstOrNull()?.let { tops += it.positionInRoot.y } }.isNotEmpty() }
+        aspettaTag("prima-e-dopo")
+        rule.waitForIdle()
+        tops += rule.onNodeWithText("Iniziato il", substring = true).fetchSemanticsNode().positionInRoot.y
+        assertEquals("$tops", tops.last(), tops.first(), 2f)
+    }
+
+    @Test
+    fun fotoIllegibileLoDice() {
+        aggiungi(1, 0.5)
+        File(app.filesDir, "paintings/${db.seededId}/1.jpg").writeText("non è una foto")
+        apriDalMenu()
+        aspetta("Non riesco ad aprire questa foto.")
+    }
+
     @Test
     fun condivideLaCartolina() {
         aggiungi(1, 0.0)

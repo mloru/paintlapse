@@ -1,5 +1,6 @@
 package it.mirkolorusso.paintlapse.ui.card
 
+import android.graphics.BitmapFactory
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
@@ -15,6 +16,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -45,8 +47,31 @@ import java.io.File
 /** Il quadro com'è oggi, da solo. */
 @Composable
 fun CurrentPhoto(file: File, modifier: Modifier = Modifier) {
-    val photo = rememberPhoto(file) ?: return
-    Image(photo, stringResource(R.string.scheda_oggi), modifier.fillMaxWidth().aspectRatio(photo.ratio).clip(CORNERS), contentScale = ContentScale.Crop)
+    Frame(file, modifier) {
+        val photo = rememberPhoto(file) ?: return@Frame
+        Image(photo, stringResource(R.string.scheda_oggi), Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+    }
+}
+
+/**
+ * Lo spazio della foto, già delle dimensioni giuste mentre si carica: se arrivasse dopo, i pulsanti sotto si sposterebbero
+ * proprio mentre lei li tocca. Le proporzioni si leggono dall'inizio del file, senza decodificarlo.
+ */
+@Composable
+private fun Frame(file: File, modifier: Modifier, content: @Composable () -> Unit) {
+    val ratio = remember(file) { ratioOf(file) }
+    if (ratio == null) {
+        Text(stringResource(R.string.foto_illeggibile), style = MaterialTheme.typography.bodyLarge)
+        return
+    }
+    Box(modifier.fillMaxWidth().aspectRatio(ratio).clip(CORNERS).background(MaterialTheme.colorScheme.surfaceVariant)) { content() }
+}
+
+/** Larghezza diviso altezza; null se il file manca o non è un'immagine. */
+private fun ratioOf(file: File): Float? {
+    val header = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+    BitmapFactory.decodeFile(file.path, header)
+    return if (header.outWidth > 0 && header.outHeight > 0) header.outWidth.toFloat() / header.outHeight else null
 }
 
 /**
@@ -55,12 +80,17 @@ fun CurrentPhoto(file: File, modifier: Modifier = Modifier) {
  */
 @Composable
 fun BeforeAfter(before: File, after: File, modifier: Modifier = Modifier) {
+    Frame(after, modifier) { Comparison(before, after) }
+}
+
+@Composable
+private fun Comparison(before: File, after: File) {
     val first = rememberPhoto(before) ?: return
     val last = rememberPhoto(after) ?: return
     var split by rememberSaveable { mutableFloatStateOf(0.5f) }
     val description = stringResource(R.string.scheda_confronto)
     Box(
-        modifier.fillMaxWidth().aspectRatio(last.ratio).clip(CORNERS)
+        Modifier.fillMaxSize()
             .pointerInput(Unit) {
                 // Solo in orizzontale: in verticale continua a scorrere la pagina.
                 detectHorizontalDragGestures { change, amount ->
@@ -109,8 +139,6 @@ private fun Label(text: Int, modifier: Modifier) {
 }
 
 private val CORNERS = RoundedCornerShape(12.dp)
-
-private val ImageBitmap.ratio get() = width.toFloat() / height
 
 /** Null finché carica, o se il file non si legge. */
 @Composable

@@ -16,6 +16,7 @@ La storia di un quadro in una pagina: prima e dopo, date, sessioni, colori, foto
   fine prima dell'inizio. All'inizio valgono il giorno in cui il quadro è stato creato nell'app e quello in cui è stato segnato finito.
 - **Il link si apre nel browser:** l'app non scarica niente. Si accettano solo indirizzi `http` e `https`; da una frase incollata si prende il primo.
 - **Database alla versione 3:** due colonne nuove, vuote per i quadri esistenti. Entrano anche nella copia di sicurezza; le copie vecchie si leggono ancora.
+- **Lo spazio della foto c'è da subito:** prima i pulsanti saltavano in basso quando la foto finiva di caricarsi. L'ha scoperto la suite, con un tocco andato a vuoto.
 - **Cartolina:** un JPEG in cache, condiviso solo se lei tocca il pulsante. Non finisce nella galleria.
 - I colori sono quelli visti dalla foto, quindi risentono della luce: non sono i numeri dei barattolini.
 

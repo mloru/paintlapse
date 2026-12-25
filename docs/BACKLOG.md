@@ -66,10 +66,12 @@ L'allineamento (feature 2) non è in 1.0: l'overlay usa l'ultimo scatto non alli
 Precisazione di Mirko: deve «offrire resistenza» vicino alla posizione giusta, senza impedire il movimento, come una calamita. Deciso: **dopo il video**. Proposta: contorno che si aggancia (soglia di uscita più larga di quella di entrata) + un colpetto di vibrazione; eventuale secondo passo, anteprima che resta agganciata entro un piccolo margine. L'allineamento resta sempre attivo; con lo snap l'overlay diventerebbe facoltativo, da decidere provando.
 
 ## Ripresa (25/12/2026)
-- Rami locali, non uniti a `develop` e non inviati, uno sopra l'altro: `feature/elimina-foto` → `feature/copia-dati` → `feature/data-video` → `feature/snap`.
-  L'ultimo contiene tutto: per la 1.4.0 si unisce quello. Ultima suite completa: 103 su 103 su `feature/data-video`; da rifare a fine snap.
-- **Prossimo lavoro di Claude:** snap a calamita, ramo `feature/snap` (sopra `feature/data-video`): c'è solo il piano, `docs/unita/18-snap/piano.md`. Il Pixel Mirko lo collega più avanti.
-- **Serve Mirko:** quando decide di pubblicare, le prove di `docs/prove-prossima-versione.md`; backup della chiave.
+- Rami locali, non uniti a `develop` e non inviati, uno sopra l'altro: `feature/elimina-foto` → `feature/copia-dati` → `feature/data-video` → `feature/snap`
+  (solo il piano) → `feature/scheda-quadro`. **L'ultimo contiene tutta la 1.4.0:** suite completa da rifare dopo la correzione dei pulsanti che si spostavano nella scheda.
+- **In corso (deciso da Mirko):** prova della build candidata sul Pixel (`adb install -r`, mai disinstallare), poi pubblicazione della 1.4.0. Sull'emulatore
+  `PaintLapse_Release` Mirko prova disinstallazione e recupero dalla copia. Elenco: `docs/prove-prossima-versione.md`.
+- **Dopo la 1.4.0:** snap a calamita, `docs/unita/18-snap/piano.md`.
+- **Serve Mirko:** backup della chiave; prima foto del quadro nuovo a tela bianca.
 - Bug in TDD: prima il test rosso, poi la correzione. Suite completa a fine blocco.
 
 ## Ripresa (notte del 22/12/2026)
