@@ -12,8 +12,10 @@ import kotlinx.coroutines.flow.Flow
 class PaintingRepository(
     private val db: AppDatabase,
     private val clock: Clock = Clock.systemUTC(),
-    /** Riceve i path relativi dei fotogrammi non più usati, da cancellare dal disco. */
-    private val onFramesDiscarded: (List<String>) -> Unit = {},
+    /** Riceve i path relativi dei file non più usati, da cancellare dal disco. */
+    private val onFilesDiscarded: (List<String>) -> Unit = {},
+    /** Il quadro non esiste più: va cancellata tutta la sua cartella. */
+    private val onPaintingDeleted: (Long) -> Unit = {},
 ) {
     private val paintings = db.paintingDao()
     private val sessions = db.sessionDao()
@@ -82,7 +84,10 @@ class PaintingRepository(
      */
     suspend fun setCanvas(paintingId: Long, referencePath: String, c: CanvasCorners) {
         val old = db.withTransaction {
-            val frames = sessions.getByPainting(paintingId).mapNotNull { it.alignedPath }
+            val all = sessions.getByPainting(paintingId)
+            // Foto eliminata mentre se ne cercavano i bordi: non può più fare da riferimento.
+            if (all.none { it.originalPath == referencePath }) return@withTransaction emptyList()
+            val frames = all.mapNotNull { it.alignedPath }
             paintings.setCanvas(
                 paintingId, referencePath,
                 c.topLeftX, c.topLeftY, c.topRightX, c.topRightY, c.bottomRightX, c.bottomRightY, c.bottomLeftX, c.bottomLeftY,
@@ -90,12 +95,31 @@ class PaintingRepository(
             sessions.resetAlignment(paintingId)
             frames
         }
-        onFramesDiscarded(old)
+        onFilesDiscarded(old)
     }
 
-    /** Registra un fotogramma, ma solo se i bordi sono ancora quelli usati per calcolarlo. False = da buttare. */
+    /**
+     * Elimina per sempre una foto, con il suo fotogramma. Se era il riferimento lo diventa la prima rimasta: bordi e
+     * allineamento si rifanno da capo, quindi dopo va richiesto l'allineamento.
+     */
+    suspend fun deleteSession(id: Long) {
+        val discarded = db.withTransaction {
+            val session = sessions.getById(id) ?: return@withTransaction emptyList()
+            sessions.delete(id)
+            val files = listOfNotNull(session.originalPath, session.alignedPath)
+            if (paintings.getById(session.paintingId)?.referencePhotoPath != session.originalPath) return@withTransaction files
+            val left = sessions.getByPainting(session.paintingId)
+            paintings.resetCanvas(session.paintingId, left.firstOrNull()?.originalPath)
+            sessions.resetAlignment(session.paintingId)
+            files + left.mapNotNull { it.alignedPath }
+        }
+        onFilesDiscarded(discarded)
+    }
+
+    /** Registra un fotogramma, ma solo se la foto esiste ancora e i bordi sono quelli usati per calcolarlo. False = da buttare. */
     suspend fun setAligned(session: Session, corners: CanvasCorners, path: String, score: Double): Boolean = db.withTransaction {
         if (paintings.getById(session.paintingId)?.corners != corners) return@withTransaction false
+        if (sessions.getById(session.id) == null) return@withTransaction false
         sessions.setAlignment(session.id, path, score, visibleShare = null)
         true
     }
@@ -110,4 +134,15 @@ class PaintingRepository(
     suspend fun keepCut(sessionId: Long) = sessions.keepCut(sessionId)
 
     suspend fun finishPainting(id: Long) = paintings.finish(id, Instant.now(clock))
+
+    /** Annulla «Finito». */
+    suspend fun reopenPainting(id: Long) = paintings.reopen(id)
+
+    suspend fun renamePainting(id: Long, title: String) = paintings.rename(id, title)
+
+    /** Elimina per sempre il quadro e tutte le sue foto. I file dopo le righe: a metà restano file orfani, mai foto mancanti. */
+    suspend fun deletePainting(id: Long) {
+        paintings.delete(id)
+        onPaintingDeleted(id)
+    }
 }

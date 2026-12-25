@@ -7,6 +7,7 @@ import it.mirkolorusso.paintlapse.align.enqueueAlignment
 import it.mirkolorusso.paintlapse.camera.CameraDiagnosticsStore
 import it.mirkolorusso.paintlapse.data.AppDatabase
 import it.mirkolorusso.paintlapse.data.PaintingRepository
+import it.mirkolorusso.paintlapse.photo.ShotFiles
 import it.mirkolorusso.paintlapse.photo.ShotSaver
 import it.mirkolorusso.paintlapse.ui.camera.OverlaySettingsStore
 import it.mirkolorusso.paintlapse.update.ApkInspector
@@ -39,7 +40,8 @@ class AppContainer(context: Context, private val isAppInForeground: () -> Boolea
     val paintingRepository: PaintingRepository by lazy {
         PaintingRepository(
             database,
-            onFramesDiscarded = { paths -> paths.forEach { File(appContext.filesDir, it).delete() } },
+            onFilesDiscarded = { paths -> paths.forEach { File(appContext.filesDir, it).delete() } },
+            onPaintingDeleted = { id -> File(appContext.filesDir, ShotFiles.paintingDir(id)).deleteRecursively() },
         )
     }
 
@@ -68,6 +70,19 @@ class AppContainer(context: Context, private val isAppInForeground: () -> Boolea
             paintingRepository.keepCut(sessionId)
             requestAlignment()
         }
+    }
+
+    /** Fuori dal ViewModel: uscendo subito dalla schermata l'eliminazione arriva comunque in fondo. */
+    fun deletePhoto(sessionId: Long) {
+        appScope.launch {
+            paintingRepository.deleteSession(sessionId)
+            requestAlignment()
+        }
+    }
+
+    /** Come [deletePhoto]: non dipende dalla schermata. */
+    fun deletePainting(paintingId: Long) {
+        appScope.launch(Dispatchers.IO) { paintingRepository.deletePainting(paintingId) }
     }
 
     /** All'avvio: in coda solo se c'è davvero qualcosa da fare. */

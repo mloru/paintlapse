@@ -7,6 +7,7 @@ import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -14,6 +15,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeRight
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -116,6 +118,65 @@ class PhotosTest {
         rule.onNodeWithText("Usala lo stesso").performClick()
         rule.waitUntil(10_000) { rule.onAllNodes(hasText("Usala lo stesso")).fetchSemanticsNodes().isEmpty() }
         assertTrue(runBlocking { app.container.paintingRepository.lastSession(db.seededId) }!!.keepCut)
+    }
+
+    @Test
+    fun siEliminaUnaFotoSoloDopoLaConferma() {
+        (1..3).forEach { aggiungiFoto(it) }
+        apriFoto()
+        aspettaTesto("3 di 3")
+        rule.onNodeWithText("Elimina").performClick()
+        rule.onNodeWithText("La foto del 3 dicembre 2026", substring = true).assertIsDisplayed()
+        rule.onNodeWithText("Annulla").performClick()
+        rule.onNodeWithText("3 di 3").assertIsDisplayed()
+
+        rule.onNodeWithText("Elimina").performClick()
+        rule.onNodeWithText("Elimina la foto").performClick()
+        aspettaTesto("2 di 2")
+        rule.waitUntil(5_000) { !File(app.filesDir, "paintings/${db.seededId}/20261203-100000-000.jpg").exists() }
+        assertTrue(File(app.filesDir, "paintings/${db.seededId}/20261202-100000-000.jpg").exists())
+    }
+
+    /** Tolta anche l'ultima, il quadro torna come appena creato. */
+    @Test
+    fun siEliminaLUnicaFoto() {
+        aggiungiFoto(1)
+        apriFoto()
+        aspettaTesto("1 di 1")
+        rule.onNodeWithText("Elimina").performClick()
+        rule.onNodeWithText("Elimina la foto").performClick()
+        aspettaTesto("Non ci sono ancora foto di questo quadro.")
+        assertTrue(runBlocking { app.container.paintingRepository.getPainting(db.seededId) }!!.referencePhotoPath == null)
+    }
+
+    @Test
+    fun ilQuadroSiRinominaSiFinisceESiElimina() {
+        (1..2).forEach { aggiungiFoto(it) }
+        val folder = File(app.filesDir, "paintings/${db.seededId}")
+        aspettaTesto("Girasoli")
+        rule.onNodeWithContentDescription("Opzioni di Girasoli").performClick()
+        rule.onNodeWithText("Rinomina").performClick()
+        rule.onNode(hasSetTextAction()).performTextInput(" gialli")
+        rule.onNodeWithText("Salva").performClick()
+        aspettaTesto("Girasoli gialli")
+
+        rule.onNodeWithContentDescription("Opzioni di Girasoli gialli").performClick()
+        rule.onNodeWithText("Segna come finito").performClick()
+        rule.waitUntil(5_000) { rule.onAllNodes(hasText("Finito · ", substring = true)).fetchSemanticsNodes().isNotEmpty() }
+        rule.onNodeWithContentDescription("Opzioni di Girasoli gialli").performClick()
+        rule.onNodeWithText("Non è ancora finito").performClick()
+        rule.waitUntil(5_000) { rule.onAllNodes(hasText("Finito · ", substring = true)).fetchSemanticsNodes().isEmpty() }
+
+        rule.onNodeWithContentDescription("Opzioni di Girasoli gialli").performClick()
+        rule.onNodeWithText("Elimina").performClick()
+        rule.onNodeWithText("Sparirà per sempre insieme alle sue 2 foto.").assertIsDisplayed()
+        rule.onNodeWithText("Annulla").performClick()
+        assertTrue(folder.exists())
+        rule.onNodeWithContentDescription("Opzioni di Girasoli gialli").performClick()
+        rule.onNodeWithText("Elimina").performClick()
+        rule.onNodeWithText("Elimina il quadro").performClick()
+        rule.waitUntil(5_000) { rule.onAllNodes(hasText("Qui troverai", substring = true)).fetchSemanticsNodes().isNotEmpty() }
+        rule.waitUntil(5_000) { !folder.exists() }
     }
 
     /** Bordi non trovati (foto tutta rossa) → indicazione, correzione a mano, foto raddrizzata. */

@@ -73,6 +73,9 @@ fun AppNavigation() {
                     onPaintingClick = { id -> backStack.add(Camera(id)) },
                     onPhotosClick = { id -> backStack.add(Photos(id)) },
                     onCreatePainting = vm::create,
+                    onRename = vm::rename,
+                    onSetFinished = vm::setFinished,
+                    onDelete = vm.deletePainting,
                     onOpenUpdates = { backStack.add(Updates) },
                     bottomBar = { UpdateBanner() },
                     createFailed = createFailed,
@@ -96,6 +99,7 @@ fun AppNavigation() {
                     onBack = { if (backStack.size > 1) backStack.removeLastOrNull() },
                     onEditCanvas = { backStack.add(Canvas(key.paintingId)) },
                     onKeepCut = vm.keepCutShot,
+                    onDelete = vm.deletePhoto,
                     onVideo = { backStack.add(Video(key.paintingId)) },
                 )
             }

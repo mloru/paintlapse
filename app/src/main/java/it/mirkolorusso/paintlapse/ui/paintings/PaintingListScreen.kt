@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -71,11 +72,16 @@ fun PaintingListScreen(
     onCreateErrorShown: () -> Unit = {},
     /** «Foto» su una riga: le foto già scattate di quel quadro. */
     onPhotosClick: (Long) -> Unit = {},
+    onRename: (PaintingOverview, input: String) -> Unit = { _, _ -> },
+    onSetFinished: (Long, Boolean) -> Unit = { _, _ -> },
+    onDelete: (Long) -> Unit = {},
     today: LocalDate = LocalDate.now(),
     zone: ZoneId = ZoneId.systemDefault(),
 ) {
     // rememberSaveable: il dialog aperto sopravvive a rotazione e morte del processo.
     var dialogOpen by rememberSaveable { mutableStateOf(false) }
+    var renamingId by rememberSaveable { mutableStateOf<Long?>(null) }
+    var deletingId by rememberSaveable { mutableStateOf<Long?>(null) }
     val defaultTitle = stringResource(
         R.string.quadro_titolo_predefinito,
         today.format(DateTimeFormatter.ofPattern("d MMMM", ITALIANO)),
@@ -143,6 +149,9 @@ fun PaintingListScreen(
                                 zone,
                                 onClick = { onPaintingClick(painting.id) },
                                 onPhotosClick = { onPhotosClick(painting.id) },
+                                onRename = { renamingId = painting.id },
+                                onSetFinished = { onSetFinished(painting.id, it) },
+                                onDelete = { deletingId = painting.id },
                             )
                         }
                         // Spazio in fondo: il pulsante non copre l'ultima riga.
@@ -153,8 +162,8 @@ fun PaintingListScreen(
     }
 
     if (dialogOpen) {
-        NewPaintingDialog(
-            defaultTitle = defaultTitle,
+        PaintingTitleDialog(
+            fallbackTitle = defaultTitle,
             onConfirm = { input ->
                 dialogOpen = false
                 onCreatePainting(input, defaultTitle)
@@ -162,6 +171,48 @@ fun PaintingListScreen(
             onDismiss = { dialogOpen = false },
         )
     }
+
+    val paintings = (uiState as? PaintingListUiState.Loaded)?.paintings.orEmpty()
+    paintings.firstOrNull { it.id == renamingId }?.let { painting ->
+        PaintingTitleDialog(
+            fallbackTitle = painting.title,
+            onConfirm = { input ->
+                renamingId = null
+                onRename(painting, input)
+            },
+            onDismiss = { renamingId = null },
+            initial = painting.title,
+            confirmLabel = R.string.quadro_rinomina_salva,
+        )
+    }
+    paintings.firstOrNull { it.id == deletingId }?.let { painting ->
+        DeletePaintingDialog(
+            painting,
+            onConfirm = {
+                deletingId = null
+                onDelete(painting.id)
+            },
+            onDismiss = { deletingId = null },
+        )
+    }
+}
+
+@Composable
+private fun DeletePaintingDialog(painting: PaintingOverview, onConfirm: () -> Unit, onDismiss: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.quadro_elimina_titolo, painting.title)) },
+        text = {
+            Text(
+                if (painting.sessionCount == 0) stringResource(R.string.quadro_elimina_vuoto)
+                else pluralStringResource(R.plurals.quadro_elimina_testo, painting.sessionCount, painting.sessionCount),
+            )
+        },
+        confirmButton = {
+            TextButton(onClick = onConfirm) { Text(stringResource(R.string.quadro_elimina_conferma), color = MaterialTheme.colorScheme.error) }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.nuovo_quadro_annulla)) } },
+    )
 }
 
 @Composable
@@ -172,13 +223,22 @@ private fun CenteredMessage(text: String, modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun PaintingRow(painting: PaintingOverview, zone: ZoneId, onClick: () -> Unit, onPhotosClick: () -> Unit) {
+private fun PaintingRow(
+    painting: PaintingOverview,
+    zone: ZoneId,
+    onClick: () -> Unit,
+    onPhotosClick: () -> Unit,
+    onRename: () -> Unit,
+    onSetFinished: (Boolean) -> Unit,
+    onDelete: () -> Unit,
+) {
+    val finished = painting.status == PaintingStatus.FINISHED
     ListItem(
         onClick = onClick,
         supportingContent = {
             Text(
                 stringResource(
-                    R.string.quadro_riga,
+                    if (finished) R.string.quadro_riga_finito else R.string.quadro_riga,
                     painting.startedAt.toListDate(zone),
                     pluralStringResource(R.plurals.quadro_sessioni, painting.sessionCount, painting.sessionCount),
                 ),
@@ -186,13 +246,33 @@ private fun PaintingRow(painting: PaintingOverview, zone: ZoneId, onClick: () ->
         },
         trailingContent = {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                if (painting.status == PaintingStatus.FINISHED) Text(stringResource(R.string.quadro_finito))
                 if (painting.sessionCount > 0) {
                     TextButton(onClick = onPhotosClick) { Text(stringResource(R.string.quadro_foto)) }
                 }
+                PaintingMenu(painting.title, finished, onRename, onSetFinished, onDelete)
             }
         },
     ) { Text(painting.title) }
+}
+
+@Composable
+private fun PaintingMenu(title: String, finished: Boolean, onRename: () -> Unit, onSetFinished: (Boolean) -> Unit, onDelete: () -> Unit) {
+    var open by remember { mutableStateOf(false) }
+    // Il Box fa da ancora: il menu si apre accanto al suo pulsante.
+    Box {
+        val label = stringResource(R.string.quadro_opzioni, title)
+        IconButton(onClick = { open = true }, Modifier.semantics { contentDescription = label }) {
+            Text("⋮", Modifier.clearAndSetSemantics {}, style = MaterialTheme.typography.titleLarge)
+        }
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            DropdownMenuItem(text = { Text(stringResource(R.string.quadro_rinomina)) }, onClick = { open = false; onRename() })
+            DropdownMenuItem(
+                text = { Text(stringResource(if (finished) R.string.quadro_riprendi else R.string.quadro_segna_finito)) },
+                onClick = { open = false; onSetFinished(!finished) },
+            )
+            DropdownMenuItem(text = { Text(stringResource(R.string.quadro_elimina)) }, onClick = { open = false; onDelete() })
+        }
+    }
 }
 
 @Preview(showBackground = true)

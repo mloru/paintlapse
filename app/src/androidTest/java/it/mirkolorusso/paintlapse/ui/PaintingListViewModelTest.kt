@@ -15,7 +15,7 @@ import org.junit.Test
 class PaintingListViewModelTest : DbTestBase() {
     @Test
     fun creazioneFallita_nonFaCrashareESegnalaIlMessaggio() = runBlocking {
-        val vm = withContext(Dispatchers.Main) { PaintingListViewModel(PaintingRepository(db)) }
+        val vm = withContext(Dispatchers.Main) { PaintingListViewModel(PaintingRepository(db), deletePainting = {}) }
         // Tabella tolta sotto i piedi: l'insert lancia SQLiteException (Room riaprirebbe un DB in memoria chiuso, quindi non basta close()).
         db.openHelper.writableDatabase.apply {
             execSQL("PRAGMA foreign_keys=OFF")

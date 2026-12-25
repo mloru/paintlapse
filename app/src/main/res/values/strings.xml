@@ -6,7 +6,20 @@
         <item quantity="other">%1$d sessioni</item>
     </plurals>
     <string name="quadro_riga">Iniziato il %1$s · %2$s</string>
-    <string name="quadro_finito">Finito</string>
+    <string name="quadro_riga_finito">Finito · Iniziato il %1$s · %2$s</string>
+    <string name="quadro_opzioni">Opzioni di %1$s</string>
+    <string name="quadro_rinomina">Rinomina</string>
+    <string name="quadro_rinomina_salva">Salva</string>
+    <string name="quadro_segna_finito">Segna come finito</string>
+    <string name="quadro_riprendi">Non è ancora finito</string>
+    <string name="quadro_elimina">Elimina</string>
+    <string name="quadro_elimina_titolo">Eliminare «%1$s»?</string>
+    <string name="quadro_elimina_vuoto">Il quadro sparirà dalla lista.</string>
+    <plurals name="quadro_elimina_testo">
+        <item quantity="one">Sparirà per sempre insieme alla sua foto.</item>
+        <item quantity="other">Sparirà per sempre insieme alle sue %1$d foto.</item>
+    </plurals>
+    <string name="quadro_elimina_conferma">Elimina il quadro</string>
     <string name="quadro_titolo_predefinito">Quadro del %1$s</string>
     <string name="lista_vuota">Qui troverai i tuoi quadri. Quando inizi un nuovo kit, tocca «Nuovo quadro» e fotografa la tela ancora bianca.</string>
     <string name="nuovo_quadro">Nuovo quadro</string>
@@ -54,6 +67,12 @@
     <string name="video_salva_errore">Non salvato: tocca per riprovare</string>
     <string name="video_condividi">Condividi</string>
     <string name="foto_bordi">Bordi della tela</string>
+    <string name="foto_elimina">Elimina</string>
+    <string name="foto_elimina_titolo">Eliminare questa foto?</string>
+    <string name="foto_elimina_testo">La foto del %1$s sparirà per sempre, anche dal prossimo video.</string>
+    <string name="foto_elimina_testo_prima">La foto del %1$s sparirà per sempre. Tutte le altre sono allineate a questa: verranno sistemate di nuovo a partire dalla successiva e, se avevi corretto i bordi della tela, andranno ricontrollati.</string>
+    <string name="foto_elimina_conferma">Elimina la foto</string>
+    <string name="foto_elimina_annulla">Annulla</string>
     <string name="foto_in_elaborazione">La sto raddrizzando…</string>
     <string name="foto_non_allineata">Questa foto non si allinea alle altre: resta salvata, ma fuori dal video.</string>
     <string name="foto_tagliata">Manca un pezzo di tela: questa foto è fuori dal video.</string>

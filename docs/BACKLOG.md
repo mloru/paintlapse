@@ -35,10 +35,11 @@ L'allineamento (feature 2) non è in 1.0: l'overlay usa l'ultimo scatto non alli
   (2) copia di quadri, foto e database in una cartella scelta da lei, fuori dallo storage dell'app, con «Ripristina» dopo la reinstallazione. Copre
   anche il cambio di telefono, se la copia viene spostata altrove. Vincoli: niente cloud automatico e niente foto nella galleria.
   Criterio: disinstallare e reinstallare **su un emulatore** e ritrovare tutto. Finché non è pubblicato e provato resta vietato disinstallare.
+- **Eliminare una foto, rinominare, segnare finito ed eliminare un quadro (chiesto da Mirko, 25/12/2026):** scritto, per la 1.4.0. Scheda: `docs/unita/15-gestione-quadri/`.
 - **Nuova icona dell'app (chiesto da Mirko, 24/12/2026).** Icona adattiva, con la versione monocromatica per le icone a tema; far scegliere a Mirko tra 2–3 proposte.
 - **Da osservare con il quadro nuovo:** bordi riconosciuti su una tela bianca; allineamento mentre la tela cambia davvero (le prove finora erano su un quadro
   quasi fermo); durata del controllo sull'A25; aggiornamenti con Blocco automatico.
-- **Proposte di Claude, ordine da confermare:** eliminare un quadro o una foto, rinominare, segnare «Finito» (oggi non si può); poi snap a calamita,
+- **Proposte di Claude, ordine da confermare:** snap a calamita,
   zone dimenticate, scheda del quadro, suggerimenti.
 
 **Scatto guidato («snap», idea di Mirko, 23/12/2026):** durante l'inquadratura l'app riconosce la tela, ne mostra il contorno e segnala quando coincide con lo scatto precedente (eventualmente scatta da sola). Da valutare dopo la feature 2, di cui riusa il codice; niente punteggi, solo un aiuto visivo.
