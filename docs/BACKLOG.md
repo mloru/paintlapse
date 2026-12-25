@@ -46,6 +46,11 @@ L'allineamento (feature 2) non è in 1.0: l'overlay usa l'ultimo scatto non alli
 - **Data delle foto nel video: fatta** (25/12/2026, `docs/unita/17-data-video/`), per la 1.4.0. **Alla release ricordare a Mirko di controllare il carattere «A mano» sull'A25.**
 - **Versioni (deciso da Mirko, 25/12/2026):** dopo la 1.3.1 una versione sola, la 1.4.0. Anche per le prossime: il lavoro resta «In preparazione» nel changelog e prende il numero quando Mirko dice di
   pubblicare. In quel momento Claude gli ricorda le prove: `docs/prove-prossima-versione.md`. Sostituisce la divisione in 1.4.0 e 1.5.0.
+- **«Controlla ora» riscarica l'aggiornamento già pronto** (visto da Mirko, 25/12/2026; confermato leggendo il codice): con l'installazione programmata
+  l'unico pulsante è «Controlla ora», e ogni giro di `UpdateManager.checkAndInstall` svuota la cartella e riscarica. Anche «Aggiorna ora» riscarica prima di installare.
+  Fix: se c'è un APK già scaricato della versione del manifest, con SHA-256 giusto, usarlo; nello stato «programmata» mostrare «Installa ora» come pulsante principale.
+- **«Rete assente o lenta» anche quando la rete va** (visto da Mirko, 25/12/2026, con la release 1.5.0 pubblicata senza file): `Downloader` tratta ogni risposta HTTP
+  non 2xx come `NETWORK`. Fix: errore distinto, sempre riprovabile, con un testo tipo «L'aggiornamento non è ancora disponibile, riproverò più tardi».
 - **Novità nell'app: fatto** (`docs/unita/20-novita/`; chiesto da Mirko, 25/12/2026; sostituisce «changelog non visibile dall'app»):** dopo ogni aggiornamento l'app mostra cosa c'è di nuovo,
   in parole semplici; una pagina «Novità» elenca tutte le versioni con numero e data. Fonte unica `CHANGELOG.md`, da aggiornare a ogni versione. Nella 1.4.0.
 - **Nuova icona: fatta** (25/12/2026, scelta da Mirko: «La tela intera», `docs/icona/`). Nel ramo della 1.4.0. Da vedere sul Pixel, anche con le icone a tema.
