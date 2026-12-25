@@ -71,7 +71,7 @@ Precisazione di Mirko: deve «offrire resistenza» vicino alla posizione giusta,
 
 ## Ripresa (25/12/2026)
 - **1.4.0 (versionCode 7) pubblicata il 25/12/2026** e controllata online; provata da Mirko sul Pixel. Suite 130 su 130. Prove rimaste sull'A25: `docs/prove-prossima-versione.md`, parte 3.
-- **Sul Pixel** c'è una build di prova con lo stesso numero (avviso di aggiornamento forzato): sostituirla con `rilasci/7/` via `adb install -r`.
+- **Pixel:** ha la 1.4.0 pubblicata (stesso sha256), installata il 25/12/2026 sopra la build di prova.
 - **Dopo la 1.4.0:** snap a calamita, `docs/unita/18-snap/piano.md`.
 - **Serve Mirko:** backup della chiave; prima foto del quadro nuovo a tela bianca.
 - Bug in TDD: prima il test rosso, poi la correzione. Suite completa a fine blocco.
