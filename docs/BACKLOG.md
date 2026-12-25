@@ -39,10 +39,18 @@ L'allineamento (feature 2) non è in 1.0: l'overlay usa l'ultimo scatto non alli
   Da verificare nella documentazione prima di progettare: accesso con l'account Google e permesso limitato ai soli file creati dall'app; se serve un progetto
   Google Cloud di Mirko e se l'accesso scade; se il selettore di cartelle di Android accetta Drive (probabilmente no). Solo con rete non a consumo.
   Si riusano formato e regole della copia locale (`backup/`, interfaccia `BackupFolder`).
-- **Data delle foto nel video: fatta** (25/12/2026, `docs/unita/17-data-video/`), per la 1.5.0. Da vedere sul Pixel e, dopo la pubblicazione, il carattere «A mano» sull'A25.
+- **Data delle foto nel video: fatta** (25/12/2026, `docs/unita/17-data-video/`), per la 1.5.0. **Alla release della 1.5.0 ricordare a Mirko di controllare il carattere «A mano» sull'A25.**
 - **Versioni (approvato da Mirko, 25/12/2026):** 1.4.0 = gestione di quadri e foto + icona nuova, provata prima sul Pixel; 1.5.0 = copia dei dati con
   «Ripristina» e data nei video. Si comincia dalla copia.
 - **Nuova icona: fatta** (25/12/2026, scelta da Mirko: «La tela intera», `docs/icona/`). Nel ramo della 1.4.0. Da vedere sul Pixel, anche con le icone a tema.
+- **Luce uniforme nel video (idea di Mirko, 25/12/2026).** Il cavalletto fa ombra in alto al centro del quadro. Interruttore nella schermata «Video»: toglie
+  l'ombra e uniforma la luce **solo nel video**, le foto salvate restano come sono. Niente AI, solo calcolo ripetibile. Idea tecnica (correzione «flat field»): la prima
+  foto è la tela bianca, quindi le sue differenze di luminosità sono luce e ombra, non pittura; tolti linee e numeri se ne ricava una mappa e si divide.
+  Le foto dopo sono già portate alla luce della prima (`docs/unita/13-allineamento/README.md`), quindi la stessa mappa vale per tutte. Da provare prima sul PC, con le foto
+  del quadro nuovo. Rischi: ombra netta che si sposta tra una foto e l'altra (aloni), disturbo nelle parti molto scure, prima foto non bianca (la mappa non vale).
+- **Zone dimenticate, aggiunte approvate da Mirko (25/12/2026):** tocco su «È già dipinta» per togliere una segnalazione, che non torna più; testo prudente
+  («Controlla questi punti»); solo su richiesta di lei, senza avvisi.
+- **Prima foto a tela bianca:** promemoria nell'app al primo scatto di un quadro (chiesto da Mirko, 25/12/2026).
 - **Da osservare con il quadro nuovo:** bordi riconosciuti su una tela bianca; allineamento mentre la tela cambia davvero (le prove finora erano su un quadro
   quasi fermo); durata del controllo sull'A25; aggiornamenti con Blocco automatico.
 - **Ordine deciso con Mirko (25/12/2026):** data nei video → snap a calamita → scheda del quadro. Poi zone dimenticate (servono le foto del quadro
