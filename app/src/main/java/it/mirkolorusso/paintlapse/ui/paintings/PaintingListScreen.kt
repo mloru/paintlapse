@@ -186,6 +186,7 @@ fun PaintingListScreen(
                 onCreatePainting(input, defaultTitle)
             },
             onDismiss = { dialogOpen = false },
+            hint = R.string.nuovo_quadro_tela_bianca,
         )
     }
 

@@ -24,10 +24,12 @@
     <string name="lista_vuota">Qui troverai i tuoi quadri. Quando inizi un nuovo kit, tocca «Nuovo quadro» e fotografa la tela ancora bianca.</string>
     <string name="nuovo_quadro">Nuovo quadro</string>
     <string name="nuovo_quadro_titolo">Come si chiama il quadro?</string>
+    <string name="nuovo_quadro_tela_bianca">Poi fotografa la tela ancora bianca, prima di dipingere.</string>
     <string name="nuovo_quadro_crea">Crea</string>
     <string name="nuovo_quadro_annulla">Annulla</string>
     <string name="camera_scatta">Scatta</string>
-    <string name="camera_primo_scatto">Primo scatto: fotografa la tela ancora vuota</string>
+    <string name="camera_primo_scatto">Primo scatto: la tela ancora bianca, prima di dipingere</string>
+    <string name="camera_primo_scatto_perche">È l\'inizio del video, e dopo non si può più rifare.</string>
     <string name="camera_overlay_guida">Basta avvicinarsi alla foto precedente</string>
     <string name="camera_overlay_etichetta">Opacità della foto precedente: %1$s</string>
     <string name="camera_overlay_opacita">Opacità della foto precedente</string>

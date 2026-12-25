@@ -36,6 +36,7 @@ fun PaintingTitleDialog(
     onDismiss: () -> Unit,
     initial: String = "",
     @StringRes confirmLabel: Int = R.string.nuovo_quadro_crea,
+    @StringRes hint: Int? = null,
 ) {
     var text by rememberSaveable(stateSaver = TextFieldValue.Saver) {
         mutableStateOf(TextFieldValue(initial, TextRange(initial.length))) // cursore in fondo
@@ -53,6 +54,7 @@ fun PaintingTitleDialog(
                 onValueChange = { text = it.copy(text = it.text.takeCodePoints(MAX_TITLE_LENGTH)) },
                 modifier = Modifier.focusRequester(focus),
                 placeholder = { Text(fallbackTitle) },
+                supportingText = hint?.let { { Text(stringResource(it)) } },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Done),
                 keyboardActions = KeyboardActions(onDone = { onConfirm(text.text) }),
