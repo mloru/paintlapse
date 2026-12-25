@@ -90,6 +90,7 @@ class PaintingListScreenTest {
         apriDialog()
         rule.waitForIdle() // il campo prende il fuoco e solo allora mostra il suggerimento
         rule.onNodeWithText("Quadro del 21 dicembre").assertIsDisplayed()
+        rule.onNodeWithText("Poi fotografa la tela ancora bianca", substring = true).assertIsDisplayed()
         rule.onNodeWithText("Crea").performClick()
         assertEquals(listOf("" to "Quadro del 21 dicembre"), created)
         rule.onNodeWithText("Come si chiama il quadro?").assertDoesNotExist()
