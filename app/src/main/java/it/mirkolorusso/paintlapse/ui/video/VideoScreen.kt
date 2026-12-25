@@ -59,6 +59,7 @@ fun VideoScreen(
     onStampChange: (DateStamp) -> Unit,
     onCreate: () -> Unit,
     onSave: () -> Unit,
+    onRotate: () -> Unit,
     onBack: () -> Unit,
 ) {
     val context = LocalContext.current
@@ -76,12 +77,15 @@ fun VideoScreen(
                         Text("←", Modifier.semantics { contentDescription = description }, style = MaterialTheme.typography.titleLarge)
                     }
                 },
+                actions = {
+                    if ((uiState.photos ?: 0) >= 2) TextButton(onClick = onRotate, enabled = progress == null) { Text(stringResource(R.string.foto_ruota)) }
+                },
             )
         },
     ) { innerPadding ->
         if (editingDate) {
             DateStampEditor(
-                uiState.stamp, uiState.sample, onStampChange, onDone = { editingDate = false },
+                uiState.stamp, uiState.sample, uiState.rotation, onStampChange, onDone = { editingDate = false },
                 modifier = Modifier.fillMaxSize().padding(innerPadding).padding(16.dp),
             )
             return@Scaffold
@@ -106,8 +110,11 @@ fun VideoScreen(
                     }
                     uiState.failed -> Text(stringResource(R.string.video_errore), textAlign = TextAlign.Center)
                     video != null -> key(video) { Player(video) }
-                    uiState.stamp.enabled -> DatePreview(uiState.sample, uiState.stamp)
-                    else -> Text(stringResource(R.string.video_guida, photos), textAlign = TextAlign.Center)
+                    // Anche senza data: si vede da che parte è girato il quadro.
+                    else -> Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        if (!uiState.stamp.enabled) Text(stringResource(R.string.video_guida, photos), textAlign = TextAlign.Center)
+                        Box(Modifier.weight(1f, fill = false)) { DatePreview(uiState.sample, uiState.stamp, uiState.rotation) }
+                    }
                 }
             }
             val ready = uiState.video

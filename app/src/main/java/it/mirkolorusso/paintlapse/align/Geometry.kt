@@ -15,6 +15,13 @@ data class Point2(val x: Double, val y: Double) {
 
 /** Quadrilatero in senso orario da in alto a sinistra: tl, tr, br, bl. */
 data class Quad(val tl: Point2, val tr: Point2, val br: Point2, val bl: Point2) {
+    /** Gli stessi angoli, nello stesso ordine, sull'immagine girata di [degrees] in senso orario. Coordinate 0..1. */
+    fun turned(degrees: Int): Quad {
+        var points = points
+        repeat(degrees / 90 % 4) { points = points.map { Point2(1 - it.y, it.x) } }
+        return Quad(points[0], points[1], points[2], points[3])
+    }
+
     val points get() = listOf(tl, tr, br, bl)
 
     /** Area con la formula di Gauss (positiva se i vertici sono in senso orario sullo schermo, dove y cresce verso il basso). */

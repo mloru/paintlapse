@@ -121,8 +121,8 @@ fun PaintingCardScreen(
         ) {
             when {
                 uiState.after == null -> Text(stringResource(R.string.scheda_senza_foto), style = MaterialTheme.typography.bodyLarge)
-                uiState.before == null -> CurrentPhoto(uiState.after)
-                else -> BeforeAfter(uiState.before, uiState.after)
+                uiState.before == null -> CurrentPhoto(uiState.after, uiState.rotation)
+                else -> BeforeAfter(uiState.before, uiState.after, uiState.rotation)
             }
             Row(verticalAlignment = Alignment.Top) {
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {

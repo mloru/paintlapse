@@ -12,6 +12,7 @@ import android.text.TextPaint
 import android.text.TextUtils
 import it.mirkolorusso.paintlapse.photo.PixelSize
 import it.mirkolorusso.paintlapse.photo.fitWithin
+import it.mirkolorusso.paintlapse.photo.rotated
 import it.mirkolorusso.paintlapse.video.videoName
 import java.io.File
 import java.io.IOException
@@ -20,7 +21,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 /** Quello che finisce sulla cartolina. */
-data class Postcard(val title: String, val dates: String, val photo: File, val colors: List<ColorShare>)
+data class Postcard(val title: String, val dates: String, val photo: File, val colors: List<ColorShare>, val rotation: Int = 0)
 
 private const val WIDTH = 1080
 private const val MARGIN = 60
@@ -59,7 +60,7 @@ class PostcardMaker(private val dir: File) {
     }
 
     private fun draw(card: Postcard): Bitmap {
-        val photo = decode(card.photo) { fitWithin(it, PixelSize(INNER, MAX_PHOTO_HEIGHT)) }
+        val photo = decode(card.photo) { fitWithin(it, PixelSize(INNER, MAX_PHOTO_HEIGHT).rotated(card.rotation)) }.rotated(card.rotation)
         val title = text(card.title, 60f, INK, Typeface.create(Typeface.SERIF, Typeface.BOLD), maxLines = 2)
         val dates = text(card.dates, 34f, SOFT_INK, Typeface.SANS_SERIF, maxLines = 1)
         val pills = if (card.colors.isEmpty()) 0f else PILL_HEIGHT + 40

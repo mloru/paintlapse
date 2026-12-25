@@ -81,6 +81,7 @@ class BackupManagerTest : DbTestBase() {
         val old = seed()
         // Diretto sulla tabella: qui si prova la copia, non il salvataggio dei dettagli.
         db.openHelper.writableDatabase.execSQL("UPDATE painting SET purchased_on = 20000, link = 'https://kit.it/1' WHERE id = $old")
+        repo.rotatePainting(old)
         val before = repo.getPainting(old)!!
         val bytes = File(phone, "paintings/$old/foto-$old-2.jpg").readBytes()
         manager.backUp(folder, "vecchia")
@@ -96,6 +97,7 @@ class BackupManagerTest : DbTestBase() {
         assertEquals(CORNERS, painting.corners)
         assertEquals(java.time.LocalDate.ofEpochDay(20_000), painting.purchasedOn)
         assertEquals("https://kit.it/1", painting.link)
+        assertEquals(90, painting.rotation)
         assertEquals(before.startedAt.toEpochMilli(), painting.startedAt.toEpochMilli())
         assertEquals("paintings/${painting.id}/foto-$old-1.jpg", painting.referencePhotoPath)
         val sessions = repo.getSessions(painting.id)
@@ -127,6 +129,7 @@ class BackupManagerTest : DbTestBase() {
             assertEquals(version, saved.photos.map { it.takenAt }, sessions.map { it.takenAt.toEpochMilli() })
             assertEquals(version, saved.photos.map { it.size }, sessions.map { File(phone, it.originalPath).length() })
             assertEquals(version, saved.reference, painting.referencePhotoPath?.substringAfterLast('/'))
+            assertEquals(version, saved.rotation, painting.rotation)
             // E da lì in poi la copia continua, nella forma di oggi.
             manager.backUp(folder, found.copy.backupId)
             assertEquals(version, found.copy.photoCount, copy().photoCount)

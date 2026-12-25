@@ -42,6 +42,7 @@ class MigrationTest {
             1 to "c5b04a363813708a11a77c55bd5618d2",
             2 to "0338ab02a63cc28f2ec72b8ad37c70b9",
             3 to "7e35724f2f0153f519c27c2732e1af87",
+            4 to "da89f4e16f2149ebb433cd4abb02ef3a",
         )
     }
 
@@ -88,6 +89,7 @@ class MigrationTest {
         helper.createDatabase(NAME, 1).close()
         helper.runMigrationsAndValidate(NAME, 2, true).close()
         helper.runMigrationsAndValidate(NAME, 3, true).close()
+        helper.runMigrationsAndValidate(NAME, 4, true).close()
     }
 
     /** Dalla versione che lei ha sul telefono (1.3.1): quadro e foto restano, le colonne nuove sono vuote. */
@@ -102,6 +104,25 @@ class MigrationTest {
         try {
             assertEquals(Painting(7, "Il suo quadro", Instant.ofEpochMilli(1000), referencePhotoPath = "a.jpg"), db.paintingDao().getById(7))
             assertTrue(db.sessionDao().observeByPainting(7).first().single().keepCut)
+        } finally {
+            db.close()
+        }
+    }
+
+    /** Dalla 1.4.0: date e link restano, le foto già fatte partono non girate. */
+    @Test
+    fun databaseV3ConDatiConservaTutto() = runBlocking {
+        helper.createDatabase(NAME, 3).use { d ->
+            d.execSQL("INSERT INTO painting (id, title, started_at, status, reference_photo_path, purchased_on, link) VALUES (7, 'Il suo quadro', 1000, 'IN_CORSO', 'a.jpg', 20780, 'https://kit.example')")
+        }
+        helper.runMigrationsAndValidate(NAME, 4, true).close()
+        val db = AppDatabase.build(ApplicationProvider.getApplicationContext(), NAME)
+        try {
+            val expected = Painting(
+                7, "Il suo quadro", Instant.ofEpochMilli(1000), referencePhotoPath = "a.jpg",
+                purchasedOn = java.time.LocalDate.ofEpochDay(20_780), link = "https://kit.example", rotation = 0,
+            )
+            assertEquals(expected, db.paintingDao().getById(7))
         } finally {
             db.close()
         }

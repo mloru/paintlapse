@@ -100,6 +100,8 @@ class ShotSaver(
         imageCapture: ImageCapture,
         paintingId: Long,
         exposure: ShotExposure,
+        /** Come va girata la foto per vederla dritta; conta solo per la prima del quadro. Null = non si sa. */
+        rotation: Int? = null,
     ): Deferred<Long> = scope.async(Dispatchers.IO) {
         if (usableSpace() < MIN_FREE_BYTES) throw ShotException(ShotError.LowStorage)
         val raw = File(tempDir.apply { mkdirs() }, "${UUID.randomUUID()}.jpg")
@@ -126,6 +128,7 @@ class ShotSaver(
                 // Parte subito e va avanti mentre si riduce e si salva la foto (non è cancellabile: vive oltre questa coroutine).
                 unlocking = launch(NonCancellable) { safely(Unit) { exposure.unlock() } }
             }
+            if (rotation != null) repository.setInitialRotation(paintingId, rotation)
             saveFromFile(raw, paintingId, Instant.now(clock), appliedLock).also { onSaved() }
         } finally {
             raw.delete()

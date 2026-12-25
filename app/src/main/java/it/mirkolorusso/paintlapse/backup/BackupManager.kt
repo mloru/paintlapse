@@ -137,6 +137,7 @@ class BackupManager(private val filesDir: File, private val repository: Painting
             },
             purchasedOn = painting.purchasedOn?.toEpochDay(),
             link = painting.link,
+            rotation = painting.rotation,
         )
     }
 

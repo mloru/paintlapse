@@ -5,17 +5,18 @@ import android.content.ContextWrapper
 import android.content.Intent
 import android.content.pm.ActivityInfo
 import android.provider.Settings
+import android.view.OrientationEventListener
 import androidx.camera.compose.CameraXViewfinder
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
@@ -26,10 +27,10 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderState
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface as MaterialSurface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -48,16 +49,16 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import kotlin.math.roundToInt
 import androidx.core.net.toUri
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import it.mirkolorusso.paintlapse.R
 import it.mirkolorusso.paintlapse.photo.ShotError
+import kotlin.math.roundToInt
 import kotlinx.coroutines.delay
 
 /** Per quanto la conferma «Foto salvata» resta sull'anteprima prima di tornare alla lista. */
@@ -78,6 +79,7 @@ fun CameraScreen(
     val snackbarHost = remember { SnackbarHostState() }
 
     LockPortrait()
+    WatchDeviceTurn(viewModel::onDeviceTurned)
 
     // Messaggio dell'errore: il testo si risolve qui (serve il Context), poi l'errore si consuma nel ViewModel.
     val error = uiState.error
@@ -146,6 +148,19 @@ private fun CheckDialog(title: Int, text: Int, confirm: Pair<Int, () -> Unit>, d
         confirmButton = { TextButton(onClick = confirm.second) { Text(stringResource(confirm.first)) } },
         dismissButton = { TextButton(onClick = dismiss.second) { Text(stringResource(dismiss.first)) } },
     )
+}
+
+/** Lo schermo resta in verticale, ma si segue come è tenuto il telefono: serve a girare la prima foto dalla parte giusta. */
+@Composable
+private fun WatchDeviceTurn(onTurned: (Int) -> Unit) {
+    val context = LocalContext.current
+    DisposableEffect(context, onTurned) {
+        val listener = object : OrientationEventListener(context) {
+            override fun onOrientationChanged(orientation: Int) = onTurned(orientation)
+        }
+        listener.enable()
+        onDispose { listener.disable() }
+    }
 }
 
 /**

@@ -209,4 +209,31 @@ class VideoMakerTest {
         val box = written(image, Color.GRAY)!!
         assertTrue("$box", box.left >= 4 && box.right <= 316)
     }
+
+    /** Foto coricate (telefono in orizzontale): il video esce dritto, alto 1080, con la data in basso a destra di chi guarda. */
+    @Test
+    fun quadroGirato() {
+        val files = photos(800, 1080).onEach { photo ->
+            // Metà sinistra scura: girando di 90° in senso orario deve finire in alto.
+            val bitmap = Bitmap.createBitmap(800, 1080, Bitmap.Config.ARGB_8888).apply { eraseColor(Color.rgb(200, 200, 200)) }
+            Canvas(bitmap).drawRect(0f, 0f, 400f, 1080f, android.graphics.Paint().apply { color = Color.rgb(40, 40, 40) })
+            photo.file.outputStream().use { bitmap.compress(Bitmap.CompressFormat.JPEG, 100, it) }
+        }
+        val stamp = DateStamp(enabled = true, fill = Color.rgb(250, 0, 250), outline = false)
+        for ((rotation, darkOnTop) in listOf(90 to true, 270 to false)) {
+            val video = runBlocking { maker.make(files, "x", Transition.STOP_MOTION, stamp, rotation) {} }
+            MediaMetadataRetriever().reading(video) {
+                assertEquals("1456", extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_WIDTH))
+                assertEquals("1080", extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_HEIGHT))
+                val image = getFrameAtIndex(5)!!
+                assertEquals(darkOnTop, Color.green(image.getPixel(200, 200)) < 100)
+                assertEquals(!darkOnTop, Color.green(image.getPixel(200, 900)) < 100)
+                var date: Rect? = null
+                for (y in 0 until 1080 step 2) for (x in 0 until 1456 step 2) image.getPixel(x, y).let { c ->
+                    if (Color.red(c) - Color.green(c) > 100) date = (date ?: Rect(x, y, x, y)).apply { union(x, y) }
+                }
+                assertTrue("data in $date", date!!.left > 900 && date!!.top > 980 && date!!.width() > 4 * date!!.height())
+            }
+        }
+    }
 }

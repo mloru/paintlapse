@@ -26,6 +26,12 @@ La prova più importante: se il ripristino ha un difetto, si perdono le foto. Cl
 - [x] Nella scheda, «Modifica»: calendario in italiano, date salvate; incollare il link di un kit e aprirlo con «Apri la pagina del kit».
 - [x] ⋮ → «Backup/ripristino»: scegliere una cartella di Documenti. Nella cartella c'è uno zip per quadro.
 
+## 2b. Sul Pixel, per la 1.5.0 (dopo la pubblicazione)
+- [ ] L'aggiornamento dalla 1.4.0 si installa senza toccare niente?
+- [ ] Quadro nuovo di prova, prima foto con il telefono in orizzontale, girato a destra e poi a sinistra: in «Foto» si vede dritta?
+- [ ] Quadro già fatto: «Ruota» in «Foto» e in «Video»; video con la data.
+
 ## 3. Sull'A25, dopo l'aggiornamento
 - [ ] Quadri e foto ci sono ancora; scegliere con lei la cartella della copia di sicurezza.
+- [ ] Quadro in corso con foto in orizzontale: «Foto» → «Ruota» finché è dritto.
 - [ ] Carattere «A mano» della data: si legge bene? (sul Samsung può essere diverso)

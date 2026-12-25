@@ -62,6 +62,7 @@ fun PhotosScreen(
     onVideo: () -> Unit,
     onKeepCut: (Long) -> Unit,
     onDelete: (Long) -> Unit,
+    onRotate: () -> Unit,
     zone: ZoneId = ZoneId.systemDefault(),
 ) {
     Scaffold(
@@ -75,7 +76,10 @@ fun PhotosScreen(
                     }
                 },
                 actions = {
-                    if (!uiState.photos.isNullOrEmpty()) TextButton(onClick = onVideo) { Text(stringResource(R.string.foto_video)) }
+                    if (!uiState.photos.isNullOrEmpty()) {
+                        TextButton(onClick = onRotate) { Text(stringResource(R.string.foto_ruota)) }
+                        TextButton(onClick = onVideo) { Text(stringResource(R.string.foto_video)) }
+                    }
                 },
             )
         },
@@ -84,7 +88,7 @@ fun PhotosScreen(
         when {
             photos == null -> Box(Modifier.fillMaxSize()) // pochi millisecondi: una scritta lampeggerebbe
             photos.isEmpty() -> Message(stringResource(R.string.foto_nessuna), Modifier.padding(innerPadding))
-            else -> PhotoPager(photos, uiState.canvasMissing, onEditCanvas, onKeepCut, onDelete, zone, Modifier.padding(innerPadding))
+            else -> PhotoPager(photos, uiState.rotation, uiState.canvasMissing, onEditCanvas, onKeepCut, onDelete, zone, Modifier.padding(innerPadding))
         }
     }
 }
@@ -92,6 +96,7 @@ fun PhotosScreen(
 @Composable
 private fun PhotoPager(
     photos: List<PhotoItem>,
+    rotation: Int,
     canvasMissing: Boolean,
     onEditCanvas: () -> Unit,
     onKeepCut: (Long) -> Unit,
@@ -115,7 +120,7 @@ private fun PhotoPager(
     }
     Column(modifier.fillMaxSize()) {
         HorizontalPager(pager, Modifier.weight(1f).fillMaxWidth(), key = { photos[it].sessionId }) { page ->
-            PhotoPage(if (showOriginal) photos[page].original else photos[page].aligned ?: photos[page].original, stringResource(R.string.foto_descrizione, photoDate(photos[page].takenAt, zone)))
+            PhotoPage(if (showOriginal) photos[page].original else photos[page].aligned ?: photos[page].original, rotation, stringResource(R.string.foto_descrizione, photoDate(photos[page].takenAt, zone)))
         }
         Text(
             photoDate(photos[current].takenAt, zone),
@@ -190,11 +195,11 @@ private sealed interface PhotoLoad {
 
 /** Il pager compone solo le pagine visibili: in memoria restano una o due foto, non tutte. */
 @Composable
-private fun PhotoPage(file: File, description: String) {
+private fun PhotoPage(file: File, rotation: Int, description: String) {
     val metrics = LocalResources.current.displayMetrics
     val limit = PixelSize(metrics.widthPixels, metrics.heightPixels)
-    val load by produceState<PhotoLoad>(PhotoLoad.Loading, file, limit) {
-        value = decodePhoto(file, limit)?.let(PhotoLoad::Ready) ?: PhotoLoad.Failed
+    val load by produceState<PhotoLoad>(PhotoLoad.Loading, file, limit, rotation) {
+        value = decodePhoto(file, limit, rotation)?.let(PhotoLoad::Ready) ?: PhotoLoad.Failed
     }
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         when (val l = load) {
