@@ -6,12 +6,13 @@
 #                       L'apkUrl del manifest sta nella stessa cartella di questo URL (con GitHub Releases: nella
 #                       release v<versionName>). Un URL diverso da
 #                       gradle.properties è ammesso solo con --consenti-branch (prove).
-#   --consenti-branch   salta il controllo «branch master o develop» (solo per provare lo script)
+#   --consenti-branch   salta i controlli «branch master o develop» e voce in CHANGELOG.md (solo per provare lo script)
 #   --primo-rilascio    il manifest pubblicato può non esistere (404) o non essere raggiungibile; ammesso solo se
 #                       non esiste nessun tag v* e nessuna cartella nell'archivio. Senza questo flag il manifest
 #                       pubblicato DEVE essere letto: un errore di rete ferma lo script, mai un salto silenzioso.
 #   --cambia-url        accetta un URL diverso da quello dell'ultimo rilascio. Quasi sempre è un errore: i telefoni
 #                       già installati leggono l'URL che hanno dentro l'APK e non vedranno mai il nuovo manifest.
+# CHANGELOG.md deve avere la voce della versione con la data: «## <versionName> (versionCode <N>) — gg/mm/aaaa, hh:mm».
 # Il versionCode deve superare il massimo tra: archivio privato, tag v* (versionCode nel messaggio) e manifest pubblicato.
 # L'URL del manifest è registrato in rilasci/<N>/url.txt, nell'archivio e nel messaggio del tag.
 # Ambiente: PAINTLAPSE_ARCHIVIO = archivio privato fuori dal repo, percorso assoluto (default ~/paintlapse-rilasci).
@@ -46,6 +47,11 @@ CODE="$1"; NAME="$2"; NOTE="$3"
 [ "${#CODE}" -le 10 ] && [ "$CODE" -le "$VERSION_CODE_MAX" ] || errore "versionCode $CODE troppo grande: Android accetta al massimo $VERSION_CODE_MAX"
 [[ "$NAME" =~ ^[0-9A-Za-z][0-9A-Za-z._-]*$ ]] || errore "versionName '$NAME': ammessi lettere, cifre, punto, trattino e underscore (finisce in nome file, URL e tag)"
 [ -n "$NOTE" ] || errore "le note di rilascio non possono essere vuote"
+if [ "$CONSENTI_BRANCH" = 0 ]; then
+  VOCE="## $NAME (versionCode $CODE) — "
+  DATA="$(awk -v v="$VOCE" 'index($0, v) == 1 { print substr($0, length(v) + 1); exit }' CHANGELOG.md)"
+  [[ "$DATA" =~ ^[0-9]{2}/[0-9]{2}/[0-9]{4},\ [0-9]{2}:[0-9]{2}$ ]] || errore "in CHANGELOG.md serve la riga «${VOCE}gg/mm/aaaa, hh:mm» (data trovata: '${DATA:-nessuna}'): completa la voce e committa"
+fi
 
 # --- 2. URL del manifest ------------------------------------------------------
 URL_GRADLE="$(sed -n 's/^updateManifestUrl=//p' gradle.properties | tail -n1 | tr -d '\r' | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')"

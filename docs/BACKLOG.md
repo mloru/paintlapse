@@ -29,20 +29,53 @@ L'allineamento (feature 2) non è in 1.0: l'overlay usa l'ultimo scatto non alli
 **Consegnata il 24/12/2026.** È arrivato un quadro nuovo: prima prova vera con una tela che parte bianca.
 
 ## Prossimi aggiornamenti
-- **La disinstallazione non deve far perdere quadri e foto (chiesto da Mirko, 24/12/2026).** Due strade da valutare, anche insieme:
-  (1) `android:hasFragileUserData="true"` nel manifest: alla disinstallazione Android propone di conservare i dati. Da verificare su One UI, e che
-  reinstallando con la stessa firma i dati tornino; dipende da una scelta fatta in quel momento.
-  (2) copia di quadri, foto e database in una cartella scelta da lei, fuori dallo storage dell'app, con «Ripristina» dopo la reinstallazione. Copre
-  anche il cambio di telefono, se la copia viene spostata altrove. Vincoli: niente cloud automatico e niente foto nella galleria.
-  Criterio: disinstallare e reinstallare **su un emulatore** e ritrovare tutto. Finché non è pubblicato e provato resta vietato disinstallare.
-- **Nuova icona dell'app (chiesto da Mirko, 24/12/2026).** Icona adattiva, con la versione monocromatica per le icone a tema; far scegliere a Mirko tra 2–3 proposte.
+- **La disinstallazione non deve far perdere quadri e foto (chiesto da Mirko, 24/12/2026).** Scritta nel ramo `feature/copia-dati`, per la 1.4.0: copia in una
+  cartella scelta da lei con ripristino (scheda: `docs/unita/16-copia-dati/`) e `hasFragileUserData`. Provato davvero da Mirko su un emulatore (25/12/2026): recuperato tutto.
+  Poi, su sua richiesta, uno zip per quadro al posto dei file sciolti: anche il recupero dagli zip è provato da Mirko, 12 foto su 12 identiche.
+  Finché la 1.4.0 non è sul telefono di lei, con una cartella scelta, lì resta vietato disinstallare.
+- **Eliminare una foto, rinominare, segnare finito ed eliminare un quadro (chiesto da Mirko, 25/12/2026):** scritto, per la 1.4.0. Scheda: `docs/unita/15-gestione-quadri/`.
+- **Recuperare la copia un quadro alla volta (ok di Mirko, 25/12/2026). Bassa priorità, dopo la 1.4.0.** Oggi `BackupManager.restore` estrae tutte le foto in una cartella di
+  appoggio e poi le copia: per un po' serve il doppio dello spazio. Stima con 25 quadri da 90 foto: copia di 1,6-1,8 GB, circa 3,5 GB liberi per recuperarla.
+  Da decidere: se si interrompe a metà, i quadri già recuperati restano; riprovando non devono diventare doppioni.
+- **Copia automatica su Google Drive (chiesto da Mirko, 25/12/2026).** Opzione in più nella schermata «Backup/ripristino», spenta di default, accanto alla
+  cartella sul telefono: copre anche il telefono perso o rotto. **Cambia un vincolo di `CLAUDE.md`** («Tutto in locale», «l'unica chiamata esterna è l'LLM»):
+  il vincolo si aggiorna quando si realizza. L'attivazione è una scelta esplicita di lei, che vede cosa parte (foto originali con la stanza intorno).
+  Da verificare nella documentazione prima di progettare: accesso con l'account Google e permesso limitato ai soli file creati dall'app; se serve un progetto
+  Google Cloud di Mirko e se l'accesso scade; se il selettore di cartelle di Android accetta Drive (probabilmente no). Solo con rete non a consumo.
+  Si riusano formato e regole della copia locale (`backup/`, interfaccia `BackupFolder`).
+- **Data delle foto nel video: fatta** (25/12/2026, `docs/unita/17-data-video/`), per la 1.4.0. **Alla release ricordare a Mirko di controllare il carattere «A mano» sull'A25.**
+- **Versioni (deciso da Mirko, 25/12/2026):** dopo la 1.3.1 una versione sola, la 1.4.0. Anche per le prossime: il lavoro resta «In preparazione» nel changelog e prende il numero quando Mirko dice di
+  pubblicare. In quel momento Claude gli ricorda le prove: `docs/prove-prossima-versione.md`. Sostituisce la divisione in 1.4.0 e 1.5.0.
+- **Novità nell'app: fatto** (`docs/unita/20-novita/`; chiesto da Mirko, 25/12/2026; sostituisce «changelog non visibile dall'app»):** dopo ogni aggiornamento l'app mostra cosa c'è di nuovo,
+  in parole semplici; una pagina «Novità» elenca tutte le versioni con numero e data. Fonte unica `CHANGELOG.md`, da aggiornare a ogni versione. Nella 1.4.0.
+- **Nuova icona: fatta** (25/12/2026, scelta da Mirko: «La tela intera», `docs/icona/`). Nel ramo della 1.4.0. Da vedere sul Pixel, anche con le icone a tema.
+- **Luce uniforme nel video (idea di Mirko, 25/12/2026).** Il cavalletto fa ombra in alto al centro del quadro. Interruttore nella schermata «Video»: toglie
+  l'ombra e uniforma la luce **solo nel video**, le foto salvate restano come sono. Come la data: spento all'inizio, ricordato, con anteprima su una foto vera, indipendente dagli altri. Niente AI, solo calcolo ripetibile. Idea tecnica (correzione «flat field»): la prima
+  foto è la tela bianca, quindi le sue differenze di luminosità sono luce e ombra, non pittura; tolti linee e numeri se ne ricava una mappa e si divide.
+  Le foto dopo sono già portate alla luce della prima (`docs/unita/13-allineamento/README.md`), quindi la stessa mappa vale per tutte. Da provare prima sul PC, con le foto
+  del quadro nuovo. Rischi: ombra netta che si sposta tra una foto e l'altra (aloni), disturbo nelle parti molto scure, prima foto non bianca (la mappa non vale).
+- **Zone dimenticate, aggiunte approvate da Mirko (25/12/2026):** tocco su «È già dipinta» per togliere una segnalazione, che non torna più; testo prudente
+  («Controlla questi punti»); solo su richiesta di lei, senza avvisi.
+- **Prima foto a tela bianca: fatto** nella 1.4.0 (25/12/2026): promemoria quando si dà il nome al quadro e nella fotocamera. Per la luce uniforme quella foto va fatta sul cavalletto, con la luce di sempre.
 - **Da osservare con il quadro nuovo:** bordi riconosciuti su una tela bianca; allineamento mentre la tela cambia davvero (le prove finora erano su un quadro
   quasi fermo); durata del controllo sull'A25; aggiornamenti con Blocco automatico.
-- **Proposte di Claude, ordine da confermare:** eliminare un quadro o una foto, rinominare, segnare «Finito» (oggi non si può); poi snap a calamita,
-  zone dimenticate, scheda del quadro, suggerimenti.
+- **Ordine deciso con Mirko (25/12/2026):** data nei video → scheda del quadro (anticipata: meno prove a mano) → novità nell'app → snap a calamita. Poi zone dimenticate (servono le foto del quadro
+  nuovo dalla tela bianca), Google Drive, suggerimenti.
+- **Scheda del quadro: fatta** (25/12/2026, `docs/unita/19-scheda-quadro/`), per la 1.4.0. Con il quadro nuovo controllare che la tela non dipinta resti fuori dai colori. Idea approvata: Toccando un quadro: date di inizio e fine, numero di sessioni, video, colori principali;
+  «prima e dopo» con un cursore da trascinare; cartolina da condividere (quadro, titolo, date, colori). Colori: circa 12, calcolati sul telefono
+  dall'ultima foto raddrizzata, in una fila di pastiglie **larghe in proporzione a quanto quel colore occupa nel quadro** (idea di Mirko), con una
+  larghezza minima per i colori rari. Attenzione: a quadro in corso il bianco della tela non dipinta conterebbe come colore. Niente ore, medie o record.
 
 **Scatto guidato («snap», idea di Mirko, 23/12/2026):** durante l'inquadratura l'app riconosce la tela, ne mostra il contorno e segnala quando coincide con lo scatto precedente (eventualmente scatta da sola). Da valutare dopo la feature 2, di cui riusa il codice; niente punteggi, solo un aiuto visivo.
 Precisazione di Mirko: deve «offrire resistenza» vicino alla posizione giusta, senza impedire il movimento, come una calamita. Deciso: **dopo il video**. Proposta: contorno che si aggancia (soglia di uscita più larga di quella di entrata) + un colpetto di vibrazione; eventuale secondo passo, anteprima che resta agganciata entro un piccolo margine. L'allineamento resta sempre attivo; con lo snap l'overlay diventerebbe facoltativo, da decidere provando.
+
+## Ripresa (25/12/2026)
+- **1.4.0 (versionCode 7) preparata il 25/12/2026** e unita a `develop`; provata da Mirko sul Pixel. Suite 130 su 130.
+  Controllare che sia online: `scripts/controlla-pubblicazione.sh 7`. Prove rimaste sull'A25: `docs/prove-prossima-versione.md`, parte 3.
+- **Sul Pixel** c'è una build di prova con lo stesso numero (avviso di aggiornamento forzato): sostituirla con `rilasci/7/` via `adb install -r`.
+- **Dopo la 1.4.0:** snap a calamita, `docs/unita/18-snap/piano.md`.
+- **Serve Mirko:** backup della chiave; prima foto del quadro nuovo a tela bianca.
+- Bug in TDD: prima il test rosso, poi la correzione. Suite completa a fine blocco.
 
 ## Ripresa (notte del 22/12/2026)
 Branch `fix/prove-pixel`, **unito** a `develop` il 23/12/2026. Mirko lavora di giorno: si prova insieme la sera.

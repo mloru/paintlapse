@@ -39,6 +39,8 @@ posteriori, imparando dal lavoro fatto.
 - `applicationId` e chiave di firma di release sono definitivi: se cambiano, gli aggiornamenti
   smettono di funzionare e l'utente perde i dati. Il keystore non va mai nel repository e ne va
   tenuta una copia di backup.
+- **Una copia di sicurezza fatta con una versione qualsiasi si recupera con tutte quelle successive** (requisito di Mirko, 25/12/2026).
+  Lo garantiscono `BackupCompatibilityTest`, `BackupManagerTest` e le copie di riferimento in `app/src/androidTest/assets/copie/`, che non si modificano mai.
 - Anche la build installata sul telefono dell'utente è firmata con la chiave di release, fin dal primo giorno.
 
 ## Stack

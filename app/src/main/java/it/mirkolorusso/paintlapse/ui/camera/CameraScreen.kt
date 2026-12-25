@@ -50,6 +50,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import kotlin.math.roundToInt
 import androidx.core.net.toUri
@@ -264,12 +265,13 @@ private val PanelColor = Color.Black.copy(alpha = 0.6f)
 /** Primo scatto: la tela è ancora vuota, non c'è nulla da sovrapporre. */
 @Composable
 private fun FirstShotHint() {
-    Text(
-        stringResource(R.string.camera_primo_scatto),
-        color = Color.White,
-        style = MaterialTheme.typography.bodyMedium,
-        modifier = Modifier.background(PanelColor, MaterialTheme.shapes.small).padding(horizontal = 16.dp, vertical = 8.dp),
-    )
+    Column(
+        Modifier.fillMaxWidth().background(PanelColor).padding(horizontal = 16.dp, vertical = 8.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Text(stringResource(R.string.camera_primo_scatto), color = Color.White, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
+        Text(stringResource(R.string.camera_primo_scatto_perche), color = Color.White, style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)
+    }
 }
 
 /** Etichetta, valore, «Nascondi»/«Mostra» e slider 0–100% a passi di 5 (steps = 19 → 20 intervalli). */

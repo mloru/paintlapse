@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Solo la cartella dei video: le foto non sono raggiungibili da altre app. -->
+<!-- Solo video e cartoline: le foto non sono raggiungibili da altre app. -->
 <paths>
     <cache-path name="video" path="video/" />
+    <cache-path name="cartoline" path="cartoline/" />
 </paths>

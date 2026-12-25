@@ -5,6 +5,7 @@ import androidx.room.Embedded
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 import java.time.Instant
+import java.time.LocalDate
 
 /** Un quadro. Nomi di tabella e colonne espliciti: rinominare la proprietà Kotlin non cambia lo schema. */
 @Entity(tableName = "painting")
@@ -16,6 +17,10 @@ data class Painting(
     val status: PaintingStatus = PaintingStatus.IN_PROGRESS,
     /** Path relativo a `filesDir`. Null finché non c'è il primo scatto (la tela vuota). */
     @ColumnInfo(name = "reference_photo_path") val referencePhotoPath: String? = null,
+    /** Giorno in cui ha comprato il kit, se lo ha scritto. */
+    @ColumnInfo(name = "purchased_on") val purchasedOn: LocalDate? = null,
+    /** Pagina del kit sul sito del produttore, se l'ha aggiunta. */
+    val link: String? = null,
     /** Null finché la tela non è stata riconosciuta (feature 2). */
     @Embedded(prefix = "corner_") val corners: CanvasCorners? = null,
 )

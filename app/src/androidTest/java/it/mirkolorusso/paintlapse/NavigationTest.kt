@@ -2,6 +2,7 @@ package it.mirkolorusso.paintlapse
 
 import android.Manifest
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.isDisplayed
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
@@ -48,8 +49,9 @@ class NavigationTest {
         rule.onNodeWithText(titolo).assertIsDisplayed()
 
         pressBack()
+        // Il titolo c'è in tutte e due le schermate: si aspetta ciò che c'è solo nella lista, a passaggio finito.
+        rule.waitUntil(5_000) { rule.onNodeWithText("Iniziato il", substring = true).isDisplayed() }
         rule.onNodeWithText(titolo).assertIsDisplayed()
-        rule.onNodeWithText("Iniziato il", substring = true).assertIsDisplayed()
 
         rule.activityRule.scenario.recreate()
         rule.onNodeWithText(titolo).assertIsDisplayed()

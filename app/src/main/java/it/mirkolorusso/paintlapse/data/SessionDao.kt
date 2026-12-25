@@ -23,6 +23,12 @@ interface SessionDao {
     @Query("SELECT * FROM session WHERE id = :id")
     fun observeById(id: Long): Flow<Session?>
 
+    @Query("SELECT * FROM session WHERE id = :id")
+    suspend fun getById(id: Long): Session?
+
+    @Query("DELETE FROM session WHERE id = :id")
+    suspend fun delete(id: Long)
+
     /** Quadri con almeno uno scatto mai elaborato. */
     @Query("SELECT DISTINCT painting_id FROM session WHERE aligned_path IS NULL AND alignment_score IS NULL ORDER BY painting_id")
     suspend fun paintingsWithPending(): List<Long>

@@ -73,13 +73,13 @@ class PaintingListScreenTest {
         rule.onNodeWithText("Girasoli").assertIsDisplayed()
         rule.onNodeWithText("Iniziato il 3 dic 2026 · 12 sessioni").assertIsDisplayed()
         rule.onNodeWithText("Iniziato il 3 dic 2026 · 1 sessione").assertIsDisplayed()
-        rule.onNodeWithText("Finito").assertDoesNotExist()
+        rule.onNodeWithText("Finito · ", substring = true).assertDoesNotExist()
     }
 
     @Test
     fun etichettaFinitoSoloPerIQuadriFiniti() {
         mostra(PaintingListUiState.Loaded(listOf(quadro(1, "Girasoli"), quadro(2, "Faro", PaintingStatus.FINISHED))))
-        rule.onNodeWithText("Finito").assertIsDisplayed()
+        rule.onNodeWithText("Finito · ", substring = true).assertIsDisplayed()
     }
 
     private fun apriDialog() = rule.onNodeWithText("Nuovo quadro", useUnmergedTree = true).performClick()
@@ -90,6 +90,7 @@ class PaintingListScreenTest {
         apriDialog()
         rule.waitForIdle() // il campo prende il fuoco e solo allora mostra il suggerimento
         rule.onNodeWithText("Quadro del 21 dicembre").assertIsDisplayed()
+        rule.onNodeWithText("Poi fotografa la tela ancora bianca", substring = true).assertIsDisplayed()
         rule.onNodeWithText("Crea").performClick()
         assertEquals(listOf("" to "Quadro del 21 dicembre"), created)
         rule.onNodeWithText("Come si chiama il quadro?").assertDoesNotExist()

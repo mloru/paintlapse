@@ -12,6 +12,13 @@ if [ -n "$STORIA" ]; then
   echo "ERRORE: nella storia un commit modifica/cancella uno schema già committato (mai riscrivere un N.json):"
   echo "$STORIA"; RC=1
 fi
+# Copie di sicurezza di riferimento (docs/unita/16-copia-dati): stessa regola, sul telefono di lei può esserci una copia scritta così.
+COPIE=app/src/androidTest/assets/copie
+TOCCATE="$(git log --no-renames --diff-filter=MD --format='%h %s' --name-only -- "$COPIE"; git diff HEAD --name-only --diff-filter=MDRT -- "$COPIE")"
+if [ -n "$TOCCATE" ]; then
+  echo "ERRORE: copia di riferimento modificata/cancellata in $COPIE (si aggiunge un file nuovo, i vecchi restano):"
+  echo "$TOCCATE"; RC=1
+fi
 if [ ! -d "$D" ]; then
   if [ -n "$(git log -1 --format=%h -- "$D" 2>/dev/null)" ]; then
     echo "ERRORE: la cartella $D era stata committata ma ora non c'è"; exit 1

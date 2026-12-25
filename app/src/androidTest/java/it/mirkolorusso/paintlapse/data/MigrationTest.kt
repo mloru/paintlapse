@@ -41,6 +41,7 @@ class MigrationTest {
         val IDENTITY_HASH = mapOf(
             1 to "c5b04a363813708a11a77c55bd5618d2",
             2 to "0338ab02a63cc28f2ec72b8ad37c70b9",
+            3 to "7e35724f2f0153f519c27c2732e1af87",
         )
     }
 
@@ -83,9 +84,27 @@ class MigrationTest {
 
     /** Lo schema ottenuto migrando deve essere identico a quello creato da zero. */
     @Test
-    fun migrazione1a2Valida() {
+    fun migrazioniValideDallaPrimaVersione() {
         helper.createDatabase(NAME, 1).close()
         helper.runMigrationsAndValidate(NAME, 2, true).close()
+        helper.runMigrationsAndValidate(NAME, 3, true).close()
+    }
+
+    /** Dalla versione che lei ha sul telefono (1.3.1): quadro e foto restano, le colonne nuove sono vuote. */
+    @Test
+    fun databaseV2ConDatiConservaTutto() = runBlocking {
+        helper.createDatabase(NAME, 2).use { d ->
+            d.execSQL("INSERT INTO painting (id, title, started_at, status, reference_photo_path) VALUES (7, 'Il suo quadro', 1000, 'IN_CORSO', 'a.jpg')")
+            d.execSQL("INSERT INTO session (id, painting_id, taken_at, original_path, ae_locked, awb_locked, keep_cut) VALUES (3, 7, 1500, 'a.jpg', 1, 1, 1)")
+        }
+        helper.runMigrationsAndValidate(NAME, 3, true).close()
+        val db = AppDatabase.build(ApplicationProvider.getApplicationContext(), NAME)
+        try {
+            assertEquals(Painting(7, "Il suo quadro", Instant.ofEpochMilli(1000), referencePhotoPath = "a.jpg"), db.paintingDao().getById(7))
+            assertTrue(db.sessionDao().observeByPainting(7).first().single().keepCut)
+        } finally {
+            db.close()
+        }
     }
 
     @Test

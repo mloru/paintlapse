@@ -5,6 +5,7 @@ import android.content.pm.ApplicationInfo
 import androidx.test.core.app.ApplicationProvider
 import it.mirkolorusso.paintlapse.photo.ShotFiles
 import it.mirkolorusso.paintlapse.ui.camera.OverlaySettingsStore
+import it.mirkolorusso.paintlapse.video.DateStamp
 import java.io.File
 import kotlinx.coroutines.runBlocking
 import org.junit.rules.TestRule
@@ -12,7 +13,7 @@ import org.junit.runner.Description
 import org.junit.runners.model.Statement
 
 /**
- * ATTENZIONE: svuota il database REALE dell'app (`clearAllTables`) e le sue foto (`filesDir/paintings/`, `cacheDir/scatti/`), le preferenze dell'overlay
+ * ATTENZIONE: svuota il database REALE dell'app (`clearAllTables`) e le sue foto (`filesDir/paintings/`, `cacheDir/scatti/`), le preferenze dell'overlay e della data nei video
  * prima del test, e opzionalmente vi crea un quadro. Cancella i dati veri di chi usa quell'installazione. Per questo:
  * - i test strumentati girano solo su emulatore o dispositivi di sviluppo (`verifica.sh` rifiuta gli altri);
  * - la regola fallisce se l'app non è una build debuggable (release e staging non hanno test strumentati, ma
@@ -34,6 +35,9 @@ class ResetAppDatabaseRule(private val seedTitle: String? = null) : TestRule {
             File(app.filesDir, ShotFiles.ROOT_DIR).deleteRecursively()
             File(app.cacheDir, ShotFiles.CACHE_DIR).deleteRecursively()
             app.getSharedPreferences(OverlaySettingsStore.PREFS_NAME, Context.MODE_PRIVATE).edit().clear().commit()
+            app.container.dateStampStore.save(DateStamp())
+            // Niente avviso «aggiornata alla versione X»: come un primo avvio.
+            app.container.updateStore.update { it.copy(lastLaunchedVersion = 0) }
             seedTitle?.let { seededId = runBlocking { app.container.paintingRepository.createPainting(it) } }
             base.evaluate()
         }

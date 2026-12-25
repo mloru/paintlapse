@@ -9,6 +9,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import it.mirkolorusso.paintlapse.PaintLapseApp
+import it.mirkolorusso.paintlapse.backup.BackupSettings
 import it.mirkolorusso.paintlapse.data.PaintingOverview
 import it.mirkolorusso.paintlapse.data.PaintingRepository
 import kotlinx.coroutines.CancellationException
@@ -48,7 +49,11 @@ fun normalizeTitle(input: String, fallback: String): String =
  * Stato della lista e creazione di un quadro. Paragone PHP: un controller con stato che interroga il repository
  * (come Eloquent), ma il risultato è «vivo»: ogni modifica al database rimanda alla UI la lista aggiornata.
  */
-class PaintingListViewModel(private val repository: PaintingRepository) : ViewModel() {
+class PaintingListViewModel(
+    private val repository: PaintingRepository,
+    val deletePainting: (Long) -> Unit,
+    val backupSettings: StateFlow<BackupSettings> = MutableStateFlow(BackupSettings()),
+) : ViewModel() {
     val uiState: StateFlow<PaintingListUiState> = repository.observeOverviews()
         .map<List<PaintingOverview>, PaintingListUiState> { PaintingListUiState.Loaded(it) }
         // WhileSubscribed(5 s): la query si ferma quando la lista non è visibile (camera aperta), ma non in una rotazione.
@@ -85,6 +90,15 @@ class PaintingListViewModel(private val repository: PaintingRepository) : ViewMo
         }
     }
 
+    /** Un titolo vuoto lascia quello di prima. */
+    fun rename(painting: PaintingOverview, input: String) {
+        viewModelScope.launch { repository.renamePainting(painting.id, normalizeTitle(input, painting.title)) }
+    }
+
+    fun setFinished(id: Long, finished: Boolean) {
+        viewModelScope.launch { if (finished) repository.finishPainting(id) else repository.reopenPainting(id) }
+    }
+
     /** La UI ha mostrato il messaggio di errore. */
     fun onCreateFailedShown() {
         _createFailed.value = false
@@ -101,7 +115,7 @@ fun rememberPaintingListViewModel(): PaintingListViewModel {
     val app = LocalContext.current.applicationContext as PaintLapseApp
     return viewModel(
         factory = viewModelFactory {
-            initializer { PaintingListViewModel(app.container.paintingRepository) }
+            initializer { PaintingListViewModel(app.container.paintingRepository, app.container::deletePainting, app.container.backupStore.settings) }
         },
     )
 }
