@@ -16,11 +16,12 @@ import androidx.room.TypeConverters
  */
 @Database(
     entities = [Painting::class, Session::class],
-    version = 3,
+    version = 4,
     exportSchema = true,
     // 1 → 2 (app 1.3.0): due colonne nuove in `session`, nessun dato toccato.
     // 2 → 3 (app 1.4.0): data di acquisto e link in `painting`, nessun dato toccato.
-    autoMigrations = [AutoMigration(from = 1, to = 2), AutoMigration(from = 2, to = 3)],
+    // 3 → 4 (app 1.5.0): rotazione in `painting`, 0 per i quadri che c'erano già.
+    autoMigrations = [AutoMigration(from = 1, to = 2), AutoMigration(from = 2, to = 3), AutoMigration(from = 3, to = 4)],
 )
 @TypeConverters(Converters::class)
 abstract class AppDatabase : RoomDatabase() {

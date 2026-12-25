@@ -67,6 +67,21 @@ class AlignmentProcessorTest {
         assertTrue(excluded.single().value.canKeepCut)
     }
 
+    /** Prima foto col telefono in verticale, un'altra coricata: si allinea lo stesso, quindi nel video è dritta come le altre. */
+    @Test
+    fun fotoConIlTelefonoGiratoSiAllinea() {
+        val set = PhotoSet.painting()
+        add(set[0], 0)
+        assertTrue(OpenCv.available) // carica la libreria prima di usarla qui
+        val turned = org.opencv.core.Mat()
+        org.opencv.core.Core.rotate(Imgcodecs.imread(set[1].path), turned, org.opencv.core.Core.ROTATE_90_CLOCKWISE)
+        val file = File(app.cacheDir, "girata.jpg")
+        Imgcodecs.imwrite(file.path, turned)
+        add(file, 1).also { file.delete() }
+        process()
+        assertTrue(sessions().map { it.alignmentStatus }.toString(), sessions().all { it.alignmentStatus == AlignmentStatus.ALIGNED })
+    }
+
     /** Eliminata la prima foto, le altre si riallineano alla seconda e sul disco non restano file orfani. */
     @Test
     fun eliminandoIlRiferimentoSiRiparteDallaFotoSuccessiva() {

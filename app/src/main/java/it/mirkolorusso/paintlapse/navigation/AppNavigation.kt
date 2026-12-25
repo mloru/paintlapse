@@ -125,6 +125,7 @@ fun AppNavigation() {
                     onKeepCut = vm.keepCutShot,
                     onDelete = vm.deletePhoto,
                     onVideo = { backStack.add(Video(key.paintingId)) },
+                    onRotate = vm::rotate,
                 )
             }
             entry<Card> { key ->
@@ -155,6 +156,7 @@ fun AppNavigation() {
                     onStampChange = vm::changeStamp,
                     onCreate = vm::create,
                     onSave = vm::saveToGallery,
+                    onRotate = vm::rotate,
                     onBack = { if (backStack.size > 1) backStack.removeLastOrNull() },
                 )
             }

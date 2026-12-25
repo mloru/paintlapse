@@ -45,6 +45,8 @@ data class PaintingCardUiState(
     /** Prima foto raddrizzata; null se ce n'è una sola: non c'è niente da confrontare. */
     val before: File? = null,
     val after: File? = null,
+    /** Gradi di cui girare le foto per vederle dritte. */
+    val rotation: Int = 0,
     /** Vuota mentre si calcola e finché la tela è quasi tutta bianca. */
     val colors: List<ColorShare> = emptyList(),
     val makingPostcard: Boolean = false,
@@ -82,6 +84,7 @@ class PaintingCardViewModel(
                         sessions = sessions.size,
                         before = frames.firstOrNull()?.takeIf { frames.size > 1 },
                         after = frames.lastOrNull(),
+                        rotation = painting?.rotation ?: 0,
                     )
                 }
                 val inProgress = painting?.status == PaintingStatus.IN_PROGRESS
@@ -108,7 +111,7 @@ class PaintingCardViewModel(
         _uiState.update { it.copy(makingPostcard = true, postcardFailed = false) }
         viewModelScope.launch {
             val file = try {
-                postcards.make(Postcard(state.title, dates, photo, state.colors))
+                postcards.make(Postcard(state.title, dates, photo, state.colors, state.rotation))
             } catch (e: IOException) {
                 Log.w(TAG, "cartolina non riuscita", e)
                 null
