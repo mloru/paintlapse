@@ -76,6 +76,8 @@ fun PaintingListScreen(
     onSetFinished: (Long, Boolean) -> Unit = { _, _ -> },
     onDelete: (Long) -> Unit = {},
     onOpenBackup: () -> Unit = {},
+    /** La scheda: dal menu, oppure toccando un quadro finito. */
+    onCardClick: (Long) -> Unit = {},
     /** L'ultima copia di sicurezza non è riuscita: va detto qui, lei non ha motivo di aprire l'altra schermata. */
     backupFailed: Boolean = false,
     today: LocalDate = LocalDate.now(),
@@ -164,7 +166,8 @@ fun PaintingListScreen(
                             PaintingRow(
                                 painting,
                                 zone,
-                                onClick = { onPaintingClick(painting.id) },
+                                onClick = { if (painting.status == PaintingStatus.FINISHED) onCardClick(painting.id) else onPaintingClick(painting.id) },
+                                onCardClick = { onCardClick(painting.id) },
                                 onPhotosClick = { onPhotosClick(painting.id) },
                                 onRename = { renamingId = painting.id },
                                 onSetFinished = { onSetFinished(painting.id, it) },
@@ -245,6 +248,7 @@ private fun PaintingRow(
     painting: PaintingOverview,
     zone: ZoneId,
     onClick: () -> Unit,
+    onCardClick: () -> Unit,
     onPhotosClick: () -> Unit,
     onRename: () -> Unit,
     onSetFinished: (Boolean) -> Unit,
@@ -267,14 +271,21 @@ private fun PaintingRow(
                 if (painting.sessionCount > 0) {
                     TextButton(onClick = onPhotosClick) { Text(stringResource(R.string.quadro_foto)) }
                 }
-                PaintingMenu(painting.title, finished, onRename, onSetFinished, onDelete)
+                PaintingMenu(painting.title, finished, onCardClick, onRename, onSetFinished, onDelete)
             }
         },
     ) { Text(painting.title) }
 }
 
 @Composable
-private fun PaintingMenu(title: String, finished: Boolean, onRename: () -> Unit, onSetFinished: (Boolean) -> Unit, onDelete: () -> Unit) {
+private fun PaintingMenu(
+    title: String,
+    finished: Boolean,
+    onCardClick: () -> Unit,
+    onRename: () -> Unit,
+    onSetFinished: (Boolean) -> Unit,
+    onDelete: () -> Unit,
+) {
     var open by remember { mutableStateOf(false) }
     // Il Box fa da ancora: il menu si apre accanto al suo pulsante.
     Box {
@@ -283,6 +294,7 @@ private fun PaintingMenu(title: String, finished: Boolean, onRename: () -> Unit,
             Text("⋮", Modifier.clearAndSetSemantics {}, style = MaterialTheme.typography.titleLarge)
         }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            DropdownMenuItem(text = { Text(stringResource(R.string.quadro_scheda)) }, onClick = { open = false; onCardClick() })
             DropdownMenuItem(text = { Text(stringResource(R.string.quadro_rinomina)) }, onClick = { open = false; onRename() })
             DropdownMenuItem(
                 text = { Text(stringResource(if (finished) R.string.quadro_riprendi else R.string.quadro_segna_finito)) },

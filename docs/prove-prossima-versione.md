@@ -20,6 +20,7 @@ La prova più importante: se il ripristino ha un difetto, si perdono le foto. Cl
 - [ ] Quadro di prova: promemoria della tela bianca quando si dà il nome e nella fotocamera; due foto; eliminarne una; rinominare; segnare finito e
   tornare indietro; eliminare il quadro.
 - [ ] Video con «Data sulle foto»: l'anteprima corrisponde al video, anche salvato nella galleria.
+- [ ] Scheda del quadro (⋮ → «Scheda»): trascinare la linea tra prima e dopo; i colori somigliano a quelli del quadro? Condividere la cartolina su WhatsApp.
 - [ ] Copia di sicurezza in una cartella di Documenti. Guardare se nella galleria compaiono file `.copia` (non dovrebbero).
 
 ## 3. Sull'A25, dopo l'aggiornamento

@@ -8,6 +8,7 @@ import it.mirkolorusso.paintlapse.backup.BackupManager
 import it.mirkolorusso.paintlapse.backup.BackupStore
 import it.mirkolorusso.paintlapse.backup.enqueueBackup
 import it.mirkolorusso.paintlapse.camera.CameraDiagnosticsStore
+import it.mirkolorusso.paintlapse.card.PostcardMaker
 import it.mirkolorusso.paintlapse.data.AppDatabase
 import it.mirkolorusso.paintlapse.data.PaintingRepository
 import it.mirkolorusso.paintlapse.photo.ShotFiles
@@ -69,6 +70,8 @@ class AppContainer(context: Context, private val isAppInForeground: () -> Boolea
     val videoGallery: VideoGallery by lazy { VideoGallery(appContext) }
 
     val videoMaker: VideoMaker by lazy { VideoMaker(File(appContext.cacheDir, "video")) }
+
+    val postcardMaker: PostcardMaker by lazy { PostcardMaker(File(appContext.cacheDir, "cartoline")) }
 
     val dateStampStore: DateStampStore by lazy { DateStampStore(appContext) }
 

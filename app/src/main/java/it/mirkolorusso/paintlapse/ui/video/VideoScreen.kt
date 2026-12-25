@@ -1,8 +1,5 @@
 package it.mirkolorusso.paintlapse.ui.video
 
-import android.content.ClipData
-import android.content.Context
-import android.content.Intent
 import android.widget.VideoView
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
@@ -46,8 +43,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
-import androidx.core.content.FileProvider
 import it.mirkolorusso.paintlapse.R
+import it.mirkolorusso.paintlapse.ui.shareFile
 import it.mirkolorusso.paintlapse.video.DateStamp
 import it.mirkolorusso.paintlapse.video.Transition
 import java.io.File
@@ -124,7 +121,7 @@ fun VideoScreen(
                 }
             }
             Button(
-                onClick = { if (ready != null) share(context, ready) else onCreate() },
+                onClick = { if (ready != null) shareFile(context, ready, "video/mp4") else onCreate() },
                 enabled = progress == null,
                 modifier = Modifier.fillMaxWidth(),
             ) {
@@ -195,16 +192,4 @@ private fun KeepScreenOn(on: Boolean) {
         view.keepScreenOn = on
         onDispose { view.keepScreenOn = false }
     }
-}
-
-/** Foglio di condivisione di Android: l'app scelta riceve un permesso temporaneo di lettura solo su questo file. */
-private fun share(context: Context, video: File) {
-    val uri = FileProvider.getUriForFile(context, "${context.packageName}.video", video)
-    val send = Intent(Intent.ACTION_SEND).apply {
-        type = "video/mp4"
-        putExtra(Intent.EXTRA_STREAM, uri)
-        clipData = ClipData.newRawUri(null, uri)
-        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-    }
-    context.startActivity(Intent.createChooser(send, null))
 }

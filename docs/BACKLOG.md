@@ -42,6 +42,8 @@ L'allineamento (feature 2) non è in 1.0: l'overlay usa l'ultimo scatto non alli
 - **Data delle foto nel video: fatta** (25/12/2026, `docs/unita/17-data-video/`), per la 1.4.0. **Alla release ricordare a Mirko di controllare il carattere «A mano» sull'A25.**
 - **Versioni (deciso da Mirko, 25/12/2026):** l'ultima versione è la **1.3.1**, l'unica provata e consegnata; il resto è «In preparazione» nel changelog. Dopo la 1.3.1 una versione sola, la 1.4.0 (versionCode 7), con tutto quello che è pronto quando Mirko dice di
   pubblicare. In quel momento Claude gli ricorda le prove: `docs/prove-prossima-versione.md`. Sostituisce la divisione in 1.4.0 e 1.5.0.
+- **Novità nell'app (chiesto da Mirko, 25/12/2026; sostituisce «changelog non visibile dall'app»):** dopo ogni aggiornamento l'app mostra cosa c'è di nuovo,
+  in parole semplici; una pagina «Novità» elenca tutte le versioni con numero e data. Fonte unica `CHANGELOG.md`, da aggiornare a ogni versione. Nella 1.4.0.
 - **Nuova icona: fatta** (25/12/2026, scelta da Mirko: «La tela intera», `docs/icona/`). Nel ramo della 1.4.0. Da vedere sul Pixel, anche con le icone a tema.
 - **Luce uniforme nel video (idea di Mirko, 25/12/2026).** Il cavalletto fa ombra in alto al centro del quadro. Interruttore nella schermata «Video»: toglie
   l'ombra e uniforma la luce **solo nel video**, le foto salvate restano come sono. Come la data: spento all'inizio, ricordato, con anteprima su una foto vera, indipendente dagli altri. Niente AI, solo calcolo ripetibile. Idea tecnica (correzione «flat field»): la prima
@@ -53,9 +55,9 @@ L'allineamento (feature 2) non è in 1.0: l'overlay usa l'ultimo scatto non alli
 - **Prima foto a tela bianca: fatto** nella 1.4.0 (25/12/2026): promemoria quando si dà il nome al quadro e nella fotocamera. Per la luce uniforme quella foto va fatta sul cavalletto, con la luce di sempre.
 - **Da osservare con il quadro nuovo:** bordi riconosciuti su una tela bianca; allineamento mentre la tela cambia davvero (le prove finora erano su un quadro
   quasi fermo); durata del controllo sull'A25; aggiornamenti con Blocco automatico.
-- **Ordine deciso con Mirko (25/12/2026):** data nei video → snap a calamita → scheda del quadro. Poi zone dimenticate (servono le foto del quadro
+- **Ordine deciso con Mirko (25/12/2026):** data nei video → scheda del quadro (anticipata: meno prove a mano) → novità nell'app → snap a calamita. Poi zone dimenticate (servono le foto del quadro
   nuovo dalla tela bianca), Google Drive, suggerimenti.
-- **Scheda del quadro (approvata da Mirko, 25/12/2026).** Toccando un quadro: date di inizio e fine, numero di sessioni, video, colori principali;
+- **Scheda del quadro: fatta** (25/12/2026, `docs/unita/19-scheda-quadro/`), per la 1.4.0. Con il quadro nuovo controllare che la tela non dipinta resti fuori dai colori. Idea approvata: Toccando un quadro: date di inizio e fine, numero di sessioni, video, colori principali;
   «prima e dopo» con un cursore da trascinare; cartolina da condividere (quadro, titolo, date, colori). Colori: circa 12, calcolati sul telefono
   dall'ultima foto raddrizzata, in una fila di pastiglie **larghe in proporzione a quanto quel colore occupa nel quadro** (idea di Mirko), con una
   larghezza minima per i colori rari. Attenzione: a quadro in corso il bianco della tela non dipinta conterebbe come colore. Niente ore, medie o record.

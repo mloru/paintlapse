@@ -13,6 +13,8 @@ import androidx.navigation3.ui.NavDisplay
 import it.mirkolorusso.paintlapse.ui.backup.BackupScreen
 import it.mirkolorusso.paintlapse.ui.backup.rememberBackupViewModel
 import it.mirkolorusso.paintlapse.ui.camera.CameraScreen
+import it.mirkolorusso.paintlapse.ui.card.PaintingCardScreen
+import it.mirkolorusso.paintlapse.ui.card.rememberPaintingCardViewModel
 import it.mirkolorusso.paintlapse.ui.canvas.CanvasScreen
 import it.mirkolorusso.paintlapse.ui.canvas.rememberCanvasViewModel
 import it.mirkolorusso.paintlapse.ui.paintings.PaintingListScreen
@@ -36,6 +38,10 @@ data class Photos(val paintingId: Long) : NavKey
 
 @Serializable
 data class Video(val paintingId: Long) : NavKey
+
+/** Scheda del quadro. */
+@Serializable
+data class Card(val paintingId: Long) : NavKey
 
 /** Correzione dei bordi della tela. */
 @Serializable
@@ -83,6 +89,7 @@ fun AppNavigation() {
                     onSetFinished = vm::setFinished,
                     onDelete = vm.deletePainting,
                     onOpenUpdates = { backStack.add(Updates) },
+                    onCardClick = { id -> backStack.add(Card(id)) },
                     onOpenBackup = { backStack.add(Backup) },
                     bottomBar = { UpdateBanner() },
                     createFailed = createFailed,
@@ -109,6 +116,19 @@ fun AppNavigation() {
                     onKeepCut = vm.keepCutShot,
                     onDelete = vm.deletePhoto,
                     onVideo = { backStack.add(Video(key.paintingId)) },
+                )
+            }
+            entry<Card> { key ->
+                val vm = rememberPaintingCardViewModel(key.paintingId)
+                val uiState by vm.uiState.collectAsStateWithLifecycle()
+                PaintingCardScreen(
+                    uiState,
+                    onBack = { if (backStack.size > 1) backStack.removeLastOrNull() },
+                    onPhotos = { backStack.add(Photos(key.paintingId)) },
+                    onVideo = { backStack.add(Video(key.paintingId)) },
+                    onShoot = { backStack.add(Camera(key.paintingId)) },
+                    onMakePostcard = vm::makePostcard,
+                    onPostcardShared = vm::onPostcardShared,
                 )
             }
             entry<Canvas> { key ->

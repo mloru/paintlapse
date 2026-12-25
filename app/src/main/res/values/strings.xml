@@ -8,6 +8,23 @@
     <string name="quadro_riga">Iniziato il %1$s · %2$s</string>
     <string name="quadro_riga_finito">Finito · Iniziato il %1$s · %2$s</string>
     <string name="quadro_opzioni">Opzioni di %1$s</string>
+    <string name="quadro_scheda">Scheda</string>
+    <string name="scheda_iniziato">Iniziato il %1$s</string>
+    <string name="scheda_finito">Finito il %1$s</string>
+    <string name="scheda_prima">Prima</string>
+    <string name="scheda_dopo">Dopo</string>
+    <string name="scheda_confronto">Confronto tra la prima e l\'ultima foto</string>
+    <string name="scheda_oggi">Il quadro oggi</string>
+    <string name="scheda_colori">I suoi colori</string>
+    <plurals name="scheda_colori_descrizione">
+        <item quantity="one">%1$d colore principale</item>
+        <item quantity="other">%1$d colori principali</item>
+    </plurals>
+    <string name="scheda_senza_foto">Qui compariranno il quadro e i suoi colori, appena ci sarà una foto raddrizzata.</string>
+    <string name="scheda_nuova_foto">Nuova foto</string>
+    <string name="scheda_cartolina">Condividi la cartolina</string>
+    <string name="scheda_cartolina_in_corso">Preparo la cartolina…</string>
+    <string name="scheda_cartolina_errore">Non riesco a preparare la cartolina. Riprova.</string>
     <string name="quadro_rinomina">Rinomina</string>
     <string name="quadro_rinomina_salva">Salva</string>
     <string name="quadro_segna_finito">Segna come finito</string>
