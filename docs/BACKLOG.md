@@ -34,7 +34,7 @@ L'allineamento (feature 2) non è in 1.0: l'overlay usa l'ultimo scatto non alli
   Poi, su sua richiesta, uno zip per quadro al posto dei file sciolti: il recupero dagli zip è provato dai test automatici, da riprovare a mano.
   Finché la 1.4.0 non è sul telefono di lei, con una cartella scelta, lì resta vietato disinstallare.
 - **Eliminare una foto, rinominare, segnare finito ed eliminare un quadro (chiesto da Mirko, 25/12/2026):** scritto, per la 1.4.0. Scheda: `docs/unita/15-gestione-quadri/`.
-- **Recuperare la copia un quadro alla volta (ok di Mirko, 25/12/2026), dopo la 1.4.0.** Oggi `BackupManager.restore` estrae tutte le foto in una cartella di
+- **Recuperare la copia un quadro alla volta (ok di Mirko, 25/12/2026). Bassa priorità, dopo la 1.4.0.** Oggi `BackupManager.restore` estrae tutte le foto in una cartella di
   appoggio e poi le copia: per un po' serve il doppio dello spazio. Stima con 25 quadri da 90 foto: copia di 1,6-1,8 GB, circa 3,5 GB liberi per recuperarla.
   Da decidere: se si interrompe a metà, i quadri già recuperati restano; riprovando non devono diventare doppioni.
 - **Copia automatica su Google Drive (chiesto da Mirko, 25/12/2026).** Opzione in più nella schermata «Copia di sicurezza», spenta di default, accanto alla
