@@ -8,6 +8,7 @@ Cosa cambia in ogni versione di PaintLapse, dalla più recente. Sta solo qui: ne
 ## 1.5.0 (versionCode 8) — da pubblicare
 ### Novità
 - Copia di sicurezza di quadri e foto in una cartella a scelta, aggiornata da sola. Dopo una reinstallazione si recupera tutto da lì.
+- Data delle foto nel video, spenta all'inizio: formato, posizione, colore, carattere e stile a scelta, con anteprima.
 
 ## 1.4.0 (versionCode 7) — da pubblicare
 ### Novità
