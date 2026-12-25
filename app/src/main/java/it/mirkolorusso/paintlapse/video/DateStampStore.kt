@@ -14,8 +14,12 @@ class DateStampStore(context: Context) {
             enabled = prefs.getBoolean(ENABLED, default.enabled),
             format = prefs.choice(FORMAT, default.format),
             font = prefs.choice(FONT, default.font),
-            style = prefs.choice(STYLE, default.style),
-            color = prefs.choice(COLOR, default.color),
+            bold = prefs.getBoolean(BOLD, default.bold),
+            italic = prefs.getBoolean(ITALIC, default.italic),
+            underline = prefs.getBoolean(UNDERLINE, default.underline),
+            fill = prefs.getInt(FILL, default.fill),
+            outline = prefs.getBoolean(OUTLINE, default.outline),
+            outlineColor = prefs.getInt(OUTLINE_COLOR, default.outlineColor),
             position = prefs.choice(POSITION, default.position),
         )
     }
@@ -24,8 +28,12 @@ class DateStampStore(context: Context) {
         putBoolean(ENABLED, stamp.enabled)
         putString(FORMAT, stamp.format.name)
         putString(FONT, stamp.font.name)
-        putString(STYLE, stamp.style.name)
-        putString(COLOR, stamp.color.name)
+        putBoolean(BOLD, stamp.bold)
+        putBoolean(ITALIC, stamp.italic)
+        putBoolean(UNDERLINE, stamp.underline)
+        putInt(FILL, stamp.fill)
+        putBoolean(OUTLINE, stamp.outline)
+        putInt(OUTLINE_COLOR, stamp.outlineColor)
         putString(POSITION, stamp.position.name)
     }
 
@@ -38,8 +46,12 @@ class DateStampStore(context: Context) {
         private const val ENABLED = "attiva"
         private const val FORMAT = "formato"
         private const val FONT = "carattere"
-        private const val STYLE = "stile"
-        private const val COLOR = "colore"
+        private const val BOLD = "grassetto"
+        private const val ITALIC = "corsivo"
+        private const val UNDERLINE = "sottolineato"
+        private const val FILL = "riempimento"
+        private const val OUTLINE = "bordo"
+        private const val OUTLINE_COLOR = "colore-bordo"
         private const val POSITION = "posizione"
     }
 }

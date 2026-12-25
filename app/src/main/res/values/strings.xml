@@ -113,6 +113,11 @@
     <string name="data_basso_centro">In basso al centro</string>
     <string name="data_basso_destra">In basso a destra</string>
     <string name="data_colore">Colore</string>
+    <string name="data_riempimento">Riempimento</string>
+    <string name="data_bordo">Bordo</string>
+    <string name="data_colore_bordo">Colore del bordo</string>
+    <string name="data_sfumature">Sfumature del colore</string>
+    <string name="data_tinta">Tinta</string>
     <string name="data_bianco">Bianco</string>
     <string name="data_nero">Nero</string>
     <string name="data_giallo">Giallo</string>
@@ -124,9 +129,9 @@
     <string name="data_macchina">Macchina da scrivere</string>
     <string name="data_a_mano">A mano</string>
     <string name="data_stile">Stile</string>
-    <string name="data_normale">Normale</string>
     <string name="data_grassetto">Grassetto</string>
     <string name="data_corsivo">Corsivo</string>
+    <string name="data_sottolineato">Sottolineato</string>
     <string name="foto_bordi">Bordi della tela</string>
     <string name="foto_elimina">Elimina</string>
     <string name="foto_elimina_titolo">Eliminare questa foto?</string>

@@ -161,13 +161,43 @@ class VideoMakerTest {
         }
     }
 
-    /** Ogni colore si legge anche su uno sfondo dello stesso colore, grazie al contorno. */
+    private fun drawn(stamp: DateStamp, background: Int = Color.GRAY) =
+        Bitmap.createBitmap(720, 1080, Bitmap.Config.ARGB_8888).also {
+            it.eraseColor(background)
+            drawDate(Canvas(it), 720f, 1080f, "25/12/2026 18:30", stamp)
+        }
+
+    private fun Bitmap.count(color: Int): Int =
+        (0 until height).sumOf { y -> (0 until width).count { x -> getPixel(x, y) == color } }
+
     @Test
-    fun siLeggeAncheSulloStessoColore() {
-        for (color in DateColor.entries) for (font in DateFont.entries) {
-            val image = Bitmap.createBitmap(720, 1080, Bitmap.Config.ARGB_8888).apply { eraseColor(color.argb) }
-            drawDate(Canvas(image), 720f, 1080f, "25/12/2026 18:30", DateStamp(true, font = font, color = color))
-            assertNotNull("$color $font", written(image, color.argb))
+    fun riempimentoEBordoHannoIColoriScelti() {
+        val fill = Color.rgb(10, 200, 90)
+        val edge = Color.rgb(190, 20, 220)
+        for (font in DateFont.entries) {
+            val with = drawn(DateStamp(true, font = font, fill = fill, outlineColor = edge))
+            assertTrue("$font riempimento", with.count(fill) > 300)
+            assertTrue("$font bordo", with.count(edge) > 300)
+            val without = drawn(DateStamp(true, font = font, fill = fill, outline = false, outlineColor = edge))
+            assertTrue("$font senza bordo, riempimento", without.count(fill) > 300)
+            assertEquals("$font senza bordo", 0, without.count(edge))
+        }
+        // Il bordo serve a questo: leggere la data su uno sfondo dello stesso colore.
+        assertNotNull(written(drawn(DateStamp(true, fill = fill, outlineColor = edge), fill), fill))
+    }
+
+    /** Grassetto, corsivo e sottolineato si vedono da soli e anche insieme, con ogni carattere. */
+    @Test
+    fun gliStiliSiCombinano() {
+        for (font in DateFont.entries) {
+            val plain = DateStamp(true, font = font, outline = false)
+            val looks = listOf(
+                plain, plain.copy(bold = true), plain.copy(italic = true), plain.copy(underline = true),
+                plain.copy(bold = true, italic = true), plain.copy(bold = true, italic = true, underline = true),
+            ).map { drawn(it) }
+            for (i in looks.indices) for (j in 0 until i) assertTrue("$font: $i uguale a $j", !looks[i].sameAs(looks[j]))
+            val low = written(looks.last(), Color.GRAY)!!
+            assertTrue("$font: $low", low.bottom <= 1070 && low.right <= 710)
         }
     }
 
@@ -175,7 +205,7 @@ class VideoMakerTest {
     @Test
     fun suUnaTelaStrettaLaDataSiRimpicciolisce() {
         val image = Bitmap.createBitmap(320, 1080, Bitmap.Config.ARGB_8888).apply { eraseColor(Color.GRAY) }
-        drawDate(Canvas(image), 320f, 1080f, "25/12/2026 18:30", DateStamp(true, font = DateFont.TYPEWRITER, style = DateStyle.BOLD))
+        drawDate(Canvas(image), 320f, 1080f, "25/12/2026 18:30", DateStamp(true, font = DateFont.TYPEWRITER, bold = true, underline = true))
         val box = written(image, Color.GRAY)!!
         assertTrue("$box", box.left >= 4 && box.right <= 316)
     }

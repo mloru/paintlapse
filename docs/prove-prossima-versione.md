@@ -20,7 +20,7 @@ La prova più importante: se il ripristino ha un difetto, si perdono le foto. Cl
 - [ ] Icona nuova nella schermata principale, anche con le icone a tema.
 - [ ] Quadro di prova: promemoria della tela bianca quando si dà il nome e nella fotocamera; due foto; eliminarne una; rinominare; segnare finito e
   tornare indietro; eliminare il quadro.
-- [ ] Video con «Data sulle foto»: l'anteprima corrisponde al video, anche salvato nella galleria.
+- [ ] Video con «Data sulle foto»: scegliere i due colori col dito, togliere il bordo, combinare gli stili; l'anteprima corrisponde al video, anche salvato nella galleria.
 - [ ] Scheda del quadro (⋮ → «Scheda»): trascinare la linea tra prima e dopo; i colori somigliano a quelli del quadro? Condividere la cartolina su WhatsApp.
 - [ ] Nella scheda, «Modifica»: calendario in italiano, date salvate; incollare il link di un kit e aprirlo con «Apri la pagina del kit».
 - [ ] Copia di sicurezza in una cartella di Documenti. Guardare se nella galleria compaiono file `.copia` (non dovrebbero).
