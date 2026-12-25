@@ -46,19 +46,23 @@ L'allineamento (feature 2) non è in 1.0: l'overlay usa l'ultimo scatto non alli
   Note: la data è `Session.takenAt`; nella dissolvenza cambia insieme alla foto, senza due date sovrapposte.
 - **Versioni (approvato da Mirko, 25/12/2026):** 1.4.0 = gestione di quadri e foto + icona nuova, provata prima sul Pixel; 1.5.0 = copia dei dati con
   «Ripristina» e data nei video. Si comincia dalla copia.
-- **Nuova icona dell'app (chiesto da Mirko, 24/12/2026).** Icona adattiva, con la versione monocromatica per le icone a tema; far scegliere a Mirko tra 2–3 proposte.
+- **Nuova icona: fatta** (25/12/2026, scelta da Mirko: «La tela intera», `docs/icona/`). Nel ramo della 1.4.0. Da vedere sul Pixel, anche con le icone a tema.
 - **Da osservare con il quadro nuovo:** bordi riconosciuti su una tela bianca; allineamento mentre la tela cambia davvero (le prove finora erano su un quadro
   quasi fermo); durata del controllo sull'A25; aggiornamenti con Blocco automatico.
-- **Proposte di Claude, ordine da confermare:** snap a calamita,
-  zone dimenticate, scheda del quadro, suggerimenti.
+- **Ordine deciso con Mirko (25/12/2026):** data nei video → snap a calamita → scheda del quadro. Poi zone dimenticate (servono le foto del quadro
+  nuovo dalla tela bianca), Google Drive, suggerimenti.
+- **Scheda del quadro (approvata da Mirko, 25/12/2026).** Toccando un quadro: date di inizio e fine, numero di sessioni, video, colori principali;
+  «prima e dopo» con un cursore da trascinare; cartolina da condividere (quadro, titolo, date, colori). Colori: circa 12, calcolati sul telefono
+  dall'ultima foto raddrizzata, in una fila di pastiglie **larghe in proporzione a quanto quel colore occupa nel quadro** (idea di Mirko), con una
+  larghezza minima per i colori rari. Attenzione: a quadro in corso il bianco della tela non dipinta conterebbe come colore. Niente ore, medie o record.
 
 **Scatto guidato («snap», idea di Mirko, 23/12/2026):** durante l'inquadratura l'app riconosce la tela, ne mostra il contorno e segnala quando coincide con lo scatto precedente (eventualmente scatta da sola). Da valutare dopo la feature 2, di cui riusa il codice; niente punteggi, solo un aiuto visivo.
 Precisazione di Mirko: deve «offrire resistenza» vicino alla posizione giusta, senza impedire il movimento, come una calamita. Deciso: **dopo il video**. Proposta: contorno che si aggancia (soglia di uscita più larga di quella di entrata) + un colpetto di vibrazione; eventuale secondo passo, anteprima che resta agganciata entro un piccolo margine. L'allineamento resta sempre attivo; con lo snap l'overlay diventerebbe facoltativo, da decidere provando.
 
 ## Ripresa (25/12/2026)
-- Rami locali, non uniti a `develop` e non inviati: `feature/elimina-foto` (1.4.0, manca l'icona) e, sopra di lui, `feature/copia-dati` (1.5.0).
-- **Prossimo lavoro di Claude:** data delle foto nel video, partendo da `feature/copia-dati`.
-- **Serve Mirko:** scegliere l'icona (Claude prepara 2–3 proposte); provare la 1.4.0 sul Pixel; disinstallare e recuperare la copia su un emulatore; backup della chiave.
+- Rami locali, non uniti a `develop` e non inviati: `feature/elimina-foto` (1.4.0, completa di icona) e, sopra di lui, `feature/copia-dati` (1.5.0).
+- **In corso (Claude):** data delle foto nel video, ramo `feature/data-video` (parte da `feature/copia-dati`).
+- **Serve Mirko:** provare la 1.4.0 sul Pixel; disinstallare e recuperare la copia su un emulatore; backup della chiave.
 - Bug in TDD: prima il test rosso, poi la correzione. Suite completa a fine blocco.
 
 ## Ripresa (notte del 22/12/2026)
