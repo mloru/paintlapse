@@ -5,6 +5,10 @@ Cosa cambia in ogni versione di PaintLapse, dalla più recente. Sta solo qui: ne
 **Come si aggiorna:** chi finisce una modifica che si nota usando l'app aggiunge una riga alla versione in preparazione, nello stesso ramo. Al rilascio
 «da pubblicare» diventa la data (`gg/mm/aaaa`): senza, `scripts/rilascia.sh` si ferma. Le versioni già pubblicate non si riscrivono.
 
+## 1.5.0 (versionCode 8) — da pubblicare
+### Novità
+- Copia di sicurezza di quadri e foto in una cartella a scelta, aggiornata da sola. Dopo una reinstallazione si recupera tutto da lì.
+
 ## 1.4.0 (versionCode 7) — da pubblicare
 ### Novità
 - Si può eliminare una foto, con conferma. Se è la prima, le altre vengono riallineate a partire dalla successiva.
