@@ -36,6 +36,11 @@ L'allineamento (feature 2) non è in 1.0: l'overlay usa l'ultimo scatto non alli
   anche il cambio di telefono, se la copia viene spostata altrove. Vincoli: niente cloud automatico e niente foto nella galleria.
   Criterio: disinstallare e reinstallare **su un emulatore** e ritrovare tutto. Finché non è pubblicato e provato resta vietato disinstallare.
 - **Eliminare una foto, rinominare, segnare finito ed eliminare un quadro (chiesto da Mirko, 25/12/2026):** scritto, per la 1.4.0. Scheda: `docs/unita/15-gestione-quadri/`.
+- **Data delle foto nel video (chiesto da Mirko, 25/12/2026).** Opzione nella schermata «Video»: su ogni foto compare la data dello scatto, in formato
+  `gg/mm/aaaa` (es. 25/12/2026), senza l'ora. Configurabili: carattere, stile, colore e posizione.
+  Proposte di Claude, da confermare: spenta di default; scelte brevi (pochi caratteri e colori, quattro angoli e centro in basso) con anteprima su una foto vera;
+  scelte ricordate per i video successivi; contorno o ombra perché si legga su qualsiasi colore. Note: la data è `Session.takenAt` nel fuso del telefono;
+  nella dissolvenza la data cambia insieme alla foto, senza due date sovrapposte; più foto dello stesso giorno mostrano la stessa data.
 - **Nuova icona dell'app (chiesto da Mirko, 24/12/2026).** Icona adattiva, con la versione monocromatica per le icone a tema; far scegliere a Mirko tra 2–3 proposte.
 - **Da osservare con il quadro nuovo:** bordi riconosciuti su una tela bianca; allineamento mentre la tela cambia davvero (le prove finora erano su un quadro
   quasi fermo); durata del controllo sull'A25; aggiornamenti con Blocco automatico.
