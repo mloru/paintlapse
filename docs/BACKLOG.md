@@ -65,7 +65,8 @@ Precisazione di Mirko: deve «offrire resistenza» vicino alla posizione giusta,
 
 ## Ripresa (25/12/2026)
 - Rami locali, non uniti a `develop` e non inviati: `feature/elimina-foto` (1.4.0, completa di icona) e, sopra di lui, `feature/copia-dati` (1.5.0).
-- `feature/data-video` (sopra `feature/copia-dati`): data nei video finita, 103 test su 103. **Prossimo lavoro di Claude:** snap a calamita.
+- `feature/data-video` (sopra `feature/copia-dati`): data nei video finita, 103 test su 103. Promemoria della tela bianca nel ramo 1.4.0 (89 su 89) e unito in quelli sopra.
+- **Prossimo lavoro di Claude:** snap a calamita, ramo `feature/snap` (sopra `feature/data-video`): c'è solo il piano, `docs/unita/18-snap/piano.md`. Il Pixel Mirko lo collega più avanti.
 - **Serve Mirko:** provare la 1.4.0 sul Pixel; disinstallare e recuperare la copia su un emulatore; backup della chiave.
 - Bug in TDD: prima il test rosso, poi la correzione. Suite completa a fine blocco.
 
