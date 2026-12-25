@@ -2,10 +2,14 @@
 
 Cosa cambia in ogni versione di PaintLapse, dalla più recente. Sta solo qui: nell'app si vede solo la nota breve dell'aggiornamento.
 
-**Come si aggiorna:** chi finisce una modifica che si nota usando l'app aggiunge una riga alla versione in preparazione, nello stesso ramo. Al rilascio
-«da pubblicare» diventa la data (`gg/mm/aaaa`): senza, `scripts/rilascia.sh` si ferma. Le versioni già pubblicate non si riscrivono.
+**Ultima versione pubblicata: 1.3.1.**
 
-## 1.4.0 (versionCode 7) — da pubblicare
+**Come si aggiorna:** chi finisce una modifica che si nota usando l'app aggiunge una riga a «In preparazione», nello stesso ramo. Solo al rilascio, dopo le
+prove, quel titolo diventa `## <versionName> (versionCode <N>) — gg/mm/aaaa` e si aggiorna la riga qui sopra: senza titolo, `scripts/rilascia.sh` si ferma.
+Le versioni già pubblicate non si riscrivono.
+
+## In preparazione (non pubblicato)
+Scritto ma non ancora provato sui telefoni.
 ### Novità
 - Si può eliminare una foto, con conferma. Se è la prima, le altre vengono riallineate a partire dalla successiva.
 - Dal menu di ogni quadro: rinomina, segna come finito (e torna indietro), elimina con tutte le sue foto.

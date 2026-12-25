@@ -1,4 +1,4 @@
-# 17 — Data delle foto nel video (per la 1.4.0)
+# 17 — Data delle foto nel video (per la prossima versione)
 
 Nella schermata «Video» c'è l'interruttore «Data sulle foto», spento all'inizio. Acceso, mostra un'anteprima sull'ultima foto e «Cambia aspetto della data»:
 formato, posizione, colore, carattere, stile. Le scelte valgono anche per i video successivi. Cambiarne una toglie il video già pronto, che va rifatto.

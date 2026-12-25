@@ -1,4 +1,4 @@
-# 15 — Gestione di quadri e foto (per la 1.4.0)
+# 15 — Gestione di quadri e foto (per la prossima versione)
 
 Eliminare una foto, rinominare un quadro, segnarlo finito (e tornare indietro), eliminarlo con tutte le sue foto.
 
