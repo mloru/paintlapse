@@ -17,7 +17,7 @@ const val BACKUP_FORMAT = 1
 data class PaintingWithSessions(val painting: Painting, val sessions: List<Session>)
 
 /**
- * Contenuto dell'indice della copia. Indipendente dalle tabelle: cambiare lo schema del database non rende illeggibili le copie vecchie.
+ * L'indice dentro ogni zip della copia: uno zip, un quadro. Indipendente dalle tabelle: cambiare lo schema del database non rende illeggibili le copie vecchie.
  * I fotogrammi allineati non ci sono: si ricalcolano dalle foto originali.
  */
 @Serializable
@@ -27,6 +27,8 @@ data class BackupIndex(
     val backupId: String,
     val writtenAt: Long,
     val paintings: List<BackupPainting>,
+    /** Nome dello zip di cui questo prende il posto: se si interrompe prima di cancellarlo, quello vecchio non conta più. */
+    val replaces: String? = null,
 ) {
     val photoCount: Int get() = paintings.sumOf { it.photos.size }
 }

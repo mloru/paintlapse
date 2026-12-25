@@ -19,6 +19,9 @@ interface BackupFolder {
     /** Crea o sovrascrive. */
     fun write(name: String, content: (OutputStream) -> Unit)
     fun delete(name: String)
+
+    /** [to] non deve esistere. */
+    fun rename(from: String, to: String)
 }
 
 private const val SUBFOLDER = "PaintLapse copia"
@@ -44,7 +47,7 @@ class DocumentFolder(context: Context, private val tree: Uri) : BackupFolder {
 
     override fun write(name: String, content: (OutputStream) -> Unit) = guarded {
         val target = find(name)?.let { uri(it.id) } ?: run {
-            // Tipo generico: Android non aggiunge un'estensione e la galleria non mostra le foto della copia.
+            // Tipo generico: Android non aggiunge un'estensione al nome.
             DocumentsContract.createDocument(resolver, uri(ensureDir()), "application/octet-stream", name) ?: throw IOException("non creato: $name")
         }
         (resolver.openOutputStream(target, "wt") ?: throw IOException("non scrivibile: $name")).use(content)
@@ -55,6 +58,12 @@ class DocumentFolder(context: Context, private val tree: Uri) : BackupFolder {
         Unit
     }
 
+    override fun rename(from: String, to: String) = guarded {
+        val id = find(from)?.id ?: throw FileNotFoundException(from)
+        DocumentsContract.renameDocument(resolver, uri(id), to) ?: throw IOException("nome non cambiato: $from")
+        if (find(to) == null) throw IOException("nome non cambiato: $from")
+    }
+
     private fun find(name: String): Entry? = entries().firstOrNull { it.name == name }
 
     private fun entries(): List<Entry> = guarded { resolveDir()?.let { id -> children(id).filterNot { it.isDirectory } }.orEmpty() }
@@ -62,9 +71,14 @@ class DocumentFolder(context: Context, private val tree: Uri) : BackupFolder {
     private fun resolveDir(): String? {
         dirId?.let { return it }
         val root = children(rootId)
-        val found = if (root.any { isIndexName(it.name) }) rootId else root.firstOrNull { it.isDirectory && it.name == SUBFOLDER }?.id
+        // Può aver scelto la sottocartella stessa, o una cartella con gli zip spostati a mano: si riconoscono dal contenuto.
+        val found = root.firstOrNull { it.isDirectory && it.name == SUBFOLDER }?.id
+            ?: rootId.takeIf { it.endsWith("/$SUBFOLDER") || it.endsWith(":$SUBFOLDER") || root.any(::isCopy) }
         return found.also { dirId = it }
     }
+
+    private fun isCopy(entry: Entry): Boolean =
+        !entry.isDirectory && isArchiveName(entry.name) && resolver.openInputStream(uri(entry.id))?.use(::readArchiveIndex) != null
 
     private fun ensureDir(): String = resolveDir() ?: run {
         val created = DocumentsContract.createDocument(resolver, uri(rootId), Document.MIME_TYPE_DIR, SUBFOLDER) ?: throw IOException("cartella non creata")

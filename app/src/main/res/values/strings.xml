@@ -161,7 +161,7 @@
     <string name="novita_chiudi">Ho capito</string>
     <string name="novita_versione">Versione %1$s</string>
     <string name="copia_titolo">Copia di sicurezza</string>
-    <string name="copia_spiegazione">Quadri e foto vengono copiati in una cartella del telefono scelta da te. Se l\'app viene disinstallata, da lì si recupera tutto. La copia si aggiorna da sola e non passa da internet.\n\nSe elimini una foto o un quadro dall\'app, spariscono anche dalla copia. Se perdi il telefono, perdi anche la copia: ogni tanto conviene portarla sul computer.</string>
+    <string name="copia_spiegazione">Quadri e foto vengono copiati in una cartella del telefono scelta da te, un file per ogni quadro. Se l\'app viene disinstallata, da lì si recupera tutto. La copia si aggiorna da sola e non passa da internet.\n\nSe elimini una foto o un quadro dall\'app, spariscono anche dalla copia. Se perdi il telefono, perdi anche la copia: ogni tanto conviene portarla sul computer.</string>
     <string name="copia_scegli">Scegli la cartella</string>
     <string name="copia_come_ripristinare">Hai reinstallato l\'app? Scegli la stessa cartella di prima: l\'app riconosce la copia e ti chiede se vuoi recuperarla.</string>
     <string name="copia_cartella">Cartella: %1$s</string>
@@ -186,6 +186,10 @@
     <plurals name="copia_mancanti">
         <item quantity="one">%1$d foto della copia non si legge. La copia è rimasta com\'era: per quelle nuove scegli un\'altra cartella.</item>
         <item quantity="other">%1$d foto della copia non si leggono. La copia è rimasta com\'era: per quelle nuove scegli un\'altra cartella.</item>
+    </plurals>
+    <plurals name="copia_quadri_illeggibili">
+        <item quantity="one">%1$d quadro della copia non si legge. La copia è rimasta com\'era: per quelle nuove scegli un\'altra cartella.</item>
+        <item quantity="other">%1$d quadri della copia non si leggono. La copia è rimasta com\'era: per quelle nuove scegli un\'altra cartella.</item>
     </plurals>
     <string name="copia_illeggibile">In questa cartella c\'è una copia che non riesco a leggere. Non l\'ho toccata: scegli un\'altra cartella.</string>
     <string name="copia_errore_cartella">Non riesco a usare questa cartella. Scegline un\'altra.</string>

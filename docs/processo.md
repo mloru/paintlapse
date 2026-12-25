@@ -53,6 +53,7 @@ Max ~150 righe. Sezioni:
 - **Come rivederla**: comandi git e ordine di lettura dei file, con cosa guardare in ciascuno.
 - **Verifiche**: cosa è stato provato e come; cosa resta da provare sul Pixel.
 - **Decisioni prese in autonomia**: ognuna con l'alternativa scartata. Mirko può ribaltarle.
+- **Copia di sicurezza**: una copia vecchia si recupera sempre con un'app più nuova. Chi cambia `backup/` legge prima `docs/unita/16-copia-dati/README.md`; i file in `androidTest/assets/copie/` si aggiungono, non si toccano.
 - **Concetti**: link a `docs/concetti/*.md`. Spiegazioni nuove vanno lì, non nel README, con paragoni PHP/Laravel. Un file per concetto, max ~100 righe; indice in `docs/concetti/README.md`.
 
 ## Emulatore

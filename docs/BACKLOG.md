@@ -30,8 +30,9 @@ L'allineamento (feature 2) non è in 1.0: l'overlay usa l'ultimo scatto non alli
 
 ## Prossimi aggiornamenti
 - **La disinstallazione non deve far perdere quadri e foto (chiesto da Mirko, 24/12/2026).** Scritta nel ramo `feature/copia-dati`, per la 1.4.0: copia in una
-  cartella scelta da lei con ripristino (scheda: `docs/unita/16-copia-dati/`) e `hasFragileUserData`. **Serve Mirko:** disinstallare davvero, prima su un
-  emulatore, e recuperare; Claude non può disinstallare. Finché non è pubblicata e provata resta vietato disinstallare dal telefono di lei.
+  cartella scelta da lei con ripristino (scheda: `docs/unita/16-copia-dati/`) e `hasFragileUserData`. Provato davvero da Mirko su un emulatore (25/12/2026): recuperato tutto.
+  Poi, su sua richiesta, uno zip per quadro al posto dei file sciolti: il recupero dagli zip è provato dai test automatici, da riprovare a mano.
+  Finché la 1.4.0 non è sul telefono di lei, con una cartella scelta, lì resta vietato disinstallare.
 - **Eliminare una foto, rinominare, segnare finito ed eliminare un quadro (chiesto da Mirko, 25/12/2026):** scritto, per la 1.4.0. Scheda: `docs/unita/15-gestione-quadri/`.
 - **Copia automatica su Google Drive (chiesto da Mirko, 25/12/2026).** Opzione in più nella schermata «Copia di sicurezza», spenta di default, accanto alla
   cartella sul telefono: copre anche il telefono perso o rotto. **Cambia un vincolo di `CLAUDE.md`** («Tutto in locale», «l'unica chiamata esterna è l'LLM»):
@@ -67,9 +68,9 @@ Precisazione di Mirko: deve «offrire resistenza» vicino alla posizione giusta,
 
 ## Ripresa (25/12/2026)
 - Rami locali, non uniti a `develop` e non inviati, uno sopra l'altro: `feature/elimina-foto` → `feature/copia-dati` → `feature/data-video` → `feature/snap`
-  (solo il piano) → `feature/scheda-quadro`. **L'ultimo contiene tutta la 1.4.0:** suite completa da rifare dopo la correzione dei pulsanti che si spostavano nella scheda.
-- **In corso (deciso da Mirko):** prova della build candidata sul Pixel (`adb install -r`, mai disinstallare), poi pubblicazione della 1.4.0. Sull'emulatore
-  `PaintLapse_Release` Mirko prova disinstallazione e recupero dalla copia. Elenco: `docs/prove-prossima-versione.md`.
+  (solo il piano) → `feature/scheda-quadro`. **L'ultimo contiene tutta la 1.4.0:** suite 128 su 128, lint ok.
+- **In corso (deciso da Mirko):** prova della build candidata sul Pixel (`adb install -r`, mai disinstallare), poi pubblicazione della 1.4.0.
+  Disinstallazione e recupero provati da Mirko sull'emulatore con il formato a file sciolti; da riprovare con gli zip. Elenco: `docs/prove-prossima-versione.md`.
 - **Dopo la 1.4.0:** snap a calamita, `docs/unita/18-snap/piano.md`.
 - **Serve Mirko:** backup della chiave; prima foto del quadro nuovo a tela bianca.
 - Bug in TDD: prima il test rosso, poi la correzione. Suite completa a fine blocco.

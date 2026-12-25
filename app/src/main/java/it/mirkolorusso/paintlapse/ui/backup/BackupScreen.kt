@@ -74,6 +74,7 @@ fun BackupScreen(
             }
             uiState.restored?.let {
                 Text(pluralStringResource(R.plurals.copia_ripristinata, it.photos, it.photos))
+                if (it.unreadable > 0) Text(pluralStringResource(R.plurals.copia_quadri_illeggibili, it.unreadable, it.unreadable), color = MaterialTheme.colorScheme.error)
                 if (it.missing > 0) Text(pluralStringResource(R.plurals.copia_mancanti, it.missing, it.missing), color = MaterialTheme.colorScheme.error)
             }
             uiState.problem?.let { Text(stringResource(problemText(it)), color = MaterialTheme.colorScheme.error) }
@@ -91,7 +92,7 @@ fun BackupScreen(
         }
     }
     uiState.found?.let { found ->
-        val index = found.index
+        val copy = found.copy
         AlertDialog(
             onDismissRequest = onDismissFound,
             title = { Text(stringResource(R.string.copia_trovata_titolo)) },
@@ -99,9 +100,9 @@ fun BackupScreen(
                 Text(
                     stringResource(
                         R.string.copia_trovata_testo,
-                        photoDate(Instant.ofEpochMilli(index.writtenAt), zone),
-                        index.paintings.joinToString { it.title },
-                        pluralStringResource(R.plurals.copia_foto, index.photoCount, index.photoCount),
+                        photoDate(Instant.ofEpochMilli(copy.writtenAt), zone),
+                        copy.paintings.joinToString { it.title },
+                        pluralStringResource(R.plurals.copia_foto, copy.photoCount, copy.photoCount),
                     ),
                 )
             },

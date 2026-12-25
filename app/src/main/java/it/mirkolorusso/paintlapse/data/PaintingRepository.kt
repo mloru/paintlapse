@@ -1,7 +1,6 @@
 package it.mirkolorusso.paintlapse.data
 
 import androidx.room.withTransaction
-import it.mirkolorusso.paintlapse.backup.BackupManager
 import it.mirkolorusso.paintlapse.backup.BackupPainting
 import it.mirkolorusso.paintlapse.backup.BackupPhoto
 import it.mirkolorusso.paintlapse.backup.PaintingWithSessions
@@ -157,7 +156,7 @@ class PaintingRepository(
     ) = db.withTransaction {
         for ((saved, photos) in items) {
             val id = paintings.insert(saved.toPainting())
-            fun path(photo: BackupPhoto) = "${ShotFiles.paintingDir(id)}/${BackupManager.originalName(photo.name)}"
+            fun path(photo: BackupPhoto) = "${ShotFiles.paintingDir(id)}/${photo.name}"
             val reference = photos.firstOrNull { it.name == saved.reference }
             if (reference != null) paintings.setReferencePhoto(id, path(reference))
             else paintings.resetCanvas(id, photos.firstOrNull()?.let(::path))

@@ -13,7 +13,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import it.mirkolorusso.paintlapse.PaintLapseApp
-import it.mirkolorusso.paintlapse.backup.BackupIndex
+import it.mirkolorusso.paintlapse.backup.BackupCopy
 import it.mirkolorusso.paintlapse.backup.BackupManager
 import it.mirkolorusso.paintlapse.backup.BackupSettings
 import it.mirkolorusso.paintlapse.backup.BackupStore
@@ -31,7 +31,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 /** Copia trovata nella cartella scelta: si chiede se ripristinarla. */
-data class FoundBackup(val folder: Uri, val index: BackupIndex)
+data class FoundBackup(val folder: Uri, val copy: BackupCopy)
 
 enum class BackupProblem { UNREADABLE, FOLDER_ERROR, RESTORE_FAILED }
 
@@ -62,11 +62,11 @@ class BackupViewModel(
         // Senza questo il permesso finirebbe con il processo.
         context.contentResolver.takePersistableUriPermission(folder, Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
         when (val content = manager.inspect(DocumentFolder(context, folder), store.ownId)) {
-            FolderContent.Empty, FolderContent.Ours -> {
+            FolderContent.Empty, is FolderContent.Ours -> {
                 store.adopt(folder.toString())
                 requestBackup()
             }
-            is FolderContent.Other -> local.update { it.copy(found = FoundBackup(folder, content.index)) }
+            is FolderContent.Other -> local.update { it.copy(found = FoundBackup(folder, content.copy)) }
             FolderContent.Unreadable -> local.update { it.copy(problem = BackupProblem.UNREADABLE) }
         }
     }
@@ -77,10 +77,10 @@ class BackupViewModel(
         val found = local.value.found ?: return
         local.update { it.copy(found = null) }
         work(BackupProblem.RESTORE_FAILED) {
-            val result = manager.restore(DocumentFolder(context, found.folder), found.index)
+            val result = manager.restore(DocumentFolder(context, found.folder), found.copy)
             // Se manca qualcosa la copia vecchia resta com'è: proseguirla cancellerebbe ciò che non si è riusciti a leggere.
-            if (result.missing == 0) {
-                store.adopt(found.folder.toString(), found.index.backupId)
+            if (result.complete) {
+                store.adopt(found.folder.toString(), found.copy.backupId)
                 requestBackup()
             }
             requestAlignment()
