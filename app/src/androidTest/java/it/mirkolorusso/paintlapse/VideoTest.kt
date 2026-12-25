@@ -1,17 +1,27 @@
 package it.mirkolorusso.paintlapse
 
 import android.content.ContentUris
+import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Color
 import android.provider.MediaStore
+import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.core.content.FileProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import it.mirkolorusso.paintlapse.video.DateColor
+import it.mirkolorusso.paintlapse.video.DateFont
+import it.mirkolorusso.paintlapse.video.DateFormat
+import it.mirkolorusso.paintlapse.video.DatePosition
+import it.mirkolorusso.paintlapse.video.DateStamp
+import it.mirkolorusso.paintlapse.video.DateStampStore
+import it.mirkolorusso.paintlapse.video.DateStyle
 import java.io.File
 import java.time.Instant
 import kotlinx.coroutines.runBlocking
@@ -93,6 +103,41 @@ class VideoTest {
         // Cambiando transizione il video pronto non vale più.
         rule.onNodeWithText("Dissolvenza", substring = true).performClick()
         aspetta("Crea il video")
+    }
+
+    @Test
+    fun laDataSiScegliESiRicorda() {
+        videoDir.deleteRecursively()
+        (1..2).forEach { aggiungi(it) }
+        apriVideo()
+        aspetta("Data sulle foto")
+        rule.onNodeWithText("Data sulle foto").assertIsOff()
+        rule.onNodeWithText("Cambia aspetto", substring = true).assertDoesNotExist()
+        rule.onNodeWithText("Crea il video").performClick()
+        aspetta("Condividi", 30_000)
+
+        // Accesa: il video senza data non vale più, e al suo posto c'è l'anteprima.
+        rule.onNodeWithText("Data sulle foto").performClick()
+        aspetta("Crea il video")
+        rule.waitUntil(5_000) { rule.onAllNodes(hasTestTag("anteprima-data")).fetchSemanticsNodes().isNotEmpty() }
+        rule.onNodeWithText("Cambia aspetto", substring = true).performClick()
+        for (scelta in listOf("Giorno e ora", "In alto a destra", "Giallo", "A mano", "Grassetto")) {
+            rule.onNodeWithText(scelta).performScrollTo().performClick()
+            rule.onNodeWithText(scelta).assertIsSelected()
+        }
+        rule.onNodeWithText("Fatto").performClick()
+        val attesa = DateStamp(true, DateFormat.DATE_TIME, DateFont.HANDWRITTEN, DateStyle.BOLD, DateColor.YELLOW, DatePosition.TOP_RIGHT)
+        assertEquals(attesa, DateStampStore(app).load())
+
+        rule.onNodeWithText("Crea il video").performClick()
+        aspetta("Condividi", 30_000)
+    }
+
+    /** Una scelta sconosciuta (salvata da un'altra versione) non deve far cadere l'app. */
+    @Test
+    fun sceltaSconosciutaTornaQuellaIniziale() {
+        app.getSharedPreferences(DateStampStore.PREFS_NAME, Context.MODE_PRIVATE).edit().putString("colore", "FUCSIA").commit()
+        assertEquals(DateStamp(), DateStampStore(app).load())
     }
 
     @Test

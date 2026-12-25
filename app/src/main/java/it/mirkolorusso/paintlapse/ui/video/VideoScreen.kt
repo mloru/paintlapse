@@ -4,6 +4,7 @@ import android.content.ClipData
 import android.content.Context
 import android.content.Intent
 import android.widget.VideoView
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -13,6 +14,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.IconButton
@@ -21,11 +23,17 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -40,6 +48,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.FileProvider
 import it.mirkolorusso.paintlapse.R
+import it.mirkolorusso.paintlapse.video.DateStamp
 import it.mirkolorusso.paintlapse.video.Transition
 import java.io.File
 import kotlin.math.roundToInt
@@ -47,16 +56,25 @@ import kotlin.math.roundToInt
 /** Crea, guarda e condivide il timelapse di un quadro. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun VideoScreen(uiState: VideoUiState, onChoose: (Transition) -> Unit, onCreate: () -> Unit, onSave: () -> Unit, onBack: () -> Unit) {
+fun VideoScreen(
+    uiState: VideoUiState,
+    onChoose: (Transition) -> Unit,
+    onStampChange: (DateStamp) -> Unit,
+    onCreate: () -> Unit,
+    onSave: () -> Unit,
+    onBack: () -> Unit,
+) {
     val context = LocalContext.current
     val progress = uiState.progress
+    var editingDate by rememberSaveable { mutableStateOf(false) }
+    BackHandler(enabled = editingDate) { editingDate = false }
     KeepScreenOn(progress != null)
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(stringResource(R.string.video_titolo)) },
+                title = { Text(stringResource(if (editingDate) R.string.data_titolo else R.string.video_titolo)) },
                 navigationIcon = {
-                    IconButton(onClick = onBack) {
+                    IconButton(onClick = { if (editingDate) editingDate = false else onBack() }) {
                         val description = stringResource(R.string.indietro)
                         Text("←", Modifier.semantics { contentDescription = description }, style = MaterialTheme.typography.titleLarge)
                     }
@@ -64,6 +82,13 @@ fun VideoScreen(uiState: VideoUiState, onChoose: (Transition) -> Unit, onCreate:
             )
         },
     ) { innerPadding ->
+        if (editingDate) {
+            DateStampEditor(
+                uiState.stamp, uiState.sample, onStampChange, onDone = { editingDate = false },
+                modifier = Modifier.fillMaxSize().padding(innerPadding).padding(16.dp),
+            )
+            return@Scaffold
+        }
         Column(Modifier.fillMaxSize().padding(innerPadding).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             val photos = uiState.photos ?: return@Column
             if (photos < 2) {
@@ -74,6 +99,7 @@ fun VideoScreen(uiState: VideoUiState, onChoose: (Transition) -> Unit, onCreate:
                 TransitionRow(R.string.video_stop_motion, uiState.transition == Transition.STOP_MOTION, progress == null) { onChoose(Transition.STOP_MOTION) }
                 TransitionRow(R.string.video_dissolvenza, uiState.transition == Transition.DISSOLVE, progress == null) { onChoose(Transition.DISSOLVE) }
             }
+            DateRow(uiState.stamp, enabled = progress == null, onStampChange, onEdit = { editingDate = true })
             Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
                 val video = uiState.video
                 when {
@@ -83,6 +109,7 @@ fun VideoScreen(uiState: VideoUiState, onChoose: (Transition) -> Unit, onCreate:
                     }
                     uiState.failed -> Text(stringResource(R.string.video_errore), textAlign = TextAlign.Center)
                     video != null -> key(video) { Player(video) }
+                    uiState.stamp.enabled -> DatePreview(uiState.sample, uiState.stamp)
                     else -> Text(stringResource(R.string.video_guida, photos), textAlign = TextAlign.Center)
                 }
             }
@@ -123,6 +150,20 @@ private fun TransitionRow(label: Int, selected: Boolean, enabled: Boolean, onCli
     ) {
         RadioButton(selected = selected, onClick = null, enabled = enabled)
         Text(stringResource(label), style = MaterialTheme.typography.bodyLarge)
+    }
+}
+
+@Composable
+private fun DateRow(stamp: DateStamp, enabled: Boolean, onChange: (DateStamp) -> Unit, onEdit: () -> Unit) {
+    Column {
+        Row(
+            Modifier.fillMaxWidth().toggleable(stamp.enabled, enabled = enabled, role = Role.Switch) { onChange(stamp.copy(enabled = it)) },
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(stringResource(R.string.data_sulle_foto), Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
+            Switch(checked = stamp.enabled, onCheckedChange = null, enabled = enabled)
+        }
+        if (stamp.enabled) TextButton(onClick = onEdit, enabled = enabled) { Text(stringResource(R.string.data_cambia)) }
     }
 }
 

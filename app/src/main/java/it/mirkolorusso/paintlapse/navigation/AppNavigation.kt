@@ -122,6 +122,7 @@ fun AppNavigation() {
                 VideoScreen(
                     uiState,
                     onChoose = vm::choose,
+                    onStampChange = vm::changeStamp,
                     onCreate = vm::create,
                     onSave = vm::saveToGallery,
                     onBack = { if (backStack.size > 1) backStack.removeLastOrNull() },

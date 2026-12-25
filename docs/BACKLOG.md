@@ -39,11 +39,7 @@ L'allineamento (feature 2) non è in 1.0: l'overlay usa l'ultimo scatto non alli
   Da verificare nella documentazione prima di progettare: accesso con l'account Google e permesso limitato ai soli file creati dall'app; se serve un progetto
   Google Cloud di Mirko e se l'accesso scade; se il selettore di cartelle di Android accetta Drive (probabilmente no). Solo con rete non a consumo.
   Si riusano formato e regole della copia locale (`backup/`, interfaccia `BackupFolder`).
-- **Data delle foto nel video (chiesto e approvato da Mirko, 25/12/2026).** Opzione nella schermata «Video»: su ogni foto compare la data dello scatto.
-  Formato a scelta: `gg/mm/aaaa` oppure `gg/mm/aaaa hh:mm`, **sempre in ora italiana** (`Europe/Rome`, qualunque sia il fuso del telefono).
-  Configurabili anche carattere, stile, colore e posizione. Decisioni: spenta di default; scelte brevi (3–4 caratteri, pochi colori, quattro angoli e centro in
-  basso) con anteprima su una foto vera; scelte ricordate per i video successivi; contorno o ombra perché si legga su qualsiasi colore.
-  Note: la data è `Session.takenAt`; nella dissolvenza cambia insieme alla foto, senza due date sovrapposte.
+- **Data delle foto nel video: fatta** (25/12/2026, `docs/unita/17-data-video/`), per la 1.5.0. Da vedere sul Pixel e, dopo la pubblicazione, il carattere «A mano» sull'A25.
 - **Versioni (approvato da Mirko, 25/12/2026):** 1.4.0 = gestione di quadri e foto + icona nuova, provata prima sul Pixel; 1.5.0 = copia dei dati con
   «Ripristina» e data nei video. Si comincia dalla copia.
 - **Nuova icona: fatta** (25/12/2026, scelta da Mirko: «La tela intera», `docs/icona/`). Nel ramo della 1.4.0. Da vedere sul Pixel, anche con le icone a tema.
@@ -61,7 +57,7 @@ Precisazione di Mirko: deve «offrire resistenza» vicino alla posizione giusta,
 
 ## Ripresa (25/12/2026)
 - Rami locali, non uniti a `develop` e non inviati: `feature/elimina-foto` (1.4.0, completa di icona) e, sopra di lui, `feature/copia-dati` (1.5.0).
-- **In corso (Claude):** data delle foto nel video, ramo `feature/data-video` (parte da `feature/copia-dati`).
+- `feature/data-video` (sopra `feature/copia-dati`): data nei video finita, 103 test su 103. **Prossimo lavoro di Claude:** snap a calamita.
 - **Serve Mirko:** provare la 1.4.0 sul Pixel; disinstallare e recuperare la copia su un emulatore; backup della chiave.
 - Bug in TDD: prima il test rosso, poi la correzione. Suite completa a fine blocco.
 
