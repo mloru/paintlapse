@@ -105,9 +105,8 @@ class UpdateCoordinator(
     /** «Ho capito» sul banner dell'esito: non riappare finché l'esito non cambia. */
     fun dismissBanner() = store.update { it.copy(dismissedKey = dismissKey(it)) }
 
-    /** «Ho capito» sull'avviso «aggiornata alla versione X». */
-    fun acknowledgeUpdated() {
-        val installed = installedVersion().code
+    /** Avviso «aggiornata alla versione X» chiuso, o novità lette: fino al prossimo aggiornamento non torna. */
+    fun acknowledgeUpdated(installed: Long) {
         store.update { it.copy(lastLaunchedVersion = installed) }
     }
 

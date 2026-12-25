@@ -132,11 +132,6 @@ class AppContainer(context: Context, private val isAppInForeground: () -> Boolea
 
     val news: News by lazy { News(appContext) }
 
-    /** All'avvio: c'è una versione nuova di cui raccontare le novità? Legge un file, quindi fuori dal thread principale. */
-    fun checkNews() {
-        appScope.launch(Dispatchers.IO) { news.refresh() }
-    }
-
     val updateStore: UpdateStore by lazy { UpdateStore(appContext) }
 
     val updateManager: UpdateManager by lazy {

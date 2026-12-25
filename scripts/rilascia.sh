@@ -12,7 +12,7 @@
 #                       pubblicato DEVE essere letto: un errore di rete ferma lo script, mai un salto silenzioso.
 #   --cambia-url        accetta un URL diverso da quello dell'ultimo rilascio. Quasi sempre è un errore: i telefoni
 #                       già installati leggono l'URL che hanno dentro l'APK e non vedranno mai il nuovo manifest.
-# CHANGELOG.md deve avere la voce della versione con la data: «## <versionName> (versionCode <N>) — gg/mm/aaaa».
+# CHANGELOG.md deve avere la voce della versione con la data: «## <versionName> (versionCode <N>) — gg/mm/aaaa, hh:mm».
 # Il versionCode deve superare il massimo tra: archivio privato, tag v* (versionCode nel messaggio) e manifest pubblicato.
 # L'URL del manifest è registrato in rilasci/<N>/url.txt, nell'archivio e nel messaggio del tag.
 # Ambiente: PAINTLAPSE_ARCHIVIO = archivio privato fuori dal repo, percorso assoluto (default ~/paintlapse-rilasci).
@@ -50,7 +50,7 @@ CODE="$1"; NAME="$2"; NOTE="$3"
 if [ "$CONSENTI_BRANCH" = 0 ]; then
   VOCE="## $NAME (versionCode $CODE) — "
   DATA="$(awk -v v="$VOCE" 'index($0, v) == 1 { print substr($0, length(v) + 1); exit }' CHANGELOG.md)"
-  [[ "$DATA" =~ ^[0-9]{2}/[0-9]{2}/[0-9]{4}$ ]] || errore "in CHANGELOG.md serve la riga «${VOCE}gg/mm/aaaa» (data trovata: '${DATA:-nessuna}'): completa la voce e committa"
+  [[ "$DATA" =~ ^[0-9]{2}/[0-9]{2}/[0-9]{4},\ [0-9]{2}:[0-9]{2}$ ]] || errore "in CHANGELOG.md serve la riga «${VOCE}gg/mm/aaaa, hh:mm» (data trovata: '${DATA:-nessuna}'): completa la voce e committa"
 fi
 
 # --- 2. URL del manifest ------------------------------------------------------

@@ -1,7 +1,7 @@
 package it.mirkolorusso.paintlapse.news
 
 import java.io.File
-import java.time.LocalDate
+import java.time.LocalDateTime
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -21,19 +21,19 @@ class ChangelogTest {
             $preparing
             ### Novità
             - Non ancora uscita
-            ## 1.1.0 (versionCode 2) — 23/12/2026
+            ## 1.1.0 (versionCode 2) — 23/12/2026, 09:05
             ### Novità
             - Prima voce
             - Seconda voce
             ### Correzioni
             - Terza voce
-            ## 1.0 (versionCode 1) — 01/12/2026
+            ## 1.0 (versionCode 1) — 01/12/2026, 10:00
             ### Novità
             - Inizio
         """.trimIndent()
         val releases = parseChangelog(text)
         assertEquals(listOf("1.1.0", "1.0"), releases.map { it.name })
-        assertEquals(LocalDate.of(2026, 12, 23), releases[0].date)
+        assertEquals(LocalDateTime.of(2026, 12, 23, 9, 5), releases[0].publishedAt)
         assertEquals(2L, releases[0].code)
         assertEquals(
             listOf(ReleaseSection("Novità", listOf("Prima voce", "Seconda voce")), ReleaseSection("Correzioni", listOf("Terza voce"))),
@@ -52,7 +52,7 @@ class ChangelogTest {
     @Test
     fun `anche la versione in preparazione si leggera`() {
         if (preparing !in real) return
-        val released = real.replace(preparing, "## 99.0 (versionCode 99) — 31/12/2026")
+        val released = real.replace(preparing, "## 99.0 (versionCode 99) — 31/12/2026, 12:00")
         check(released)
         assertEquals("99.0", parseChangelog(released).first().name)
     }
@@ -77,18 +77,24 @@ class ChangelogTest {
         assertTrue("simboli che lei vedrebbe", items.none { "`" in it || "**" in it || "](" in it })
     }
 
-    private fun release(code: Long) = Release("v$code", code, LocalDate.of(2026, 12, 25), emptyList())
+    private fun release(code: Long) = Release("v$code", code, LocalDateTime.of(2026, 12, 25, 12, 0), emptyList())
 
     @Test
     fun `mostra solo le versioni non ancora viste`() {
         val all = listOf(release(7), release(6), release(5))
-        fun codes(lastSeen: Long?, installed: Long = 7, fresh: Boolean = false) = unseenReleases(all, lastSeen, installed, fresh).map { it.code }
+        fun codes(lastSeen: Long, installed: Long = 7) = unseenReleases(all, lastSeen, installed).map { it.code }
         assertEquals(listOf(7L), codes(lastSeen = 6))
         assertEquals("aggiornamenti saltati", listOf(7L, 6L), codes(lastSeen = 5))
         assertEquals(emptyList<Long>(), codes(lastSeen = 7))
-        assertEquals(emptyList<Long>(), codes(lastSeen = Long.MAX_VALUE))
-        assertEquals("prima installazione: per lei è tutto nuovo", emptyList<Long>(), codes(lastSeen = null, fresh = true))
-        assertEquals("dalla 1.3.1, che non si ricordava niente", listOf(7L), codes(lastSeen = null))
         assertEquals("mai una versione non installata", listOf(6L), codes(lastSeen = 5, installed = 6))
+    }
+
+    @Test
+    fun `l'ora serve solo se la data si ripete`() {
+        val base = release(1)
+        val morning = base.copy(name = "a", publishedAt = base.publishedAt.withHour(8))
+        val otherDay = base.copy(name = "b", publishedAt = base.publishedAt.minusDays(1))
+        assertEquals(setOf(base, morning), sameDayReleases(listOf(base, morning, otherDay)))
+        assertEquals(emptySet<Release>(), sameDayReleases(listOf(base, otherDay)))
     }
 }

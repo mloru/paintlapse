@@ -19,6 +19,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -28,15 +29,18 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import it.mirkolorusso.paintlapse.R
 import it.mirkolorusso.paintlapse.news.Release
+import it.mirkolorusso.paintlapse.news.sameDayReleases
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
 private val DAY = DateTimeFormatter.ofPattern("d MMMM yyyy", Locale.ITALIAN)
+private val DAY_AND_TIME = DateTimeFormatter.ofPattern("d MMMM yyyy, 'ore' HH:mm", Locale.ITALIAN)
 
 /** Pagina «Novità»: tutte le versioni, dalla più recente. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun NewsScreen(releases: List<Release>, onBack: () -> Unit) {
+    val withTime = remember(releases) { sameDayReleases(releases) }
     Scaffold(
         topBar = {
             TopAppBar(
@@ -55,20 +59,21 @@ fun NewsScreen(releases: List<Release>, onBack: () -> Unit) {
             contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(28.dp),
         ) {
-            items(releases, key = { it.code }) { ReleaseNotes(it) }
+            items(releases, key = { it.code }) { ReleaseNotes(it, showTime = it in withTime) }
         }
     }
 }
 
-/** L'avviso dopo un aggiornamento. Toccando fuori non si chiude: potrebbe sparire prima di essere letto. */
+/** Le novità dell'ultimo aggiornamento, aperte dal banner. */
 @Composable
 fun NewsDialog(releases: List<Release>, onClose: () -> Unit) {
+    val withTime = remember(releases) { sameDayReleases(releases) }
     AlertDialog(
-        onDismissRequest = {},
+        onDismissRequest = onClose,
         title = { Text(stringResource(R.string.novita_avviso)) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(20.dp)) {
-                releases.forEach { ReleaseNotes(it) }
+                releases.forEach { ReleaseNotes(it, showTime = it in withTime) }
             }
         },
         confirmButton = { TextButton(onClick = onClose) { Text(stringResource(R.string.novita_chiudi)) } },
@@ -76,7 +81,7 @@ fun NewsDialog(releases: List<Release>, onClose: () -> Unit) {
 }
 
 @Composable
-private fun ReleaseNotes(release: Release) {
+private fun ReleaseNotes(release: Release, showTime: Boolean) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Column {
             Text(
@@ -85,7 +90,7 @@ private fun ReleaseNotes(release: Release) {
                 style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.primary,
             )
-            Text(DAY.format(release.date), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text((if (showTime) DAY_AND_TIME else DAY).format(release.publishedAt), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         for (section in release.sections) {
             Text(section.title, style = MaterialTheme.typography.titleSmall)

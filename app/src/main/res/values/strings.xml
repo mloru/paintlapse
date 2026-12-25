@@ -158,7 +158,7 @@
     <string name="menu_altre_opzioni">Altre opzioni</string>
     <string name="novita_titolo">Novità</string>
     <string name="novita_avviso">Che cosa c\'è di nuovo</string>
-    <string name="novita_chiudi">Ho capito</string>
+    <string name="novita_chiudi">Chiudi</string>
     <string name="novita_versione">Versione %1$s</string>
     <string name="copia_titolo">Backup/ripristino</string>
     <string name="copia_spiegazione">Quadri e foto vengono copiati in una cartella del telefono scelta da te, un file per ogni quadro. Se l\'app viene disinstallata, da lì si recupera tutto. La copia si aggiorna da sola e non passa da internet.\n\nSe elimini una foto o un quadro dall\'app, spariscono anche dalla copia. Se perdi il telefono, perdi anche la copia: ogni tanto conviene portarla sul computer.</string>

@@ -19,7 +19,6 @@ import it.mirkolorusso.paintlapse.ui.card.PaintingCardScreen
 import it.mirkolorusso.paintlapse.ui.card.rememberPaintingCardViewModel
 import it.mirkolorusso.paintlapse.ui.canvas.CanvasScreen
 import it.mirkolorusso.paintlapse.ui.canvas.rememberCanvasViewModel
-import it.mirkolorusso.paintlapse.ui.news.NewsDialog
 import it.mirkolorusso.paintlapse.ui.news.NewsScreen
 import it.mirkolorusso.paintlapse.ui.paintings.PaintingListScreen
 import it.mirkolorusso.paintlapse.ui.paintings.rememberPaintingListViewModel
@@ -106,9 +105,6 @@ fun AppNavigation() {
                     backupFailed = backup.failed,
                     onCreateErrorShown = vm::onCreateFailedShown,
                 )
-                // Solo sulla lista: non deve coprire la fotocamera.
-                val unseen by news.unseen.collectAsStateWithLifecycle()
-                if (unseen.isNotEmpty()) NewsDialog(unseen, onClose = news::markSeen)
             }
             entry<Camera> { key ->
                 CameraScreen(
