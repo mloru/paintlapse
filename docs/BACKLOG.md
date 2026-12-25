@@ -36,6 +36,12 @@ L'allineamento (feature 2) non è in 1.0: l'overlay usa l'ultimo scatto non alli
   anche il cambio di telefono, se la copia viene spostata altrove. Vincoli: niente cloud automatico e niente foto nella galleria.
   Criterio: disinstallare e reinstallare **su un emulatore** e ritrovare tutto. Finché non è pubblicato e provato resta vietato disinstallare.
 - **Eliminare una foto, rinominare, segnare finito ed eliminare un quadro (chiesto da Mirko, 25/12/2026):** scritto, per la 1.4.0. Scheda: `docs/unita/15-gestione-quadri/`.
+- **Copia automatica su Google Drive (chiesto da Mirko, 25/12/2026).** Opzione in più nella schermata «Copia di sicurezza», spenta di default, accanto alla
+  cartella sul telefono: copre anche il telefono perso o rotto. **Cambia un vincolo di `CLAUDE.md`** («Tutto in locale», «l'unica chiamata esterna è l'LLM»):
+  il vincolo si aggiorna quando si realizza. L'attivazione è una scelta esplicita di lei, che vede cosa parte (foto originali con la stanza intorno).
+  Da verificare nella documentazione prima di progettare: accesso con l'account Google e permesso limitato ai soli file creati dall'app; se serve un progetto
+  Google Cloud di Mirko e se l'accesso scade; se il selettore di cartelle di Android accetta Drive (probabilmente no). Solo con rete non a consumo.
+  Si riusano formato e regole della copia locale (`backup/`, interfaccia `BackupFolder`).
 - **Data delle foto nel video (chiesto e approvato da Mirko, 25/12/2026).** Opzione nella schermata «Video»: su ogni foto compare la data dello scatto.
   Formato a scelta: `gg/mm/aaaa` oppure `gg/mm/aaaa hh:mm`, **sempre in ora italiana** (`Europe/Rome`, qualunque sia il fuso del telefono).
   Configurabili anche carattere, stile, colore e posizione. Decisioni: spenta di default; scelte brevi (3–4 caratteri, pochi colori, quattro angoli e centro in
