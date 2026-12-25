@@ -50,6 +50,7 @@ Kotlin, Jetpack Compose, CameraX, Room, WorkManager, OpenCV per le immagini, Med
 | `ui/`, `navigation/` | schermate |
 
 ## Documentazione
+- [Changelog](CHANGELOG.md): cosa cambia in ogni versione
 - [Specifiche e vincoli](CLAUDE.md)
 - [Stato dei lavori](docs/BACKLOG.md) e [metodo di lavoro](docs/processo.md)
 - [Una scheda per ogni parte](docs/unita/), con le scelte fatte e come rivederle, pensata per chi viene da PHP
