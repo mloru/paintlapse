@@ -5,15 +5,12 @@ Cosa cambia in ogni versione di PaintLapse, dalla più recente. Sta solo qui: ne
 **Come si aggiorna:** chi finisce una modifica che si nota usando l'app aggiunge una riga alla versione in preparazione, nello stesso ramo. Al rilascio
 «da pubblicare» diventa la data (`gg/mm/aaaa`): senza, `scripts/rilascia.sh` si ferma. Le versioni già pubblicate non si riscrivono.
 
-## 1.5.0 (versionCode 8) — da pubblicare
-### Novità
-- Copia di sicurezza di quadri e foto in una cartella a scelta, aggiornata da sola. Dopo una reinstallazione si recupera tutto da lì.
-- Data delle foto nel video, spenta all'inizio: formato, posizione, colore, carattere e stile a scelta, con anteprima.
-
 ## 1.4.0 (versionCode 7) — da pubblicare
 ### Novità
 - Si può eliminare una foto, con conferma. Se è la prima, le altre vengono riallineate a partire dalla successiva.
 - Dal menu di ogni quadro: rinomina, segna come finito (e torna indietro), elimina con tutte le sue foto.
+- Copia di sicurezza di quadri e foto in una cartella a scelta, aggiornata da sola. Dopo una reinstallazione si recupera tutto da lì.
+- Data delle foto nel video, spenta all'inizio: formato, posizione, colore, carattere e stile a scelta, con anteprima.
 - Icona nuova: il quadro del maiale e la mano che lo dipinge.
 ### Migliorie
 - Promemoria più chiaro: la prima foto va fatta alla tela ancora bianca. Compare quando si dà il nome al quadro e nella fotocamera.

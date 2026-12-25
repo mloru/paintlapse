@@ -43,7 +43,7 @@ per lo stesso motivo, l'implementatore successivo passa a Opus `high`. La scelta
 7. **Correzioni** dei problemi seri; `revisione.md` aggiornata con l'esito di ciascuno.
 8. **Merge** in `develop` con `git merge --no-ff` (un merge commit per unità). Il branch non si cancella.
 9. Stato aggiornato in `docs/BACKLOG.md`.
-10. Se la modifica si nota usando l'app: una riga in `CHANGELOG.md`, nella versione in preparazione (regola di Mirko, 25/12/2026).
+10. Se la modifica si nota usando l'app: una riga in `CHANGELOG.md`, nella versione in preparazione (regola di Mirko, 25/12/2026). Se va provata a mano, anche in `docs/prove-prossima-versione.md`.
 
 `master` lo tocca solo Mirko (merge di `develop` dopo la revisione). Niente push.
 

@@ -29,7 +29,7 @@ L'allineamento (feature 2) non è in 1.0: l'overlay usa l'ultimo scatto non alli
 **Consegnata il 24/12/2026.** È arrivato un quadro nuovo: prima prova vera con una tela che parte bianca.
 
 ## Prossimi aggiornamenti
-- **La disinstallazione non deve far perdere quadri e foto (chiesto da Mirko, 24/12/2026).** Scritta nel ramo `feature/copia-dati`, per la 1.5.0: copia in una
+- **La disinstallazione non deve far perdere quadri e foto (chiesto da Mirko, 24/12/2026).** Scritta nel ramo `feature/copia-dati`, per la 1.4.0: copia in una
   cartella scelta da lei con ripristino (scheda: `docs/unita/16-copia-dati/`) e `hasFragileUserData`. **Serve Mirko:** disinstallare davvero, prima su un
   emulatore, e recuperare; Claude non può disinstallare. Finché non è pubblicata e provata resta vietato disinstallare dal telefono di lei.
 - **Eliminare una foto, rinominare, segnare finito ed eliminare un quadro (chiesto da Mirko, 25/12/2026):** scritto, per la 1.4.0. Scheda: `docs/unita/15-gestione-quadri/`.
@@ -39,9 +39,9 @@ L'allineamento (feature 2) non è in 1.0: l'overlay usa l'ultimo scatto non alli
   Da verificare nella documentazione prima di progettare: accesso con l'account Google e permesso limitato ai soli file creati dall'app; se serve un progetto
   Google Cloud di Mirko e se l'accesso scade; se il selettore di cartelle di Android accetta Drive (probabilmente no). Solo con rete non a consumo.
   Si riusano formato e regole della copia locale (`backup/`, interfaccia `BackupFolder`).
-- **Data delle foto nel video: fatta** (25/12/2026, `docs/unita/17-data-video/`), per la 1.5.0. **Alla release della 1.5.0 ricordare a Mirko di controllare il carattere «A mano» sull'A25.**
-- **Versioni (approvato da Mirko, 25/12/2026):** 1.4.0 = gestione di quadri e foto + icona nuova, provata prima sul Pixel; 1.5.0 = copia dei dati con
-  «Ripristina» e data nei video. Si comincia dalla copia.
+- **Data delle foto nel video: fatta** (25/12/2026, `docs/unita/17-data-video/`), per la 1.4.0. **Alla release ricordare a Mirko di controllare il carattere «A mano» sull'A25.**
+- **Versioni (deciso da Mirko, 25/12/2026):** dopo la 1.3.1 una versione sola, la 1.4.0 (versionCode 7), con tutto quello che è pronto quando Mirko dice di
+  pubblicare. In quel momento Claude gli ricorda le prove: `docs/prove-prossima-versione.md`. Sostituisce la divisione in 1.4.0 e 1.5.0.
 - **Nuova icona: fatta** (25/12/2026, scelta da Mirko: «La tela intera», `docs/icona/`). Nel ramo della 1.4.0. Da vedere sul Pixel, anche con le icone a tema.
 - **Luce uniforme nel video (idea di Mirko, 25/12/2026).** Il cavalletto fa ombra in alto al centro del quadro. Interruttore nella schermata «Video»: toglie
   l'ombra e uniforma la luce **solo nel video**, le foto salvate restano come sono. Come la data: spento all'inizio, ricordato, con anteprima su una foto vera, indipendente dagli altri. Niente AI, solo calcolo ripetibile. Idea tecnica (correzione «flat field»): la prima
@@ -64,10 +64,10 @@ L'allineamento (feature 2) non è in 1.0: l'overlay usa l'ultimo scatto non alli
 Precisazione di Mirko: deve «offrire resistenza» vicino alla posizione giusta, senza impedire il movimento, come una calamita. Deciso: **dopo il video**. Proposta: contorno che si aggancia (soglia di uscita più larga di quella di entrata) + un colpetto di vibrazione; eventuale secondo passo, anteprima che resta agganciata entro un piccolo margine. L'allineamento resta sempre attivo; con lo snap l'overlay diventerebbe facoltativo, da decidere provando.
 
 ## Ripresa (25/12/2026)
-- Rami locali, non uniti a `develop` e non inviati: `feature/elimina-foto` (1.4.0, completa di icona) e, sopra di lui, `feature/copia-dati` (1.5.0).
-- `feature/data-video` (sopra `feature/copia-dati`): data nei video finita, 103 test su 103. Promemoria della tela bianca nel ramo 1.4.0 (89 su 89) e unito in quelli sopra.
+- Rami locali, non uniti a `develop` e non inviati, uno sopra l'altro: `feature/elimina-foto` → `feature/copia-dati` → `feature/data-video` → `feature/snap`.
+  L'ultimo contiene tutto: per la 1.4.0 si unisce quello. Ultima suite completa: 103 su 103 su `feature/data-video`; da rifare a fine snap.
 - **Prossimo lavoro di Claude:** snap a calamita, ramo `feature/snap` (sopra `feature/data-video`): c'è solo il piano, `docs/unita/18-snap/piano.md`. Il Pixel Mirko lo collega più avanti.
-- **Serve Mirko:** provare la 1.4.0 sul Pixel; disinstallare e recuperare la copia su un emulatore; backup della chiave.
+- **Serve Mirko:** quando decide di pubblicare, le prove di `docs/prove-prossima-versione.md`; backup della chiave.
 - Bug in TDD: prima il test rosso, poi la correzione. Suite completa a fine blocco.
 
 ## Ripresa (notte del 22/12/2026)
