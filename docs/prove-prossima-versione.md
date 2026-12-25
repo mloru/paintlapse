@@ -1,6 +1,6 @@
 # Prove prima di pubblicare la prossima versione
 
-L'ultima versione pubblicata è la 1.3.1 (versionCode 6). La prossima sarà la 1.4.0 (versionCode 7), ma prende il numero solo al rilascio.
+Qui sotto ci sono quelle della 1.4.0 (versionCode 7). Per la versione dopo si svuotano le parti 1 e 2 e si riscrivono.
 
 Quando Mirko dice di pubblicare, Claude gli propone queste prove e pubblica solo dopo il suo ok. Ogni unità nuova aggiunge qui le sue.
 I passi tecnici del rilascio sono in `scripts/README.md` (`rilascia.sh`).

@@ -1,4 +1,4 @@
-# 16 — Copia di sicurezza e ripristino (per la prossima versione)
+# 16 — Copia di sicurezza e ripristino (1.4.0)
 
 Disinstallando l'app, Android cancella la sua memoria privata. Qui quadri e foto si copiano in una cartella scelta da lei, da cui si recuperano.
 

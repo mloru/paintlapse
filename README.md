@@ -11,7 +11,9 @@ tela che si riempie di colore.
 - **Allineamento automatico:** riconosce la tela, la raddrizza, la sovrappone alle foto precedenti e uniforma la luce. Le foto originali non vengono
   mai modificate.
 - **Foto da rifare:** se la tela è tagliata o la foto non si allinea, lo dice subito e propone di rifarla.
-- **Video:** stop-motion o dissolvenza, da guardare, salvare nella galleria o condividere.
+- **Video:** stop-motion o dissolvenza, da guardare, salvare nella galleria o condividere. A scelta, la data su ogni foto.
+- **Scheda del quadro:** prima e dopo, date, link del kit, colori principali e una cartolina da condividere.
+- **Backup e ripristino:** uno zip per quadro in una cartella del telefono scelta da chi usa l'app, sempre aggiornato.
 - **Aggiornamenti:** l'app si aggiorna da sola dalle [release](https://github.com/mloru/paintlapse/releases) di questo repository, dopo aver verificato
   l'impronta SHA-256 del file.
 
@@ -22,7 +24,7 @@ Android 16 (API 36) o successivo, processore arm64, fotocamera posteriore. Inter
 Si scarica l'APK dall'[ultima release](https://github.com/mloru/paintlapse/releases/latest) e si installa con `adb install -r paintlapse-<versione>.apk`.
 Al primo aggiornamento Android chiede il permesso «Installa app sconosciute»; sui Samsung va disattivato «Blocco automatico».
 
-**Disinstallando l'app si perdono quadri e foto:** non esiste una copia altrove.
+**Disinstallando l'app si perdono quadri e foto**, a meno di aver scelto prima una cartella in ⋮ → «Backup/ripristino»: da lì si recupera tutto.
 
 ## Compilare
 Servono JDK, Android SDK e `ANDROID_HOME` impostata.
@@ -45,7 +47,9 @@ Kotlin, Jetpack Compose, CameraX, Room, WorkManager, OpenCV per le immagini, Med
 | `camera/`, `photo/` | scatto, blocco di esposizione e bianco, salvataggio |
 | `align/` | riconoscimento della tela, allineamento, luce |
 | `video/` | montaggio e codifica del timelapse |
-| `update/` | aggiornamento automatico |
+| `card/` | colori del quadro e cartolina |
+| `backup/` | copia di sicurezza e ripristino |
+| `update/`, `news/` | aggiornamento automatico e novità di ogni versione |
 | `data/` | database |
 | `ui/`, `navigation/` | schermate |
 

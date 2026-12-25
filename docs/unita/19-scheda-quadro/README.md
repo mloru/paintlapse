@@ -1,4 +1,4 @@
-# 19 — Scheda del quadro (per la prossima versione)
+# 19 — Scheda del quadro (1.4.0)
 
 La storia di un quadro in una pagina: prima e dopo, date, sessioni, colori, foto, video e una cartolina da condividere.
 

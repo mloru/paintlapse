@@ -1,6 +1,6 @@
 # Changelog
 
-**Ultima versione pubblicata: 1.3.1.**
+**Ultima versione pubblicata: 1.4.0.**
 
 **Questo file si legge anche nell'app:** da qui vengono l'avviso dopo ogni aggiornamento e la pagina «Novità». Va scritto per chi dipinge, non per chi
 programma: cosa si può fare e dove si trova, senza parole tecniche. Questa introduzione e «In preparazione» nell'app non compaiono.
@@ -9,7 +9,7 @@ programma: cosa si può fare e dove si trova, senza parole tecniche. Questa intr
 prove, quel titolo diventa `## <versionName> (versionCode <N>) — gg/mm/aaaa, hh:mm` e si aggiorna la riga in cima: senza titolo, `scripts/rilascia.sh` si ferma.
 Nelle versioni già pubblicate si può migliorare il testo, non i fatti. Ogni voce sta su una riga sola; il formato lo controlla `ChangelogTest`.
 
-## In preparazione (non pubblicato)
+## 1.4.0 (versionCode 7) — 25/12/2026, 18:33
 ### Novità
 - Ogni quadro ha la sua scheda: il prima e dopo da scorrere con il dito, le date, i suoi colori e una cartolina da mandare a chi vuoi. Si apre dai tre puntini accanto al quadro oppure, se è finito, toccandolo.
 - Nella scheda puoi correggere le date di inizio e di fine, aggiungere il giorno in cui hai comprato il kit e il link alla sua pagina: tocca «Modifica».

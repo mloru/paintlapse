@@ -1,4 +1,4 @@
-# 20 — Novità nell'app (per la prossima versione)
+# 20 — Novità nell'app (1.4.0)
 
 Dopo un aggiornamento, in fondo alla lista dei quadri, un banner dice la nuova versione e ha i pulsanti «Novità» e «Ho capito». In ⋮ → «Novità» ci sono tutte le versioni, con numero e data.
 

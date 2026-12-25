@@ -44,7 +44,7 @@ L'allineamento (feature 2) non è in 1.0: l'overlay usa l'ultimo scatto non alli
   Google Cloud di Mirko e se l'accesso scade; se il selettore di cartelle di Android accetta Drive (probabilmente no). Solo con rete non a consumo.
   Si riusano formato e regole della copia locale (`backup/`, interfaccia `BackupFolder`).
 - **Data delle foto nel video: fatta** (25/12/2026, `docs/unita/17-data-video/`), per la 1.4.0. **Alla release ricordare a Mirko di controllare il carattere «A mano» sull'A25.**
-- **Versioni (deciso da Mirko, 25/12/2026):** l'ultima versione è la **1.3.1**, l'unica provata e consegnata; il resto è «In preparazione» nel changelog. Dopo la 1.3.1 una versione sola, la 1.4.0 (versionCode 7), con tutto quello che è pronto quando Mirko dice di
+- **Versioni (deciso da Mirko, 25/12/2026):** dopo la 1.3.1 una versione sola, la 1.4.0. Anche per le prossime: il lavoro resta «In preparazione» nel changelog e prende il numero quando Mirko dice di
   pubblicare. In quel momento Claude gli ricorda le prove: `docs/prove-prossima-versione.md`. Sostituisce la divisione in 1.4.0 e 1.5.0.
 - **Novità nell'app: fatto** (`docs/unita/20-novita/`; chiesto da Mirko, 25/12/2026; sostituisce «changelog non visibile dall'app»):** dopo ogni aggiornamento l'app mostra cosa c'è di nuovo,
   in parole semplici; una pagina «Novità» elenca tutte le versioni con numero e data. Fonte unica `CHANGELOG.md`, da aggiornare a ogni versione. Nella 1.4.0.
@@ -70,10 +70,9 @@ L'allineamento (feature 2) non è in 1.0: l'overlay usa l'ultimo scatto non alli
 Precisazione di Mirko: deve «offrire resistenza» vicino alla posizione giusta, senza impedire il movimento, come una calamita. Deciso: **dopo il video**. Proposta: contorno che si aggancia (soglia di uscita più larga di quella di entrata) + un colpetto di vibrazione; eventuale secondo passo, anteprima che resta agganciata entro un piccolo margine. L'allineamento resta sempre attivo; con lo snap l'overlay diventerebbe facoltativo, da decidere provando.
 
 ## Ripresa (25/12/2026)
-- Rami locali, non uniti a `develop` e non inviati, uno sopra l'altro: `feature/elimina-foto` → `feature/copia-dati` → `feature/data-video` → `feature/snap`
-  (solo il piano) → `feature/scheda-quadro`. **L'ultimo contiene tutta la 1.4.0:** suite 128 su 128, lint ok.
-- **In corso (deciso da Mirko):** prova della build candidata sul Pixel (`adb install -r`, mai disinstallare), poi pubblicazione della 1.4.0.
-  Disinstallazione e recupero provati da Mirko sull'emulatore due volte, la seconda con gli zip: riusciti. Elenco: `docs/prove-prossima-versione.md`.
+- **1.4.0 (versionCode 7) preparata il 25/12/2026** e unita a `develop`; provata da Mirko sul Pixel. Suite 130 su 130.
+  Controllare che sia online: `scripts/controlla-pubblicazione.sh 7`. Prove rimaste sull'A25: `docs/prove-prossima-versione.md`, parte 3.
+- **Sul Pixel** c'è una build di prova con lo stesso numero (avviso di aggiornamento forzato): sostituirla con `rilasci/7/` via `adb install -r`.
 - **Dopo la 1.4.0:** snap a calamita, `docs/unita/18-snap/piano.md`.
 - **Serve Mirko:** backup della chiave; prima foto del quadro nuovo a tela bianca.
 - Bug in TDD: prima il test rosso, poi la correzione. Suite completa a fine blocco.
