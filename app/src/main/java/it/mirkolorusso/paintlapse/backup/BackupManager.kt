@@ -85,6 +85,8 @@ class BackupManager(private val filesDir: File, private val repository: Painting
                     reference = painting.referencePhotoPath?.let(::photoName),
                     corners = painting.corners?.toList(),
                     photos = photos,
+                    purchasedOn = painting.purchasedOn?.toEpochDay(),
+                    link = painting.link,
                 )
             }
             val index = BackupIndex(backupId = ownId, writtenAt = now(), paintings = paintings)

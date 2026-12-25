@@ -5,6 +5,7 @@ import it.mirkolorusso.paintlapse.data.Painting
 import it.mirkolorusso.paintlapse.data.PaintingStatus
 import it.mirkolorusso.paintlapse.data.Session
 import java.time.Instant
+import java.time.LocalDate
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
@@ -41,6 +42,9 @@ data class BackupPainting(
     /** x e y dei quattro angoli, nell'ordine di [CanvasCorners]. */
     val corners: List<Double>? = null,
     val photos: List<BackupPhoto>,
+    /** Giorni dal 1970. */
+    val purchasedOn: Long? = null,
+    val link: String? = null,
 )
 
 @Serializable
@@ -78,4 +82,6 @@ fun BackupPainting.toPainting() = Painting(
     finishedAt = finishedAt?.let(Instant::ofEpochMilli),
     status = PaintingStatus.entries.firstOrNull { it.code == status } ?: PaintingStatus.IN_PROGRESS,
     corners = corners?.takeIf { it.size == 8 }?.toCorners(),
+    purchasedOn = purchasedOn?.let(LocalDate::ofEpochDay),
+    link = link,
 )

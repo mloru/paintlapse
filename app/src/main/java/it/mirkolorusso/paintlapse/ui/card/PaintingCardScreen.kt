@@ -1,5 +1,8 @@
 package it.mirkolorusso.paintlapse.ui.card
 
+import android.content.ActivityNotFoundException
+import android.content.Context
+import android.content.Intent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -22,9 +25,15 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
@@ -35,6 +44,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.core.net.toUri
 import it.mirkolorusso.paintlapse.R
 import it.mirkolorusso.paintlapse.card.ColorShare
 import it.mirkolorusso.paintlapse.card.pillWidths
@@ -45,6 +55,8 @@ import java.time.format.DateTimeFormatter
 import java.util.Locale
 
 private val DAY = DateTimeFormatter.ofPattern("d MMMM yyyy", Locale.ITALIAN)
+
+internal val SHORT_DAY: DateTimeFormatter = DateTimeFormatter.ofPattern("d MMM yyyy", Locale.ITALIAN)
 
 private fun Instant.day(zone: ZoneId) = DAY.format(atZone(zone))
 
@@ -61,6 +73,7 @@ fun PaintingCardScreen(
     onPhotos: () -> Unit,
     onVideo: () -> Unit,
     onShoot: () -> Unit,
+    onSaveDetails: (PaintingDetails, ZoneId) -> Unit,
     onMakePostcard: (dates: String) -> Unit,
     onPostcardShared: () -> Unit,
     zone: ZoneId = ZoneId.systemDefault(),
@@ -71,6 +84,21 @@ fun PaintingCardScreen(
             shareFile(context, it, "image/jpeg")
             onPostcardShared()
         }
+    }
+    var editing by rememberSaveable { mutableStateOf(false) }
+    var linkFailed by rememberSaveable { mutableStateOf(false) }
+    if (editing && uiState.startedAt != null) {
+        val details = PaintingDetails(
+            uiState.startedAt.atZone(zone).toLocalDate(), uiState.finishedAt?.atZone(zone)?.toLocalDate(), uiState.purchasedOn, uiState.link,
+        )
+        DetailsDialog(
+            details,
+            onSave = {
+                editing = false
+                onSaveDetails(it, zone)
+            },
+            onDismiss = { editing = false },
+        )
     }
     Scaffold(
         topBar = {
@@ -96,10 +124,18 @@ fun PaintingCardScreen(
                 uiState.before == null -> CurrentPhoto(uiState.after)
                 else -> BeforeAfter(uiState.before, uiState.after)
             }
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(stringResource(R.string.scheda_iniziato, startedAt.day(zone)), style = MaterialTheme.typography.bodyLarge)
-                uiState.finishedAt?.let { Text(stringResource(R.string.scheda_finito, it.day(zone)), style = MaterialTheme.typography.bodyLarge) }
-                Text(pluralStringResource(R.plurals.quadro_sessioni, uiState.sessions, uiState.sessions), style = MaterialTheme.typography.bodyLarge)
+            Row(verticalAlignment = Alignment.Top) {
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    uiState.purchasedOn?.let { Text(stringResource(R.string.scheda_comprato, DAY.format(it)), style = MaterialTheme.typography.bodyLarge) }
+                    Text(stringResource(R.string.scheda_iniziato, startedAt.day(zone)), style = MaterialTheme.typography.bodyLarge)
+                    uiState.finishedAt?.let { Text(stringResource(R.string.scheda_finito, it.day(zone)), style = MaterialTheme.typography.bodyLarge) }
+                    Text(pluralStringResource(R.plurals.quadro_sessioni, uiState.sessions, uiState.sessions), style = MaterialTheme.typography.bodyLarge)
+                }
+                TextButton(onClick = { editing = true }) { Text(stringResource(R.string.scheda_modifica)) }
+            }
+            uiState.link?.let { link ->
+                TextButton(onClick = { linkFailed = !openLink(context, link) }) { Text(stringResource(R.string.scheda_apri_link)) }
+                if (linkFailed) Text(stringResource(R.string.scheda_link_errore), color = MaterialTheme.colorScheme.error)
             }
             if (uiState.colors.isNotEmpty()) {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -126,6 +162,14 @@ fun PaintingCardScreen(
             }
         }
     }
+}
+
+/** Apre il browser del telefono: è lui ad andare su internet, non l'app. False se non c'è. */
+private fun openLink(context: Context, link: String): Boolean = try {
+    context.startActivity(Intent(Intent.ACTION_VIEW, link.toUri()))
+    true
+} catch (_: ActivityNotFoundException) {
+    false
 }
 
 /** Una pastiglia per colore, larga quanto quel colore occupa nel quadro. */

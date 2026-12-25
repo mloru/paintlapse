@@ -72,6 +72,8 @@ class BackupManagerTest : DbTestBase() {
 
     @Test fun dopoLaReinstallazioneTornaTutto() = runBlocking {
         val old = seed()
+        // Diretto sulla tabella: qui si prova la copia, non il salvataggio dei dettagli.
+        db.openHelper.writableDatabase.execSQL("UPDATE painting SET purchased_on = 20000, link = 'https://kit.it/1' WHERE id = $old")
         val before = repo.getPainting(old)!!
         val bytes = File(phone, "paintings/$old/foto-$old-2.jpg").readBytes()
         manager.backUp(folder, "vecchia")
@@ -85,6 +87,8 @@ class BackupManagerTest : DbTestBase() {
         assertEquals("Girasoli d'estate", painting.title)
         assertEquals(PaintingStatus.FINISHED, painting.status)
         assertEquals(CORNERS, painting.corners)
+        assertEquals(java.time.LocalDate.ofEpochDay(20_000), painting.purchasedOn)
+        assertEquals("https://kit.it/1", painting.link)
         assertEquals(before.startedAt.toEpochMilli(), painting.startedAt.toEpochMilli())
         assertEquals("paintings/${painting.id}/foto-$old-1.jpg", painting.referencePhotoPath)
         val sessions = repo.getSessions(painting.id)

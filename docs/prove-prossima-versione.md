@@ -9,7 +9,7 @@ I passi tecnici del rilascio sono in `scripts/README.md` (`rilascia.sh`).
 La prova più importante: se il ripristino ha un difetto, si perdono le foto. Claude prepara emulatore e quadri di prova; **la disinstallazione la fa Mirko**.
 - [ ] ⋮ → «Copia di sicurezza» → scegliere la cartella; compare la copia fatta.
 - [ ] Disinstallare l'app dall'emulatore. Guardare se Android chiede di conservare i dati (`hasFragileUserData`): **non** conservarli.
-- [ ] Reinstallare, scegliere la stessa cartella, «Ripristina»: tornano quadri, foto, date e stato «finito».
+- [ ] Reinstallare, scegliere la stessa cartella, «Ripristina»: tornano quadri, foto, date, link e stato «finito».
 - [ ] Scattare una foto nuova: la copia riparte da sola.
 
 ## 2. Sul Pixel
@@ -22,6 +22,7 @@ La prova più importante: se il ripristino ha un difetto, si perdono le foto. Cl
   tornare indietro; eliminare il quadro.
 - [ ] Video con «Data sulle foto»: l'anteprima corrisponde al video, anche salvato nella galleria.
 - [ ] Scheda del quadro (⋮ → «Scheda»): trascinare la linea tra prima e dopo; i colori somigliano a quelli del quadro? Condividere la cartolina su WhatsApp.
+- [ ] Nella scheda, «Modifica»: calendario in italiano, date salvate; incollare il link di un kit e aprirlo con «Apri la pagina del kit».
 - [ ] Copia di sicurezza in una cartella di Documenti. Guardare se nella galleria compaiono file `.copia` (non dovrebbero).
 
 ## 3. Sull'A25, dopo l'aggiornamento

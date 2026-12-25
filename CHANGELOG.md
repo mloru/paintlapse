@@ -12,6 +12,7 @@ Nelle versioni già pubblicate si può migliorare il testo, non i fatti. Ogni vo
 ## In preparazione (non pubblicato)
 ### Novità
 - Ogni quadro ha la sua scheda: il prima e dopo da scorrere con il dito, le date, i suoi colori e una cartolina da mandare a chi vuoi. Si apre dai tre puntini accanto al quadro oppure, se è finito, toccandolo.
+- Nella scheda puoi correggere le date di inizio e di fine, aggiungere il giorno in cui hai comprato il kit e il link alla sua pagina: tocca «Modifica».
 - Puoi eliminare una foto venuta male: apri «Foto» e tocca «Elimina».
 - Dai tre puntini accanto a un quadro puoi cambiargli nome, segnarlo come finito o eliminarlo.
 - Puoi tenere una copia di sicurezza di quadri e foto in una cartella del telefono, che si aggiorna da sola. La trovi nei tre puntini in alto.

@@ -140,6 +140,7 @@ fun AppNavigation() {
                     onPhotos = { backStack.add(Photos(key.paintingId)) },
                     onVideo = { backStack.add(Video(key.paintingId)) },
                     onShoot = { backStack.add(Camera(key.paintingId)) },
+                    onSaveDetails = vm::saveDetails,
                     onMakePostcard = vm::makePostcard,
                     onPostcardShared = vm::onPostcardShared,
                 )

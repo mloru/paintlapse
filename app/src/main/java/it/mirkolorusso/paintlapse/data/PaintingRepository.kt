@@ -9,6 +9,7 @@ import it.mirkolorusso.paintlapse.backup.toPainting
 import it.mirkolorusso.paintlapse.photo.ShotFiles
 import java.time.Clock
 import java.time.Instant
+import java.time.LocalDate
 import kotlinx.coroutines.flow.Flow
 
 /**
@@ -176,6 +177,10 @@ class PaintingRepository(
     suspend fun reopenPainting(id: Long) = paintings.reopen(id)
 
     suspend fun renamePainting(id: Long, title: String) = paintings.rename(id, title)
+
+    /** Date e link scritti da lei. La fine vale solo per un quadro finito. */
+    suspend fun updateDetails(id: Long, startedAt: Instant, finishedAt: Instant?, purchasedOn: LocalDate?, link: String?) =
+        paintings.updateDetails(id, startedAt, finishedAt, purchasedOn, link)
 
     /** Elimina per sempre il quadro e tutte le sue foto. I file dopo le righe: a metà restano file orfani, mai foto mancanti. */
     suspend fun deletePainting(id: Long) {

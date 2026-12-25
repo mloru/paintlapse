@@ -18,6 +18,8 @@ import it.mirkolorusso.paintlapse.data.PaintingStatus
 import java.io.File
 import java.io.IOException
 import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -36,6 +38,9 @@ data class PaintingCardUiState(
     val title: String = "",
     val startedAt: Instant? = null,
     val finishedAt: Instant? = null,
+    val purchasedOn: LocalDate? = null,
+    /** Pagina del kit, solo se è un indirizzo web valido. */
+    val link: String? = null,
     val sessions: Int = 0,
     /** Prima foto raddrizzata; null se ce n'è una sola: non c'è niente da confrontare. */
     val before: File? = null,
@@ -51,8 +56,8 @@ data class PaintingCardUiState(
 /** Raccoglie in un posto solo la storia di un quadro. Colori e cartolina si calcolano sul telefono, al momento. */
 @OptIn(ExperimentalCoroutinesApi::class) // mapLatest
 class PaintingCardViewModel(
-    paintingId: Long,
-    repository: PaintingRepository,
+    private val paintingId: Long,
+    private val repository: PaintingRepository,
     private val postcards: PostcardMaker,
     filesDir: File,
 ) : ViewModel() {
@@ -72,6 +77,8 @@ class PaintingCardViewModel(
                         title = painting?.title.orEmpty(),
                         startedAt = painting?.startedAt,
                         finishedAt = painting?.finishedAt,
+                        purchasedOn = painting?.purchasedOn,
+                        link = painting?.link?.let(::findLink),
                         sessions = sessions.size,
                         before = frames.firstOrNull()?.takeIf { frames.size > 1 },
                         after = frames.lastOrNull(),
@@ -107,6 +114,20 @@ class PaintingCardViewModel(
                 null
             }
             _uiState.update { it.copy(makingPostcard = false, postcard = file, postcardFailed = file == null) }
+        }
+    }
+
+    fun saveDetails(details: PaintingDetails, zone: ZoneId) {
+        val state = _uiState.value
+        val startedAt = state.startedAt ?: return
+        viewModelScope.launch {
+            repository.updateDetails(
+                paintingId,
+                startedAt = startedAt.moveTo(details.started, zone),
+                finishedAt = details.finished?.let { state.finishedAt?.moveTo(it, zone) },
+                purchasedOn = details.purchased,
+                link = details.link,
+            )
         }
     }
 

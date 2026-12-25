@@ -4,6 +4,7 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.Query
 import java.time.Instant
+import java.time.LocalDate
 import kotlinx.coroutines.flow.Flow
 
 /**
@@ -80,6 +81,15 @@ interface PaintingDao {
 
     @Query("UPDATE painting SET title = :title WHERE id = :id")
     suspend fun rename(id: Long, title: String)
+
+    @Query(
+        """
+        UPDATE painting SET started_at = :startedAt, purchased_on = :purchasedOn, link = :link,
+            finished_at = CASE WHEN status = 'FINITO' THEN COALESCE(:finishedAt, finished_at) ELSE NULL END
+        WHERE id = :id
+        """,
+    )
+    suspend fun updateDetails(id: Long, startedAt: Instant, finishedAt: Instant?, purchasedOn: LocalDate?, link: String?)
 
     @Query("DELETE FROM painting WHERE id = :id")
     suspend fun delete(id: Long)

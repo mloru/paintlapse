@@ -12,6 +12,9 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -160,5 +163,47 @@ class PaintingCardTest {
         }
         assertEquals(1, dir.listFiles()!!.size)
         assertTrue(dir.listFiles()!!.single().name.startsWith("Girasoli"))
+    }
+
+    @Test
+    fun dataDiAcquistoELinkSiAggiungonoESiTolgono() {
+        aggiungi(1, 0.5)
+        apriDalMenu()
+        aspetta("Iniziato il")
+        rule.onNodeWithText("Comprato il", substring = true).assertDoesNotExist()
+        rule.onNodeWithText("Apri la pagina del kit").assertDoesNotExist()
+
+        rule.onNodeWithText("Modifica").performScrollTo().performClick()
+        rule.onNodeWithText("Finito").assertDoesNotExist()
+        rule.onNodeWithText("Scegli").performClick()
+        rule.onNodeWithText("Va bene").performClick() // il calendario parte da oggi
+        rule.onNode(hasSetTextAction()).performTextInput("non è un link")
+        rule.onNodeWithText("Salva").performClick()
+        rule.onNodeWithText("Non sembra un indirizzo web", substring = true).assertIsDisplayed()
+        rule.onNode(hasSetTextAction()).performTextReplacement("www.kit.it/maiale")
+        rule.onNodeWithText("Salva").performClick()
+
+        aspetta("Comprato il")
+        val saved = runBlocking { app.container.paintingRepository.getPainting(db.seededId) }!!
+        assertEquals("https://www.kit.it/maiale", saved.link)
+        assertEquals(java.time.LocalDate.now(), saved.purchasedOn)
+
+        val monitor = Instrumentation.ActivityMonitor(
+            IntentFilter(Intent.ACTION_VIEW).apply { addDataScheme("https") }, Instrumentation.ActivityResult(Activity.RESULT_CANCELED, null), true,
+        )
+        InstrumentationRegistry.getInstrumentation().addMonitor(monitor)
+        try {
+            rule.onNodeWithText("Apri la pagina del kit").performScrollTo().performClick()
+            rule.waitUntil(5_000) { monitor.hits > 0 }
+        } finally {
+            InstrumentationRegistry.getInstrumentation().removeMonitor(monitor)
+        }
+
+        rule.onNodeWithText("Modifica").performScrollTo().performClick()
+        rule.onNodeWithText("Togli").performClick()
+        rule.onNode(hasSetTextAction()).performTextReplacement("")
+        rule.onNodeWithText("Salva").performClick()
+        rule.waitUntil(5_000) { rule.onAllNodes(hasText("Comprato il", substring = true)).fetchSemanticsNodes().isEmpty() }
+        rule.onNodeWithText("Apri la pagina del kit").assertDoesNotExist()
     }
 }
