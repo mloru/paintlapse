@@ -160,7 +160,7 @@
     <string name="novita_avviso">Che cosa c\'è di nuovo</string>
     <string name="novita_chiudi">Ho capito</string>
     <string name="novita_versione">Versione %1$s</string>
-    <string name="copia_titolo">Copia di sicurezza</string>
+    <string name="copia_titolo">Backup/ripristino</string>
     <string name="copia_spiegazione">Quadri e foto vengono copiati in una cartella del telefono scelta da te, un file per ogni quadro. Se l\'app viene disinstallata, da lì si recupera tutto. La copia si aggiorna da sola e non passa da internet.\n\nSe elimini una foto o un quadro dall\'app, spariscono anche dalla copia. Se perdi il telefono, perdi anche la copia: ogni tanto conviene portarla sul computer.</string>
     <string name="copia_scegli">Scegli la cartella</string>
     <string name="copia_come_ripristinare">Hai reinstallato l\'app? Scegli la stessa cartella di prima: l\'app riconosce la copia e ti chiede se vuoi recuperarla.</string>
@@ -168,7 +168,7 @@
     <string name="copia_ultima">Ultima copia: %1$s</string>
     <string name="copia_mai">Prima copia in preparazione…</string>
     <string name="copia_fallita">L\'ultima copia non è riuscita. Controlla che la cartella esista ancora e che ci sia spazio, poi tocca «Copia adesso» o scegli un\'altra cartella.</string>
-    <string name="copia_avviso_lista">La copia di sicurezza non è riuscita: tocca per controllare</string>
+    <string name="copia_avviso_lista">Il backup non è riuscito: tocca per controllare</string>
     <string name="copia_adesso">Copia adesso</string>
     <string name="copia_cambia">Cambia cartella</string>
     <string name="copia_in_corso">Un momento…</string>

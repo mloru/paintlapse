@@ -31,13 +31,13 @@ L'allineamento (feature 2) non è in 1.0: l'overlay usa l'ultimo scatto non alli
 ## Prossimi aggiornamenti
 - **La disinstallazione non deve far perdere quadri e foto (chiesto da Mirko, 24/12/2026).** Scritta nel ramo `feature/copia-dati`, per la 1.4.0: copia in una
   cartella scelta da lei con ripristino (scheda: `docs/unita/16-copia-dati/`) e `hasFragileUserData`. Provato davvero da Mirko su un emulatore (25/12/2026): recuperato tutto.
-  Poi, su sua richiesta, uno zip per quadro al posto dei file sciolti: il recupero dagli zip è provato dai test automatici, da riprovare a mano.
+  Poi, su sua richiesta, uno zip per quadro al posto dei file sciolti: anche il recupero dagli zip è provato da Mirko, 12 foto su 12 identiche.
   Finché la 1.4.0 non è sul telefono di lei, con una cartella scelta, lì resta vietato disinstallare.
 - **Eliminare una foto, rinominare, segnare finito ed eliminare un quadro (chiesto da Mirko, 25/12/2026):** scritto, per la 1.4.0. Scheda: `docs/unita/15-gestione-quadri/`.
 - **Recuperare la copia un quadro alla volta (ok di Mirko, 25/12/2026). Bassa priorità, dopo la 1.4.0.** Oggi `BackupManager.restore` estrae tutte le foto in una cartella di
   appoggio e poi le copia: per un po' serve il doppio dello spazio. Stima con 25 quadri da 90 foto: copia di 1,6-1,8 GB, circa 3,5 GB liberi per recuperarla.
   Da decidere: se si interrompe a metà, i quadri già recuperati restano; riprovando non devono diventare doppioni.
-- **Copia automatica su Google Drive (chiesto da Mirko, 25/12/2026).** Opzione in più nella schermata «Copia di sicurezza», spenta di default, accanto alla
+- **Copia automatica su Google Drive (chiesto da Mirko, 25/12/2026).** Opzione in più nella schermata «Backup/ripristino», spenta di default, accanto alla
   cartella sul telefono: copre anche il telefono perso o rotto. **Cambia un vincolo di `CLAUDE.md`** («Tutto in locale», «l'unica chiamata esterna è l'LLM»):
   il vincolo si aggiorna quando si realizza. L'attivazione è una scelta esplicita di lei, che vede cosa parte (foto originali con la stanza intorno).
   Da verificare nella documentazione prima di progettare: accesso con l'account Google e permesso limitato ai soli file creati dall'app; se serve un progetto
@@ -73,7 +73,7 @@ Precisazione di Mirko: deve «offrire resistenza» vicino alla posizione giusta,
 - Rami locali, non uniti a `develop` e non inviati, uno sopra l'altro: `feature/elimina-foto` → `feature/copia-dati` → `feature/data-video` → `feature/snap`
   (solo il piano) → `feature/scheda-quadro`. **L'ultimo contiene tutta la 1.4.0:** suite 128 su 128, lint ok.
 - **In corso (deciso da Mirko):** prova della build candidata sul Pixel (`adb install -r`, mai disinstallare), poi pubblicazione della 1.4.0.
-  Disinstallazione e recupero provati da Mirko sull'emulatore con il formato a file sciolti; da riprovare con gli zip. Elenco: `docs/prove-prossima-versione.md`.
+  Disinstallazione e recupero provati da Mirko sull'emulatore due volte, la seconda con gli zip: riusciti. Elenco: `docs/prove-prossima-versione.md`.
 - **Dopo la 1.4.0:** snap a calamita, `docs/unita/18-snap/piano.md`.
 - **Serve Mirko:** backup della chiave; prima foto del quadro nuovo a tela bianca.
 - Bug in TDD: prima il test rosso, poi la correzione. Suite completa a fine blocco.

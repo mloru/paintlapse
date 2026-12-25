@@ -15,7 +15,7 @@ Nelle versioni già pubblicate si può migliorare il testo, non i fatti. Ogni vo
 - Nella scheda puoi correggere le date di inizio e di fine, aggiungere il giorno in cui hai comprato il kit e il link alla sua pagina: tocca «Modifica».
 - Puoi eliminare una foto venuta male: apri «Foto» e tocca «Elimina».
 - Dai tre puntini accanto a un quadro puoi cambiargli nome, segnarlo come finito o eliminarlo.
-- Puoi tenere una copia di sicurezza di quadri e foto in una cartella del telefono, che si aggiorna da sola. La trovi nei tre puntini in alto.
+- Puoi tenere una copia di sicurezza di quadri e foto in una cartella del telefono, che si aggiorna da sola. La trovi nei tre puntini in alto, alla voce «Backup/ripristino».
 - Nel video puoi mostrare la data di ogni foto. Scegli tu posizione, carattere, stile e qualsiasi colore, con o senza bordo.
 - L'app ha un'icona nuova: il quadro del maialino e la mano che lo dipinge.
 - Dopo ogni aggiornamento trovi qui che cosa è cambiato. Puoi rileggerlo quando vuoi: tre puntini in alto, poi «Novità».

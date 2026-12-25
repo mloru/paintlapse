@@ -3,7 +3,7 @@
 Disinstallando l'app, Android cancella la sua memoria privata. Qui quadri e foto si copiano in una cartella scelta da lei, da cui si recuperano.
 
 ## Come funziona
-- ⋮ → «Copia di sicurezza» → «Scegli la cartella». Il selettore si apre su «Documenti»; l'app crea dentro la cartella scelta `PaintLapse copia` e tocca solo quella.
+- ⋮ → «Backup/ripristino» → «Scegli la cartella». Il selettore si apre su «Documenti»; l'app crea dentro la cartella scelta `PaintLapse copia` e tocca solo quella.
 - Contenuto: **uno zip per quadro** (chiesto da Mirko, 25/12/2026), es. `Girasoli-20261225-183000.zip`. Dentro: `indice.json` e le foto originali, apribili
   con qualsiasi programma. Niente fotogrammi allineati (si ricalcolano) né video.
 - **Lo zip dà ordine, non spazio:** un JPEG è già compresso. Misurato su 20 foto nostre: 0,1% in meno. Per questo le foto si mettono dentro senza ricomprimerle.

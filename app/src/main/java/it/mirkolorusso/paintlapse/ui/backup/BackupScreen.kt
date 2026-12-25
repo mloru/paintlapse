@@ -36,7 +36,7 @@ import java.time.ZoneId
 /** Dove si apre il selettore: di suo partirebbe dalla radice, che Android non permette di scegliere. È solo un suggerimento. */
 private val DOCUMENTS: Uri = DocumentsContract.buildDocumentUri("com.android.externalstorage.documents", "primary:Documents")
 
-/** «Copia di sicurezza»: dove sta, quando è stata aggiornata, e il ripristino. */
+/** «Backup/ripristino»: dove sta, quando è stata aggiornata, e il ripristino. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun BackupScreen(
