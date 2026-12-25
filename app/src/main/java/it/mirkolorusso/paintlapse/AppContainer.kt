@@ -4,11 +4,15 @@ import android.content.Context
 import it.mirkolorusso.paintlapse.align.AlignmentProcessor
 import it.mirkolorusso.paintlapse.align.AttemptCounter
 import it.mirkolorusso.paintlapse.align.enqueueAlignment
+import it.mirkolorusso.paintlapse.backup.BackupManager
+import it.mirkolorusso.paintlapse.backup.BackupStore
+import it.mirkolorusso.paintlapse.backup.enqueueBackup
 import it.mirkolorusso.paintlapse.camera.CameraDiagnosticsStore
 import it.mirkolorusso.paintlapse.data.AppDatabase
 import it.mirkolorusso.paintlapse.data.PaintingRepository
 import it.mirkolorusso.paintlapse.photo.ShotFiles
 import it.mirkolorusso.paintlapse.photo.ShotSaver
+import it.mirkolorusso.paintlapse.ui.backup.BackupViewModel
 import it.mirkolorusso.paintlapse.ui.camera.OverlaySettingsStore
 import it.mirkolorusso.paintlapse.update.ApkInspector
 import it.mirkolorusso.paintlapse.update.Downloader
@@ -22,8 +26,12 @@ import it.mirkolorusso.paintlapse.video.VideoMaker
 import java.io.File
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.launch
+
+private const val BACKUP_DELAY_MILLIS = 5_000L
 
 /**
  * Dependency injection a mano: qui si costruiscono gli oggetti condivisi dell'app.
@@ -83,6 +91,26 @@ class AppContainer(context: Context, private val isAppInForeground: () -> Boolea
     /** Come [deletePhoto]: non dipende dalla schermata. */
     fun deletePainting(paintingId: Long) {
         appScope.launch(Dispatchers.IO) { paintingRepository.deletePainting(paintingId) }
+    }
+
+    val backupStore: BackupStore by lazy { BackupStore(appContext) }
+
+    val backupManager: BackupManager by lazy { BackupManager(appContext.filesDir, paintingRepository) }
+
+    fun backupViewModel() =
+        BackupViewModel(appContext, backupManager, backupStore, appScope, { enqueueBackup(appContext) }, ::requestAlignment)
+
+    /**
+     * Copia dopo ogni modifica e all'avvio, se lei ha scelto una cartella. Si osserva il database, così nessuna funzione deve
+     * ricordarsi di chiederla; l'attesa riunisce le modifiche ravvicinate (uno scatto ne fa più d'una).
+     */
+    @OptIn(FlowPreview::class)
+    fun watchForBackup() {
+        appScope.launch {
+            database.invalidationTracker.createFlow("painting", "session").debounce(BACKUP_DELAY_MILLIS).collect {
+                if (backupStore.settings.value.folder != null) enqueueBackup(appContext)
+            }
+        }
     }
 
     /** All'avvio: in coda solo se c'è davvero qualcosa da fare. */

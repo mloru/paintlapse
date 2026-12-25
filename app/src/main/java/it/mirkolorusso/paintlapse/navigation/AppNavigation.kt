@@ -10,6 +10,8 @@ import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
+import it.mirkolorusso.paintlapse.ui.backup.BackupScreen
+import it.mirkolorusso.paintlapse.ui.backup.rememberBackupViewModel
 import it.mirkolorusso.paintlapse.ui.camera.CameraScreen
 import it.mirkolorusso.paintlapse.ui.canvas.CanvasScreen
 import it.mirkolorusso.paintlapse.ui.canvas.rememberCanvasViewModel
@@ -42,6 +44,9 @@ data class Canvas(val paintingId: Long) : NavKey
 @Serializable
 data object Updates : NavKey
 
+@Serializable
+data object Backup : NavKey
+
 @Composable
 fun AppNavigation() {
     val backStack = rememberNavBackStack(PaintingList)
@@ -59,6 +64,7 @@ fun AppNavigation() {
                 val vm = rememberPaintingListViewModel()
                 val uiState by vm.uiState.collectAsStateWithLifecycle()
                 val cameraToOpen by vm.openCamera.collectAsStateWithLifecycle()
+                val backup by vm.backupSettings.collectAsStateWithLifecycle()
                 val createFailed by vm.createFailed.collectAsStateWithLifecycle()
                 // Quadro appena creato: si apre la sua camera e l'evento si consuma, così una rotazione non lo ripete.
                 // La chiave è l'id: un secondo quadro riavvia l'effetto anche se il primo è già stato consumato.
@@ -77,8 +83,10 @@ fun AppNavigation() {
                     onSetFinished = vm::setFinished,
                     onDelete = vm.deletePainting,
                     onOpenUpdates = { backStack.add(Updates) },
+                    onOpenBackup = { backStack.add(Backup) },
                     bottomBar = { UpdateBanner() },
                     createFailed = createFailed,
+                    backupFailed = backup.failed,
                     onCreateErrorShown = vm::onCreateFailedShown,
                 )
             }
@@ -116,6 +124,18 @@ fun AppNavigation() {
                     onChoose = vm::choose,
                     onCreate = vm::create,
                     onSave = vm::saveToGallery,
+                    onBack = { if (backStack.size > 1) backStack.removeLastOrNull() },
+                )
+            }
+            entry<Backup> {
+                val vm = rememberBackupViewModel()
+                val uiState by vm.uiState.collectAsStateWithLifecycle()
+                BackupScreen(
+                    uiState,
+                    onFolderPicked = vm::onFolderPicked,
+                    onBackUpNow = vm::backUpNow,
+                    onRestore = vm::restore,
+                    onDismissFound = vm::dismissFound,
                     onBack = { if (backStack.size > 1) backStack.removeLastOrNull() },
                 )
             }

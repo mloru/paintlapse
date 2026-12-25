@@ -90,6 +90,36 @@
     <string name="camera_apri_impostazioni">Apri impostazioni</string>
     <string name="camera_non_disponibile">Questo telefono non ha una fotocamera posteriore utilizzabile.</string>
     <string name="menu_altre_opzioni">Altre opzioni</string>
+    <string name="copia_titolo">Copia di sicurezza</string>
+    <string name="copia_spiegazione">Quadri e foto vengono copiati in una cartella del telefono scelta da te. Se l\'app viene disinstallata, da lì si recupera tutto. La copia si aggiorna da sola e non passa da internet.\n\nSe elimini una foto o un quadro dall\'app, spariscono anche dalla copia. Se perdi il telefono, perdi anche la copia: ogni tanto conviene portarla sul computer.</string>
+    <string name="copia_scegli">Scegli la cartella</string>
+    <string name="copia_come_ripristinare">Hai reinstallato l\'app? Scegli la stessa cartella di prima: l\'app riconosce la copia e ti chiede se vuoi recuperarla.</string>
+    <string name="copia_cartella">Cartella: %1$s</string>
+    <string name="copia_ultima">Ultima copia: %1$s</string>
+    <string name="copia_mai">Prima copia in preparazione…</string>
+    <string name="copia_fallita">L\'ultima copia non è riuscita. Controlla che la cartella esista ancora e che ci sia spazio, poi tocca «Copia adesso» o scegli un\'altra cartella.</string>
+    <string name="copia_avviso_lista">La copia di sicurezza non è riuscita: tocca per controllare</string>
+    <string name="copia_adesso">Copia adesso</string>
+    <string name="copia_cambia">Cambia cartella</string>
+    <string name="copia_in_corso">Un momento…</string>
+    <string name="copia_trovata_titolo">Ho trovato una copia</string>
+    <string name="copia_trovata_testo">È del %1$s e contiene: %2$s (%3$s). Vuoi recuperarla? Si aggiunge ai quadri che hai già nell\'app.</string>
+    <plurals name="copia_foto">
+        <item quantity="one">%1$d foto</item>
+        <item quantity="other">%1$d foto</item>
+    </plurals>
+    <string name="copia_ripristina">Recupera</string>
+    <plurals name="copia_ripristinata">
+        <item quantity="one">Fatto: ho recuperato %1$d foto. La trovi nella lista dei quadri.</item>
+        <item quantity="other">Fatto: ho recuperato %1$d foto. Le trovi nella lista dei quadri.</item>
+    </plurals>
+    <plurals name="copia_mancanti">
+        <item quantity="one">%1$d foto della copia non si legge. La copia è rimasta com\'era: per quelle nuove scegli un\'altra cartella.</item>
+        <item quantity="other">%1$d foto della copia non si leggono. La copia è rimasta com\'era: per quelle nuove scegli un\'altra cartella.</item>
+    </plurals>
+    <string name="copia_illeggibile">In questa cartella c\'è una copia che non riesco a leggere. Non l\'ho toccata: scegli un\'altra cartella.</string>
+    <string name="copia_errore_cartella">Non riesco a usare questa cartella. Scegline un\'altra.</string>
+    <string name="copia_errore_ripristino">Il recupero non è riuscito e non ho aggiunto niente. Controlla che ci sia spazio sul telefono e riprova.</string>
     <string name="menu_aggiornamenti">Aggiornamenti</string>
     <string name="quadro_foto">Foto</string>
     <string name="foto_nessuna">Non ci sono ancora foto di questo quadro.</string>

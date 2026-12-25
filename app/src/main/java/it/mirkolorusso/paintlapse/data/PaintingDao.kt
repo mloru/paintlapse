@@ -34,6 +34,9 @@ interface PaintingDao {
     )
     fun observeOverviews(): Flow<List<PaintingOverview>>
 
+    @Query("SELECT * FROM painting ORDER BY id")
+    suspend fun getAll(): List<Painting>
+
     @Query("SELECT * FROM painting WHERE id = :id")
     fun observeById(id: Long): Flow<Painting?>
 

@@ -9,6 +9,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import it.mirkolorusso.paintlapse.PaintLapseApp
+import it.mirkolorusso.paintlapse.backup.BackupSettings
 import it.mirkolorusso.paintlapse.data.PaintingOverview
 import it.mirkolorusso.paintlapse.data.PaintingRepository
 import kotlinx.coroutines.CancellationException
@@ -51,6 +52,7 @@ fun normalizeTitle(input: String, fallback: String): String =
 class PaintingListViewModel(
     private val repository: PaintingRepository,
     val deletePainting: (Long) -> Unit,
+    val backupSettings: StateFlow<BackupSettings> = MutableStateFlow(BackupSettings()),
 ) : ViewModel() {
     val uiState: StateFlow<PaintingListUiState> = repository.observeOverviews()
         .map<List<PaintingOverview>, PaintingListUiState> { PaintingListUiState.Loaded(it) }
@@ -113,7 +115,7 @@ fun rememberPaintingListViewModel(): PaintingListViewModel {
     val app = LocalContext.current.applicationContext as PaintLapseApp
     return viewModel(
         factory = viewModelFactory {
-            initializer { PaintingListViewModel(app.container.paintingRepository, app.container::deletePainting) }
+            initializer { PaintingListViewModel(app.container.paintingRepository, app.container::deletePainting, app.container.backupStore.settings) }
         },
     )
 }

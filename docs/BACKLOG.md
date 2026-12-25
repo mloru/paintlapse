@@ -29,12 +29,9 @@ L'allineamento (feature 2) non è in 1.0: l'overlay usa l'ultimo scatto non alli
 **Consegnata il 24/12/2026.** È arrivato un quadro nuovo: prima prova vera con una tela che parte bianca.
 
 ## Prossimi aggiornamenti
-- **La disinstallazione non deve far perdere quadri e foto (chiesto da Mirko, 24/12/2026).** Due strade da valutare, anche insieme:
-  (1) `android:hasFragileUserData="true"` nel manifest: alla disinstallazione Android propone di conservare i dati. Da verificare su One UI, e che
-  reinstallando con la stessa firma i dati tornino; dipende da una scelta fatta in quel momento.
-  (2) copia di quadri, foto e database in una cartella scelta da lei, fuori dallo storage dell'app, con «Ripristina» dopo la reinstallazione. Copre
-  anche il cambio di telefono, se la copia viene spostata altrove. Vincoli: niente cloud automatico e niente foto nella galleria.
-  Criterio: disinstallare e reinstallare **su un emulatore** e ritrovare tutto. Finché non è pubblicato e provato resta vietato disinstallare.
+- **La disinstallazione non deve far perdere quadri e foto (chiesto da Mirko, 24/12/2026).** Scritta nel ramo `feature/copia-dati`, per la 1.5.0: copia in una
+  cartella scelta da lei con ripristino (scheda: `docs/unita/16-copia-dati/`) e `hasFragileUserData`. **Serve Mirko:** disinstallare davvero, prima su un
+  emulatore, e recuperare; Claude non può disinstallare. Finché non è pubblicata e provata resta vietato disinstallare dal telefono di lei.
 - **Eliminare una foto, rinominare, segnare finito ed eliminare un quadro (chiesto da Mirko, 25/12/2026):** scritto, per la 1.4.0. Scheda: `docs/unita/15-gestione-quadri/`.
 - **Copia automatica su Google Drive (chiesto da Mirko, 25/12/2026).** Opzione in più nella schermata «Copia di sicurezza», spenta di default, accanto alla
   cartella sul telefono: copre anche il telefono perso o rotto. **Cambia un vincolo di `CLAUDE.md`** («Tutto in locale», «l'unica chiamata esterna è l'LLM»):
@@ -57,6 +54,12 @@ L'allineamento (feature 2) non è in 1.0: l'overlay usa l'ultimo scatto non alli
 
 **Scatto guidato («snap», idea di Mirko, 23/12/2026):** durante l'inquadratura l'app riconosce la tela, ne mostra il contorno e segnala quando coincide con lo scatto precedente (eventualmente scatta da sola). Da valutare dopo la feature 2, di cui riusa il codice; niente punteggi, solo un aiuto visivo.
 Precisazione di Mirko: deve «offrire resistenza» vicino alla posizione giusta, senza impedire il movimento, come una calamita. Deciso: **dopo il video**. Proposta: contorno che si aggancia (soglia di uscita più larga di quella di entrata) + un colpetto di vibrazione; eventuale secondo passo, anteprima che resta agganciata entro un piccolo margine. L'allineamento resta sempre attivo; con lo snap l'overlay diventerebbe facoltativo, da decidere provando.
+
+## Ripresa (25/12/2026)
+- Rami locali, non uniti a `develop` e non inviati: `feature/elimina-foto` (1.4.0, manca l'icona) e, sopra di lui, `feature/copia-dati` (1.5.0).
+- **Prossimo lavoro di Claude:** data delle foto nel video, partendo da `feature/copia-dati`.
+- **Serve Mirko:** scegliere l'icona (Claude prepara 2–3 proposte); provare la 1.4.0 sul Pixel; disinstallare e recuperare la copia su un emulatore; backup della chiave.
+- Bug in TDD: prima il test rosso, poi la correzione. Suite completa a fine blocco.
 
 ## Ripresa (notte del 22/12/2026)
 Branch `fix/prove-pixel`, **unito** a `develop` il 23/12/2026. Mirko lavora di giorno: si prova insieme la sera.

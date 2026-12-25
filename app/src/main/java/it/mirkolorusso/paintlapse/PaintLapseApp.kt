@@ -28,5 +28,6 @@ class PaintLapseApp : Application() {
         container.updateCoordinator.schedule()
         container.cleanUpShots()
         container.resumeAlignment()
+        container.watchForBackup()
     }
 }

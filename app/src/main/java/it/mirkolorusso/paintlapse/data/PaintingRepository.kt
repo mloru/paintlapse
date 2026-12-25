@@ -1,6 +1,12 @@
 package it.mirkolorusso.paintlapse.data
 
 import androidx.room.withTransaction
+import it.mirkolorusso.paintlapse.backup.BackupManager
+import it.mirkolorusso.paintlapse.backup.BackupPainting
+import it.mirkolorusso.paintlapse.backup.BackupPhoto
+import it.mirkolorusso.paintlapse.backup.PaintingWithSessions
+import it.mirkolorusso.paintlapse.backup.toPainting
+import it.mirkolorusso.paintlapse.photo.ShotFiles
 import java.time.Clock
 import java.time.Instant
 import kotlinx.coroutines.flow.Flow
@@ -134,6 +140,37 @@ class PaintingRepository(
     suspend fun keepCut(sessionId: Long) = sessions.keepCut(sessionId)
 
     suspend fun finishPainting(id: Long) = paintings.finish(id, Instant.now(clock))
+
+    /** Tutti i dati in un istante solo, per la copia di sicurezza. */
+    suspend fun snapshot(): List<PaintingWithSessions> = db.withTransaction {
+        paintings.getAll().map { PaintingWithSessions(it, sessions.getByPainting(it.id)) }
+    }
+
+    /**
+     * Inserisce i quadri di una copia, tutti o nessuno. [place] mette al suo posto il file di una foto: se fallisce si annulla tutto.
+     * Se manca la foto di riferimento lo diventa la prima rimasta, senza bordi.
+     */
+    suspend fun restore(
+        items: List<Pair<BackupPainting, List<BackupPhoto>>>,
+        place: (photo: BackupPhoto, path: String) -> Unit,
+    ) = db.withTransaction {
+        for ((saved, photos) in items) {
+            val id = paintings.insert(saved.toPainting())
+            fun path(photo: BackupPhoto) = "${ShotFiles.paintingDir(id)}/${BackupManager.originalName(photo.name)}"
+            val reference = photos.firstOrNull { it.name == saved.reference }
+            if (reference != null) paintings.setReferencePhoto(id, path(reference))
+            else paintings.resetCanvas(id, photos.firstOrNull()?.let(::path))
+            for (photo in photos) {
+                sessions.insert(
+                    Session(
+                        paintingId = id, takenAt = Instant.ofEpochMilli(photo.takenAt), originalPath = path(photo), note = photo.note,
+                        aeLocked = photo.aeLocked, awbLocked = photo.awbLocked, keepCut = photo.keepCut,
+                    ),
+                )
+                place(photo, path(photo))
+            }
+        }
+    }
 
     /** Annulla «Finito». */
     suspend fun reopenPainting(id: Long) = paintings.reopen(id)

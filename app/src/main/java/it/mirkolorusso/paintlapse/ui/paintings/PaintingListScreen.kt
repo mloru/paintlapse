@@ -75,6 +75,9 @@ fun PaintingListScreen(
     onRename: (PaintingOverview, input: String) -> Unit = { _, _ -> },
     onSetFinished: (Long, Boolean) -> Unit = { _, _ -> },
     onDelete: (Long) -> Unit = {},
+    onOpenBackup: () -> Unit = {},
+    /** L'ultima copia di sicurezza non è riuscita: va detto qui, lei non ha motivo di aprire l'altra schermata. */
+    backupFailed: Boolean = false,
     today: LocalDate = LocalDate.now(),
     zone: ZoneId = ZoneId.systemDefault(),
 ) {
@@ -111,6 +114,13 @@ fun PaintingListScreen(
                     }
                     DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
                         DropdownMenuItem(
+                            text = { Text(stringResource(R.string.copia_titolo)) },
+                            onClick = {
+                                menuOpen = false
+                                onOpenBackup()
+                            },
+                        )
+                        DropdownMenuItem(
                             text = { Text(stringResource(R.string.menu_aggiornamenti)) },
                             onClick = {
                                 menuOpen = false
@@ -143,6 +153,13 @@ fun PaintingListScreen(
                     CenteredMessage(stringResource(R.string.lista_vuota), Modifier.padding(innerPadding))
                 } else {
                     LazyColumn(contentPadding = innerPadding) {
+                        if (backupFailed) {
+                            item {
+                                TextButton(onClick = onOpenBackup) {
+                                    Text(stringResource(R.string.copia_avviso_lista), color = MaterialTheme.colorScheme.error)
+                                }
+                            }
+                        }
                         items(uiState.paintings, key = { it.id }) { painting ->
                             PaintingRow(
                                 painting,
