@@ -74,6 +74,8 @@ Le prove sul Pixel si fanno con Mirko presente: annotarle in "Serve Mirko".
   - Argomento del tutto nuovo: meglio `/clear` o una sessione nuova, si riparte da BACKLOG. Non compattare di continuo: anche il riassunto costa.
   - Claude non vede la percentuale e non può lanciare `/compact`: a fine blocco di lavoro, o quando il contesto si allunga, salva e
     **avvisa Mirko**, che controlla con `/context`.
+  - **Tra una funzione e l'altra (Mirko, 26/12/2026):** Claude salva sempre lo stato in `docs/ripresa.md`, così il contesto si può compattare o svuotare in qualsiasi
+    momento senza perdere niente. Se è di notte e Mirko non c'è, si prosegue: la compattazione automatica scatta da sola quando il contesto si riempie.
 
 ## Blocchi
 - Serve una decisione o un'azione di Mirko → annotarla in BACKLOG "Serve Mirko", passare all'unità successiva non dipendente.
