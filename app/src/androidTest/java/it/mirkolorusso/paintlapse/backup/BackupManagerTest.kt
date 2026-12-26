@@ -42,7 +42,13 @@ class BackupManagerTest : DbTestBase() {
         var writes = 0
         var renamesLeft = Int.MAX_VALUE
         override fun list() = dir.listFiles().orEmpty().associate { it.name to it.length() }
-        override fun read(name: String): InputStream = File(dir, name).inputStream()
+        var readsLeft = Int.MAX_VALUE
+        var onRead: () -> Unit = {}
+        override fun read(name: String): InputStream {
+            if (readsLeft-- <= 0) throw IOException("cavo staccato")
+            onRead()
+            return File(dir, name).inputStream()
+        }
         override fun write(name: String, content: (OutputStream) -> Unit) {
             if (writesLeft-- <= 0) throw IOException("spazio finito")
             writes++
@@ -289,16 +295,63 @@ class BackupManagerTest : DbTestBase() {
         assertFalse(base.walk().any { it.name == "fuori.jpg" })
     }
 
-    /** Recuperata sopra gli stessi quadri: doppioni sì, ma la copia successiva deve restare recuperabile. */
-    @Test fun recuperareDueVolteNonRompeLaCopia() = runBlocking {
-        seed()
+    /** Un quadro che sul telefono ha perso una foto non è più uguale alla copia: torna intero, accanto all'altro. */
+    @Test fun recuperareUnQuadroCambiatoNonRompeLaCopia() = runBlocking {
+        val id = seed()
         manager.backUp(folder, "id")
-        manager.restore(folder, copy())
+        val before = copy()
+        repo.deleteSession(repo.getSessions(id).last().id)
+        manager.restore(folder, before)
         manager.backUp(folder, "id")
-        assertEquals(6, copy().photoCount)
+        assertEquals(5, copy().photoCount)
         reinstall()
-        assertEquals(RestoreResult(2, 6, 0), manager.restore(folder, copy()))
+        assertEquals(RestoreResult(2, 5, 0), manager.restore(folder, copy()))
         assertTrue(repo.snapshot().flatMap { it.sessions }.all { File(phone, it.originalPath).isFile })
+    }
+
+    @Test fun recuperareDueVolteNonFaDoppioni() = runBlocking {
+        seed()
+        repo.createPainting("Senza foto")
+        manager.backUp(folder, "vecchia")
+        reinstall()
+        repeat(2) { assertEquals(RestoreResult(2, 3, 0), manager.restore(folder, copy())) }
+        assertEquals(listOf(0, 3), repo.snapshot().map { it.sessions.size }.sorted())
+    }
+
+    @Test fun quadroConUnFilePersoSiRecupera() = runBlocking {
+        val id = seed()
+        manager.backUp(folder, "vecchia")
+        assertTrue(File(phone, repo.getSessions(id).last().originalPath).delete())
+        manager.restore(folder, copy())
+        assertEquals(2, repo.snapshot().size)
+    }
+
+    @Test fun interrottoAMetaRiprendeDaDoveEra() = runBlocking {
+        seed()
+        val second = repo.createPainting("Mare")
+        shot(second, 4)
+        manager.backUp(folder, "vecchia")
+        val copy = copy()
+        reinstall()
+        folder.readsLeft = 1
+        assertThrows(IOException::class.java) { runBlocking { manager.restore(folder, copy) } }
+        val first = repo.snapshot().single()
+        assertTrue("il quadro già recuperato è intero", first.sessions.isNotEmpty() && first.sessions.all { File(phone, it.originalPath).isFile })
+        folder.readsLeft = Int.MAX_VALUE
+        assertEquals(RestoreResult(2, 4, 0), manager.restore(folder, copy))
+        assertEquals(listOf("Girasoli d'estate", "Mare"), repo.snapshot().map { it.painting.title }.sorted())
+    }
+
+    /** Lo spazio in più richiesto è quello di un quadro, non di tutta la copia. */
+    @Test fun nellAppoggioCeUnQuadroAllaVolta() = runBlocking {
+        val photos = (1..3).associate { n -> repo.createPainting("Quadro $n").let { id -> shot(id, n); id to n } }
+        manager.backUp(folder, "vecchia")
+        val copy = copy()
+        reinstall()
+        val staged = mutableListOf<Int>()
+        folder.onRead = { staged += File(phone, "ripristino").walk().count(File::isFile) }
+        manager.restore(folder, copy)
+        assertEquals("prima di leggere ogni quadro l'appoggio è vuoto", List(photos.size) { 0 }, staged)
     }
 
     @Test fun ripristinoFallitoNonLasciaQuadriAMeta() = runBlocking {

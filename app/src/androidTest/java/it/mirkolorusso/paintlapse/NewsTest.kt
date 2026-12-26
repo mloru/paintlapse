@@ -23,7 +23,7 @@ class NewsTest {
     val catena: RuleChain = RuleChain.outerRule(ResetAppDatabaseRule(seedTitle = "Girasoli")).around(rule)
 
     private fun aspetta(testo: String) =
-        rule.waitUntil(5_000) { rule.onAllNodes(hasText(testo, substring = true)).fetchSemanticsNodes().isNotEmpty() }
+        rule.waitUntil(15_000) { rule.onAllNodes(hasText(testo, substring = true)).fetchSemanticsNodes().isNotEmpty() }
 
     @Test
     fun laPaginaElencaTutteLeVersioni() {

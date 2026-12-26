@@ -194,7 +194,7 @@
     </plurals>
     <string name="copia_illeggibile">In questa cartella c\'è una copia che non riesco a leggere. Non l\'ho toccata: scegli un\'altra cartella.</string>
     <string name="copia_errore_cartella">Non riesco a usare questa cartella. Scegline un\'altra.</string>
-    <string name="copia_errore_ripristino">Il recupero non è riuscito e non ho aggiunto niente. Controlla che ci sia spazio sul telefono e riprova.</string>
+    <string name="copia_errore_ripristino">Il recupero non è finito. I quadri già tornati restano nell\'app: controlla che ci sia spazio sul telefono, poi scegli di nuovo la cartella e riprende da dove era arrivato.</string>
     <string name="menu_aggiornamenti">Aggiornamenti</string>
     <string name="quadro_foto">Foto</string>
     <string name="foto_nessuna">Non ci sono ancora foto di questo quadro.</string>
