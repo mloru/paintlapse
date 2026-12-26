@@ -4,6 +4,8 @@ Tre sezioni: **[Da fare](#da-fare)**, **[Serve Mirko](#serve-mirko)**, **[Fatto]
 Processo: [processo.md](processo.md). Riepilogo per Mirko: [prossimi-passi.md](prossimi-passi.md). Prove e decisioni passate: [diario.md](diario.md).
 Ogni unità ha la cartella `docs/unita/NN-nome/`.
 
+**Lavoro in corso adesso:** [ripresa.md](ripresa.md).
+
 ## Da fare
 
 ### In corso o pronte da iniziare (Claude da solo)
