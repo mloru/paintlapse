@@ -33,6 +33,14 @@ Ogni unità ha la cartella `docs/unita/NN-nome/`.
   Da verificare nella documentazione prima di progettare: accesso con l'account Google e permesso limitato ai soli file creati dall'app; se serve un progetto
   Google Cloud di Mirko e se l'accesso scade; se il selettore di cartelle di Android accetta Drive (probabilmente no). Solo con rete non a consumo.
   Si riusano formato e regole della copia locale (`backup/`, interfaccia `BackupFolder`).
+- **Seguire il quadro di un'altra persona (idea di Mirko, 26/12/2026; non nell'immediato).** Un piccolo backend che, per ora, fa una cosa sola: chi dipinge condivide un quadro
+  in lavorazione con un'altra persona che ha l'app, e questa ne segue i progressi. Sola lettura: non lo importa e non ci lavora come se fosse suo.
+  **Cambia due vincoli di `CLAUDE.md`** («niente account, niente backend» e «Tutto in locale»): si aggiornano quando si realizza. Condivisione spenta di default, quadro per quadro,
+  con la scelta esplicita di chi dipinge e la possibilità di smettere (le foto spariscono dal server).
+  Da decidere: **Laravel o Kotlin/KMP**. Primo parere di Claude: Laravel, perché Mirko lo conosce e lo può mantenere da solo, e l'API è minuscola; in Kotlin (Ktor) si condividerebbero
+  solo poche classi di dati; KMP serve soprattutto a condividere codice tra app, quindi avrebbe senso se arrivasse anche una versione per iPhone.
+  Da decidere anche: dove ospitarlo e quanto costa; come si invita l'altra persona senza account (codice o link); se inviare solo la tela raddrizzata, senza la stanza intorno
+  (consigliato); cifratura; niente notifiche né «mi piace» (vincolo «niente gamification»). Da valutare prima se basta una cartella condivisa su Drive, senza backend.
 - **Suggerimenti a fine quadro** (feature 5 di `CLAUDE.md`): per ultimi.
 
 ### Da osservare con l'uso
