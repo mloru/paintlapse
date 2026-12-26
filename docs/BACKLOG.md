@@ -9,7 +9,7 @@ Ogni unità ha la cartella `docs/unita/NN-nome/`.
 ## Da fare
 
 ### In corso o pronte da iniziare (Claude da solo)
-- **Scatto guidato («snap», idea di Mirko, 23/12/2026):** durante l'inquadratura l'app riconosce la tela, ne mostra il contorno e segnala quando coincide con lo scatto precedente (eventualmente scatta da sola). Da valutare dopo la feature 2, di cui riusa il codice; niente punteggi, solo un aiuto visivo.
+- **SCRITTO nel ramo `feature/snap`, da provare sul Pixel con Mirko prima di unirlo** ([README](unita/18-snap/README.md)). **Scatto guidato («snap», idea di Mirko, 23/12/2026):** durante l'inquadratura l'app riconosce la tela, ne mostra il contorno e segnala quando coincide con lo scatto precedente (eventualmente scatta da sola). Da valutare dopo la feature 2, di cui riusa il codice; niente punteggi, solo un aiuto visivo.
   Precisazione di Mirko: deve «offrire resistenza» vicino alla posizione giusta, senza impedire il movimento, come una calamita. Deciso: **dopo il video**. Proposta: contorno che si aggancia (soglia di uscita più larga di quella di entrata) + un colpetto di vibrazione; eventuale secondo passo, anteprima che resta agganciata entro un piccolo margine. L'allineamento resta sempre attivo; con lo snap l'overlay diventerebbe facoltativo, da decidere provando.
   Piano: `docs/unita/18-snap/piano.md`.
 

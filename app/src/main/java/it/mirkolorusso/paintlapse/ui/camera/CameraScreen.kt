@@ -225,6 +225,7 @@ private fun CameraPreview(viewModel: CameraViewModel, uiState: CameraUiState) {
                 modifier = Modifier.fillMaxSize().testTag("overlay"),
             )
         }
+        if (request != null) SnapOutline(viewModel.snap)
         if (uiState.unavailable) {
             Text(stringResource(R.string.camera_non_disponibile), color = Color.White)
         } else {

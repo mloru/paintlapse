@@ -12,6 +12,7 @@ Nelle versioni già pubblicate si può migliorare il testo, non i fatti. Ogni vo
 ## In preparazione (non pubblicato)
 ### Novità
 - Prima di installare un aggiornamento puoi leggere che cosa cambia: tocca «Novità» accanto a «Installa ora».
+- Mentre inquadri, l'app disegna il contorno della tela. Quando sei nella stessa posizione della foto precedente diventa verde e il telefono dà un colpetto.
 ### Miglioramenti
 - Un aggiornamento già scaricato si installa subito con «Installa ora», senza scaricarlo di nuovo.
 - Recuperare una copia di sicurezza richiede meno spazio libero. Se si interrompe, puoi riprovare senza ritrovarti quadri doppi.
