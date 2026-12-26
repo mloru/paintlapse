@@ -9,25 +9,17 @@ File provvisorio: si aggiorna alla fine di ogni punto e si cancella a lavoro fin
 - Dopo ogni punto: commit, aggiornare questo file e il backlog (una voce finita passa da «Da fare» a «Fatto»).
 
 ## Lista
-1. **«Installa ora» senza riscaricare: scritto** (`feature/aggiornamento-pronto`). Provato davvero su emulatore 5560: log «versione 2 già scaricata», installata, l'APK chiesto al server una volta sola.
-   **Manca:** quando l'azione è `INSTALL_NOW` nascondere «Controlla ora» in `UpdateScreen` (deciso da Mirko: resta solo il pulsante per installare, ben distinguibile). «Installa ora» rilegge comunque il manifest, quindi una versione ancora più nuova non si perde.
-   Prova rimasta: build 3 staging, che dopo la 2 dovrebbe risultare «programmata» con «Installa ora».
-2. **Messaggio quando manca il file online: scritto** (`UpdateError.UNAVAILABLE`), stesso ramo. Prova rimasta: togliere `verifiche/aggiornamento/update.json` e toccare «Controlla ora».
-3. **Ripristino un quadro alla volta: scritto** (`feature/ripristino-un-quadro`), `BackupManagerTest` 19 su 19.
-4. **Foto guida: scritto** (`fix/foto-guida`, `overlaySession`), test unitari verdi. Regola: ultima allineata e non tagliata → tagliata tenuta → in attesa → niente. Mai una esclusa dal video. Se tutte sono escluse non compare nemmeno «Primo scatto».
-5. **Suite completa sui punti 1-4**: avviata alle 2:45 circa sul codice dei punti 1-4: guardare l'esito in `verifiche/suite-0.txt` e `suite-1.txt` (servono «OK» in tutti e due), rifarla se manca. Nel giro precedente, sul solo punto 1-2: 135 su 136; l'unico fallito (`NavigationTest`, attesa di 5 s) da solo passa 3 volte su 3: era il carico. Attese dei test portate a 15 s.
-6. **Numero di versione e «Novità» nell'avviso, prima di installare.** «È pronto l'aggiornamento 1.6.0» e un pulsante «Novità» che apre `NewsDialog`.
-   Piano: campo facoltativo `changelog` in `update.json` (le app vecchie ignorano i campi sconosciuti), scritto da `scripts/manifest-aggiornamento.sh` da `CHANGELOG.md`, sotto i 64 KB di `MAX_MANIFEST_BYTES` (oggi sono 4 KB: tenere solo le ultime versioni, con un controllo nello script).
-   `UpdateRecord`/`UpdateStore` ricordano `versionName` e testo; si leggono con `parseChangelog` + `unseenReleases(tutte, installata, versione del manifest)`. Senza il campo, niente pulsante. Un testo illeggibile non deve mai fermare l'aggiornamento.
-   Il download resta automatico (feature 0): le novità si leggono prima di **installare**; quando manca il permesso, anche prima di scaricare. Da dire a Mirko: si vedrà dall'aggiornamento **successivo** a quello che contiene questa funzione.
-7. **Aggiornamento pronto che «sparisce» senza rete.** Ipotesi, solo letta nel codice: con `SCHEDULED` o `READY_TO_INSTALL`, un controllo fallito per `NETWORK`/`UNAVAILABLE`/`TIMEOUT` sostituisce l'esito registrato (`recordFor` in `UpdateRules.kt`). Prima il test; se è vero, tenere l'esito «pronto».
+1-7. **Fatti e provati** (`feature/novita-prima`, sopra gli altri rami). Suite completa 144 su 144 alle 2:57. Provati davvero sul 5560: build 3 «programmata» con «Installa ora»;
+   build 4 con nome, «Novità», 404 e rete assente senza perdere l'aggiornamento pronto, poi installata. Il punto 7 era un bug vero: confermato dal test rosso.
+   Da dire a Mirko: le novità prima di installare si vedranno dall'aggiornamento **successivo** a quello che contiene questa funzione.
+   Manca solo l'unione in `develop` (punto 11).
 8. **Snap «calamita»**: nuovo ramo `feature/snap`, piano in `docs/unita/18-snap/piano.md`. Se è più difficile del previsto, lasciarlo a metà con scritto a che punto è.
 9. **Ricerca Google Drive**, solo documento (`docs/ricerche/google-drive.md`): permessi (solo i file creati dall'app), progetto Google Cloud, scadenza dell'accesso, se il selettore di cartelle accetta Drive. Fonti ufficiali. Nessun dato personale nelle ricerche.
 10. **Progetto del backend per seguire un quadro**, solo documento (`docs/ricerche/backend-condivisione.md`): Laravel o Kotlin/KMP, dove ospitarlo e costi, invito senza account, quali foto inviare, confronto con una cartella Drive condivisa.
 11. **Chiusura:** suite completa, lint, «In preparazione» in `CHANGELOG.md`, README delle unità, `docs/prove-prossima-versione.md`, unione dei rami 1-7 in `develop` e invio di `develop` (autorizzato). Poi spegnere ciò che è elencato sotto e **togliere il blocco**.
 
 ## Rami
-Uno sopra l'altro, da `develop` (d9ba203): `feature/aggiornamento-pronto` → `feature/ripristino-un-quadro` → `fix/foto-guida`. `develop` ha un commit non ancora inviato (backlog riordinato).
+Uno sopra l'altro, da `develop` (d9ba203): `feature/aggiornamento-pronto` → `feature/ripristino-un-quadro` → `fix/foto-guida` → `feature/novita-prima`. `develop` ha un commit non ancora inviato (backlog riordinato).
 
 ## Processi avviati da Claude, da chiudere alla fine
 - **Blocco della sospensione:** `systemd-inhibit --who="Claude PaintLapse" … sleep 6h` (attività `byylrch4n`), scade da solo verso le 8:30. Si toglie fermando quell'attività o quel processo `sleep 6h`; verificare con `systemd-inhibit --list`.
