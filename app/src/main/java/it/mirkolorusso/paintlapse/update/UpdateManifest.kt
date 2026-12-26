@@ -4,6 +4,8 @@ import java.net.URI
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonPrimitive
 
 /** Contenuto di `update.json`. Paragone PHP: un DTO immutabile con validazione. */
 @Serializable
@@ -13,7 +15,12 @@ data class UpdateManifest(
     val apkUrl: String,
     val sha256: String,
     val notes: String = "",
-)
+    /** Facoltativo. `JsonElement` e non `String`: se un giorno contenesse altro, l'aggiornamento deve funzionare lo stesso. */
+    val changelog: JsonElement? = null,
+) {
+    /** Le ultime versioni, nel formato di `CHANGELOG.md`; vuoto se manca o non è un testo. */
+    val changelogText: String get() = (changelog as? JsonPrimitive)?.takeIf { it.isString }?.content.orEmpty()
+}
 
 class ManifestInvalidException(message: String) : Exception(message)
 

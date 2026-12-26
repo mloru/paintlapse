@@ -65,6 +65,19 @@ class UpdateManagerTest {
         assertEquals(1, source.downloads)
     }
 
+    @Test fun laVersioneNuovaSiAnnunciaPrimaDellEsito() {
+        val eventi = mutableListOf<String>()
+        val m = UpdateManager("https://example.org/update.json", workDir, source, object : ApkReader {
+            override fun installed() = ApkIdentity(PACKAGE, installed, setOf("firma"))
+            override fun inspect(apk: File) = ApkIdentity(PACKAGE, source.version, setOf("firma"))
+        }, installer, onOutcome = { eventi += it.toString() }, onNewVersion = { eventi += it.versionName })
+        runBlocking { m.checkAndInstall({ InstallTiming.WHEN_APP_CLOSED }) }
+        assertEquals(listOf("1.2", UpdateState.Scheduled(2).toString()), eventi)
+        installed = 2
+        runBlocking { m.checkAndInstall({ InstallTiming.WHEN_APP_CLOSED }) }
+        assertEquals("già aggiornata: niente da annunciare", listOf("1.2", UpdateState.Scheduled(2).toString(), UpdateState.UpToDate.toString()), eventi)
+    }
+
     private class FakeSource : UpdateSource {
         var version = 2L
         var downloads = 0

@@ -97,4 +97,9 @@ class ChangelogTest {
         assertEquals(setOf(base, morning), sameDayReleases(listOf(base, morning, otherDay)))
         assertEquals(emptySet<Release>(), sameDayReleases(listOf(base, otherDay)))
     }
+
+    @Test fun unTestoIllegibileValeComeNessunaNovita() {
+        assertEquals(emptyList<Release>(), readableReleases("## 1.6.0 (versionCode 9) — 45/13/2026, 10:00\n### Novità\n- a"))
+        assertEquals(emptyList<Release>(), readableReleases("<html>404</html>"))
+    }
 }

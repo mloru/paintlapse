@@ -3,6 +3,8 @@ package it.mirkolorusso.paintlapse.ui.update
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.IconButton
@@ -13,6 +15,9 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -20,6 +25,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import it.mirkolorusso.paintlapse.R
+import it.mirkolorusso.paintlapse.ui.news.NewsDialog
 import it.mirkolorusso.paintlapse.update.UpdateState
 import java.text.DateFormat
 import java.util.Date
@@ -30,6 +36,8 @@ import java.util.Date
 fun UpdateScreen(onBack: () -> Unit, modifier: Modifier = Modifier, vm: UpdateViewModel = rememberUpdateViewModel()) {
     val ui by vm.uiState.collectAsStateWithLifecycle()
     val onAction = UpdateActionHandler(vm, ui)
+    var showNews by rememberSaveable { mutableStateOf(false) }
+    if (showNews && ui.upcoming.isNotEmpty()) NewsDialog(ui.upcoming, onClose = { showNews = false })
     Scaffold(
         modifier = modifier,
         topBar = {
@@ -45,7 +53,7 @@ fun UpdateScreen(onBack: () -> Unit, modifier: Modifier = Modifier, vm: UpdateVi
         },
     ) { innerPadding ->
         Column(
-            Modifier.padding(innerPadding).padding(16.dp),
+            Modifier.padding(innerPadding).verticalScroll(rememberScrollState()).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             Text(stringResource(R.string.update_versione_installata, ui.installed.name))
@@ -65,7 +73,10 @@ fun UpdateScreen(onBack: () -> Unit, modifier: Modifier = Modifier, vm: UpdateVi
             ui.message.action?.takeIf { !busy }?.let { action ->
                 Button(onClick = { onAction(action) }) { Text(stringResource(action.label)) }
             }
-            OutlinedButton(onClick = vm::checkNow, enabled = !busy) { Text(stringResource(R.string.update_controlla_ora)) }
+            if (ui.upcoming.isNotEmpty()) OutlinedButton(onClick = { showNews = true }) { Text(stringResource(R.string.novita_titolo)) }
+            if (ui.message.offersCheck) {
+                OutlinedButton(onClick = vm::checkNow, enabled = !busy) { Text(stringResource(R.string.update_controlla_ora)) }
+            }
             CameraLine(ui.cameraLine)
         }
     }

@@ -1,6 +1,7 @@
 package it.mirkolorusso.paintlapse.ui.update
 
 import it.mirkolorusso.paintlapse.R
+import it.mirkolorusso.paintlapse.update.OfferedVersion
 import it.mirkolorusso.paintlapse.update.UpdateError
 import it.mirkolorusso.paintlapse.update.UpdateOutcome
 import it.mirkolorusso.paintlapse.update.UpdateRecord
@@ -98,5 +99,31 @@ class UpdateMessagesTest {
             assertNotEquals(0, m.text)
             assertFalse(o.name, m.showInBanner)
         }
+    }
+
+    private fun pronta(o: UpdateOutcome = UpdateOutcome.SCHEDULED, code: Long? = 3, error: UpdateError? = null) =
+        UpdateRecord(o, error, code, offered = OfferedVersion(3, "1.6.0", ""))
+    private val conNome = listOf(ResArg(R.string.update_nome_versione, listOf("1.6.0")))
+    private val senzaNome = listOf(ResArg(R.string.update_nome_generico))
+
+    @Test fun lAggiornamentoProntoDiceQualeVersioneE() {
+        for (o in listOf(UpdateOutcome.SCHEDULED, UpdateOutcome.READY_TO_INSTALL, UpdateOutcome.NEEDS_USER_ACTION)) assertEquals(conNome, msg(pronta(o)).args)
+        assertEquals("il permesso mancante non registra la versione", conNome, msg(pronta(UpdateOutcome.NEEDS_PERMISSION, null)).args)
+        assertEquals("nome sconosciuto", senzaNome, msg(UpdateRecord(UpdateOutcome.SCHEDULED, versionCode = 3)).args)
+        assertEquals("il nome è di un'altra versione", senzaNome, msg(pronta(code = 4)).args)
+    }
+
+    @Test fun conUnAggiornamentoProntoNonSiOffreControllaOra() {
+        assertFalse(msg(pronta()).offersCheck)
+        assertFalse(msg(failed(UpdateError.ABORTED)).offersCheck)
+        assertTrue(msg(UpdateRecord(UpdateOutcome.UP_TO_DATE)).offersCheck)
+        assertTrue(msg(failed(UpdateError.NETWORK)).offersCheck)
+        assertTrue("già installata", msg(pronta(), installed = 3).offersCheck)
+    }
+
+    @Test fun prontaMaTentativoAVuotoLoDiceELasciaInstallaOra() {
+        val m = msg(pronta(error = UpdateError.NETWORK))
+        assertEquals(R.string.update_pronta_non_ora, m.text)
+        assertEquals(UpdateAction.INSTALL_NOW, m.action)
     }
 }

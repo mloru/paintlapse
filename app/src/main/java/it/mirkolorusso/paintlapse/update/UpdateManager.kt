@@ -32,6 +32,8 @@ class UpdateManager(
      * si registra. Non è chiamata per gli stati transitori né quando un altro giro è già in corso.
      */
     private val onOutcome: (UpdateState) -> Unit = {},
+    /** Chiamata quando online c'è una versione più nuova, prima di ogni esito che la riguarda. */
+    private val onNewVersion: (UpdateManifest) -> Unit = {},
 ) {
     private val _state = MutableStateFlow<UpdateState>(if (manifestUrl.isBlank()) UpdateState.Disabled else UpdateState.Idle)
     val state: StateFlow<UpdateState> = _state.asStateFlow()
@@ -68,6 +70,7 @@ class UpdateManager(
                 keepOnly(null)
                 return finish(UpdateState.UpToDate)
             }
+            onNewVersion(manifest)
             if (!installer.canRequestInstalls()) {
                 Log.i(UPDATE_TAG, "permesso «installa app sconosciute» non concesso")
                 return finish(UpdateState.NeedsPermission)

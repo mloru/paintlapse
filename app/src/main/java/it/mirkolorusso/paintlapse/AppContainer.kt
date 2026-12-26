@@ -19,6 +19,7 @@ import it.mirkolorusso.paintlapse.ui.camera.OverlaySettingsStore
 import it.mirkolorusso.paintlapse.update.ApkInspector
 import it.mirkolorusso.paintlapse.update.Downloader
 import it.mirkolorusso.paintlapse.update.UpdateCoordinator
+import it.mirkolorusso.paintlapse.update.OfferedVersion
 import it.mirkolorusso.paintlapse.update.UpdateInstaller
 import it.mirkolorusso.paintlapse.update.UpdateManager
 import it.mirkolorusso.paintlapse.update.UpdateStore
@@ -143,10 +144,13 @@ class AppContainer(context: Context, private val isAppInForeground: () -> Boolea
             installer = UpdateInstaller(appContext),
             // Unico punto in cui si registra un esito: fine giro e esiti tardivi del sistema.
             onOutcome = { state ->
-                updateStore.update { previous -> recordFor(state, System.currentTimeMillis(), previous) ?: previous }
+                updateStore.update { previous -> recordFor(state, System.currentTimeMillis(), previous, installedVersionCode()) ?: previous }
             },
+            onNewVersion = { m -> updateStore.update { it.copy(offered = OfferedVersion(m.versionCode, m.versionName, m.changelogText)) } },
         )
     }
+
+    private fun installedVersionCode(): Long = appContext.packageManager.getPackageInfo(appContext.packageName, 0).longVersionCode
 
     val updateCoordinator: UpdateCoordinator by lazy {
         UpdateCoordinator(
