@@ -194,7 +194,7 @@ python3 -I - "$OUT/manifest.json" "$OUT/$APK_NOME" "$CODE" "$NAME" "$APK_URL" "$
 import hashlib, json, re, sys
 f, apk, code, name, url, note = sys.argv[1:7]
 m = json.load(open(f, encoding="utf-8"))
-campi = {"versionCode", "versionName", "apkUrl", "sha256", "notes"}
+campi = {"versionCode", "versionName", "apkUrl", "sha256", "notes", "changelog"}
 def no(msg): sys.exit("errore: manifest incoerente: " + msg)
 if set(m) != campi: no(f"campi {sorted(m)} invece di {sorted(campi)}")
 if type(m["versionCode"]) is not int or m["versionCode"] != int(code): no("versionCode")
@@ -203,6 +203,8 @@ if not re.fullmatch(r"[0-9a-fA-F]{64}", m["sha256"]): no("sha256 non è di 64 ci
 if m["sha256"] != hashlib.sha256(open(apk, "rb").read()).hexdigest(): no("sha256 diverso dal file")
 if m["apkUrl"] != url or not m["apkUrl"].startswith("https://"): no("apkUrl")
 if m["notes"] != note: no("notes")
+# L'app mostra queste novità prima di installare: la prima voce deve essere la versione che si pubblica.
+if not m["changelog"].startswith(f"## {name} (versionCode {code}) — "): no("changelog: la prima voce non è questa versione")
 PY
 
 mkdir -p "$ROOT/rilasci"

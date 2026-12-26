@@ -9,6 +9,17 @@ programma: cosa si può fare e dove si trova, senza parole tecniche. Questa intr
 prove, quel titolo diventa `## <versionName> (versionCode <N>) — gg/mm/aaaa, hh:mm` e si aggiorna la riga in cima: senza titolo, `scripts/rilascia.sh` si ferma.
 Nelle versioni già pubblicate si può migliorare il testo, non i fatti. Ogni voce sta su una riga sola; il formato lo controlla `ChangelogTest`.
 
+## In preparazione (non pubblicato)
+### Novità
+- Prima di installare un aggiornamento puoi leggere che cosa cambia: tocca «Novità» accanto a «Installa ora».
+### Miglioramenti
+- Un aggiornamento già scaricato si installa subito con «Installa ora», senza scaricarlo di nuovo.
+- Recuperare una copia di sicurezza richiede meno spazio libero. Se si interrompe, puoi riprovare senza ritrovarti quadri doppi.
+- La foto in trasparenza che ti guida è sempre l'ultima venuta bene, mai una rimasta fuori dal video.
+### Correzioni
+- Un aggiornamento pronto non sparisce più quando manca la rete.
+- Se gli aggiornamenti non sono disponibili, l'app non dà più la colpa alla rete.
+
 ## 1.5.0 (versionCode 8) — 25/12/2026, 18:55
 ### Novità
 - Se fotografi con il telefono in orizzontale, puoi raddrizzare il quadro: apri «Foto» o «Video» e tocca «Ruota» finché è dritto. Vale per tutte le foto di quel quadro, anche quelle già fatte, per il video e per la cartolina.

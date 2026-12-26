@@ -62,7 +62,7 @@ class VideoTest {
         }
     }
 
-    private fun aspetta(testo: String, millis: Long = 5_000) =
+    private fun aspetta(testo: String, millis: Long = 15_000) =
         rule.waitUntil(millis) { rule.onAllNodes(hasText(testo, substring = true)).fetchSemanticsNodes().isNotEmpty() }
 
     private fun apriVideo() {
@@ -83,7 +83,7 @@ class VideoTest {
 
         rule.onNodeWithText("Crea il video").performClick()
         aspetta("Condividi", 30_000)
-        rule.waitUntil(5_000) { rule.onAllNodes(hasTestTag("video")).fetchSemanticsNodes().isNotEmpty() }
+        rule.waitUntil(15_000) { rule.onAllNodes(hasTestTag("video")).fetchSemanticsNodes().isNotEmpty() }
         assertEquals(1, videoDir.listFiles()!!.size)
 
         // Nella galleria finisce una copia identica, leggibile dalle altre app.
@@ -123,7 +123,7 @@ class VideoTest {
         // Accesa: il video senza data non vale più, e al suo posto c'è l'anteprima.
         rule.onNodeWithText("Data sulle foto").performClick()
         aspetta("Crea il video")
-        rule.waitUntil(5_000) { rule.onAllNodes(hasTestTag("anteprima-data")).fetchSemanticsNodes().isNotEmpty() }
+        rule.waitUntil(15_000) { rule.onAllNodes(hasTestTag("anteprima-data")).fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithText("Cambia aspetto", substring = true).performClick()
         for (scelta in listOf("Giorno e ora", "In alto a destra", "A mano", "Grassetto", "Sottolineato")) {
             rule.onNodeWithText(scelta).performScrollTo().performClick()

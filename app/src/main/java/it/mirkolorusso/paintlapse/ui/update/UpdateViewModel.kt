@@ -8,6 +8,7 @@ import it.mirkolorusso.paintlapse.R
 import it.mirkolorusso.paintlapse.camera.CameraDiagnostics
 import it.mirkolorusso.paintlapse.news.News
 import it.mirkolorusso.paintlapse.news.Release
+import it.mirkolorusso.paintlapse.news.readableReleases
 import it.mirkolorusso.paintlapse.news.unseenReleases
 import it.mirkolorusso.paintlapse.update.InstalledVersion
 import it.mirkolorusso.paintlapse.update.UpdateCoordinator
@@ -15,6 +16,7 @@ import it.mirkolorusso.paintlapse.update.UpdateRecord
 import it.mirkolorusso.paintlapse.update.UpdateState
 import it.mirkolorusso.paintlapse.update.isBusy
 import it.mirkolorusso.paintlapse.update.isDismissed
+import it.mirkolorusso.paintlapse.update.offeredVersion
 import it.mirkolorusso.paintlapse.update.updatedNotice
 import java.text.DateFormat
 import java.util.Date
@@ -39,9 +41,11 @@ data class UpdateUiState(
     val bannerIsUpdatedNotice: Boolean,
     /** Con l'avviso «aggiornata alla versione X»: che cosa è cambiato dall'ultima versione che ha visto. */
     val news: List<Release>,
+    /** Che cosa cambierà con l'aggiornamento da installare; vuoto se non ce n'è uno o se non si sa. */
+    val upcoming: List<Release>,
     /** Giro in corso: `Checking`, `Downloading`, `Installing`. */
     val busyState: UpdateState?,
-    /** Conferma di sistema da lanciare ora (solo dopo «Aggiorna ora»). */
+    /** Conferma di sistema da lanciare ora (solo dopo «Installa ora»). */
     val confirmIntent: Intent?,
     /** Riga sulla fotocamera (blocco AE/AWB dichiarato e ultimo ramo usato), in fondo alla schermata. */
     val cameraLine: UpdateMessage,
@@ -60,7 +64,7 @@ class UpdateViewModel(
 ) : ViewModel() {
     private val isSamsung = Build.MANUFACTURER.equals("samsung", ignoreCase = true)
 
-    /** Lei ha toccato «Aggiorna ora»: solo allora una conferma di sistema può essere lanciata (una volta). */
+    /** Lei ha toccato «Installa ora»: solo allora una conferma di sistema può essere lanciata (una volta). */
     private val awaitingConfirm = MutableStateFlow(false)
 
     val uiState: StateFlow<UpdateUiState> =
@@ -88,6 +92,7 @@ class UpdateViewModel(
             message.showInBanner && !isDismissed(record) -> message
             else -> null
         }
+        val offered = offeredVersion(record, installed.code).takeIf { message.action != null }
         return UpdateUiState(
             enabled = enabled,
             installed = installed,
@@ -96,6 +101,7 @@ class UpdateViewModel(
             banner = banner.takeIf { notice || !isBusy(state) },
             bannerIsUpdatedNotice = notice,
             news = if (notice) unseenReleases(news.all, record.lastLaunchedVersion, installed.code) else emptyList(),
+            upcoming = offered?.let { unseenReleases(readableReleases(it.changelog), installed.code, it.code) }.orEmpty(),
             busyState = state.takeIf { isBusy(it) },
             confirmIntent = (state as? UpdateState.NeedsUserAction)?.intent.takeIf { awaiting },
             cameraLine = cameraDiagnosticsLine(camera) { at ->

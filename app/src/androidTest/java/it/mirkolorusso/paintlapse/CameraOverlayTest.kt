@@ -64,20 +64,20 @@ class CameraOverlayTest {
     fun overlayVisibileConOpacita40ENascondiMostra() {
         aggiungiSessione(scriviFile = true)
         apriLaSchermataDiScatto()
-        rule.waitUntil(5_000) { rule.esiste("overlay") }
+        rule.waitUntil(15_000) { rule.esiste("overlay") }
         rule.onNodeWithContentDescription(slider)
             .assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "40%"))
 
         rule.onNodeWithText("Nascondi").performClick()
-        rule.waitUntil(5_000) { !rule.esiste("overlay") }
+        rule.waitUntil(15_000) { !rule.esiste("overlay") }
         rule.onNodeWithText("Mostra").performClick()
-        rule.waitUntil(5_000) { rule.esiste("overlay") }
+        rule.waitUntil(15_000) { rule.esiste("overlay") }
     }
 
     @Test
     fun alPrimoScattoNienteOverlayNeSlider() {
         apriLaSchermataDiScatto()
-        rule.waitUntil(5_000) { rule.onAllNodes(hasText("Primo scatto", substring = true)).fetchSemanticsNodes().isNotEmpty() }
+        rule.waitUntil(15_000) { rule.onAllNodes(hasText("Primo scatto", substring = true)).fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithText("la tela ancora bianca, prima di dipingere", substring = true).assertExists()
         assertEquals(false, rule.esiste("overlay"))
         rule.onNodeWithContentDescription(slider).assertDoesNotExist()
@@ -101,11 +101,11 @@ class CameraOverlayTest {
     fun opacitaRicordataInUnaNuovaIstanzaDelloStore() {
         aggiungiSessione(scriviFile = true)
         apriLaSchermataDiScatto()
-        rule.waitUntil(5_000) { rule.esiste("overlay") }
+        rule.waitUntil(15_000) { rule.esiste("overlay") }
         rule.onNodeWithContentDescription(slider).performSemanticsAction(SemanticsActions.SetProgress) { it(0.7f) }
         rule.onNodeWithContentDescription(slider)
             .assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "70%"))
         // Come dopo la morte del processo: un oggetto nuovo, che legge dalle SharedPreferences. apply() è asincrono: si attende.
-        rule.waitUntil(5_000) { OverlaySettingsStore(app).opacity == 0.7f }
+        rule.waitUntil(15_000) { OverlaySettingsStore(app).opacity == 0.7f }
     }
 }

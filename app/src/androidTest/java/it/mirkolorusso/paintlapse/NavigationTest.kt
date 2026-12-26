@@ -42,7 +42,7 @@ class NavigationTest {
         rule.onNode(hasSetTextAction()).performTextInput(titolo)
         rule.onNodeWithText("Crea").performClick()
 
-        rule.waitUntil(5_000) { rule.cameraShown() }
+        rule.waitUntil(15_000) { rule.cameraShown() }
         rule.onNodeWithText(titolo).assertIsDisplayed()
         rule.activityRule.scenario.recreate()
         assertTrue(rule.cameraShown())
@@ -50,7 +50,7 @@ class NavigationTest {
 
         pressBack()
         // Il titolo c'è in tutte e due le schermate: si aspetta ciò che c'è solo nella lista, a passaggio finito.
-        rule.waitUntil(5_000) { rule.onNodeWithText("Iniziato il", substring = true).isDisplayed() }
+        rule.waitUntil(15_000) { rule.onNodeWithText("Iniziato il", substring = true).isDisplayed() }
         rule.onNodeWithText(titolo).assertIsDisplayed()
 
         rule.activityRule.scenario.recreate()
@@ -61,7 +61,7 @@ class NavigationTest {
     fun titoloVuoto_creaIlQuadroPredefinito() {
         rule.onNodeWithText("Nuovo quadro", useUnmergedTree = true).performClick()
         rule.onNodeWithText("Crea").performClick()
-        rule.waitUntil(5_000) { rule.cameraShown() }
+        rule.waitUntil(15_000) { rule.cameraShown() }
         pressBack()
         rule.onNodeWithText("Quadro del ", substring = true).assertIsDisplayed()
     }

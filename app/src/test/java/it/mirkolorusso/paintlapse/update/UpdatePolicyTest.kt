@@ -42,7 +42,7 @@ class UpdatePolicyTest {
         assertEquals(UpdateError.INSTALL_FAILED, errorForInstallStatus(9999))
     }
 
-    @Test fun soloReteETimeoutSonoRiprovabili() {
-        assertEquals(listOf(UpdateError.NETWORK, UpdateError.TIMEOUT), UpdateError.entries.filter { it.retryable })
+    @Test fun soloReteFileMancanteETimeoutSonoRiprovabili() {
+        assertEquals(listOf(UpdateError.NETWORK, UpdateError.UNAVAILABLE, UpdateError.TIMEOUT), UpdateError.entries.filter { it.retryable })
     }
 }

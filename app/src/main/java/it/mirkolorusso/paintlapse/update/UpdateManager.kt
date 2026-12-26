@@ -4,31 +4,36 @@ import android.content.Intent
 import android.content.pm.PackageInstaller
 import android.util.Log
 import java.io.File
+import java.io.IOException
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 
 private const val INSTALL_RESULT_TIMEOUT_MS = 120_000L
 
 /**
- * Orchestra l'aggiornamento: manifest → confronto versione → permesso → download + SHA-256 →
+ * Orchestra l'aggiornamento: manifest → confronto versione → permesso → download + SHA-256 (se non è già scaricato) →
  * controllo APK (pacchetto, versione, firma) → installazione. Indipendente da chi la chiama:
  * attività di prova (04), avvio dell'app e worker (05). Nessun retry qui.
  */
 class UpdateManager(
     private val manifestUrl: String,
     private val workDir: File,
-    private val downloader: Downloader,
-    private val inspector: ApkInspector,
-    private val installer: UpdateInstaller,
+    private val downloader: UpdateSource,
+    private val inspector: ApkReader,
+    private val installer: ApkInstaller,
     /**
      * Chiamata a ogni esito **definitivo** (fine di un giro, o esito tardivo del sistema): è l'unico punto da cui
      * si registra. Non è chiamata per gli stati transitori né quando un altro giro è già in corso.
      */
     private val onOutcome: (UpdateState) -> Unit = {},
+    /** Chiamata quando online c'è una versione più nuova, prima di ogni esito che la riguarda. */
+    private val onNewVersion: (UpdateManifest) -> Unit = {},
 ) {
     private val _state = MutableStateFlow<UpdateState>(if (manifestUrl.isBlank()) UpdateState.Disabled else UpdateState.Idle)
     val state: StateFlow<UpdateState> = _state.asStateFlow()
@@ -57,12 +62,15 @@ class UpdateManager(
         var manifestCode: Long? = null
         try {
             _state.value = UpdateState.Checking
-            clearWorkDir()
             val manifest = parseManifest(downloader.fetchText(manifestUrl), manifestUrl)
             manifestCode = manifest.versionCode
             val installed = inspector.installed()
             Log.i(UPDATE_TAG, "installata=${installed.versionCode} manifest=${manifest.versionCode}")
-            if (!isUpdateAvailable(installed.versionCode, manifest.versionCode)) return finish(UpdateState.UpToDate)
+            if (!isUpdateAvailable(installed.versionCode, manifest.versionCode)) {
+                keepOnly(null)
+                return finish(UpdateState.UpToDate)
+            }
+            onNewVersion(manifest)
             if (!installer.canRequestInstalls()) {
                 Log.i(UPDATE_TAG, "permesso «installa app sconosciute» non concesso")
                 return finish(UpdateState.NeedsPermission)
@@ -74,15 +82,9 @@ class UpdateManager(
                 return UpdateState.Idle
             }
 
-            _state.value = UpdateState.Downloading(0)
-            val part = File(workDir, "paintlapse-${manifest.versionCode}.apk.part")
-            val sha = downloader.downloadApk(manifest.apkUrl, part) { _state.value = UpdateState.Downloading(it) }
-            if (sha != manifest.sha256) {
-                part.delete()
-                throw UpdateException(UpdateError.HASH_MISMATCH, "sha256 calcolato $sha, atteso ${manifest.sha256}")
-            }
             val apk = File(workDir, "paintlapse-${manifest.versionCode}.apk")
-            if (!part.renameTo(apk)) throw UpdateException(UpdateError.STORAGE, "rinomina del file scaricato fallita")
+            keepOnly(apk)
+            if (isDownloaded(apk, manifest.sha256)) Log.i(UPDATE_TAG, "versione ${manifest.versionCode} già scaricata") else download(manifest, apk)
 
             val candidate = inspector.inspect(apk)
                 ?: throw UpdateException(UpdateError.APK_INVALID, "il file scaricato non è un APK leggibile")
@@ -152,8 +154,30 @@ class UpdateManager(
         return s
     }
 
-    private fun clearWorkDir() {
-        workDir.deleteRecursively()
+    private suspend fun download(manifest: UpdateManifest, apk: File) {
+        _state.value = UpdateState.Downloading(0)
+        val part = File(workDir, "${apk.name}.part")
+        val sha = downloader.downloadApk(manifest.apkUrl, part) { _state.value = UpdateState.Downloading(it) }
+        if (sha != manifest.sha256) {
+            part.delete()
+            throw UpdateException(UpdateError.HASH_MISMATCH, "sha256 calcolato $sha, atteso ${manifest.sha256}")
+        }
+        if (!part.renameTo(apk)) throw UpdateException(UpdateError.STORAGE, "rinomina del file scaricato fallita")
+    }
+
+    /** Il file c'è già, intero e identico a quello pubblicato? L'impronta si ricalcola ogni volta: del solo nome non ci si fida. */
+    private suspend fun isDownloaded(apk: File, sha256: String): Boolean = withContext(Dispatchers.IO) {
+        try {
+            apk.isFile && apk.sha256() == sha256
+        } catch (e: IOException) {
+            Log.w(UPDATE_TAG, "file già scaricato illeggibile: si riscarica", e)
+            false
+        }
+    }
+
+    /** Toglie versioni vecchie e download a metà, tranne [apk]. */
+    private fun keepOnly(apk: File?) {
         workDir.mkdirs()
+        workDir.listFiles().orEmpty().filter { it != apk }.forEach(File::deleteRecursively)
     }
 }

@@ -24,8 +24,20 @@ fun workerDecision(state: UpdateState, runAttemptCount: Int): WorkerDecision {
 fun isBusy(state: UpdateState): Boolean =
     state is UpdateState.Checking || state is UpdateState.Downloading || state is UpdateState.Installing
 
-/** Traduce uno stato del motore nel record da salvare; `null` per gli stati che non sono un esito. */
-fun recordFor(state: UpdateState, now: Long, previous: UpdateRecord): UpdateRecord? {
+/** Esiti in cui c'è un aggiornamento valido che aspetta solo di essere installato. */
+private val READY = setOf(UpdateOutcome.SCHEDULED, UpdateOutcome.READY_TO_INSTALL, UpdateOutcome.NEEDS_USER_ACTION)
+
+/**
+ * Traduce uno stato del motore nel record da salvare; `null` per gli stati che non sono un esito.
+ * [installedVersionCode] serve a non tenere come «pronto» un aggiornamento ormai installato.
+ */
+fun recordFor(state: UpdateState, now: Long, previous: UpdateRecord, installedVersionCode: Long = 0): UpdateRecord? {
+    if (state is UpdateState.Failed && state.error.retryable && previous.outcome in READY && !isStale(previous, installedVersionCode)) {
+        // Un controllo andato a vuoto non cancella ciò che è già pronto. L'istante resta quello di prima: il prossimo controllo non slitta.
+        // Dopo il TIMEOUT invece la sessione del sistema non c'è più: resta il file, da installare a mano o dal worker.
+        return if (state.error == UpdateError.TIMEOUT) previous.copy(outcome = UpdateOutcome.READY_TO_INSTALL, error = null, at = now)
+        else previous.copy(error = state.error)
+    }
     fun r(outcome: UpdateOutcome, error: UpdateError? = null, vc: Long? = null) =
         previous.copy(outcome = outcome, error = error, versionCode = vc, at = now)
     // Esito tardivo di una differita (arriva quando nessun giro lo aspetta): non conosce la versione, ma la
@@ -74,7 +86,17 @@ fun skipVersion(record: UpdateRecord, installedVersionCode: Long): Long? =
     }
 
 /** Identifica l'esito mostrato: se cambia, il banner chiuso riappare. */
-fun dismissKey(record: UpdateRecord): String = "${record.outcome}:${record.error}:${record.versionCode}"
+fun dismissKey(record: UpdateRecord): String {
+    // Con un aggiornamento pronto l'errore è solo un controllo andato a vuoto: non deve far riapparire un banner chiuso.
+    val error = record.error.takeIf { record.outcome == UpdateOutcome.FAILED }
+    return "${record.outcome}:$error:${record.versionCode}"
+}
+
+/** La versione a cui si riferisce l'esito, con nome e novità, se è ancora da installare. Il permesso mancante non registra la versione. */
+fun offeredVersion(record: UpdateRecord, installedVersionCode: Long): OfferedVersion? = record.offered?.takeIf {
+    it.code > installedVersionCode &&
+        (it.code == record.versionCode || record.outcome == UpdateOutcome.NEEDS_PERMISSION)
+}
 
 /** Il banner di questo esito è stato chiuso da lei? */
 fun isDismissed(record: UpdateRecord): Boolean = record.dismissedKey == dismissKey(record)

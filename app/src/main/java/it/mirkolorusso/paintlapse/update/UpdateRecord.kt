@@ -8,6 +8,9 @@ import kotlinx.coroutines.flow.asStateFlow
 /** Ultimo esito **definitivo** di un giro di aggiornamento (gli stati transitori non si registrano). */
 enum class UpdateOutcome { NONE, UP_TO_DATE, NEEDS_PERMISSION, NEEDS_USER_ACTION, READY_TO_INSTALL, SCHEDULED, INSTALLED, FAILED }
 
+/** Una versione vista online, più nuova di quella installata. [changelog] ha il formato di `CHANGELOG.md`; vuoto se il manifest non lo porta. */
+data class OfferedVersion(val code: Long, val name: String, val changelog: String)
+
 /**
  * Ciò che si ricorda tra un avvio e l'altro, anche se il processo muore. Paragone PHP: la riga di una tabella
  * `settings` con le chiavi dell'aggiornamento (qui sono `SharedPreferences`).
@@ -23,6 +26,8 @@ data class UpdateRecord(
     val dismissedKey: String? = null,
     /** Ultimo versionCode che l'app ha visto avviarsi: serve a dire «aggiornata alla versione X» una volta. */
     val lastLaunchedVersion: Long = 0,
+    /** L'ultima versione nuova vista online: serve a dirne il nome e le novità prima di installarla. */
+    val offered: OfferedVersion? = null,
 )
 
 /** Persistenza di [UpdateRecord] in `SharedPreferences`; scrive con `commit()` perché il processo può morire subito dopo. */
@@ -43,6 +48,9 @@ class UpdateStore(context: Context) {
             .putLong("at", new.at)
             .putString("dismissedKey", new.dismissedKey)
             .putLong("lastLaunchedVersion", new.lastLaunchedVersion)
+            .putLong("offeredCode", new.offered?.code ?: -1)
+            .putString("offeredName", new.offered?.name)
+            .putString("offeredChangelog", new.offered?.changelog)
             .commit()
         _record.value = new
     }
@@ -55,5 +63,8 @@ class UpdateStore(context: Context) {
         at = prefs.getLong("at", 0),
         dismissedKey = prefs.getString("dismissedKey", null),
         lastLaunchedVersion = prefs.getLong("lastLaunchedVersion", 0),
+        offered = prefs.getLong("offeredCode", -1).takeIf { it >= 0 }?.let { code ->
+            OfferedVersion(code, prefs.getString("offeredName", null).orEmpty(), prefs.getString("offeredChangelog", null).orEmpty())
+        },
     )
 }

@@ -16,7 +16,9 @@ Disinstallando l'app, Android cancella la sua memoria privata. Qui quadri e foto
 2. **Uno zip illeggibile non si tocca.** Se nessuno si legge, l'app non scrive in quella cartella; se è uno solo, gli altri si recuperano e lo si dice.
 3. **Ordine di scrittura:** zip nuovo con nome `.parziale` → riletto tutto → nome definitivo → via quello vecchio. Interrotta a metà, vale la copia di prima.
    Nell'indice, `replaces` dice quale zip è stato sostituito: se il vecchio è rimasto lì, non conta.
-4. **Ripristino tutto o niente:** foto in una cartella di appoggio, poi una transazione sola.
+4. **Ripristino un quadro alla volta** (dal 26/12/2026; prima era tutto o niente): le foto di uno zip in una cartella di appoggio, poi una transazione per quadro.
+   Serve lo spazio di uno zip in più, non di tutta la copia. Se si interrompe, i quadri già tornati restano; riprovando si riconoscono dalla data
+   di inizio e dai nomi delle foto e non diventano doppioni.
 5. **Se una foto della copia manca o è rovinata** (lo zip ha un codice di controllo per ognuna) si recupera il resto e la copia vecchia resta com'è.
 6. **Una copia vecchia si recupera sempre con un'app più nuova** (requisito di Mirko). In `androidTest/assets/copie/` c'è uno zip per ogni versione che ne ha
    cambiato la forma. Aggiungendo un campo il test fallisce finché non gli si dà un valore predefinito e non si aggiunge il file della versione nuova.
