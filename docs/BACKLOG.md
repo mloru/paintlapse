@@ -9,14 +9,6 @@ Ogni unità ha la cartella `docs/unita/NN-nome/`.
 ## Da fare
 
 ### In corso o pronte da iniziare (Claude da solo)
-- **«Controlla ora» riscarica l'aggiornamento già pronto** (visto da Mirko, 25/12/2026; confermato leggendo il codice): con l'installazione programmata
-  l'unico pulsante è «Controlla ora», e ogni giro di `UpdateManager.checkAndInstall` svuota la cartella e riscarica. Anche «Aggiorna ora» riscarica prima di installare.
-  Fix: se c'è un APK già scaricato della versione del manifest, con SHA-256 giusto, usarlo; nello stato «programmata» mostrare «Installa ora» come pulsante principale.
-- **«Rete assente o lenta» anche quando la rete va** (visto da Mirko, 25/12/2026, con la release 1.5.0 pubblicata senza file): `Downloader` tratta ogni risposta HTTP
-  non 2xx come `NETWORK`. Fix: errore distinto, sempre riprovabile, con un testo tipo «L'aggiornamento non è ancora disponibile, riproverò più tardi».
-- **Recuperare la copia un quadro alla volta (ok di Mirko, 25/12/2026). Bassa priorità, dopo la 1.4.0.** Oggi `BackupManager.restore` estrae tutte le foto in una cartella di
-  appoggio e poi le copia: per un po' serve il doppio dello spazio. Stima con 25 quadri da 90 foto: copia di 1,6-1,8 GB, circa 3,5 GB liberi per recuperarla.
-  Da decidere: se si interrompe a metà, i quadri già recuperati restano; riprovando non devono diventare doppioni.
 - **Scatto guidato («snap», idea di Mirko, 23/12/2026):** durante l'inquadratura l'app riconosce la tela, ne mostra il contorno e segnala quando coincide con lo scatto precedente (eventualmente scatta da sola). Da valutare dopo la feature 2, di cui riusa il codice; niente punteggi, solo un aiuto visivo.
   Precisazione di Mirko: deve «offrire resistenza» vicino alla posizione giusta, senza impedire il movimento, come una calamita. Deciso: **dopo il video**. Proposta: contorno che si aggancia (soglia di uscita più larga di quella di entrata) + un colpetto di vibrazione; eventuale secondo passo, anteprima che resta agganciata entro un piccolo margine. L'allineamento resta sempre attivo; con lo snap l'overlay diventerebbe facoltativo, da decidere provando.
   Piano: `docs/unita/18-snap/piano.md`.
@@ -29,13 +21,13 @@ Ogni unità ha la cartella `docs/unita/NN-nome/`.
   del quadro nuovo. Rischi: ombra netta che si sposta tra una foto e l'altra (aloni), disturbo nelle parti molto scure, prima foto non bianca (la mappa non vale).
 - **Zone dimenticate, aggiunte approvate da Mirko (25/12/2026):** tocco su «È già dipinta» per togliere una segnalazione, che non torna più; testo prudente
   («Controlla questi punti»); solo su richiesta di lei, senza avvisi.
-- **Copia automatica su Google Drive (chiesto da Mirko, 25/12/2026).** Opzione in più nella schermata «Backup/ripristino», spenta di default, accanto alla
+- **Copia automatica su Google Drive (chiesto da Mirko, 25/12/2026). Ricerca fatta: [google-drive.md](ricerche/google-drive.md); si può fare, servono una prova sul Pixel, un progetto Google Cloud e l'ok al vincolo.** Opzione in più nella schermata «Backup/ripristino», spenta di default, accanto alla
   cartella sul telefono: copre anche il telefono perso o rotto. **Cambia un vincolo di `CLAUDE.md`** («Tutto in locale», «l'unica chiamata esterna è l'LLM»):
   il vincolo si aggiorna quando si realizza. L'attivazione è una scelta esplicita di lei, che vede cosa parte (foto originali con la stanza intorno).
   Da verificare nella documentazione prima di progettare: accesso con l'account Google e permesso limitato ai soli file creati dall'app; se serve un progetto
   Google Cloud di Mirko e se l'accesso scade; se il selettore di cartelle di Android accetta Drive (probabilmente no). Solo con rete non a consumo.
   Si riusano formato e regole della copia locale (`backup/`, interfaccia `BackupFolder`).
-- **Seguire il quadro di un'altra persona (idea di Mirko, 26/12/2026; non nell'immediato).** Un piccolo backend che, per ora, fa una cosa sola: chi dipinge condivide un quadro
+- **Seguire il quadro di un'altra persona (idea di Mirko, 26/12/2026; non nell'immediato). Progetto fatto: [backend-condivisione.md](ricerche/backend-condivisione.md).** Un piccolo backend che, per ora, fa una cosa sola: chi dipinge condivide un quadro
   in lavorazione con un'altra persona che ha l'app, e questa ne segue i progressi. Sola lettura: non lo importa e non ci lavora come se fosse suo.
   **Cambia due vincoli di `CLAUDE.md`** («niente account, niente backend» e «Tutto in locale»): si aggiornano quando si realizza. Condivisione spenta di default, quadro per quadro,
   con la scelta esplicita di chi dipinge e la possibilità di smettere (le foto spariscono dal server).
@@ -75,6 +67,13 @@ Ogni unità ha la cartella `docs/unita/NN-nome/`.
 - **1.4.0 (versionCode 7) pubblicata il 25/12/2026** e controllata online; provata da Mirko sul Pixel. Suite 130 su 130. Prove rimaste sull'A25: `docs/prove-prossima-versione.md`, parte 3.
 - **Pixel:** ha la 1.4.0 pubblicata (stesso sha256), installata il 25/12/2026 sopra la build di prova.
 - Le precedenti (1.0 – 1.3.1) sono in [CHANGELOG.md](../CHANGELOG.md) e nel [diario](diario.md).
+
+### In `develop`, per la prossima versione (26/12/2026)
+- **Aggiornamenti:** niente download doppi e «Installa ora»; «non disponibile» distinto da «rete assente»; nome e novità prima di installare; un controllo a vuoto non
+  nasconde più quello pronto. Dettagli: `docs/unita/05-aggiornamento-pianificazione/README.md`, «Aggiunte del 26/12/2026».
+- **Recupero della copia un quadro alla volta**, senza doppioni se si interrompe: `docs/unita/16-copia-dati/`.
+- **Foto guida:** mai una esclusa dal video (`docs/unita/10-overlay/`).
+- **Ricerche:** [Google Drive](ricerche/google-drive.md), [backend per seguire un quadro](ricerche/backend-condivisione.md).
 
 ### Dopo la consegna
 - **La disinstallazione non deve far perdere quadri e foto (chiesto da Mirko, 24/12/2026).** Scritta nel ramo `feature/copia-dati`, per la 1.4.0: copia in una

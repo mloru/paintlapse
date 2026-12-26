@@ -12,7 +12,7 @@ File provvisorio: si aggiorna alla fine di ogni punto e si cancella a lavoro fin
 1-7. **Fatti e provati** (`feature/novita-prima`, sopra gli altri rami). Suite completa 144 su 144 alle 2:57. Provati davvero sul 5560: build 3 «programmata» con «Installa ora»;
    build 4 con nome, «Novità», 404 e rete assente senza perdere l'aggiornamento pronto, poi installata. Il punto 7 era un bug vero: confermato dal test rosso.
    Da dire a Mirko: le novità prima di installare si vedranno dall'aggiornamento **successivo** a quello che contiene questa funzione.
-   Manca solo l'unione in `develop` (punto 11).
+   Changelog, README, prove e backlog aggiornati, lint a posto.
 8. **Snap «calamita»**: nuovo ramo `feature/snap`, piano in `docs/unita/18-snap/piano.md`. Se è più difficile del previsto, lasciarlo a metà con scritto a che punto è.
 9. **FATTO** (`chore/ricerche`). **Ricerca Google Drive**, solo documento (`docs/ricerche/google-drive.md`): permessi (solo i file creati dall'app), progetto Google Cloud, scadenza dell'accesso, se il selettore di cartelle accetta Drive. Fonti ufficiali. Nessun dato personale nelle ricerche.
 10. **FATTO** (`chore/ricerche`). **Progetto del backend per seguire un quadro**, solo documento (`docs/ricerche/backend-condivisione.md`): Laravel o Kotlin/KMP, dove ospitarlo e costi, invito senza account, quali foto inviare, confronto con una cartella Drive condivisa.
