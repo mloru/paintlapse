@@ -43,7 +43,7 @@ automatici (i pulsanti manuali sì). Criterio della feature 0 rispettato **solo 
 ## Dopo le prove sul Pixel (23/12/2026)
 - `UpdateBanner` applica `WindowInsets.navigationBars`: `Scaffold` non lo fa per una `bottomBar` scritta a mano, e con i tre tasti i
   pulsanti non si potevano toccare. Verificato con i tre tasti a densità 420.
-- Play Protect può chiedere un controllo dell'app durante l'installazione: vedi BACKLOG, «Prova dell'aggiornamento sul Pixel».
+- Play Protect può chiedere un controllo dell'app durante l'installazione: vedi `docs/diario.md`, «Prova dell'aggiornamento sul Pixel».
 
 ## Decisioni prese in autonomia
 - **Installazione differita solo con l'app aperta; il worker installa subito.** Il piano proponeva differita + ripiego (`ELSE_NOW`).
