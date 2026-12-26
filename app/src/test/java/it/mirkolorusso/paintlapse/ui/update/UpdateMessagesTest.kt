@@ -31,7 +31,7 @@ class UpdateMessagesTest {
         assertTrue(m.showInBanner)
     }
 
-    @Test fun pronteEAnnullataOffronoAggiornaOra() {
+    @Test fun pronteEAnnullataOffronoInstallaOra() {
         for (r in listOf(
             UpdateRecord(UpdateOutcome.READY_TO_INSTALL, versionCode = 3),
             UpdateRecord(UpdateOutcome.NEEDS_USER_ACTION, versionCode = 3),
@@ -44,10 +44,10 @@ class UpdateMessagesTest {
         }
     }
 
-    @Test fun programmataEInformativa() {
+    @Test fun programmataSiPuoInstallareSubito() {
         val m = msg(UpdateRecord(UpdateOutcome.SCHEDULED, versionCode = 3))
         assertEquals(R.string.update_programmata, m.text)
-        assertNull(m.action)
+        assertEquals(UpdateAction.INSTALL_NOW, m.action)
         assertTrue(m.showInBanner)
     }
 
@@ -70,6 +70,12 @@ class UpdateMessagesTest {
             assertFalse(m.showInBanner)
             assertNull(m.action)
         }
+    }
+
+    @Test fun fileMancanteOnlineNonDaLaColpaAllaRete() {
+        val m = msg(failed(UpdateError.UNAVAILABLE, null))
+        assertEquals(R.string.update_non_disponibile, m.text)
+        assertFalse(m.showInBanner)
     }
 
     @Test fun erroriGenericiDiconoACheChiRivolgersiConIlCodice() {

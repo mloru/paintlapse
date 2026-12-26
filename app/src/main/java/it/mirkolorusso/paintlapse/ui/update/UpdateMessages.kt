@@ -10,7 +10,7 @@ import it.mirkolorusso.paintlapse.update.isStale
 /** Cosa può fare lei davanti a un esito. */
 enum class UpdateAction(@param:StringRes val label: Int) {
     OPEN_SETTINGS(R.string.update_azione_impostazioni),
-    INSTALL_NOW(R.string.update_azione_aggiorna_ora),
+    INSTALL_NOW(R.string.update_azione_installa_ora),
     RETRY(R.string.update_azione_riprova),
 }
 
@@ -37,7 +37,8 @@ fun updateMessage(record: UpdateRecord, installedVersionCode: Long, isSamsung: B
             UpdateMessage(R.string.update_serve_permesso, action = UpdateAction.OPEN_SETTINGS, showInBanner = true)
         UpdateOutcome.NEEDS_USER_ACTION, UpdateOutcome.READY_TO_INSTALL ->
             UpdateMessage(R.string.update_pronta, action = UpdateAction.INSTALL_NOW, showInBanner = true)
-        UpdateOutcome.SCHEDULED -> UpdateMessage(R.string.update_programmata, showInBanner = true)
+        UpdateOutcome.SCHEDULED -> 
+            UpdateMessage(R.string.update_programmata, action = UpdateAction.INSTALL_NOW, showInBanner = true)
         UpdateOutcome.FAILED -> failureMessage(record.error, isSamsung)
     }
 }
@@ -56,6 +57,7 @@ private fun failureMessage(error: UpdateError?, isSamsung: Boolean): UpdateMessa
     UpdateError.STORAGE -> UpdateMessage(R.string.update_spazio, action = UpdateAction.RETRY, showInBanner = true)
     // Riprovabili: il worker ci pensa da solo, niente banner.
     UpdateError.NETWORK, UpdateError.TIMEOUT -> UpdateMessage(R.string.update_riprovera)
+    UpdateError.UNAVAILABLE -> UpdateMessage(R.string.update_non_disponibile)
     // Il resto non lo può sistemare lei: si dice a chi rivolgersi, col codice.
     UpdateError.MANIFEST_INVALID, UpdateError.TOO_LARGE, UpdateError.HASH_MISMATCH, UpdateError.APK_INVALID,
     UpdateError.INCOMPATIBLE, UpdateError.CONFLICT, UpdateError.INSTALL_FAILED, null ->

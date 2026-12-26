@@ -41,7 +41,7 @@ data class UpdateUiState(
     val news: List<Release>,
     /** Giro in corso: `Checking`, `Downloading`, `Installing`. */
     val busyState: UpdateState?,
-    /** Conferma di sistema da lanciare ora (solo dopo «Aggiorna ora»). */
+    /** Conferma di sistema da lanciare ora (solo dopo «Installa ora»). */
     val confirmIntent: Intent?,
     /** Riga sulla fotocamera (blocco AE/AWB dichiarato e ultimo ramo usato), in fondo alla schermata. */
     val cameraLine: UpdateMessage,
@@ -60,7 +60,7 @@ class UpdateViewModel(
 ) : ViewModel() {
     private val isSamsung = Build.MANUFACTURER.equals("samsung", ignoreCase = true)
 
-    /** Lei ha toccato «Aggiorna ora»: solo allora una conferma di sistema può essere lanciata (una volta). */
+    /** Lei ha toccato «Installa ora»: solo allora una conferma di sistema può essere lanciata (una volta). */
     private val awaitingConfirm = MutableStateFlow(false)
 
     val uiState: StateFlow<UpdateUiState> =

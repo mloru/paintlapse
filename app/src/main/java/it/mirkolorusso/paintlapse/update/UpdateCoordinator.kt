@@ -96,7 +96,7 @@ class UpdateCoordinator(
         scope.launch { manager.checkAndInstall({ InstallTiming.WHEN_APP_CLOSED }, skipVersionCode = null) }
     }
 
-    /** «Aggiorna ora» / «Riprova»: installa subito (l'app si chiude per qualche secondo). */
+    /** «Installa ora» / «Riprova»: installa subito (l'app si chiude per qualche secondo). */
     fun installNow() {
         Log.i(UPDATE_TAG, "trigger=manuale (aggiorna ora)")
         scope.launch { manager.checkAndInstall({ InstallTiming.NOW }, skipVersionCode = null) }

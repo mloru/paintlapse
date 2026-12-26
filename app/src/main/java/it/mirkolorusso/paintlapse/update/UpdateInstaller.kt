@@ -16,7 +16,7 @@ const val UPDATE_TAG = "PaintLapseUpdate"
 
 /** Quando installare. L'installazione sostituisce l'app e ne chiude il processo: non deve capitare mentre lei la usa. */
 enum class InstallTiming {
-    /** Subito: «Aggiorna ora», oppure il worker con l'app in background (nessuno la sta usando). */
+    /** Subito: «Installa ora», oppure il worker con l'app in background (nessuno la sta usando). */
     NOW,
     /**
      * Appena l'app passa dal primo piano allo sfondo (avvio dell'app, «Controlla ora»). Il sistema la rivaluta solo a
@@ -39,16 +39,15 @@ enum class CommitResult {
 private val DEFERRED_TIMEOUT_MS = TimeUnit.HOURS.toMillis(24)
 
 /** Installa un APK con una sessione `PackageInstaller`. L'esito arriva a [InstallResultReceiver]. */
-class UpdateInstaller(private val context: Context) {
-    /** Permesso «installa app sconosciute» concesso a questa app? */
-    fun canRequestInstalls(): Boolean = context.packageManager.canRequestPackageInstalls()
+class UpdateInstaller(private val context: Context) : ApkInstaller {
+    override fun canRequestInstalls(): Boolean = context.packageManager.canRequestPackageInstalls()
 
     /**
      * Abbandona le sessioni vecchie, crea la nuova, copia l'APK e la conferma secondo [timing] (valutato subito prima del commit). Chiama
      * [onSessionCreated] con l'id della sessione **prima** del commit (l'esito potrebbe arrivare subito dopo).
      * Ritorna appena il commit (o la programmazione) è partito.
      */
-    suspend fun commit(apk: File, timing: () -> InstallTiming, onSessionCreated: (Int) -> Unit): CommitResult =
+    override suspend fun commit(apk: File, timing: () -> InstallTiming, onSessionCreated: (Int) -> Unit): CommitResult =
         withContext(Dispatchers.IO) {
             val installer = context.packageManager.packageInstaller
             // Sessioni rimaste da un tentativo precedente (es. conferma mai data) non devono accumularsi.
@@ -102,7 +101,7 @@ class UpdateInstaller(private val context: Context) {
         } catch (e: RuntimeException) {
             // Di solito SecurityException: non siamo «installer of record» (primo aggiornamento dopo `adb install`).
             // Qualunque altro errore dell'API differita (non provata su tutti i telefoni) vale lo stesso: si torna a
-            // «Aggiorna ora» e al worker, invece di un fallimento non riprovabile che farebbe saltare la versione.
+            // «Installa ora» e al worker, invece di un fallimento non riprovabile che farebbe saltare la versione.
             Log.w(UPDATE_TAG, "installazione differita rifiutata: ${e.javaClass.simpleName}: ${e.message}")
             abandonQuietly(installer, id)
             CommitResult.NOT_ALLOWED
