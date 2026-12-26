@@ -14,8 +14,8 @@ File provvisorio: si aggiorna alla fine di ogni punto e si cancella a lavoro fin
    Da dire a Mirko: le novità prima di installare si vedranno dall'aggiornamento **successivo** a quello che contiene questa funzione.
    Manca solo l'unione in `develop` (punto 11).
 8. **Snap «calamita»**: nuovo ramo `feature/snap`, piano in `docs/unita/18-snap/piano.md`. Se è più difficile del previsto, lasciarlo a metà con scritto a che punto è.
-9. **Ricerca Google Drive**, solo documento (`docs/ricerche/google-drive.md`): permessi (solo i file creati dall'app), progetto Google Cloud, scadenza dell'accesso, se il selettore di cartelle accetta Drive. Fonti ufficiali. Nessun dato personale nelle ricerche.
-10. **Progetto del backend per seguire un quadro**, solo documento (`docs/ricerche/backend-condivisione.md`): Laravel o Kotlin/KMP, dove ospitarlo e costi, invito senza account, quali foto inviare, confronto con una cartella Drive condivisa.
+9. **FATTO** (`chore/ricerche`). **Ricerca Google Drive**, solo documento (`docs/ricerche/google-drive.md`): permessi (solo i file creati dall'app), progetto Google Cloud, scadenza dell'accesso, se il selettore di cartelle accetta Drive. Fonti ufficiali. Nessun dato personale nelle ricerche.
+10. **FATTO** (`chore/ricerche`). **Progetto del backend per seguire un quadro**, solo documento (`docs/ricerche/backend-condivisione.md`): Laravel o Kotlin/KMP, dove ospitarlo e costi, invito senza account, quali foto inviare, confronto con una cartella Drive condivisa.
 11. **Chiusura:** suite completa, lint, «In preparazione» in `CHANGELOG.md`, README delle unità, `docs/prove-prossima-versione.md`, unione dei rami 1-7 in `develop` e invio di `develop` (autorizzato). Poi spegnere ciò che è elencato sotto e **togliere il blocco**.
 
 ## Rami
