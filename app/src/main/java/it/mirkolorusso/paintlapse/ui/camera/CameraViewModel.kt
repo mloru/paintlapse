@@ -6,6 +6,7 @@ import android.view.Surface
 import androidx.camera.camera2.interop.camera2Interop
 import androidx.camera.core.CameraSelector
 import androidx.camera.core.ImageCapture
+import androidx.camera.core.Camera
 import androidx.camera.core.Preview
 import androidx.camera.core.SurfaceRequest
 import androidx.camera.core.resolutionselector.AspectRatioStrategy
@@ -37,6 +38,8 @@ import it.mirkolorusso.paintlapse.photo.ShotException
 import it.mirkolorusso.paintlapse.photo.ShotSaver
 import it.mirkolorusso.paintlapse.photo.decodePhoto
 import it.mirkolorusso.paintlapse.photo.rotationForDevice
+import it.mirkolorusso.paintlapse.snap.CanvasWatcher
+import it.mirkolorusso.paintlapse.snap.SnapState
 import java.io.File
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -48,6 +51,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
@@ -109,8 +113,10 @@ data class CameraUiState(
     val hasPreviousShot: Boolean? = null,
     /** Opacità dell'overlay, 0..1. Cambia durante il trascinamento; si salva solo a gesto finito. */
     val opacity: Float = DEFAULT_OVERLAY_OPACITY,
-    /** «Nascondi»: non è persistito, a ogni apertura l'overlay riparte visibile. */
+    /** «Nascondi foto»: non è persistito, a ogni apertura l'overlay riparte visibile. */
     val overlayVisible: Boolean = true,
+    /** Contorno della tela e colpetto. Si ricorda; spento, la tela non si cerca proprio. */
+    val snapEnabled: Boolean = true,
 )
 
 /**
@@ -136,8 +142,14 @@ class CameraViewModel(
 ) : ViewModel() {
     private var lastSessionId: Long? = null
     private var checkJob: Job? = null
-    private val _uiState = MutableStateFlow(CameraUiState(opacity = overlaySettings.opacity))
+    private val _uiState = MutableStateFlow(CameraUiState(opacity = overlaySettings.opacity, snapEnabled = overlaySettings.snap))
     val uiState: StateFlow<CameraUiState> = _uiState.asStateFlow()
+
+    private val _snap = MutableStateFlow(SnapState())
+
+    /** Contorno della tela inquadrata. A parte da [uiState]: cambia più volte al secondo e non deve ridisegnare tutta la schermata. */
+    val snap: StateFlow<SnapState> = _snap.asStateFlow()
+    private val watcher = CanvasWatcher { _snap.value = it }
 
     /** Blocco di AE/AWB attorno allo scatto. Nasce qui perché il suo callback va dato a `ImageCapture.Builder` prima del bind. */
     private val exposureLocker = ExposureLocker(diagnostics)
@@ -149,6 +161,7 @@ class CameraViewModel(
             }
         }
         viewModelScope.launch { loadOverlay(repository) }
+        viewModelScope.launch { watchCanvas() }
     }
 
     /**
@@ -166,6 +179,23 @@ class CameraViewModel(
             .collect { bitmap -> _uiState.update { it.copy(overlay = bitmap) } }
     }
 
+    /**
+     * Quando cercare la tela, e con che cosa confrontarla. Ferma durante scatto e controllo: il colpetto di vibrazione muoverebbe la foto.
+     * Al primo scatto di un quadro, o se nella foto da ripetere la tela non si riconosce, niente contorno: tutto come senza calamita.
+     */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    private suspend fun watchCanvas() {
+        val target = repository.observeSessions(paintingId)
+            .map { sessions -> overlaySession(sessions)?.originalPath }
+            .distinctUntilChanged()
+            .mapLatest { path -> withContext(Dispatchers.Default) { path?.let { CanvasWatcher.canvasIn(File(filesDir, it)) } } }
+        val aiming = _uiState.map { it.snapEnabled && it.cameraReady && !it.saving && it.check == null }.distinctUntilChanged()
+        combine(target, aiming) { quad, active -> if (active && quad != null) ({ watcher.start(quad) }) else watcher::stop }
+            .collect { it() }
+    }
+
+    override fun onCleared() = watcher.close()
+
     /** Durante il trascinamento: aggiorna solo lo stato. */
     fun onOpacityChange(value: Float) {
         _uiState.update { it.copy(opacity = value.coerceIn(0f, 1f)) }
@@ -178,6 +208,11 @@ class CameraViewModel(
 
     fun toggleOverlay() {
         _uiState.update { it.copy(overlayVisible = !it.overlayVisible) }
+    }
+
+    fun onSnapChange(enabled: Boolean) {
+        overlaySettings.snap = enabled
+        _uiState.update { it.copy(snapEnabled = enabled) }
     }
 
     // Rotazione sempre ROTATION_0: la schermata di scatto è bloccata in verticale (vedi CameraScreen), quindi ogni foto ha
@@ -297,6 +332,14 @@ class CameraViewModel(
         _uiState.update { it.copy(error = null) }
     }
 
+    /** Con la ricerca della tela, se il telefono regge tre usi insieme; altrimenti senza. La foto viene prima di tutto. */
+    private fun bind(provider: ProcessCameraProvider, owner: LifecycleOwner): Camera = try {
+        provider.bindToLifecycle(owner, CameraSelector.DEFAULT_BACK_CAMERA, preview, imageCapture, watcher.analysis)
+    } catch (e: IllegalArgumentException) {
+        Log.w(TAG, "niente contorno della tela: anteprima, foto e analisi insieme non sono possibili", e)
+        provider.bindToLifecycle(owner, CameraSelector.DEFAULT_BACK_CAMERA, preview, imageCapture)
+    }
+
     /**
      * Collega l'anteprima alla fotocamera posteriore e resta sospesa finché la coroutine non viene
      * cancellata (la UI esce dalla composizione): allora, nel `finally`, la fotocamera si libera.
@@ -305,7 +348,7 @@ class CameraViewModel(
     suspend fun bindToCamera(appContext: Context, lifecycleOwner: LifecycleOwner) {
         val provider = ProcessCameraProvider.awaitInstance(appContext)
         val camera = try {
-            provider.bindToLifecycle(lifecycleOwner, CameraSelector.DEFAULT_BACK_CAMERA, preview, imageCapture)
+            bind(provider, lifecycleOwner)
         } catch (e: IllegalArgumentException) {
             // Nessuna fotocamera posteriore, ma anche combinazioni di use case non supportate: il log è l'unica traccia.
             Log.w(TAG, "bind fallito", e)
@@ -325,7 +368,7 @@ class CameraViewModel(
             // vuole il main thread qualunque sia il dispatcher da cui arriva la cancellazione.
             withContext(NonCancellable + Dispatchers.Main.immediate) {
                 exposureLocker.detach()
-                provider.unbind(preview, imageCapture) // non unbindAll: gli use case futuri restano
+                provider.unbind(preview, imageCapture, watcher.analysis) // non unbindAll: gli use case futuri restano
                 _uiState.update { it.copy(surfaceRequest = null, cameraReady = false) }
             }
         }

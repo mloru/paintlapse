@@ -2,11 +2,9 @@ package it.mirkolorusso.paintlapse.video
 
 import android.util.Log
 import it.mirkolorusso.paintlapse.align.MatScope
-import it.mirkolorusso.paintlapse.align.OpenCv
 import it.mirkolorusso.paintlapse.align.withMats
 import java.io.File
 import java.io.IOException
-import java.security.MessageDigest
 import java.util.concurrent.Callable
 import java.util.concurrent.ExecutionException
 import java.util.concurrent.Executors
@@ -17,11 +15,10 @@ import kotlin.math.ln
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
+import kotlin.math.sqrt
 import org.opencv.core.Core
-import org.opencv.core.CvException
 import org.opencv.core.CvType
 import org.opencv.core.Mat
-import org.opencv.core.MatOfInt
 import org.opencv.core.Point
 import org.opencv.core.Scalar
 import org.opencv.core.Size
@@ -30,8 +27,8 @@ import org.opencv.imgproc.Imgproc
 
 private const val TAG = "ShadowRemover"
 
-/** Da cambiare quando cambia il calcolo: i fotogrammi in cache fatti con quello vecchio non valgono più. */
-private const val VERSION = 2
+/** Da cambiare quando cambia il calcolo (vedi [FrameCache]). */
+private const val VERSION = 3
 
 /** Si lavora sui logaritmi (un'ombra moltiplica la luce, e nel logaritmo diventa una somma); questo evita il logaritmo di zero. */
 private const val OFFSET = 4f
@@ -76,41 +73,18 @@ private const val REFINE_THREADS = 2
  * la pittura resta, l'ombra passa. Un punto che nelle foto dopo è più chiaro, con lo stesso colore, era in ombra e si schiarisce di quel
  * tanto; uno che resta uguale è pittura e non si tocca. Nessun dettaglio viene inventato: cambia solo la quantità di luce, punto per punto.
  *
- * Non può togliere un'ombra che c'è in tutte le foto né una nell'ultima. Foto e fotogrammi salvati non cambiano: il risultato sta in [dir],
+ * Un'ombra che resta fino all'ultima foto si confronta con quelle prima, e si toglie solo se è evidente ([LastShadows]). Non si può togliere
+ * un'ombra che c'è in tutte le foto. Foto e fotogrammi salvati non cambiano: il risultato sta in [dir],
  * nella cache.
  */
-class ShadowRemover(private val dir: File) {
+class ShadowRemover(dir: File) {
+    private val cache = FrameCache(dir, VERSION, "ombre")
+
     /**
      * [frames] in ordine di scatto; ne torna altrettanti, e quelli senza ombre sono gli stessi file. [onStep] riceve 0..1 e può lanciare
      * un'eccezione per fermare il lavoro.
      */
-    fun clean(frames: List<File>, onStep: (Float) -> Unit = {}): List<File> {
-        if (frames.size < 3 || !OpenCv.available) return frames
-        val key = key(frames)
-        val done = File(dir, "$key.txt") // quali foto avevano ombre: c'è solo se il lavoro era finito
-        fun target(i: Int) = File(dir, "$key-$i.jpg")
-        if (done.isFile) {
-            val changed = done.readText().split(' ').mapNotNull { it.toIntOrNull() }
-            if (changed.all { target(it).isFile }) return frames.mapIndexed { i, f -> if (i in changed) target(i) else f }
-        }
-        return try {
-            dir.mkdirs()
-            val changed = remove(frames, ::target, onStep)
-            done.writeText(changed.joinToString(" "))
-            frames.mapIndexed { i, f -> if (i in changed) target(i) else f }
-        } catch (e: CvException) {
-            Log.w(TAG, "ombre non tolte", e)
-            frames
-        } catch (e: OutOfMemoryError) { // meglio un video con le ombre che nessun video
-            Log.w(TAG, "ombre non tolte: memoria finita", e)
-            frames
-        }
-    }
-
-    /** Il nome di un fotogramma cambia ogni volta che lo si rifà: gli stessi nomi sono le stesse immagini. */
-    private fun key(frames: List<File>): String =
-        MessageDigest.getInstance("SHA-256").digest((listOf("v$VERSION") + frames.map { it.path }).joinToString("\n").toByteArray())
-            .take(8).joinToString("") { "%02x".format(it) }
+    fun clean(frames: List<File>, onStep: (Float) -> Unit = {}): List<File> = cache.retouch(frames) { target -> remove(frames, target, onStep) }
 
     private fun remove(frames: List<File>, target: (Int) -> File, onStep: (Float) -> Unit): List<Int> = withMats {
         val scope = this
@@ -128,7 +102,9 @@ class ShadowRemover(private val dir: File) {
             onStep((i + 1) / steps)
         }
         val gains = parallel(FIND_THREADS, frames.indices, { onStep((frames.size + it + 1) / steps) }) { t -> ShadowFinder.find(small, t) }.map { own(it) }
-        val edges = ShadowEdges(medium, gains)
+        val last = LastShadows.find(small)
+        for ((t, gain) in last) own(gain).let { Core.max(gains[t], it, gains[t]) }
+        val edges = ShadowEdges(medium, gains, last.keys)
         try {
             parallel(REFINE_THREADS, frames.indices, { onStep((2 * frames.size + it + 1) / steps) }) { t ->
                 edges.refine(t)?.let { gain ->
@@ -174,17 +150,11 @@ class ShadowRemover(private val dir: File) {
         Core.multiply(light, factor, light)
         Core.subtract(light, Scalar.all(OFFSET.toDouble()), light)
         light.convertTo(image, CvType.CV_8UC3)
-        val staging = File(dir, "tmp-${target.name}")
-        if (!Imgcodecs.imwrite(staging.path, image, own(MatOfInt(Imgcodecs.IMWRITE_JPEG_QUALITY, 95))) || !staging.renameTo(target)) {
-            staging.delete()
-            throw IOException("fotogramma non scritto: $target")
-        }
+        cache.write(image, target)
     }
 
     /** Via quelli più vecchi di [before] (ms dal 1970). */
-    fun forget(before: Long) {
-        dir.listFiles { f -> f.lastModified() < before }?.forEach { it.delete() }
-    }
+    fun forget(before: Long) = cache.forget(before)
 }
 
 // --- Attrezzi comuni. Le immagini passano da `Mat` (filtri di OpenCV) a FloatArray (conti punto per punto): tre valori a punto, uno per colore.
@@ -200,10 +170,11 @@ private fun BooleanArray.toMask(rows: Int) =
 
 private fun Mat.booleans(): BooleanArray = ByteArray(rows() * cols()).also { get(0, 0, it) }.let { b -> BooleanArray(b.size) { b[it] != 0.toByte() } }
 
-private fun logOf(image: Mat): FloatArray {
-    val bytes = ByteArray(image.rows() * image.cols() * 3).also { image.get(0, 0, it) }
-    return FloatArray(bytes.size) { LOG[bytes[it].toInt() and 0xFF] }
-}
+private fun Mat.bytes() = ByteArray(rows() * cols() * channels()).also { get(0, 0, it) }
+
+private fun ByteArray.log(i: Int) = LOG[this[i].toInt() and 0xFF]
+
+private fun logOf(image: Mat): FloatArray = image.bytes().let { b -> FloatArray(b.size) { b.log(it) } }
 
 /** Differenza di luce fra due foto, ripulita dal disegno: le righe sottili non combaciano mai al pixel. */
 private fun difference(other: Mat, base: Mat): Mat = withMats {
@@ -250,6 +221,32 @@ private class Local(values: FloatArray, weight: FloatArray, rows: Int, sigma: Do
     val weight = blur(weight, rows, 1, sigma)
     val mean = blur(FloatArray(values.size) { values[it] * weight[it / 3] }, rows, 3, sigma).also { m -> for (i in m.indices) m[i] /= this.weight[i / 3] + floor }
 }
+
+/** Contorni che contano come disegno sul bordo di ogni pezzo di [label], in parte del bordo: vicino a 1 per la pittura, basso per le ombre. */
+private fun drawnBorder(label: IntArray, count: Int, edge: FloatArray, rows: Int): FloatArray {
+    val cols = label.size / rows
+    val border = IntArray(count)
+    val drawn = IntArray(count)
+    for (y in EDGE + 1 until rows - EDGE - 1) for (x in EDGE + 1 until cols - EDGE - 1) {
+        val p = y * cols + x
+        val k = label[p]
+        if (k == 0 || label[p - 1] == k && label[p + 1] == k && label[p - cols] == k && label[p + cols] == k) continue
+        border[k]++
+        if (edge[p] > DRAWN) drawn[k]++
+    }
+    return FloatArray(count) { if (border[it] == 0) 0f else drawn[it] / border[it].toFloat() }
+}
+
+/** I pezzi separati di [area]: un numero per punto (0 = fuori) e quanti sono, contando lo zero. */
+private fun pieces(area: BooleanArray, rows: Int): Pair<IntArray, Int> = withMats {
+    val labels = mat()
+    val count = Imgproc.connectedComponents(own(area.toMask(rows)), labels, 4, CvType.CV_32S)
+    IntArray(area.size).also { labels.get(0, 0, it) } to count
+}
+
+/** Come cambia la luce, in media e con dolcezza, nei punti fuori da [zone] che non sono stati dipinti: lì [change] è piccolo. */
+private fun lightAround(change: FloatArray, zone: BooleanArray, rows: Int, sigma: Double): FloatArray =
+    Local(change, FloatArray(zone.size) { if (!zone[it] && max(abs(change[3 * it]), max(abs(change[3 * it + 1]), abs(change[3 * it + 2]))) < 0.3f) 1f else 0f }, rows, sigma, 1e-3f).mean
 
 private fun mean3(a: FloatArray, p: Int) = (a[3 * p] + a[3 * p + 1] + a[3 * p + 2]) / 3
 
@@ -386,7 +383,7 @@ private object ShadowFinder {
     }
 
     /** Solo le ombre estese, dopo aver staccato quello che vi è unito da strisce sottili. */
-    private fun extended(whole: BooleanArray, rows: Int): BooleanArray = withMats {
+    fun extended(whole: BooleanArray, rows: Int): BooleanArray = withMats {
         val labels = mat()
         val stats = mat()
         val count = Imgproc.connectedComponentsWithStats(own(whole.opened(rows, 4).toMask(rows)), labels, stats, mat(), 4, CvType.CV_32S)
@@ -410,27 +407,15 @@ private object ShadowFinder {
      * di solito scura e lucida, che nelle foto dopo riflette una lampada: schiarirla sarebbe sbagliato. I contorni ([drawings]) si guardano in
      * due foto dopo, perché nella prima può esserci ancora la stessa ombra, con il suo bordo.
      */
-    private fun acrossTheDrawing(area: BooleanArray, drawings: List<FloatArray>, rows: Int): BooleanArray = withMats {
+    private fun acrossTheDrawing(area: BooleanArray, drawings: List<FloatArray>, rows: Int): BooleanArray {
         if (area.none { it }) return area
-        val labels = mat()
-        val count = Imgproc.connectedComponents(own(area.toMask(rows)), labels, 4, CvType.CV_32S)
-        val label = IntArray(area.size).also { labels.get(0, 0, it) }
-        val cols = area.size / rows
-        val border = IntArray(count)
-        val drawn = Array(drawings.size) { IntArray(count) }
-        for (y in EDGE + 1 until rows - EDGE - 1) for (x in EDGE + 1 until cols - EDGE - 1) {
-            val p = y * cols + x
-            val k = label[p]
-            if (k == 0 || label[p - 1] == k && label[p + 1] == k && label[p - cols] == k && label[p + cols] == k) continue
-            border[k]++
-            drawings.forEachIndexed { i, edge -> if (edge[p] > DRAWN) drawn[i][k]++ }
-        }
-        val keep = BooleanArray(count) { k -> k > 0 && drawn.minOf { it[k] } <= MAX_DRAWN_BORDER * border[k] }
-        BooleanArray(area.size) { keep[label[it]] }
+        val (label, count) = pieces(area, rows)
+        val drawn = drawings.map { drawnBorder(label, count, it, rows) }
+        return BooleanArray(area.size) { p -> label[p] > 0 && drawn.minOf { it[label[p]] } <= MAX_DRAWN_BORDER }
     }
 
     /** Sui contorni forti e nelle zone molto scure la misura non è affidabile: lì la luce si prende dai vicini. */
-    private fun smooth(gain: FloatArray, edge: FloatArray, level: FloatArray, rows: Int): Mat = withMats {
+    fun smooth(gain: FloatArray, edge: FloatArray, level: FloatArray, rows: Int): Mat = withMats {
         val m = own(gain.toMat(rows))
         Imgproc.medianBlur(m, m, 3)
         val clean = m.floats()
@@ -447,10 +432,150 @@ private object ShadowFinder {
 private fun sq(x: Float) = x * x
 
 /**
- * Secondo passo, al doppio della misura: dentro e attorno a ogni ombra trovata la luce si rimisura da capo, solo con foto che in quel punto
- * non hanno ombra. Con foto che hanno la stessa ombra appena spostata ne resterebbe il contorno.
+ * Le ombre che restano fino all'ultima foto: nessuna foto dopo le smentisce, quindi si confronta con quelle prima. Ma anche la pittura nuova
+ * scurisce, e nel dubbio non si tocca. Una zona è ombra solo se:
+ * - è più scura di tutte le ultime [REFERENCES] foto pulite in quel punto (in una sola potrebbe esserci stato un riflesso);
+ * - il suo bordo non segue i contorni del disegno;
+ * - dentro si legge ancora lo stesso disegno, solo più scuro: la pittura lo coprirebbe;
+ * - la si riconosce in ogni foto da quando compare fino all'ultima, così nel video non sparisce per poi tornare.
  */
-private class ShadowEdges(private val images: List<Mat>, gains: List<Mat>) {
+private object LastShadows {
+    private const val REFERENCES = 3
+    private const val LOOK_BACK = 12
+
+    /** Quanta parte del bordo può cadere sui contorni, e quanto il disegno deve somigliare (1 = identico). */
+    private const val MAX_BORDER = 0.5f
+    private const val MIN_LIKENESS = 0.8f
+
+    /** Le stesse soglie, più larghe, dove l'ombra c'era già nella foto prima. */
+    private const val MAX_BORDER_FOLLOWING = 0.7f
+    private const val MIN_LIKENESS_FOLLOWING = 0.7f
+
+    /** Una foto con le sue ombre: [area] è la zona intera, anche dove la pittura è troppo scura per misurarla. */
+    private class Found(val area: BooleanArray, val gain: FloatArray)
+
+    /** Quanta luce manca, per ogni foto con un'ombra di questo tipo (numero della foto, da zero). */
+    fun find(images: List<Mat>): Map<Int, Mat> {
+        val rows = images[0].rows()
+        val bytes = images.map { it.bytes() } // non i logaritmi: con tante foto occuperebbero quattro volte tanto
+        val found = arrayOfNulls<Found>(images.size)
+        for (t in 1..images.lastIndex) found[t] = search(images, bytes, t, found, rows)
+
+        // All'indietro dall'ultima foto: si tengono solo i pezzi che continuano fino in fondo.
+        val result = HashMap<Int, Mat>()
+        var next: BooleanArray? = null
+        for (t in images.lastIndex downTo 1) {
+            val here = found[t] ?: break
+            val (label, count) = pieces(here.area, rows)
+            val size = IntArray(count)
+            val shared = IntArray(count)
+            for (p in label.indices) {
+                size[label[p]]++
+                if (next == null || next[p]) shared[label[p]]++
+            }
+            val kept = BooleanArray(label.size) { label[it] > 0 && 2 * shared[label[it]] >= size[label[it]] }
+            if (kept.none { it }) break
+            val ramp = blur(FloatArray(kept.size) { if (kept[it]) 1f else 0f }, rows, 1, 1.5)
+            val gain = FloatArray(here.gain.size) { here.gain[it] * ramp[it / 3] }
+            val log = logOf(images[t])
+            result[t] = ShadowFinder.smooth(gain, edges(log, rows), level(log), rows)
+            next = kept
+        }
+        return result
+    }
+
+    private fun level(log: FloatArray) = FloatArray(log.size / 3) { p -> (exp(log[3 * p]) + exp(log[3 * p + 1]) + exp(log[3 * p + 2])) / 3 - OFFSET }
+
+    private fun search(images: List<Mat>, bytes: List<ByteArray>, t: Int, found: Array<Found?>, rows: Int): Found? {
+        val now = logOf(images[t])
+        val n = now.size / 3
+        val gain = FloatArray(3 * n)
+        val least = FloatArray(n) { Float.MAX_VALUE }
+        val nearest = IntArray(n) { -1 }
+        val seen = IntArray(n)
+        val refuted = BooleanArray(n)
+        for (s in t - 1 downTo max(0, t - LOOK_BACK)) {
+            val shaded = found[s]?.area
+            if ((0 until n).none { seen[it] < REFERENCES && shaded?.get(it) != true }) break
+            val d = difference(images[s], images[t]).let { m -> m.floats().also { m.release() } }
+            for (p in 0 until n) {
+                if (seen[p] >= REFERENCES || shaded?.get(p) == true) continue
+                seen[p]++
+                if (nearest[p] < 0) nearest[p] = s
+                val light = mean3(d, p)
+                if (light <= 0.02f) refuted[p] = true
+                val tint = max(abs(d[3 * p] - light), max(abs(d[3 * p + 1] - light), abs(d[3 * p + 2] - light)))
+                if (light > 0.02f && tint < 0.16f * max(1f, light / 0.35f) && light < least[p]) {
+                    least[p] = light
+                    d.copyInto(gain, 3 * p, 3 * p, 3 * p + 3)
+                }
+            }
+        }
+        for (p in 0 until n) if (refuted[p]) gain.fill(0f, 3 * p, 3 * p + 3)
+        val level = level(now)
+        val dark = ShadowFinder.extended(BooleanArray(n) { max3(gain, it) > STRONG && level[it] > DARK }.opened(rows, 2), rows)
+        if (dark.none { it }) return null
+
+        val reference = FloatArray(3 * n) { bytes[max(nearest[it / 3], 0)].log(it) }
+        val (label, count) = pieces(dark, rows)
+        val border = drawnBorder(label, count, edges(reference, rows), rows)
+        val previous = found[t - 1]?.area
+        val shadow = BooleanArray(count) { k ->
+            if (k == 0) return@BooleanArray false
+            val piece = BooleanArray(n) { label[it] == k }
+            val following = previous != null && piece.indices.count { piece[it] && previous[it] } > 0.6 * piece.count { it }
+            val likeness = likeness(reference, now, piece, rows)
+            Log.d(TAG, "foto ${t + 1}: zona scurita, bordo %.2f, disegno %.2f%s".format(border[k], likeness, if (following) ", come prima" else ""))
+            border[k] <= (if (following) MAX_BORDER_FOLLOWING else MAX_BORDER) && likeness >= (if (following) MIN_LIKENESS_FOLLOWING else MIN_LIKENESS)
+        }
+        val inside = BooleanArray(n) { shadow[label[it]] }
+        if (inside.none { it }) return null
+        // Quello che cambia anche attorno non è ombra: le due foto hanno una luce un po' diversa.
+        val change = FloatArray(3 * n) { reference[it] - now[it] }
+        val around = lightAround(change, inside.grown(rows, 7), rows, 20.0)
+        for (i in gain.indices) if (inside[i / 3]) gain[i] -= around[i]
+        // Un'ombra toglie a tutti la stessa parte di luce, o meno verso il bordo. Chi è cambiato in altro modo è stato dipinto: conta come un buco.
+        val typical = FloatArray(3) { c -> gain.filterIndexed { i, _ -> i % 3 == c && inside[i / 3] }.sorted().let { it[it.size / 2] } }
+        val strength = sq(typical[0]) + sq(typical[1]) + sq(typical[2]) + 1e-6f
+        val sure = BooleanArray(n) { p ->
+            val part = (0..2).sumOf { (gain[3 * p + it] * typical[it]).toDouble() }.toFloat() / strength
+            inside[p] && part < 1.4f && (0..2).all { abs(gain[3 * p + it] - part * typical[it]) < 0.12f }
+        }
+        if (2 * sure.count { it } < inside.count { it }) return null
+        // La zona intera: chiusi i buchi (pittura scura, o appena stesa) e un po' di bordo. Nei buchi la luce è quella dei vicini.
+        val area = inside.morph(rows, Imgproc.MORPH_DILATE to 16, Imgproc.MORPH_ERODE to 9)
+        val near = Local(gain, FloatArray(n) { if (sure[it]) 1f else 0f }, rows, 6.0, 1e-4f).mean
+        return Found(area, FloatArray(3 * n) { if (sure[it / 3]) gain[it] else if (area[it / 3]) near[it] else 0f })
+    }
+
+    /** Quanto il disegno dentro [piece] è rimasto lo stesso, tolte le sfumature di luce: la correlazione fra i due, da -1 a 1. */
+    private fun likeness(before: FloatArray, now: FloatArray, piece: BooleanArray, rows: Int): Float {
+        val inside = piece.shrunk(rows, 3).let { m -> if (m.count { it } >= 60) m else piece }
+        val weight = blur(FloatArray(piece.size) { if (piece[it]) 1f else 0f }, rows, 1, 6.0)
+        fun details(log: FloatArray): FloatArray {
+            val around = blur(FloatArray(piece.size) { if (piece[it]) mean3(log, it) else 0f }, rows, 1, 6.0)
+            return FloatArray(piece.size) { mean3(log, it) - around[it] / (weight[it] + 1e-3f) }
+        }
+        val a = details(before)
+        val b = details(now)
+        var ab = 0.0
+        var aa = 0.0
+        var bb = 0.0
+        for (p in piece.indices) if (inside[p]) {
+            ab += a[p] * b[p]
+            aa += a[p] * a[p]
+            bb += b[p] * b[p]
+        }
+        return (ab / sqrt(aa * bb + 1e-9)).toFloat()
+    }
+}
+
+/**
+ * Secondo passo, al doppio della misura: dentro e attorno a ogni ombra trovata la luce si rimisura da capo, solo con foto che in quel punto
+ * non hanno ombra. Con foto che hanno la stessa ombra appena spostata ne resterebbe il contorno. In [toTheEnd] le foto con un'ombra che non
+ * va più via: per loro valgono solo le foto prima.
+ */
+private class ShadowEdges(private val images: List<Mat>, gains: List<Mat>, private val toTheEnd: Set<Int>) {
     private val rows = images[0].rows()
     private val n = rows * images[0].cols()
     private val rough: List<Mat?> = gains.map { g -> if (Core.norm(g, Core.NORM_INF) == 0.0) null else Mat().also { Imgproc.resize(g, it, images[0].size(), 0.0, 0.0, Imgproc.INTER_LINEAR) } }
@@ -488,7 +613,10 @@ private class ShadowEdges(private val images: List<Mat>, gains: List<Mat>) {
     private fun measure(t: Int, shadow: BooleanArray, first: FloatArray, edge: FloatArray, gain: FloatArray): BooleanArray {
         val typical = typical(first, shadow)
         val after = side(others(t + 1..images.lastIndex, shadow).take(AFTER), t, typical)
-        val before = side((max(0, t - BEFORE) until t).reversed().toList(), t, typical)
+        val before = side(
+            if (t in toTheEnd) others((0 until t).reversed(), shadow).take(BEFORE) else (max(0, t - BEFORE) until t).reversed().toList(), t, typical,
+            surroundings = if (t in toTheEnd) around[t] else null,
+        )
 
         // Fa fede dove prima e dopo concordano; se prima l'ombra c'era sempre, dove concordano almeno tre foto dopo.
         val known = BooleanArray(n) { p ->
@@ -498,14 +626,16 @@ private class ShadowEdges(private val images: List<Mat>, gains: List<Mat>) {
             // Una foto prima e una dopo che dicono la stessa cosa bastano, anche dove l'ombra è molto più scura che altrove: la pittura non torna indietro.
             val same = !both && !close && before.free[p] && after.free[p] && mean3(after.plain, p) > -FAINT && distance(after.plain, before.plain, p) < 0.07f
             val alone = !before.free[p] && after.votes[p] >= 3
+            val onlyBefore = t in toTheEnd && !after.free[p] && before.votes[p] > 0
             for (i in 3 * p until 3 * p + 3) gain[i] = when {
                 both -> (after.gain[i] + before.gain[i]) / 2
                 close -> (after.nearest[i] + before.nearest[i]) / 2
                 same -> (after.plain[i] + before.plain[i]) / 2
                 alone -> after.gain[i]
+                onlyBefore -> before.gain[i]
                 else -> 0f
             }
-            both || close || same || alone
+            both || close || same || alone || onlyBefore
         }.opened(rows, 1)
         // Dove non concordano (lì si è dipinto) vale quella delle due che continua la zona già certa.
         for (step in 1..30) {
@@ -543,7 +673,7 @@ private class ShadowEdges(private val images: List<Mat>, gains: List<Mat>) {
     }
 
     /** Prima le foto che nella zona di [shadow] sono quasi tutte senza ombra: le altre lì non hanno niente da dire. */
-    private fun others(range: IntRange, shadow: BooleanArray): List<Int> {
+    private fun others(range: IntProgression, shadow: BooleanArray): List<Int> {
         val size = shadow.count { it }
         val (clean, covered) = range.partition { s -> around[s].let { a -> a == null || shadow.indices.count { shadow[it] && a[it] } < size / 2 } }
         return clean + covered
@@ -555,13 +685,19 @@ private class ShadowEdges(private val images: List<Mat>, gains: List<Mat>) {
         return Local(gain, FloatArray(n) { if (inside[it] && max3(gain, it) > 0.08f) 1f else 0f }, rows, 25.0, 1e-6f).mean
     }
 
-    private fun side(which: List<Int>, t: Int, typical: FloatArray): Side {
+    /** Con [surroundings] (la zona dell'ombra e poco oltre) si toglie la differenza di luce che le due foto hanno anche fuori da lì. */
+    private fun side(which: List<Int>, t: Int, typical: FloatArray, surroundings: BooleanArray? = null): Side {
         val side = Side(n)
         if (which.isEmpty()) return side
         val masks = which.map { around[it] }
         val chosen = IntArray(which.size)
         val values = FloatArray(which.size)
         Differences(images, which, images[t]).use { differences ->
+            if (surroundings != null) for (m in differences.all) {
+                val change = m.floats()
+                val around = lightAround(change, surroundings, rows, 40.0)
+                m.put(0, 0, FloatArray(change.size) { change[it] - around[it] })
+            }
             differences.forEachPoint { p, line, x ->
                 val i = 3 * p
                 val strength = sq(typical[i]) + sq(typical[i + 1]) + sq(typical[i + 2]) + 1e-6f

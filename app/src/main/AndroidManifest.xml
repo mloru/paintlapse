@@ -8,6 +8,8 @@
         android:required="true" />
 
     <uses-permission android:name="android.permission.CAMERA" />
+    <!-- Il colpetto quando l'inquadratura coincide con la foto precedente. Android lo concede da solo, senza chiedere niente. -->
+    <uses-permission android:name="android.permission.VIBRATE" />
     <!-- Aggiornamento automatico: scarica l'APK e lo installa con PackageInstaller. -->
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />

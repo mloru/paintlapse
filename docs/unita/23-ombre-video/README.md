@@ -9,11 +9,11 @@ per punto. Foto e fotogrammi salvati non si toccano.
 uguale è pittura. Per questo servono tutte le foto insieme (idea di Mirko).
 
 ## Ordine di lettura
-1. `ShadowRemover.clean` in `video/ShadowRemover.kt`: entra una lista di file, ne esce una uguale con al posto dei fotogrammi in ombra quelli corretti (in cache).
+1. `ShadowRemover.clean` in `video/ShadowRemover.kt`: entra una lista di file, ne esce una uguale con al posto dei fotogrammi in ombra quelli corretti (la cache è `FrameCache`).
 2. `ShadowFinder.find`: dove sono le ombre, in piccolo (270 punti di altezza). Tiene solo quelle estese almeno il 2% della tela, o lo 0,4% se
    toccano il bordo (cavalletto). `acrossTheDrawing` scarta poi le zone che seguono i contorni dipinti.
 3. `ShadowEdges.refine`: rimisura la luce dentro e sul bordo, solo con foto che lì non hanno ombra. Senza, restava il contorno.
-4. `VideoMaker.make`: dove si innesta. La prima metà della barra di avanzamento è per le ombre.
+4. `VideoMaker.make`: dove si innesta. La prima parte della barra di avanzamento (45%) è per le ombre, poi vengono i colori (unità 25).
 5. `ShadowRemoverTest`: una tela disegnata dal test, di cui si conosce la versione senza ombra. `EaselPhotosTest`: le foto vere del Pixel.
 
 ## Concetti, con paragoni PHP
@@ -31,7 +31,7 @@ uguale è pittura. Per questo servono tutte le foto insieme (idea di Mirko).
 | 19 foto vere, 14 con ombra | 10 s | 129 MB |
 | 40 foto, 30 con ombra | 24 s | 144 MB (limite 192) |
 
-La seconda volta il risultato viene dalla cache (un giorno). Sul telefono non è misurato. Scarto dal prototipo: 0,3 livelli su 255.
+La seconda volta il risultato viene dalla cache (un giorno). Sul Pixel: 8 foto in 2,4-6 s, 12 in 8 s; sull'A25 non misurato. Scarto dal prototipo: 0,3 livelli su 255.
 Il test disegnato ha trovato due errori che le foto vere non mostravano: una zona in ombra dipinta poco dopo restava scura, e sul bordo un colore simile ingannava la misura.
 
 ## Corretto dopo la prova sul Pixel (27/12/2026)
@@ -48,6 +48,6 @@ La striscia scura in basso nelle ultime due foto è l'ombra dell'appoggio del ca
 foto senza** (provato): è sottile e quasi nera, livello 7-30 su 255, e lì sotto non c'è più pittura leggibile da schiarire. Si evita alzando la lampada.
 
 ## Limiti
-Restano le ombre piccole lontane dai bordi, quelle nell'ultima foto (o nelle ultime, se è sempre la stessa) e quelle presenti in tutte le foto (il cavalletto). Sotto le 3 foto non si fa niente. Un'ombra tolta male non
+Restano le ombre piccole lontane dai bordi, quelle nelle ultime foto se non sono evidenti (`docs/unita/24-ombra-ultime-foto/`) e quelle presenti in tutte le foto (il cavalletto). Sotto le 3 foto non si fa niente. Un'ombra tolta male non
 rovina nulla: si spegne l'interruttore. Valori scelti su pochi quadri: da confermare con uno nuovo.
 

@@ -8,6 +8,8 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsNotSelected
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.ComposeTestRule
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
@@ -68,10 +70,22 @@ class CameraOverlayTest {
         rule.onNodeWithContentDescription(slider)
             .assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "40%"))
 
-        rule.onNodeWithText("Nascondi").performClick()
+        rule.onNodeWithText("Nascondi foto").performClick()
         rule.waitUntil(15_000) { !rule.esiste("overlay") }
-        rule.onNodeWithText("Mostra").performClick()
+        rule.onNodeWithText("Mostra foto").performClick()
         rule.waitUntil(15_000) { rule.esiste("overlay") }
+    }
+
+    @Test
+    fun ilContornoSiSpegneESiRicorda() {
+        aggiungiSessione(scriviFile = true)
+        apriLaSchermataDiScatto()
+        rule.waitUntil(15_000) { rule.esiste("overlay") }
+        rule.onNodeWithText("Contorno").assertIsSelected().performClick()
+        rule.onNodeWithText("Contorno").assertIsNotSelected()
+        rule.waitUntil(15_000) { !OverlaySettingsStore(app).snap }
+        rule.onNodeWithText("Contorno").performClick()
+        rule.waitUntil(15_000) { OverlaySettingsStore(app).snap }
     }
 
     @Test
@@ -80,7 +94,9 @@ class CameraOverlayTest {
         rule.waitUntil(15_000) { rule.onAllNodes(hasText("Primo scatto", substring = true)).fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithText("la tela ancora bianca, prima di dipingere", substring = true).assertExists()
         assertEquals(false, rule.esiste("overlay"))
+        assertEquals(false, rule.esiste("contorno"))
         rule.onNodeWithContentDescription(slider).assertDoesNotExist()
+        rule.onNodeWithText("Contorno").assertDoesNotExist()
     }
 
     @Test

@@ -7,19 +7,11 @@ Ogni unità ha la cartella `docs/unita/NN-nome/`.
 ## Da fare
 
 ### In corso o pronte da iniziare (Claude da solo)
-- **SCRITTO nel ramo `feature/snap`, da provare sul Pixel con Mirko prima di unirlo** (lì, `docs/unita/18-snap/README.md`). **Scatto guidato («snap», idea di Mirko, 23/12/2026):** durante l'inquadratura l'app riconosce la tela, ne mostra il contorno e segnala quando coincide con lo scatto precedente (eventualmente scatta da sola). Da valutare dopo la feature 2, di cui riusa il codice; niente punteggi, solo un aiuto visivo.
-  Precisazione di Mirko: deve «offrire resistenza» vicino alla posizione giusta, senza impedire il movimento, come una calamita. Deciso: **dopo il video**. Proposta: contorno che si aggancia (soglia di uscita più larga di quella di entrata) + un colpetto di vibrazione; eventuale secondo passo, anteprima che resta agganciata entro un piccolo margine. L'allineamento resta sempre attivo; con lo snap l'overlay diventerebbe facoltativo, da decidere provando.
-  Piano: `docs/unita/18-snap/piano.md`.
-- **Ombra nell'ultima foto del video (approvata da Mirko per il backlog, 27/12/2026).** Oggi non si toglie: senza una foto dopo non si distingue dalla pittura
-  nuova, e la nota sotto «Uniforma la luce» consiglia di scattarne un'altra. Idea: un'ombra scurisce nella stessa proporzione tutti i colori che attraversa, anche
-  quelli dipinti da tempo; la pittura nuova riempie singole zone. Confrontando l'ultima foto con le precedenti si toglierebbero le ombre più evidenti.
-  Visto sul Pixel il 27/12/2026: l'appoggio del cavalletto in basso, nelle ultime due foto (ma è quasi nera: non si
-  recupera nemmeno con foto successive). Rischio: schiarire le zone in ombra dipinte proprio in quella sessione, nel quadro finito che nel video resta fermo più a lungo. Nel dubbio non si tocca.
-  Si può provare subito sul PC con il quadro simulato (`docs/unita/23-ombre-video/`). Se riesce, vanno cambiati la nota e il test `lUltimaFotoNonSiTocca`.
+Niente al momento.
 
 ### Bloccate: servono foto, account o una scelta
 - **Luce uniforme nel video: resta l'ombra fissa (idea di Mirko, 25/12/2026).** Il cavalletto fa ombra in alto al centro del quadro. Già fatti: l'interruttore
-  «Uniforma la luce» (`docs/unita/22-luce-video/`) e le ombre di passaggio, tolte guardando tutte le foto insieme (`docs/unita/23-ombre-video/`, 27/12/2026).
+  «Uniforma la luce» (unità 22), le ombre di passaggio (unità 23), quelle che restano fino all'ultima foto (unità 24) e i colori fra giorno e sera (unità 25).
   Mancano l'ombra presente in **tutte** le foto, i difetti di luce della prima e i colori veri (oggi tutto prende la tinta della prima foto). Sempre solo nel video, foto
   mai toccate, niente AI. Idea tecnica (correzione «flat field»): la prima foto è la tela bianca, quindi le sue differenze di luminosità sono luce e ombra, non
   pittura; tolti linee e numeri se ne ricava una mappa e si divide. Le foto dopo sono già portate alla luce della prima, quindi la mappa vale per tutte.
@@ -54,13 +46,10 @@ Ogni unità ha la cartella `docs/unita/NN-nome/`.
 - Bug in TDD: prima il test rosso, poi la correzione. Suite completa a fine blocco.
 
 ## Serve Mirko
-- **Snap a calamita (26/12/2026):** provarlo sul Pixel dal ramo `feature/snap`. Sull'emulatore si può già provare: `adb emu virtualscene-image wall <immagine>` appende un quadro
-  e la macro «Walk to image room» ci porta davanti la fotocamera. Le prove da fare sono nel suo README.
 - **Google Drive:** vedere se il selettore di «Backup/ripristino» sul Pixel offre Drive; ok a cambiare il vincolo «Tutto in locale»; progetto Google Cloud. [Ricerca](ricerche/google-drive.md).
 - **Seguire un quadro:** chi seguirebbe chi? Se è una coppia sola forse basta il video su WhatsApp. [Progetto](ricerche/backend-condivisione.md).
 - **Completare il backup della chiave di firma** (oggi `.jks` e `keystore.properties` sono solo su Google Drive, insieme): (1) seconda copia di `~/keystores/paintlapse-release.jks` fuori da Drive (chiavetta o password manager); (2) password (`storePassword` in `keystore.properties`) e alias `paintlapse` nel password manager, poi togliere `keystore.properties` da Drive o metterlo in un archivio cifrato. Verifica di una copia: `sha256sum` = `ba23c723154aa40a22e3ac57a7f20337a4e95945b56af2119e3342c31545b5bb`.
-- Scrivere il seriale del Pixel (`adb devices`) in `scripts/dispositivi-sviluppo.txt` (modello: `.esempio`); senza, gli script rifiutano di installare sul Pixel.
-- Rivedere le unità fatte (vedi il README di ciascuna) e fare il merge di `develop` in `master`.
+- Rivedere le unità fatte (vedi il README di ciascuna). `master` è fermo alla 1.6.0: il merge si fa a ogni rilascio.
 - Prove sul Pixel: unità 08 (vedi «Da provare sul Pixel» nel README: log `PaintLapseCamera`, 2000 px, 4 rotazioni; `scripts/foto.sh` funziona anche sul Pixel se il suo seriale è in `dispositivi-sviluppo.txt`), poi unità 03, 04 (aggiornamento via `adb reverse`: prima installazione con o senza conferma? stato su Samsung con Auto Blocker), 09 (con **uno scatto in release**: `installa.sh release`, `fonte STILL` nel log e riga in Aggiornamenti; tempo prima di «Scatta» all'apertura), 10; poi il criterio della feature 1 (20 scatti a mano libera).
 - Prove sul Pixel/Samsung per l'unità 05: (a) dopo `adb install` la differita è rifiutata: l'app mostra «Aggiorna ora», il worker installa da solo a app chiusa; la prima installazione chiede conferma? (b) i nomi dei menu One UI nei testi («Sicurezza e privacy → Blocco automatico», «Consenti da questa origine») sono scritti a memoria: controllarli sul Samsung; (c) conferma annullata e `BLOCKED` con Auto Blocker non provati sull'emulatore.
 - Decidere su Auto Blocker del Samsung: se lei lo riattiva, ogni aggiornamento automatico verrà bloccato (l'app lo segnala). Opzioni: lasciarlo disattivato, oppure accettare di disattivarlo a ogni aggiornamento. Verificare sul Samsung i nomi dei menu nei testi.
@@ -72,12 +61,18 @@ Ogni unità ha la cartella `docs/unita/NN-nome/`.
 ## Fatto
 
 ### Versioni pubblicate
+- **1.6.0 (versionCode 9), 27/12/2026:** pubblicata e controllata online; il Pixel si è aggiornato dall'app con una conferma. Suite 162 su 162. Contenuto: «Uscito con la 1.6.0», qui sotto.
+- **Pixel:** ha la build di prova `1.7.0-snap5` (stesso codice di `develop`, versionCode 9), installata il 27/12/2026.
 - **1.5.0 (versionCode 8), 25/12/2026:** girare foto e video (`docs/unita/21-rotazione/`). Pubblicata in fretta su richiesta di Mirko: provata su emulatore, non a mano sul Pixel.
 - **1.4.0 (versionCode 7) pubblicata il 25/12/2026** e controllata online; provata da Mirko sul Pixel. Suite 130 su 130. Prove rimaste sull'A25: `docs/prove-prossima-versione.md`, parte 3.
-- **Pixel:** ha la 1.4.0 pubblicata (stesso sha256), installata il 25/12/2026 sopra la build di prova.
 - Le precedenti (1.0 – 1.3.1) sono in [CHANGELOG.md](../CHANGELOG.md) e nel [diario](diario.md).
 
-### In `develop`, per la prossima versione (26-27/12/2026)
+### In `develop`, per la prossima versione
+- **Snap a calamita** (idea di Mirko, 23/12/2026; `docs/unita/18-snap/`): contorno della tela che si aggancia alla posizione della foto precedente, con un colpetto. Si spegne con «Contorno». Provato sul Pixel il 27/12/2026, da provare sull'A25.
+- **Colori pareggiati nel video** fra foto di giorno e di sera (`docs/unita/25-colori-video/`). Scritto e provato sul Pixel il 27/12/2026.
+- **Ombra che resta fino all'ultima foto** tolta dal video, solo se è evidente (`docs/unita/24-ombra-ultime-foto/`). Scritta e provata sul Pixel il 27/12/2026.
+
+### Uscito con la 1.6.0 (26-27/12/2026)
 - **Allineamento: ombra netta e molta pittura nuova** non spostano più il fotogramma (`docs/unita/13-allineamento/README.md`, «Corretto il 27/12/2026»).
 - **«Uniforma la luce» nel video**, acceso di default (`docs/unita/22-luce-video/`): spento, ogni foto ha la sua luce vera.
 - **Ombre di passaggio tolte dal video**, contorni compresi, con «Uniforma la luce» acceso (`docs/unita/23-ombre-video/`). Provate sul Pixel e corrette il 27/12/2026: ombre del cavalletto, riflessi, foto tagliate.

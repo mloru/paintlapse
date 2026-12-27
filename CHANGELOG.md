@@ -1,6 +1,6 @@
 # Changelog
 
-**Ultima versione pubblicata: 1.6.0.**
+**Ultima versione pubblicata: 1.7.0.**
 
 **Questo file si legge anche nell'app:** da qui vengono l'avviso dopo ogni aggiornamento e la pagina «Cronologia aggiornamenti». Va scritto per chi dipinge, non per chi
 programma: cosa si può fare e dove si trova, senza parole tecniche. Questa introduzione e «In preparazione» nell'app non compaiono.
@@ -8,6 +8,13 @@ programma: cosa si può fare e dove si trova, senza parole tecniche. Questa intr
 **Come si aggiorna:** chi finisce una modifica che si nota usando l'app aggiunge una riga a «In preparazione», nello stesso ramo. Solo al rilascio, dopo le
 prove, quel titolo diventa `## <versionName> (versionCode <N>) — gg/mm/aaaa, hh:mm` e si aggiorna la riga in cima: senza titolo, `scripts/rilascia.sh` si ferma.
 Nelle versioni già pubblicate si può migliorare il testo, non i fatti. Ogni voce sta su una riga sola; il formato lo controlla `ChangelogTest`.
+
+## 1.7.0 (versionCode 10) — 28/12/2026, 00:10
+### Novità
+- Mentre inquadri, l'app disegna il contorno della tela. Quando sei nella stessa posizione della foto precedente diventa verde e il telefono dà un colpetto. Si spegne con «Contorno», accanto a «Nascondi foto».
+### Miglioramenti
+- Con «Uniforma la luce» acceso, dal video spariscono anche le ombre che restano fino all'ultima foto, per esempio se dipingi sempre con la stessa lampada. Se l'app non è sicura che sia un'ombra e non pittura, non tocca niente.
+- Con «Uniforma la luce» acceso, i colori non cambiano più di colpo se fotografi un po' di giorno e un po' di sera. Le foto salvate restano come sono.
 
 ## 1.6.0 (versionCode 9) — 27/12/2026, 19:03
 ### Novità

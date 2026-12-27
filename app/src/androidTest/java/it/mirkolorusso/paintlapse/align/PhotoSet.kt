@@ -20,6 +20,9 @@ object PhotoSet {
     /** Undici foto dal Pixel, con luci diverse: la decima ha la tela tagliata a sinistra. */
     fun cutWithOtherLight(): List<File> = photos("tagliata", atLeast = 11)
 
+    /** Tredici foto dal Pixel: dalla nona in poi c'è sempre la stessa ombra, in basso a destra. */
+    fun shadowToTheEnd(): List<File> = photos("ultime", atLeast = 13)
+
     private fun photos(name: String, atLeast: Int): List<File> {
         val found = File(root, name).listFiles { f -> f.extension == "jpg" }?.sortedBy { it.name }.orEmpty()
         assumeTrue("foto di prova assenti: usa scripts/prove-allineamento.sh", found.size >= atLeast)

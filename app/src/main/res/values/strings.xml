@@ -60,11 +60,12 @@
     <string name="camera_scatta">Scatta</string>
     <string name="camera_primo_scatto">Primo scatto: la tela ancora bianca, prima di dipingere</string>
     <string name="camera_primo_scatto_perche">È l\'inizio del video, e dopo non si può più rifare.</string>
-    <string name="camera_overlay_guida">Basta avvicinarsi alla foto precedente</string>
-    <string name="camera_overlay_etichetta">Opacità della foto precedente: %1$s</string>
+    <string name="camera_overlay_guida">Basta avvicinarsi</string>
+    <string name="camera_overlay_etichetta">Opacità: %1$s</string>
     <string name="camera_overlay_opacita">Opacità della foto precedente</string>
-    <string name="camera_overlay_nascondi">Nascondi</string>
-    <string name="camera_overlay_mostra">Mostra</string>
+    <string name="camera_overlay_nascondi">Nascondi foto</string>
+    <string name="camera_overlay_mostra">Mostra foto</string>
+    <string name="camera_contorno">Contorno</string>
     <string name="camera_foto_salvata">Foto salvata</string>
     <string name="camera_controllo">Foto salvata, la sto raddrizzando…</string>
     <string name="camera_non_aspettare">Non aspettare</string>
@@ -90,7 +91,7 @@
     <string name="video_stop_motion">Stop-motion: una foto dopo l\'altra</string>
     <string name="video_dissolvenza">Dissolvenza: ogni foto sfuma nella successiva</string>
     <string name="video_luce">Uniforma la luce</string>
-    <string name="video_luce_nota">Toglie anche le ombre di passaggio. Se ce n\'è una nell\'ultima foto, scattane un\'altra senza ombra. Funziona meglio se la prima foto è della tela bianca, con una bella luce. Se la spegni, ogni foto ha la luce di quando l\'hai scattata.</string>
+    <string name="video_luce_nota">Rende simili luce e colori di tutte le foto e toglie le ombre di passaggio. Se ne resta una alla fine, scatta un\'altra foto senza ombra. Funziona meglio se la prima foto è della tela bianca, con una bella luce. Se la spegni, ogni foto ha la luce di quando l\'hai scattata.</string>
     <string name="video_guida">Metto in fila %1$d foto e ne faccio un video da guardare o mandare a chi vuoi.</string>
     <string name="video_poche_foto">Per fare il video servono almeno due foto raddrizzate. Continua a dipingere!</string>
     <plurals name="video_attesa">
