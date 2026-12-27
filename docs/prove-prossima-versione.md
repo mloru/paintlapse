@@ -17,14 +17,14 @@ Con la build ottimizzata e firmata (`staging`, come la release ma con il server 
 Build di prova `verifiche/pixel/paintlapse-prova.apk`: release vera, firmata, con **versionCode 8 come la 1.5.0**. Così, quando si pubblica la 9, il Pixel la
 trova e si prova anche l'aggiornamento. Si installa solo con `adb install -r`. **Mai disinstallare l'app dal Pixel**: se la firma non combacia ci si ferma.
 Le eliminazioni si provano solo su un quadro creato apposta.
-- [ ] Dopo l'installazione quadri e foto ci sono ancora tutti.
+- [x] Dopo l'installazione quadri e foto ci sono ancora tutti. **Sì (27/12).**
 - [ ] (Solo dopo la pubblicazione) ⋮ → «Aggiornamenti» con un aggiornamento pronto: c'è «Installa ora» e non «Controlla ora»; in modalità aereo «Installa ora» dice che forse manca la rete, e il
   pulsante resta.
 - [ ] «Novità» prima di installare: **solo dall'aggiornamento successivo**, perché serve già la versione nuova dell'app.
-- [ ] Quadro di prova: una foto venuta bene, poi una storta tenuta con «Va bene così». Alla terza, in trasparenza c'è la prima.
+- [x] Quadro di prova: una foto venuta bene, poi una storta tenuta con «Va bene così». Alla terza, in trasparenza c'è la prima. **Sì (27/12).**
 - [ ] «Video» di un quadro con luci diverse, con «Uniforma la luce» acceso e poi spento: la differenza si vede, la tela non si sposta.
-- [ ] Quadro di prova con 4 o più foto, una con l'ombra della mano (non l'ultima): nel video l'ombra non c'è, nemmeno il contorno, e la pittura è intatta. Segnare i secondi
-  che impiega «Crea il video».
+- [x] Quadro di prova con 4 o più foto, una con l'ombra della mano (non l'ultima): nel video l'ombra non c'è, nemmeno il contorno, e la pittura è intatta. Segnare i secondi
+  che impiega «Crea il video». **Provato con l'ombra del morsetto invece della mano: corretta e riprovata, 4-4,5 s per 8 foto (27/12).**
 - [ ] Fotografa la tela con l'ombra netta di un oggetto sopra: la foto viene accettata e in «Foto» la tela non si sposta.
 - [ ] Scatta una foto e apri subito «Video»: finché la sistema «Crea il video» è spento, poi si riaccende da solo e nel video la foto c'è.
 
