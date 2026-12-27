@@ -7,6 +7,7 @@ import android.graphics.Color
 import android.provider.MediaStore
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.assertIsOff
+import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasTestTag
@@ -139,6 +140,29 @@ class VideoTest {
 
         rule.onNodeWithText("Crea il video").performClick()
         aspetta("Condividi", 30_000)
+    }
+
+    /** Accesa finché lei non la spegne, e di nuovo accesa la volta dopo. */
+    @Test
+    fun laLuceUniformeSiTogliePerQuestoVideo() {
+        (1..2).forEach { aggiungi(it) }
+        apriVideo()
+        aspetta("Uniforma la luce")
+        rule.onNodeWithText("Uniforma la luce", substring = true).assertIsOn()
+        rule.onNodeWithText("Crea il video").performClick()
+        aspetta("Condividi", 30_000)
+
+        rule.onNodeWithText("Uniforma la luce", substring = true).performClick()
+        aspetta("Crea il video")
+        rule.onNodeWithText("Uniforma la luce", substring = true).assertIsOff()
+        rule.onNodeWithText("Crea il video").performClick()
+        aspetta("Condividi", 30_000)
+
+        rule.onNodeWithContentDescription("Indietro").performClick()
+        aspetta("Video")
+        rule.onNodeWithText("Video").performClick()
+        aspetta("Uniforma la luce")
+        rule.onNodeWithText("Uniforma la luce", substring = true).assertIsOn()
     }
 
     /** Il colore si prende da un selettore libero, separato per riempimento e bordo; il bordo si può togliere. */

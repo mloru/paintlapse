@@ -154,6 +154,7 @@ fun AppNavigation() {
                     uiState,
                     onChoose = vm::choose,
                     onStampChange = vm::changeStamp,
+                    onLightChange = vm::changeLight,
                     onCreate = vm::create,
                     onSave = vm::saveToGallery,
                     onRotate = vm::rotate,

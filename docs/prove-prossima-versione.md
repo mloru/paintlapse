@@ -19,6 +19,7 @@ Va rifatta perché è cambiato `backup/`: ora il recupero è un quadro alla volt
   pulsante resta.
 - [ ] «Novità» prima di installare: **solo dall'aggiornamento successivo**, perché serve già la versione nuova dell'app.
 - [ ] Quadro di prova: una foto venuta bene, poi una storta tenuta con «Va bene così». Alla terza, in trasparenza c'è la prima.
+- [ ] «Video» di un quadro con luci diverse, con «Uniforma la luce» acceso e poi spento: la differenza si vede, la tela non si sposta.
 
 ## 2b. Sul Pixel, per la 1.5.0 (dopo la pubblicazione)
 - [ ] L'aggiornamento dalla 1.4.0 si installa senza toccare niente?
