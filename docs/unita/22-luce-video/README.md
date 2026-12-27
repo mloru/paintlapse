@@ -38,8 +38,8 @@ rimasta indietro per un guasto non blocca il video. Paragone Laravel: si guarda 
 Consigliata sotto l'interruttore e in «Nuovo quadro», con il motivo (chiesto da Mirko, 27/12/2026). Oggi non è indispensabile: conta che la prima foto abbia una
 buona luce, perché le altre prendono la sua. Il bianco servirà per ricavare i colori veri (backlog, «Luce uniforme nel video»), e dopo non si può più fotografare.
 
-## Da provare sul Pixel
-Quadro con luci diverse, video acceso e spento: la differenza si vede e la tela non si sposta.
+## Provato sul Pixel (27/12/2026)
+Quadro con luci diverse, video acceso e spento. Spento, i colori sono quelli delle foto originali (differenza tipica circa 1, su foto raddrizzate a mano); acceso, le foto si somigliano.
 
 ## Dopo
-Le ombre di passaggio si tolgono nell'unità 23. L'ombra presente in tutte le foto resta: vedi «Luce uniforme nel video» nel backlog.
+Le ombre di passaggio si tolgono nell'unità 23, quelle rimaste fino all'ultima foto nella 24, e i colori fra giorno e sera si pareggiano nella 25. L'ombra presente in tutte le foto resta: vedi «Luce uniforme nel video» nel backlog.

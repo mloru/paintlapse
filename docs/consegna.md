@@ -1,5 +1,7 @@
 # Consegna: scheda da tenere sul telefono
 
+**Consegnata il 24/12/2026.** La scheda resta com'era quel giorno; la regola unica vale sempre.
+
 **Regola unica:** sul suo telefono solo `adb install -r` con un APK di `rilasci/`. Mai «disinstalla», mai «Cancella dati», mai Android Studio.
 
 ## Prima di partire

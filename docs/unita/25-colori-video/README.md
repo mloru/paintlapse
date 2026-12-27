@@ -28,7 +28,8 @@ Una foto si corregge solo se:
 - **`work: (target: (Int) -> File) -> List<Int>`:** un parametro che è una funzione, come un `callable`, ma con i tipi controllati dal compilatore.
 
 ## Misure
-Distanza dai colori della sera, foto del 24/12 alle 08:18: orecchio da 18,7 a 1,0; muso da 9,0 a 1,1. Sull'emulatore 6 secondi per 12 foto, 14 per 80. Prototipo su 42 quadri simulati con la stessa luce, anche
+Distanza dai colori della sera, foto del 24/12 alle 08:18: orecchio da 18,7 a 1,0; muso da 9,0 a 1,1. Sull'emulatore 6 secondi per 12 foto, 14 per 80.
+Sul Pixel (27/12/2026), 12 foto: circa 3 secondi; orecchio da 16-18 a 2, muso da 9-10 a 1. Prototipo su 42 quadri simulati con la stessa luce, anche
 con molti ritocchi: **nessuno toccato**. Una prima versione, che guardava solo le foto prima, toglieva l'azzurro all'acqua appena dipinta: scartata.
 
 ## Limiti

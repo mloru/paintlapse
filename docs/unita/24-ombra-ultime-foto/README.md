@@ -32,6 +32,7 @@ Tutte e due scuriscono. **Nel dubbio non si tocca**: meglio un'ombra di troppo c
 | Pittura nuova, stesso quadro | 0,75 | -0,16 |
 
 Sulle foto vere la zona in ombra passa da -0,12 a circa +0,12, contro +0,18 della foto pulita (logaritmo della luce rispetto all'acqua accanto).
+Video sul Pixel (27/12/2026): ombra sparita nelle 4 foto; il resto è identico alla 1.6.0.
 Prototipo in Python su 28 quadri simulati di 12 foto: **nessuna pittura scambiata per ombra**. Con un'ombra finale aggiunta, però, l'ha riconosciuta in tutte le foto in 5 quadri su 28:
 con molta pittura nuova o molto scura preferisce non toccare niente.
 
