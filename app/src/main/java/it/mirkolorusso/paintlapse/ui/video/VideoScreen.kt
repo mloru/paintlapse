@@ -36,6 +36,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -94,7 +95,10 @@ fun VideoScreen(
         Column(Modifier.fillMaxSize().padding(innerPadding).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             val photos = uiState.photos ?: return@Column
             if (photos < 2) {
-                Text(stringResource(R.string.video_poche_foto), style = MaterialTheme.typography.bodyLarge)
+                Text(
+                    if (uiState.waiting > 0) waitingText(uiState.waiting) else stringResource(R.string.video_poche_foto),
+                    style = MaterialTheme.typography.bodyLarge,
+                )
                 return@Column
             }
             Column(Modifier.selectableGroup()) {
@@ -114,7 +118,7 @@ fun VideoScreen(
                     video != null -> key(video) { Player(video) }
                     // Anche senza data: si vede da che parte è girato il quadro.
                     else -> Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                        if (!uiState.stamp.enabled) Text(stringResource(R.string.video_guida, photos), textAlign = TextAlign.Center)
+                        if (!uiState.stamp.enabled && uiState.waiting == 0) Text(stringResource(R.string.video_guida, photos), textAlign = TextAlign.Center)
                         Box(Modifier.weight(1f, fill = false)) { DatePreview(uiState.sample, uiState.stamp, uiState.rotation) }
                     }
                 }
@@ -129,9 +133,10 @@ fun VideoScreen(
                     Text(stringResource(uiState.gallery.label()))
                 }
             }
+            if (ready == null && uiState.waiting > 0) Text(waitingText(uiState.waiting), Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
             Button(
                 onClick = { if (ready != null) shareFile(context, ready, "video/mp4") else onCreate() },
-                enabled = progress == null,
+                enabled = progress == null && (ready != null || uiState.waiting == 0),
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 Text(stringResource(if (ready != null) R.string.video_condividi else R.string.video_crea))
@@ -139,6 +144,9 @@ fun VideoScreen(
         }
     }
 }
+
+@Composable
+private fun waitingText(photos: Int) = pluralStringResource(R.plurals.video_attesa, photos, photos)
 
 private fun GallerySave.label(): Int = when (this) {
     GallerySave.IDLE -> R.string.video_salva

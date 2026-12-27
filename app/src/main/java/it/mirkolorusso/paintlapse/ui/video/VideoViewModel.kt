@@ -9,7 +9,9 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import it.mirkolorusso.paintlapse.PaintLapseApp
+import it.mirkolorusso.paintlapse.align.alignmentRunning
 import it.mirkolorusso.paintlapse.data.PaintingRepository
+import it.mirkolorusso.paintlapse.data.isPending
 import it.mirkolorusso.paintlapse.video.DateStamp
 import it.mirkolorusso.paintlapse.video.DateStampStore
 import it.mirkolorusso.paintlapse.video.Transition
@@ -22,9 +24,11 @@ import java.io.IOException
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -36,6 +40,8 @@ data class VideoUiState(
     val title: String = "",
     /** Foto raddrizzate disponibili; null finché il database non risponde. */
     val photos: Int? = null,
+    /** Foto ancora in lavorazione: finché ce ne sono il video non si crea, perché resterebbero fuori senza che lei lo sappia. */
+    val waiting: Int = 0,
     val transition: Transition = Transition.STOP_MOTION,
     val stamp: DateStamp = DateStamp(),
     /** Luce uniformata tra le foto, come si è sempre fatto. Non si ricorda: riparte accesa, e va tolta ogni volta di proposito. */
@@ -60,6 +66,7 @@ class VideoViewModel(
     private val stampStore: DateStampStore,
     private val trueLight: TrueLight,
     private val filesDir: File,
+    private val aligning: Flow<Boolean>,
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(VideoUiState(stamp = stampStore.load()))
     val uiState: StateFlow<VideoUiState> = _uiState.asStateFlow()
@@ -78,9 +85,12 @@ class VideoViewModel(
             }
         }
         viewModelScope.launch {
-            repository.observeSessions(paintingId).collect { sessions ->
+            // Si aspetta solo se la lavorazione è davvero in corso: una foto rimasta indietro per un guasto non deve bloccare il video.
+            combine(repository.observeSessions(paintingId), aligning) { sessions, running ->
+                sessions to if (running) sessions.count { it.isPending } else 0
+            }.collect { (sessions, waiting) ->
                 frames = sessions.mapNotNull { s -> s.alignedPath?.let { VideoPhoto(File(filesDir, it), s.takenAt, File(filesDir, s.originalPath)) } }
-                _uiState.update { it.copy(photos = frames.size) }
+                _uiState.update { it.copy(photos = frames.size, waiting = waiting) }
                 showSample()
             }
         }
@@ -133,7 +143,7 @@ class VideoViewModel(
 
     fun create() {
         val state = _uiState.value
-        if (job?.isActive == true || frames.size < 2) return
+        if (job?.isActive == true || frames.size < 2 || state.waiting > 0) return
         _uiState.update { it.copy(progress = 0f, video = null, failed = false, gallery = GallerySave.IDLE) }
         job = viewModelScope.launch {
             try {
@@ -177,7 +187,7 @@ fun rememberVideoViewModel(paintingId: Long): VideoViewModel {
             initializer {
                 VideoViewModel(
                     paintingId, app.container.paintingRepository, app.container.videoMaker, app.container.videoGallery,
-                    app.container.dateStampStore, app.container.trueLight, app.filesDir,
+                    app.container.dateStampStore, app.container.trueLight, app.filesDir, alignmentRunning(app),
                 )
             }
         },

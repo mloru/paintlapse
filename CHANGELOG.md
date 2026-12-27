@@ -20,6 +20,7 @@ Nelle versioni già pubblicate si può migliorare il testo, non i fatti. Ogni vo
 - Recuperare una copia di sicurezza richiede meno spazio libero. Se si interrompe, puoi riprovare senza ritrovarti quadri doppi.
 - La foto in trasparenza che ti guida è sempre l'ultima venuta bene, mai una rimasta fuori dal video.
 ### Correzioni
+- Se crei il video subito dopo aver scattato, l'app aspetta di aver sistemato tutte le foto. Prima le ultime potevano mancare senza avviso.
 - Un aggiornamento pronto non sparisce più quando manca la rete.
 - Se gli aggiornamenti non sono disponibili, l'app non dà più la colpa alla rete.
 
