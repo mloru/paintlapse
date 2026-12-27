@@ -5,15 +5,17 @@ Le parti 1 e 2 sono quelle della versione in preparazione. Dopo la pubblicazione
 Quando Mirko dice di pubblicare, Claude gli propone queste prove e pubblica solo dopo il suo ok. Ogni unità nuova aggiunge qui le sue.
 I passi tecnici del rilascio sono in `scripts/README.md` (`rilascia.sh`).
 
-## 1. Sull'emulatore: disinstallare e recuperare
-Va rifatta perché è cambiato `backup/`: ora il recupero è un quadro alla volta. Claude prepara emulatore e quadri di prova; **la disinstallazione la fa Mirko**.
-- [ ] Recupero completo: stessi quadri, stesse foto, date e stato.
-- [ ] Recupero interrotto a metà (chiudere l'app) e rifatto: nessun quadro doppio.
+## 1. Sull'emulatore: fatte il 27/12/2026
+Con la build ottimizzata e firmata (`staging`, come la release ma con il server degli aggiornamenti sul PC), su emulatori creati vuoti. Tutte riuscite.
+- [x] **Aggiornamento 1.5.0 → nuova**, da solo, con 30 foto dentro e l'allineamento in corso: foto originali identiche, allineamento ripreso.
+- [x] **Aggiornamento nuova → successiva**, con il codice degli aggiornamenti cambiato: da solo, uscendo dall'app.
+- [x] **Build ottimizzata:** scatto, foto che non si allinea, foto guida (resta l'ultima buona), video con le ombre tolte.
+- [x] **Recupero della copia su un'app appena installata** (al posto di «disinstalla e recupera»: per l'app è la stessa situazione, senza cancellare niente).
+  Chiusa a metà, due quadri su tre erano tornati interi; rifatto, tre quadri e 21 foto identici agli originali, nessun doppione.
 
-(Con la versione precedente la prova era riuscita il 25/12/2026, due volte.)
-
-## 2. Sul Pixel
-**Mai disinstallare l'app dal Pixel.** Le eliminazioni si provano solo su un quadro creato apposta.
+## 2. Sul telefono di lei, dopo l'aggiornamento (deciso da Mirko, 27/12/2026: non sul Pixel)
+Con Mirko presente e una copia di sicurezza appena fatta. Le prove si fanno su un quadro creato apposta, mai sul suo.
+**Mai disinstallare l'app.** Le eliminazioni si provano solo su un quadro creato apposta.
 - [ ] Dopo l'aggiornamento quadri e foto ci sono ancora tutti.
 - [ ] ⋮ → «Aggiornamenti» con un aggiornamento pronto: c'è «Installa ora» e non «Controlla ora»; in modalità aereo «Installa ora» dice che forse manca la rete, e il
   pulsante resta.
