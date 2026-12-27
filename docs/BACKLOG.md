@@ -16,7 +16,9 @@ Ogni unità ha la cartella `docs/unita/NN-nome/`.
   l'ombra e uniforma la luce **solo nel video**, le foto salvate restano come sono. Come la data: spento all'inizio, ricordato, con anteprima su una foto vera, indipendente dagli altri. Niente AI, solo calcolo ripetibile. Idea tecnica (correzione «flat field»): la prima
   foto è la tela bianca, quindi le sue differenze di luminosità sono luce e ombra, non pittura; tolti linee e numeri se ne ricava una mappa e si divide.
   Le foto dopo sono già portate alla luce della prima (`docs/unita/13-allineamento/README.md`), quindi la stessa mappa vale per tutte. Da provare prima sul PC, con le foto
-  del quadro nuovo. Rischi: ombra netta che si sposta tra una foto e l'altra (aloni), disturbo nelle parti molto scure, prima foto non bianca (la mappa non vale).
+  del quadro nuovo. **Ripresa da Mirko il 27/12/2026:** casella nella creazione del video, foto mai toccate, niente AI, metodo deterministico e riconosciuto.
+  Oggi `LightNormalizer` corregge già (sempre) le differenze graduali; mancano le ombre nette e i difetti di luce della prima foto. Primo passo proposto: prototipo sul PC
+  con le 20 foto di `testdata/` (quadro fermo e luci diverse: ogni differenza rimasta è luce, quindi si misura). Rischi: ombra netta che si sposta tra una foto e l'altra (aloni), disturbo nelle parti molto scure, prima foto non bianca (la mappa non vale).
 - **Zone dimenticate, aggiunte approvate da Mirko (25/12/2026):** tocco su «È già dipinta» per togliere una segnalazione, che non torna più; testo prudente
   («Controlla questi punti»); solo su richiesta di lei, senza avvisi.
 - **Copia automatica su Google Drive (chiesto da Mirko, 25/12/2026). Ricerca fatta: [google-drive.md](ricerche/google-drive.md); si può fare, servono una prova sul Pixel, un progetto Google Cloud e l'ok al vincolo.** Opzione in più nella schermata «Backup/ripristino», spenta di default, accanto alla
@@ -84,7 +86,7 @@ Ogni unità ha la cartella `docs/unita/NN-nome/`.
 - **Eliminare una foto, rinominare, segnare finito ed eliminare un quadro (chiesto da Mirko, 25/12/2026):** scritto, per la 1.4.0. Scheda: `docs/unita/15-gestione-quadri/`.
 - **Data delle foto nel video: fatta** (25/12/2026, `docs/unita/17-data-video/`), per la 1.4.0. **Alla release ricordare a Mirko di controllare il carattere «A mano» sull'A25.**
 - **Novità nell'app: fatto** (`docs/unita/20-novita/`; chiesto da Mirko, 25/12/2026; sostituisce «changelog non visibile dall'app»):** dopo ogni aggiornamento l'app mostra cosa c'è di nuovo,
-  in parole semplici; una pagina «Novità» elenca tutte le versioni con numero e data. Fonte unica `CHANGELOG.md`, da aggiornare a ogni versione. Nella 1.4.0.
+  in parole semplici; una pagina «Cronologia aggiornamenti» (fino al 27/12/2026 si chiamava «Novità») elenca tutte le versioni con numero e data. Fonte unica `CHANGELOG.md`, da aggiornare a ogni versione. Nella 1.4.0.
 - **Nuova icona: fatta** (25/12/2026, scelta da Mirko: «La tela intera», `docs/icona/`). Nel ramo della 1.4.0. Da vedere sul Pixel, anche con le icone a tema.
 - **Prima foto a tela bianca: fatto** nella 1.4.0 (25/12/2026): promemoria quando si dà il nome al quadro e nella fotocamera. Per la luce uniforme quella foto va fatta sul cavalletto, con la luce di sempre.
 - **Scheda del quadro: fatta** (25/12/2026, `docs/unita/19-scheda-quadro/`), per la 1.4.0. Con il quadro nuovo controllare che la tela non dipinta resti fuori dai colori. Idea approvata: Toccando un quadro: date di inizio e fine, numero di sessioni, video, colori principali;
