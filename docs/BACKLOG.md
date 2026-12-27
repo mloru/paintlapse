@@ -17,7 +17,7 @@ Ogni unità ha la cartella `docs/unita/NN-nome/`.
   Sempre solo nel video, foto mai toccate, niente AI, solo calcolo ripetibile. Idea tecnica (correzione «flat field»): la prima
   foto è la tela bianca, quindi le sue differenze di luminosità sono luce e ombra, non pittura; tolti linee e numeri se ne ricava una mappa e si divide.
   Le foto dopo sono già portate alla luce della prima (`docs/unita/13-allineamento/README.md`), quindi la stessa mappa vale per tutte. Da provare prima sul PC, con le foto
-  del quadro nuovo. Primo passo proposto: prototipo sul PC
+  del quadro nuovo. **Prototipo riuscito il 27/12/2026, da portare nell'app: [piano](unita/23-ombre-video/piano.md)** (ramo `feature/luce-uniforme`). Il primo passo era: prototipo sul PC
   con le 20 foto di `testdata/` (quadro fermo e luci diverse: ogni differenza rimasta è luce, quindi si misura). **Idea di Mirko (27/12/2026): stimare la luce guardando tutte le foto insieme**, non solo la prima e la precedente. Da confrontare nel prototipo: oggi tutto
   prende la tinta della prima foto (gialla, nel set di prova). Il consenso tra le foto toglie i casi isolati e fa risaltare le ombre; il colore vero però lo dà solo un
   bianco noto, cioè la tela vuota. Rischi: ombra netta che si sposta tra una foto e l'altra (aloni), disturbo nelle parti molto scure, prima foto non bianca (la mappa non vale).
