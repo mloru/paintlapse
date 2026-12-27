@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.IconButton
@@ -54,7 +55,15 @@ fun photoDate(takenAt: Instant, zone: ZoneId): String = FORMATO_DATA.format(take
 /** Le foto di un quadro, una per pagina: si apre sulla più recente e si scorre indietro nel tempo. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun PhotosScreen(uiState: PhotosUiState, onBack: () -> Unit, onEditCanvas: () -> Unit, onVideo: () -> Unit, onKeepCut: (Long) -> Unit, zone: ZoneId = ZoneId.systemDefault()) {
+fun PhotosScreen(
+    uiState: PhotosUiState,
+    onBack: () -> Unit,
+    onEditCanvas: () -> Unit,
+    onVideo: () -> Unit,
+    onKeepCut: (Long) -> Unit,
+    onDelete: (Long) -> Unit,
+    zone: ZoneId = ZoneId.systemDefault(),
+) {
     Scaffold(
         topBar = {
             TopAppBar(
@@ -75,7 +84,7 @@ fun PhotosScreen(uiState: PhotosUiState, onBack: () -> Unit, onEditCanvas: () ->
         when {
             photos == null -> Box(Modifier.fillMaxSize()) // pochi millisecondi: una scritta lampeggerebbe
             photos.isEmpty() -> Message(stringResource(R.string.foto_nessuna), Modifier.padding(innerPadding))
-            else -> PhotoPager(photos, uiState.canvasMissing, onEditCanvas, onKeepCut, zone, Modifier.padding(innerPadding))
+            else -> PhotoPager(photos, uiState.canvasMissing, onEditCanvas, onKeepCut, onDelete, zone, Modifier.padding(innerPadding))
         }
     }
 }
@@ -86,6 +95,7 @@ private fun PhotoPager(
     canvasMissing: Boolean,
     onEditCanvas: () -> Unit,
     onKeepCut: (Long) -> Unit,
+    onDelete: (Long) -> Unit,
     zone: ZoneId,
     modifier: Modifier = Modifier,
 ) {
@@ -95,6 +105,14 @@ private fun PhotoPager(
     val current = pager.currentPage.coerceIn(photos.indices)
     // Vale per tutte le pagine: scorrendo le foto raddrizzate si vede il quadro riempirsi senza saltare.
     var showOriginal by rememberSaveable { mutableStateOf(false) }
+    // Si ricorda la foto, non la pagina: se intanto l'elenco cambia non si elimina quella sbagliata.
+    var deletingId by rememberSaveable { mutableStateOf<Long?>(null) }
+    photos.firstOrNull { it.sessionId == deletingId }?.let { photo ->
+        DeleteDialog(
+            photo, photoDate(photo.takenAt, zone), alone = photos.size == 1,
+            onConfirm = { deletingId = null; onDelete(photo.sessionId) }, onDismiss = { deletingId = null },
+        )
+    }
     Column(modifier.fillMaxSize()) {
         HorizontalPager(pager, Modifier.weight(1f).fillMaxWidth(), key = { photos[it].sessionId }) { page ->
             PhotoPage(if (showOriginal) photos[page].original else photos[page].aligned ?: photos[page].original, stringResource(R.string.foto_descrizione, photoDate(photos[page].takenAt, zone)))
@@ -122,6 +140,7 @@ private fun PhotoPager(
             TextButton(onClick = { showOriginal = !showOriginal }, enabled = photos[current].aligned != null) {
                 Text(stringResource(if (showOriginal) R.string.foto_mostra_tela else R.string.foto_mostra_originale))
             }
+            TextButton(onClick = { deletingId = photos[current].sessionId }) { Text(stringResource(R.string.foto_elimina)) }
             TextButton(onClick = onEditCanvas) { Text(stringResource(R.string.foto_bordi)) }
         }
         Row(
@@ -138,6 +157,20 @@ private fun PhotoPager(
             }
         }
     }
+}
+
+@Composable
+private fun DeleteDialog(photo: PhotoItem, date: String, alone: Boolean, onConfirm: () -> Unit, onDismiss: () -> Unit) {
+    val text = if (photo.isReference && !alone) R.string.foto_elimina_testo_prima else R.string.foto_elimina_testo
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.foto_elimina_titolo)) },
+        text = { Text(stringResource(text, date)) },
+        confirmButton = {
+            TextButton(onClick = onConfirm) { Text(stringResource(R.string.foto_elimina_conferma), color = MaterialTheme.colorScheme.error) }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.foto_elimina_annulla)) } },
+    )
 }
 
 /** Null se la foto è a posto: non serve dirlo. */

@@ -17,6 +17,9 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -30,6 +33,7 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import it.mirkolorusso.paintlapse.BuildConfig
 import it.mirkolorusso.paintlapse.PaintLapseApp
 import it.mirkolorusso.paintlapse.R
+import it.mirkolorusso.paintlapse.ui.news.NewsDialog
 
 /** ViewModel dell'aggiornamento, legato alla voce di navigazione corrente. */
 @Composable
@@ -42,6 +46,7 @@ fun rememberUpdateViewModel(): UpdateViewModel {
                     app.container.updateCoordinator,
                     enabled = BuildConfig.UPDATE_MANIFEST_URL.isNotBlank(),
                     cameraDiagnostics = app.container.cameraDiagnosticsStore.record,
+                    news = app.container.news,
                 )
             }
         },
@@ -76,12 +81,22 @@ fun UpdateActionHandler(vm: UpdateViewModel, ui: UpdateUiState): (UpdateAction) 
     }
 }
 
-/** Banner in fondo alla lista dei quadri: nessun dialog, nessuna notifica; si chiude con «Ho capito». */
+/**
+ * Banner in fondo alla lista dei quadri: nessuna notifica; si chiude con «Ho capito». Dopo un aggiornamento ha anche «Novità»: lette quelle,
+ * si chiude da solo.
+ */
 @Composable
 fun UpdateBanner(modifier: Modifier = Modifier, vm: UpdateViewModel = rememberUpdateViewModel()) {
     val ui by vm.uiState.collectAsStateWithLifecycle()
     val onAction = UpdateActionHandler(vm, ui)
     val banner = ui.banner ?: return
+    var showNews by rememberSaveable { mutableStateOf(false) }
+    if (showNews && ui.news.isNotEmpty()) {
+        NewsDialog(ui.news, onClose = {
+            showNews = false
+            vm.dismissBanner()
+        })
+    }
     Surface(modifier.fillMaxWidth(), color = MaterialTheme.colorScheme.secondaryContainer, tonalElevation = 3.dp) {
         // Lo sfondo arriva fino al bordo, il contenuto no: con i tre tasti la barra di navigazione coprirebbe i pulsanti
         // (Scaffold non applica gli inset a una bottomBar scritta a mano).
@@ -91,6 +106,7 @@ fun UpdateBanner(modifier: Modifier = Modifier, vm: UpdateViewModel = rememberUp
         ) {
             Text(banner.resolve(), style = MaterialTheme.typography.bodyMedium)
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
+                if (ui.news.isNotEmpty()) TextButton(onClick = { showNews = true }) { Text(stringResource(R.string.novita_titolo)) }
                 TextButton(onClick = vm::dismissBanner) {
                     Text(stringResource(if (banner.action == null) R.string.update_ho_capito else R.string.update_piu_tardi))
                 }

@@ -43,6 +43,7 @@ per lo stesso motivo, l'implementatore successivo passa a Opus `high`. La scelta
 7. **Correzioni** dei problemi seri; `revisione.md` aggiornata con l'esito di ciascuno.
 8. **Merge** in `develop` con `git merge --no-ff` (un merge commit per unità). Il branch non si cancella.
 9. Stato aggiornato in `docs/BACKLOG.md`.
+10. Se la modifica si nota usando l'app: una riga in `CHANGELOG.md`, in «In preparazione», scritta per lei e non per un tecnico: compare nell'app (regola di Mirko, 25/12/2026). Se va provata a mano, anche in `docs/prove-prossima-versione.md`.
 
 `master` lo tocca solo Mirko (merge di `develop` dopo la revisione). Niente push.
 
@@ -52,6 +53,7 @@ Max ~150 righe. Sezioni:
 - **Come rivederla**: comandi git e ordine di lettura dei file, con cosa guardare in ciascuno.
 - **Verifiche**: cosa è stato provato e come; cosa resta da provare sul Pixel.
 - **Decisioni prese in autonomia**: ognuna con l'alternativa scartata. Mirko può ribaltarle.
+- **Copia di sicurezza**: una copia vecchia si recupera sempre con un'app più nuova. Chi cambia `backup/` legge prima `docs/unita/16-copia-dati/README.md`; i file in `androidTest/assets/copie/` si aggiungono, non si toccano.
 - **Concetti**: link a `docs/concetti/*.md`. Spiegazioni nuove vanno lì, non nel README, con paragoni PHP/Laravel. Un file per concetto, max ~100 righe; indice in `docs/concetti/README.md`.
 
 ## Emulatore

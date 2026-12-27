@@ -121,6 +121,31 @@ androidComponents {
     }
 }
 
+// Il changelog finisce negli assets: l'app lo legge per l'avviso dopo un aggiornamento e per la pagina «Novità».
+abstract class CopyChangelog : DefaultTask() {
+    @get:InputFile
+    abstract val changelog: RegularFileProperty
+
+    @get:OutputDirectory
+    abstract val outputDir: DirectoryProperty
+
+    @TaskAction
+    fun copy() {
+        changelog.get().asFile.copyTo(outputDir.get().file("CHANGELOG.md").asFile, overwrite = true)
+    }
+}
+
+androidComponents {
+    onVariants { variant ->
+        val name = variant.name.replaceFirstChar { it.uppercase() }
+        val task = tasks.register<CopyChangelog>("copy${name}Changelog") { changelog = rootProject.file("CHANGELOG.md") }
+        variant.sources.assets?.addGeneratedSourceDirectory(task, CopyChangelog::outputDir)
+    }
+}
+
+// ChangelogTest legge il file vero: senza dichiararlo, Gradle non rifarebbe i test quando cambia solo quello.
+tasks.withType<Test>().configureEach { inputs.file(rootProject.file("CHANGELOG.md")).withPathSensitivity(PathSensitivity.RELATIVE) }
+
 dependencies {
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.activity.compose)

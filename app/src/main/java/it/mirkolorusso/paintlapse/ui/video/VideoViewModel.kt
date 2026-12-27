@@ -10,9 +10,12 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import it.mirkolorusso.paintlapse.PaintLapseApp
 import it.mirkolorusso.paintlapse.data.PaintingRepository
+import it.mirkolorusso.paintlapse.video.DateStamp
+import it.mirkolorusso.paintlapse.video.DateStampStore
 import it.mirkolorusso.paintlapse.video.Transition
 import it.mirkolorusso.paintlapse.video.VideoGallery
 import it.mirkolorusso.paintlapse.video.VideoMaker
+import it.mirkolorusso.paintlapse.video.VideoPhoto
 import java.io.File
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
@@ -30,6 +33,9 @@ data class VideoUiState(
     /** Foto raddrizzate disponibili; null finché il database non risponde. */
     val photos: Int? = null,
     val transition: Transition = Transition.STOP_MOTION,
+    val stamp: DateStamp = DateStamp(),
+    /** L'ultima foto, per l'anteprima della data. */
+    val sample: VideoPhoto? = null,
     /** 0..1 durante il montaggio, altrimenti null. */
     val progress: Float? = null,
     val video: File? = null,
@@ -43,11 +49,12 @@ class VideoViewModel(
     repository: PaintingRepository,
     private val maker: VideoMaker,
     private val gallery: VideoGallery,
+    private val stampStore: DateStampStore,
     private val filesDir: File,
 ) : ViewModel() {
-    private val _uiState = MutableStateFlow(VideoUiState())
+    private val _uiState = MutableStateFlow(VideoUiState(stamp = stampStore.load()))
     val uiState: StateFlow<VideoUiState> = _uiState.asStateFlow()
-    private var frames: List<File> = emptyList()
+    private var frames: List<VideoPhoto> = emptyList()
     private var job: Job? = null
 
     init {
@@ -56,8 +63,8 @@ class VideoViewModel(
         }
         viewModelScope.launch {
             repository.observeSessions(paintingId).collect { sessions ->
-                frames = sessions.mapNotNull { s -> s.alignedPath?.let { File(filesDir, it) } }
-                _uiState.update { it.copy(photos = frames.size) }
+                frames = sessions.mapNotNull { s -> s.alignedPath?.let { VideoPhoto(File(filesDir, it), s.takenAt) } }
+                _uiState.update { it.copy(photos = frames.size, sample = frames.lastOrNull()) }
             }
         }
     }
@@ -68,13 +75,20 @@ class VideoViewModel(
         _uiState.update { it.copy(transition = transition, video = null, failed = false, gallery = GallerySave.IDLE) }
     }
 
+    /** Le modifiche all'aspetto valgono da subito e per i prossimi video. */
+    fun changeStamp(stamp: DateStamp) {
+        if (_uiState.value.progress != null || stamp == _uiState.value.stamp) return
+        stampStore.save(stamp)
+        _uiState.update { it.copy(stamp = stamp, video = null, failed = false, gallery = GallerySave.IDLE) }
+    }
+
     fun create() {
         val state = _uiState.value
         if (job?.isActive == true || frames.size < 2) return
         _uiState.update { it.copy(progress = 0f, video = null, failed = false, gallery = GallerySave.IDLE) }
         job = viewModelScope.launch {
             try {
-                val video = maker.make(frames, state.title, state.transition) { p -> _uiState.update { it.copy(progress = p) } }
+                val video = maker.make(frames, state.title, state.transition, state.stamp) { p -> _uiState.update { it.copy(progress = p) } }
                 _uiState.update { it.copy(progress = null, video = video) }
             } catch (e: CancellationException) {
                 throw e
@@ -111,7 +125,12 @@ fun rememberVideoViewModel(paintingId: Long): VideoViewModel {
     val app = LocalContext.current.applicationContext as PaintLapseApp
     return viewModel(
         factory = viewModelFactory {
-            initializer { VideoViewModel(paintingId, app.container.paintingRepository, app.container.videoMaker, app.container.videoGallery, app.filesDir) }
+            initializer {
+                VideoViewModel(
+                    paintingId, app.container.paintingRepository, app.container.videoMaker, app.container.videoGallery,
+                    app.container.dateStampStore, app.filesDir,
+                )
+            }
         },
     )
 }

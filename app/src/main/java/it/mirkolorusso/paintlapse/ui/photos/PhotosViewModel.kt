@@ -28,6 +28,8 @@ data class PhotoItem(
     val takenAt: Instant,
     /** Fuori dal video solo perché manca un pezzo di tela. */
     val canKeepCut: Boolean,
+    /** La foto a cui si allineano tutte le altre. */
+    val isReference: Boolean,
 )
 
 data class PhotosUiState(
@@ -38,19 +40,20 @@ data class PhotosUiState(
     val canvasMissing: Boolean = false,
 )
 
-/** Foto di un quadro in ordine di scatto. Sola lettura: unisce due query osservate in un unico stato per la UI. */
+/** Foto di un quadro in ordine di scatto. Unisce due query osservate in un unico stato per la UI. */
 class PhotosViewModel(
     paintingId: Long,
     repository: PaintingRepository,
     filesDir: File,
     val keepCutShot: (Long) -> Unit,
+    val deletePhoto: (Long) -> Unit,
 ) : ViewModel() {
     val uiState: StateFlow<PhotosUiState> =
         combine(repository.observePainting(paintingId), repository.observeSessions(paintingId)) { painting, sessions ->
             PhotosUiState(
                 title = painting?.title.orEmpty(),
                 photos = sessions.map { 
-                    PhotoItem(it.id, File(filesDir, it.originalPath), it.alignedPath?.let { p -> File(filesDir, p) }, it.alignmentStatus, it.takenAt, it.canKeepCut)
+                    PhotoItem(it.id, File(filesDir, it.originalPath), it.alignedPath?.let { p -> File(filesDir, p) }, it.alignmentStatus, it.takenAt, it.canKeepCut, it.originalPath == painting?.referencePhotoPath)
                  },
                 canvasMissing = painting != null && painting.corners == null && sessions.any { it.alignmentStatus == AlignmentStatus.FAILED },
             )
@@ -62,7 +65,7 @@ fun rememberPhotosViewModel(paintingId: Long): PhotosViewModel {
     val app = LocalContext.current.applicationContext as PaintLapseApp
     return viewModel(
         factory = viewModelFactory {
-            initializer { PhotosViewModel(paintingId, app.container.paintingRepository, app.filesDir, app.container::keepCutShot) }
+            initializer { PhotosViewModel(paintingId, app.container.paintingRepository, app.filesDir, app.container::keepCutShot, app.container::deletePhoto) }
         },
     )
 }

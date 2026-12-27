@@ -18,9 +18,12 @@ object ShotFiles {
     /** Es. `20261221-143005-123.jpg`. */
     fun fileName(takenAt: Instant): String = "${NAME_FORMAT.format(takenAt)}.jpg"
 
+    /** Es. `paintings/7`: tutto ciò che riguarda un quadro sta qui dentro. */
+    fun paintingDir(paintingId: Long): String = "$ROOT_DIR/$paintingId"
+
     /** Es. `paintings/7/20261221-143005-123.jpg`: è il valore salvato in `Session.originalPath`. */
     fun relativePath(paintingId: Long, takenAt: Instant): String =
-        "$ROOT_DIR/$paintingId/${fileName(takenAt)}"
+        "${paintingDir(paintingId)}/${fileName(takenAt)}"
 
     /**
      * Fotogramma allineato di [originalPath], es. `paintings/7/allineate/20261221-143005-123-1766400000000.jpg`.

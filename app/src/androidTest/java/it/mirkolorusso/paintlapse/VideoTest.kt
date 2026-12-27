@@ -1,17 +1,31 @@
 package it.mirkolorusso.paintlapse
 
 import android.content.ContentUris
+import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Color
 import android.provider.MediaStore
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipe
 import androidx.core.content.FileProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import it.mirkolorusso.paintlapse.video.DateFont
+import it.mirkolorusso.paintlapse.video.DateFormat
+import it.mirkolorusso.paintlapse.video.DatePosition
+import it.mirkolorusso.paintlapse.video.DateStamp
+import it.mirkolorusso.paintlapse.video.DateStampStore
 import java.io.File
 import java.time.Instant
 import kotlinx.coroutines.runBlocking
@@ -93,6 +107,76 @@ class VideoTest {
         // Cambiando transizione il video pronto non vale più.
         rule.onNodeWithText("Dissolvenza", substring = true).performClick()
         aspetta("Crea il video")
+    }
+
+    @Test
+    fun laDataSiScegliESiRicorda() {
+        videoDir.deleteRecursively()
+        (1..2).forEach { aggiungi(it) }
+        apriVideo()
+        aspetta("Data sulle foto")
+        rule.onNodeWithText("Data sulle foto").assertIsOff()
+        rule.onNodeWithText("Cambia aspetto", substring = true).assertDoesNotExist()
+        rule.onNodeWithText("Crea il video").performClick()
+        aspetta("Condividi", 30_000)
+
+        // Accesa: il video senza data non vale più, e al suo posto c'è l'anteprima.
+        rule.onNodeWithText("Data sulle foto").performClick()
+        aspetta("Crea il video")
+        rule.waitUntil(5_000) { rule.onAllNodes(hasTestTag("anteprima-data")).fetchSemanticsNodes().isNotEmpty() }
+        rule.onNodeWithText("Cambia aspetto", substring = true).performClick()
+        for (scelta in listOf("Giorno e ora", "In alto a destra", "A mano", "Grassetto", "Sottolineato")) {
+            rule.onNodeWithText(scelta).performScrollTo().performClick()
+            rule.onNodeWithText(scelta).assertIsSelected()
+        }
+        rule.onNodeWithText("Riempimento").performScrollTo().performClick()
+        rule.onNodeWithContentDescription("Giallo").performScrollTo().performClick()
+        rule.onNodeWithText("Fatto").performClick()
+        val attesa = DateStamp(
+            true, DateFormat.DATE_TIME, DateFont.HANDWRITTEN, bold = true, underline = true, fill = 0xFFFFD54F.toInt(), position = DatePosition.TOP_RIGHT,
+        )
+        assertEquals(attesa, DateStampStore(app).load())
+
+        rule.onNodeWithText("Crea il video").performClick()
+        aspetta("Condividi", 30_000)
+    }
+
+    /** Il colore si prende da un selettore libero, separato per riempimento e bordo; il bordo si può togliere. */
+    @Test
+    fun coloriLiberiEBordoFacoltativo() {
+        (1..2).forEach { aggiungi(it) }
+        apriVideo()
+        aspetta("Data sulle foto")
+        rule.onNodeWithText("Data sulle foto").performClick()
+        rule.onNodeWithText("Cambia aspetto", substring = true).performClick()
+        fun saved() = DateStampStore(app).load()
+
+        rule.onNodeWithText("Riempimento").performScrollTo().performClick()
+        // Angolo in alto a destra del riquadro: il colore pieno. Con la tinta a zero è rosso.
+        rule.onNodeWithTag("tinta").performScrollTo().performTouchInput { click(Offset(1f, centerY)) }
+        rule.onNodeWithTag("sfumature").performScrollTo().performTouchInput { click(Offset(width - 1f, 1f)) }
+        rule.waitForIdle()
+        val fill = saved().fill
+        assertTrue("rosso: ${Integer.toHexString(fill)}", Color.red(fill) > 240 && Color.green(fill) < 20 && Color.blue(fill) < 20)
+        // Trascinando dentro il riquadro la pagina non scorre e il colore segue il dito, fino al nero in basso.
+        rule.onNodeWithTag("sfumature").performTouchInput { swipe(Offset(width - 1f, 1f), Offset(width - 1f, height - 1f)) }
+        rule.waitForIdle()
+        assertTrue(Color.red(saved().fill) < 20)
+
+        rule.onNodeWithText("Colore del bordo").performScrollTo().performClick()
+        rule.onNodeWithContentDescription("Rosa").performScrollTo().performClick()
+        assertEquals(0xFFF57F86.toInt(), saved().outlineColor)
+        rule.onNodeWithText("Bordo").performScrollTo().performClick()
+        rule.onNodeWithText("Colore del bordo").assertDoesNotExist()
+        assertEquals(false, saved().outline)
+        assertEquals("spento, il suo colore si ricorda", 0xFFF57F86.toInt(), saved().outlineColor)
+    }
+
+    /** Una scelta sconosciuta (salvata da un'altra versione) non deve far cadere l'app. */
+    @Test
+    fun sceltaSconosciutaTornaQuellaIniziale() {
+        app.getSharedPreferences(DateStampStore.PREFS_NAME, Context.MODE_PRIVATE).edit().clear().putString("carattere", "GOTICO").commit()
+        assertEquals(DateStamp(), DateStampStore(app).load())
     }
 
     @Test

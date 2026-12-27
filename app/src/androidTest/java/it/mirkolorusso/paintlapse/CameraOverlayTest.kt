@@ -78,6 +78,7 @@ class CameraOverlayTest {
     fun alPrimoScattoNienteOverlayNeSlider() {
         apriLaSchermataDiScatto()
         rule.waitUntil(5_000) { rule.onAllNodes(hasText("Primo scatto", substring = true)).fetchSemanticsNodes().isNotEmpty() }
+        rule.onNodeWithText("la tela ancora bianca, prima di dipingere", substring = true).assertExists()
         assertEquals(false, rule.esiste("overlay"))
         rule.onNodeWithContentDescription(slider).assertDoesNotExist()
     }

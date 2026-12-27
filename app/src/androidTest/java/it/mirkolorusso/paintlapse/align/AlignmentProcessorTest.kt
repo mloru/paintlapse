@@ -67,6 +67,40 @@ class AlignmentProcessorTest {
         assertTrue(excluded.single().value.canKeepCut)
     }
 
+    /** Eliminata la prima foto, le altre si riallineano alla seconda e sul disco non restano file orfani. */
+    @Test
+    fun eliminandoIlRiferimentoSiRiparteDallaFotoSuccessiva() {
+        PhotoSet.painting().take(3).forEachIndexed { i, photo -> add(photo, i) }
+        process()
+        val before = sessions()
+        runBlocking { repository.deleteSession(before[0].id) }
+        assertTrue(sessions().all { it.alignmentStatus == AlignmentStatus.PENDING })
+        process()
+
+        val after = sessions()
+        assertEquals(before.drop(1).map { it.id }, after.map { it.id })
+        assertTrue(after.all { it.alignmentStatus == AlignmentStatus.ALIGNED })
+        val painting = runBlocking { repository.getPainting(after[0].paintingId) }!!
+        assertEquals(after[0].originalPath, painting.referencePhotoPath)
+        before.forEach { assertTrue(!File(app.filesDir, it.alignedPath!!).exists()) }
+        assertTrue(!File(app.filesDir, before[0].originalPath).exists())
+    }
+
+    /** Eliminata mentre veniva elaborata: il risultato arrivato tardi si butta. */
+    @Test
+    fun laFotoEliminataDuranteLElaborazioneNonTorna() = runBlocking {
+        add(PhotoSet.painting()[0], 0)
+        process()
+        val session = sessions().single()
+        val corners = repository.getPainting(session.paintingId)!!.corners!!
+        val second = add(PhotoSet.painting()[1], 1)
+        val stale = sessions().first { it.id == second }
+        repository.deleteSession(second)
+        assertTrue(!repository.setAligned(stale, corners, "x.jpg", 1.0))
+        repository.setCanvas(session.paintingId, stale.originalPath, corners)
+        assertEquals(session.originalPath, repository.getPainting(session.paintingId)!!.referencePhotoPath)
+    }
+
     private fun sessions() = runBlocking { repository.getSessions(db.seededId) }
     private fun process() = runBlocking { processor.processPending() }
 

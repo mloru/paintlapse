@@ -4,10 +4,17 @@ import android.content.Context
 import it.mirkolorusso.paintlapse.align.AlignmentProcessor
 import it.mirkolorusso.paintlapse.align.AttemptCounter
 import it.mirkolorusso.paintlapse.align.enqueueAlignment
+import it.mirkolorusso.paintlapse.backup.BackupManager
+import it.mirkolorusso.paintlapse.backup.BackupStore
+import it.mirkolorusso.paintlapse.backup.enqueueBackup
 import it.mirkolorusso.paintlapse.camera.CameraDiagnosticsStore
+import it.mirkolorusso.paintlapse.card.PostcardMaker
 import it.mirkolorusso.paintlapse.data.AppDatabase
 import it.mirkolorusso.paintlapse.data.PaintingRepository
+import it.mirkolorusso.paintlapse.news.News
+import it.mirkolorusso.paintlapse.photo.ShotFiles
 import it.mirkolorusso.paintlapse.photo.ShotSaver
+import it.mirkolorusso.paintlapse.ui.backup.BackupViewModel
 import it.mirkolorusso.paintlapse.ui.camera.OverlaySettingsStore
 import it.mirkolorusso.paintlapse.update.ApkInspector
 import it.mirkolorusso.paintlapse.update.Downloader
@@ -16,13 +23,18 @@ import it.mirkolorusso.paintlapse.update.UpdateInstaller
 import it.mirkolorusso.paintlapse.update.UpdateManager
 import it.mirkolorusso.paintlapse.update.UpdateStore
 import it.mirkolorusso.paintlapse.update.recordFor
+import it.mirkolorusso.paintlapse.video.DateStampStore
 import it.mirkolorusso.paintlapse.video.VideoGallery
 import it.mirkolorusso.paintlapse.video.VideoMaker
 import java.io.File
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.launch
+
+private const val BACKUP_DELAY_MILLIS = 5_000L
 
 /**
  * Dependency injection a mano: qui si costruiscono gli oggetti condivisi dell'app.
@@ -39,7 +51,8 @@ class AppContainer(context: Context, private val isAppInForeground: () -> Boolea
     val paintingRepository: PaintingRepository by lazy {
         PaintingRepository(
             database,
-            onFramesDiscarded = { paths -> paths.forEach { File(appContext.filesDir, it).delete() } },
+            onFilesDiscarded = { paths -> paths.forEach { File(appContext.filesDir, it).delete() } },
+            onPaintingDeleted = { id -> File(appContext.filesDir, ShotFiles.paintingDir(id)).deleteRecursively() },
         )
     }
 
@@ -59,6 +72,10 @@ class AppContainer(context: Context, private val isAppInForeground: () -> Boolea
 
     val videoMaker: VideoMaker by lazy { VideoMaker(File(appContext.cacheDir, "video")) }
 
+    val postcardMaker: PostcardMaker by lazy { PostcardMaker(File(appContext.cacheDir, "cartoline")) }
+
+    val dateStampStore: DateStampStore by lazy { DateStampStore(appContext) }
+
     /** Da chiamare dopo ogni scatto, dopo una correzione dei bordi e all'avvio (scatti fatti prima di questa versione). */
     fun requestAlignment() = enqueueAlignment(appContext)
 
@@ -67,6 +84,39 @@ class AppContainer(context: Context, private val isAppInForeground: () -> Boolea
         appScope.launch {
             paintingRepository.keepCut(sessionId)
             requestAlignment()
+        }
+    }
+
+    /** Fuori dal ViewModel: uscendo subito dalla schermata l'eliminazione arriva comunque in fondo. */
+    fun deletePhoto(sessionId: Long) {
+        appScope.launch {
+            paintingRepository.deleteSession(sessionId)
+            requestAlignment()
+        }
+    }
+
+    /** Come [deletePhoto]: non dipende dalla schermata. */
+    fun deletePainting(paintingId: Long) {
+        appScope.launch(Dispatchers.IO) { paintingRepository.deletePainting(paintingId) }
+    }
+
+    val backupStore: BackupStore by lazy { BackupStore(appContext) }
+
+    val backupManager: BackupManager by lazy { BackupManager(appContext.filesDir, paintingRepository) }
+
+    fun backupViewModel() =
+        BackupViewModel(appContext, backupManager, backupStore, appScope, { enqueueBackup(appContext) }, ::requestAlignment)
+
+    /**
+     * Copia dopo ogni modifica e all'avvio, se lei ha scelto una cartella. Si osserva il database, così nessuna funzione deve
+     * ricordarsi di chiederla; l'attesa riunisce le modifiche ravvicinate (uno scatto ne fa più d'una).
+     */
+    @OptIn(FlowPreview::class)
+    fun watchForBackup() {
+        appScope.launch {
+            database.invalidationTracker.createFlow("painting", "session").debounce(BACKUP_DELAY_MILLIS).collect {
+                if (backupStore.settings.value.folder != null) enqueueBackup(appContext)
+            }
         }
     }
 
@@ -79,6 +129,8 @@ class AppContainer(context: Context, private val isAppInForeground: () -> Boolea
     fun cleanUpShots() {
         appScope.launch(Dispatchers.IO) { shotSaver.cleanUp() }
     }
+
+    val news: News by lazy { News(appContext) }
 
     val updateStore: UpdateStore by lazy { UpdateStore(appContext) }
 

@@ -2,6 +2,7 @@ package it.mirkolorusso.paintlapse.data
 
 import java.time.Clock
 import java.time.Instant
+import java.time.LocalDate
 import java.time.ZoneOffset
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -40,5 +41,27 @@ class PaintingRepositoryTest : DbTestBase() {
         val p = repo.getPainting(id)!!
         assertEquals(PaintingStatus.FINISHED, p.status)
         assertEquals(Instant.ofEpochMilli(42_000), p.finishedAt)
+    }
+
+    @Test
+    fun dettagliModificabiliELaFineSoloSeFinito() = runBlocking {
+        val id = repo.createPainting("A")
+        val start = Instant.ofEpochMilli(10_000)
+        val end = Instant.ofEpochMilli(30_000)
+        val bought = LocalDate.of(2026, 11, 20)
+        repo.updateDetails(id, start, end, bought, "https://kit.it/1")
+        val inProgress = repo.getPainting(id)!!
+        assertEquals(start, inProgress.startedAt)
+        assertEquals(bought, inProgress.purchasedOn)
+        assertEquals("https://kit.it/1", inProgress.link)
+        assertNull("un quadro in corso non ha una fine", inProgress.finishedAt)
+
+        repo.finishPainting(id)
+        repo.updateDetails(id, start, end, null, null)
+        val finished = repo.getPainting(id)!!
+        assertEquals(end, finished.finishedAt)
+        assertEquals(PaintingStatus.FINISHED, finished.status)
+        assertNull(finished.purchasedOn)
+        assertNull(finished.link)
     }
 }

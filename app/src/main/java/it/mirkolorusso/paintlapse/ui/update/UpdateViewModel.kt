@@ -6,6 +6,9 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import it.mirkolorusso.paintlapse.R
 import it.mirkolorusso.paintlapse.camera.CameraDiagnostics
+import it.mirkolorusso.paintlapse.news.News
+import it.mirkolorusso.paintlapse.news.Release
+import it.mirkolorusso.paintlapse.news.unseenReleases
 import it.mirkolorusso.paintlapse.update.InstalledVersion
 import it.mirkolorusso.paintlapse.update.UpdateCoordinator
 import it.mirkolorusso.paintlapse.update.UpdateRecord
@@ -34,6 +37,8 @@ data class UpdateUiState(
     val banner: UpdateMessage?,
     /** Il banner è l'avviso «aggiornata alla versione X» e non un esito. */
     val bannerIsUpdatedNotice: Boolean,
+    /** Con l'avviso «aggiornata alla versione X»: che cosa è cambiato dall'ultima versione che ha visto. */
+    val news: List<Release>,
     /** Giro in corso: `Checking`, `Downloading`, `Installing`. */
     val busyState: UpdateState?,
     /** Conferma di sistema da lanciare ora (solo dopo «Aggiorna ora»). */
@@ -50,8 +55,9 @@ class UpdateViewModel(
     private val coordinator: UpdateCoordinator,
     private val enabled: Boolean,
     cameraDiagnostics: StateFlow<CameraDiagnostics>,
+    private val news: News,
+    private val installed: InstalledVersion = coordinator.installedVersion(),
 ) : ViewModel() {
-    private val installed = coordinator.installedVersion()
     private val isSamsung = Build.MANUFACTURER.equals("samsung", ignoreCase = true)
 
     /** Lei ha toccato «Aggiorna ora»: solo allora una conferma di sistema può essere lanciata (una volta). */
@@ -87,8 +93,9 @@ class UpdateViewModel(
             installed = installed,
             lastCheckAt = record.at,
             message = message,
-            banner = banner.takeIf { !isBusy(state) },
+            banner = banner.takeIf { notice || !isBusy(state) },
             bannerIsUpdatedNotice = notice,
+            news = if (notice) unseenReleases(news.all, record.lastLaunchedVersion, installed.code) else emptyList(),
             busyState = state.takeIf { isBusy(it) },
             confirmIntent = (state as? UpdateState.NeedsUserAction)?.intent.takeIf { awaiting },
             cameraLine = cameraDiagnosticsLine(camera) { at ->
@@ -110,6 +117,6 @@ class UpdateViewModel(
     }
 
     fun dismissBanner() {
-        if (uiState.value.bannerIsUpdatedNotice) coordinator.acknowledgeUpdated() else coordinator.dismissBanner()
+        if (uiState.value.bannerIsUpdatedNotice) coordinator.acknowledgeUpdated(installed.code) else coordinator.dismissBanner()
     }
 }
