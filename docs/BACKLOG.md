@@ -10,9 +10,6 @@ Ogni unità ha la cartella `docs/unita/NN-nome/`.
 - **SCRITTO nel ramo `feature/snap`, da provare sul Pixel con Mirko prima di unirlo** (lì, `docs/unita/18-snap/README.md`). **Scatto guidato («snap», idea di Mirko, 23/12/2026):** durante l'inquadratura l'app riconosce la tela, ne mostra il contorno e segnala quando coincide con lo scatto precedente (eventualmente scatta da sola). Da valutare dopo la feature 2, di cui riusa il codice; niente punteggi, solo un aiuto visivo.
   Precisazione di Mirko: deve «offrire resistenza» vicino alla posizione giusta, senza impedire il movimento, come una calamita. Deciso: **dopo il video**. Proposta: contorno che si aggancia (soglia di uscita più larga di quella di entrata) + un colpetto di vibrazione; eventuale secondo passo, anteprima che resta agganciata entro un piccolo margine. L'allineamento resta sempre attivo; con lo snap l'overlay diventerebbe facoltativo, da decidere provando.
   Piano: `docs/unita/18-snap/piano.md`.
-- **Ombra netta su tela quasi bianca: la foto non si allinea (27/12/2026).** Nel quadro simulato 1 foto su 10 (tela quasi vuota, ombra netta a sinistra) viene scartata, anche con
-  l'ombra più chiara. Causa non trovata: può essere la simulazione (senza numeri e con pochi contorni fallivano quasi tutte) o un limite dell'app. Se è un limite, rischia di scartare
-  le prime foto di un kit nuovo. Da capire prima del quadro nuovo.
 
 ### Bloccate: servono foto, account o una scelta
 - **Luce uniforme nel video (idea di Mirko, 25/12/2026).** Il cavalletto fa ombra in alto al centro del quadro. **L'interruttore «Uniforma la luce» c'è già**
@@ -78,6 +75,7 @@ Ogni unità ha la cartella `docs/unita/NN-nome/`.
 - Le precedenti (1.0 – 1.3.1) sono in [CHANGELOG.md](../CHANGELOG.md) e nel [diario](diario.md).
 
 ### In `develop`, per la prossima versione (26-27/12/2026)
+- **Allineamento: ombra netta e molta pittura nuova** non spostano più il fotogramma (`docs/unita/13-allineamento/README.md`, «Corretto il 27/12/2026»).
 - **«Uniforma la luce» nel video**, acceso di default (`docs/unita/22-luce-video/`): spento, ogni foto ha la sua luce vera.
 - **Il video aspetta le foto in lavorazione** (stesso README): prima le ultime potevano mancare senza avviso. Trovato da Mirko il 27/12/2026.
 - **Prima foto a tela bianca consigliata**, con il motivo, in «Nuovo quadro» e sotto «Uniforma la luce».

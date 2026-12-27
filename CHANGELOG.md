@@ -11,18 +11,19 @@ Nelle versioni già pubblicate si può migliorare il testo, non i fatti. Ogni vo
 
 ## In preparazione (non pubblicato)
 ### Novità
-- Prima di installare un aggiornamento puoi leggere che cosa cambia: tocca «Novità» accanto a «Installa ora».
-- Nel video la luce delle foto viene resa simile, come è sempre stato. Ora puoi spegnere «Uniforma la luce» e vedere ogni foto con la luce di quando l'hai scattata.
+- Quando c'è un aggiornamento da installare, l'avviso nella lista dei quadri ha anche il pulsante «Novità»: toccalo per leggere che cosa cambia prima di installarlo.
+- Quando crei un video c'è un nuovo interruttore, «Uniforma la luce». Quando acceso, luminosità e tonalità sono simili dall'inizio alla fine; spento, ogni foto appare come l'hai scattata. Quelle salvate non cambiano.
 ### Miglioramenti
 - Quando crei un quadro, l'app ti spiega perché conviene fotografare la tela ancora bianca, prima di dipingere.
-- Nei tre puntini in alto, «Novità» ora si chiama «Cronologia aggiornamenti».
-- Un aggiornamento già scaricato si installa subito con «Installa ora», senza scaricarlo di nuovo.
+- La pagina che elenca le novità di tutte le versioni ora si chiama «Cronologia aggiornamenti». La trovi nella lista dei quadri, toccando i tre puntini in alto.
+- «Installa ora» è più veloce: se l'aggiornamento è già sul telefono lo installa subito. Prima poteva scaricarlo una seconda volta.
 - Recuperare una copia di sicurezza richiede meno spazio libero. Se si interrompe, puoi riprovare senza ritrovarti quadri doppi.
 - La foto in trasparenza che ti guida è sempre l'ultima venuta bene, mai una rimasta fuori dal video.
 ### Correzioni
+- Le foto con un'ombra netta, o fatte quando la tela è ancora quasi tutta bianca, ora si sovrappongono bene alle altre.
 - Se crei il video subito dopo aver scattato, l'app aspetta di aver sistemato tutte le foto. Prima le ultime potevano mancare senza avviso.
-- Un aggiornamento pronto non sparisce più quando manca la rete.
-- Se gli aggiornamenti non sono disponibili, l'app non dà più la colpa alla rete.
+- L'avviso che c'è un aggiornamento da installare resta anche quando il telefono è senza rete. Prima poteva sparire.
+- Se l'app non riesce a controllare gli aggiornamenti, il messaggio dice il motivo giusto. Prima parlava di rete assente anche quando la rete funzionava.
 
 ## 1.5.0 (versionCode 8) — 25/12/2026, 18:55
 ### Novità
