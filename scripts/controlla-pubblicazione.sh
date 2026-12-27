@@ -25,3 +25,8 @@ scarica "$APK_URL" "$D/apk"
 SHA_ONLINE="$(sha256sum "$D/apk" | cut -d' ' -f1)"
 [ "$SHA_ONLINE" = "$SHA" ] || errore "l'APK online ($APK_URL) ha sha256 $SHA_ONLINE, il manifest dice $SHA"
 echo "pubblicazione OK: rilascio $N, manifest identico, APK online con sha256 $SHA"
+cat <<EOT
+
+DA FARE (Mirko): copia il rilascio $N sulla chiavetta della chiave di firma, mettendo il suo nome al posto di NOME:
+  cp -r "$ARCH/$N" /media/$USER/NOME/paintlapse/paintlapse-rilasci/ && sync
+EOT
