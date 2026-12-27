@@ -93,6 +93,10 @@
     <string name="video_luce_nota">Funziona meglio se la prima foto è della tela bianca, con una bella luce. Se la spegni, ogni foto ha la luce di quando l\'hai scattata.</string>
     <string name="video_guida">Metto in fila %1$d foto e ne faccio un video da guardare o mandare a chi vuoi.</string>
     <string name="video_poche_foto">Per fare il video servono almeno due foto raddrizzate. Continua a dipingere!</string>
+    <plurals name="video_attesa">
+        <item quantity="one">Sto ancora sistemando %1$d foto: un attimo e puoi creare il video.</item>
+        <item quantity="other">Sto ancora sistemando %1$d foto: un attimo e puoi creare il video.</item>
+    </plurals>
     <string name="video_in_corso">Sto montando il video: %1$s</string>
     <string name="video_errore">Non sono riuscito a creare il video. Libera un po\' di spazio e riprova.</string>
     <string name="video_crea">Crea il video</string>

@@ -6,6 +6,9 @@ import android.graphics.Bitmap
 import android.graphics.Color
 import android.provider.MediaStore
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.isEnabled
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertIsSelected
@@ -50,7 +53,7 @@ class VideoTest {
     private val app get() = rule.activity.application as PaintLapseApp
     private val videoDir get() = File(app.cacheDir, "video")
 
-    private fun aggiungi(n: Int, allineata: Boolean = true) {
+    private fun aggiungi(n: Int, allineata: Boolean = true, inAttesa: Boolean = false) {
         val path = "paintings/${db.seededId}/$n.jpg"
         val file = File(app.filesDir, path).also { it.parentFile!!.mkdirs() }
         val bitmap = Bitmap.createBitmap(1354, 1080, Bitmap.Config.ARGB_8888).apply { eraseColor(Color.rgb(40 * n, 120, 200 - 40 * n)) }
@@ -58,7 +61,7 @@ class VideoTest {
         runBlocking {
             app.container.paintingRepository.addSession(
                 db.seededId, path, aeLocked = true, awbLocked = true, takenAt = Instant.ofEpochSecond(n.toLong()),
-                alignedPath = path.takeIf { allineata }, alignmentScore = if (allineata) 0.9 else 0.0,
+                alignedPath = path.takeIf { allineata && !inAttesa }, alignmentScore = if (inAttesa) null else if (allineata) 0.9 else 0.0,
             )
         }
     }
@@ -201,6 +204,35 @@ class VideoTest {
     fun sceltaSconosciutaTornaQuellaIniziale() {
         app.getSharedPreferences(DateStampStore.PREFS_NAME, Context.MODE_PRIVATE).edit().clear().putString("carattere", "GOTICO").commit()
         assertEquals(DateStamp(), DateStampStore(app).load())
+    }
+
+    /** Un video fatto adesso perderebbe in silenzio le foto ancora in lavorazione, spesso proprio l'ultima. */
+    @Test
+    fun conFotoInLavorazioneSiAspetta() {
+        (1..2).forEach { aggiungi(it) }
+        runBlocking {
+            app.container.alignmentProcessor.whilePaused {
+                (3..4).forEach { aggiungi(it, inAttesa = true) }
+                app.container.requestAlignment()
+                apriVideo()
+                aspetta("Sto ancora sistemando 2 foto")
+                rule.onNodeWithText("Crea il video").assertIsNotEnabled()
+            }
+        }
+        // Finita la lavorazione si riaccende da solo.
+        rule.waitUntil(20_000) { rule.onAllNodes(hasText("Sto ancora sistemando", substring = true)).fetchSemanticsNodes().isEmpty() }
+        rule.onNodeWithText("Crea il video").assertIsEnabled().performClick()
+        aspetta("Condividi", 30_000)
+    }
+
+    /** Nessuna lavorazione in corso: una foto rimasta indietro per un guasto non deve impedire il video per sempre. */
+    @Test
+    fun unaFotoRimastaIndietroNonBloccaIlVideo() {
+        (1..2).forEach { aggiungi(it) }
+        aggiungi(3, inAttesa = true)
+        apriVideo()
+        aspetta("Crea il video")
+        rule.waitUntil(15_000) { rule.onAllNodes(hasText("Crea il video") and isEnabled()).fetchSemanticsNodes().isNotEmpty() }
     }
 
     @Test

@@ -29,6 +29,11 @@ Limite: un punto diventato bianco pieno per la correzione non torna esattamente 
 - **Non si ricorda:** riaprendo «Video» è di nuovo acceso, così si spegne sempre di proposito. L'alternativa era ricordarlo come la data.
 - Interruttore e non casella, uguale a «Data sulle foto».
 
+## Il video aspetta le foto in lavorazione
+Trovato da Mirko il 27/12/2026: creando il video mentre l'app allineava ancora, le foto mancanti restavano fuori senza avviso. Ora il pulsante resta spento
+e si riaccende da solo (`waiting` in `VideoUiState`). Si aspetta solo se il lavoro in background è davvero in coda o in corso (`alignmentRunning`): una foto
+rimasta indietro per un guasto non blocca il video. Paragone Laravel: si guarda se il job è in coda, non solo se la riga è «da fare».
+
 ## La prima foto a tela bianca
 Consigliata sotto l'interruttore e in «Nuovo quadro», con il motivo (chiesto da Mirko, 27/12/2026). Oggi non è indispensabile: conta che la prima foto abbia una
 buona luce, perché le altre prendono la sua. Il bianco servirà per ricavare i colori veri (backlog, «Luce uniforme nel video»), e dopo non si può più fotografare.

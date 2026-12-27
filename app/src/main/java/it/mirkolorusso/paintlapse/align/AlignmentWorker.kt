@@ -7,6 +7,8 @@ import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import it.mirkolorusso.paintlapse.PaintLapseApp
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
 
 private const val WORK_NAME = "allineamento"
 
@@ -27,3 +29,7 @@ fun enqueueAlignment(context: Context) {
         WORK_NAME, ExistingWorkPolicy.APPEND_OR_REPLACE, OneTimeWorkRequestBuilder<AlignmentWorker>().build(),
     )
 }
+
+/** True finché c'è un giro in coda o in corso. */
+fun alignmentRunning(context: Context): Flow<Boolean> =
+    WorkManager.getInstance(context).getWorkInfosForUniqueWorkFlow(WORK_NAME).map { infos -> infos.any { !it.state.isFinished } }
