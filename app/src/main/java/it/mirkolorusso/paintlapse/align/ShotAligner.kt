@@ -2,12 +2,14 @@ package it.mirkolorusso.paintlapse.align
 
 import org.opencv.calib3d.Calib3d
 import org.opencv.core.Core
-import org.opencv.core.CvException
 import org.opencv.core.CvType
 import org.opencv.core.DMatch
 import org.opencv.core.Mat
+import org.opencv.core.MatOfByte
 import org.opencv.core.MatOfDMatch
+import org.opencv.core.MatOfFloat
 import org.opencv.core.MatOfKeyPoint
+import org.opencv.core.MatOfPoint
 import org.opencv.core.MatOfPoint2f
 import org.opencv.core.Point
 import org.opencv.core.Scalar
@@ -26,18 +28,28 @@ private const val MATCH_RATIO = 0.75f
 private const val RANSAC_PIXELS = 3.0
 private const val MIN_INLIERS = 25
 
-/** ECC contro il riferimento sopra questa soglia: la tela gli somiglia ancora, e usarlo evita di accumulare errori. */
-private const val ECC_TRUST_REFERENCE = 0.55
+/** Rifinitura: punti cercati su ogni fotogramma, distanza minima tra loro e riquadro confrontato attorno a ciascuno (px). */
+private const val TRACK_POINTS = 3000
+private const val TRACK_SPACING = 8.0
+private const val TRACK_WINDOW = 21
 
-/** Sotto questa correlazione il fotogramma non è attendibile. */
-private const val ECC_MIN = 0.4
+/** Un punto seguito all'andata e al ritorno deve tornare qui vicino, altrimenti non è affidabile. */
+private const val TRACK_RETURN = 0.5
 
-/** Prima a metà risoluzione (regge errori più grandi), poi a piena: serve se la tela è piccola nella foto. */
-private const val ECC_COARSE_SCALE = 0.5
-private const val ECC_FINE_SCALE = 1.0
+/**
+ * Punti d'accordo entro questa distanza. Largo apposta: una tela vera non è perfettamente piatta, e pretendendo 1 px vincerebbe solo una sua
+ * parte, lasciando storto il resto. Tra 5 e 8 il risultato non cambia; sotto 4 le foto molto inclinate superano i 2 px.
+ */
+private const val TRACK_RANSAC_PIXELS = 6.0
 
-/** ECC deve solo rifinire: se sposta un angolo più di così (px del fotogramma) è andato fuori strada. */
-private const val ECC_MAX_SHIFT = 25.0
+/** Il secondo giro parte già quasi a posto e toglie l'errore rimasto dal primo. */
+private const val TRACK_ROUNDS = 2
+
+/** Con meno punti d'accordo il fotogramma non è attendibile. */
+private const val TRACK_MIN_POINTS = 150
+
+/** La rifinitura corregge poco: se sposta un angolo più di così (px del fotogramma) è andata fuori strada. */
+private const val MAX_SHIFT = 25.0
 
 /** Quota minima di tela dentro la foto: sotto, ne manca troppa anche per completarla. */
 private const val MIN_VISIBLE = 0.92
@@ -49,7 +61,7 @@ const val WHOLE_CANVAS = 0.99
 private const val MIN_AREA = 0.04
 
 sealed interface AlignResult {
-    /** [homography]: foto → fotogramma. [score]: correlazione finale, 0..1. [visibleShare]: quota di tela inquadrata. */
+    /** [homography]: foto → fotogramma. [score]: quota di punti della tela ritrovati e d'accordo, 0..1. [visibleShare]: quota di tela inquadrata. */
     class Aligned(val homography: Mat, val score: Double, val visibleShare: Double) : AlignResult
 
     data class Rejected(val reason: String, val score: Double) : AlignResult
@@ -99,14 +111,7 @@ object ShotAligner {
         val size = reference.size()
         geometryProblem(coarse, photo.size(), size)?.let { return AlignResult.Rejected(it, 0.0) }
 
-        val onReference = refine(photo, reference, coarse)
-        val onPrevious = if (previous != null && (onReference == null || onReference.second < ECC_TRUST_REFERENCE)) {
-            refine(photo, previous, coarse)
-        } else {
-            null
-        }
-        val (fine, score) = onPrevious ?: onReference ?: return AlignResult.Rejected("rifinitura non riuscita", 0.0)
-        if (score < ECC_MIN) return AlignResult.Rejected("correlazione bassa", score)
+        val (fine, score) = refine(photo, listOfNotNull(reference, previous), coarse) ?: return AlignResult.Rejected("rifinitura non riuscita", 0.0)
         geometryProblem(fine, photo.size(), size)?.let { return AlignResult.Rejected(it, score) }
         AlignResult.Aligned(release(fine), score, visibleShare(fine, photo.size(), size))
     }
@@ -156,48 +161,80 @@ object ShotAligner {
         MatOfPoint2f(Point(0.0, 0.0), Point(frame.width, 0.0), Point(frame.width, frame.height), Point(0.0, frame.height)),
     )
 
-    private fun MatScope.refine(photo: Mat, frame: Mat, coarse: Mat): Pair<Mat, Double>? {
-        val half = refineAt(ECC_COARSE_SCALE, 60, photo, frame, coarse) ?: return null
-        return refineAt(ECC_FINE_SCALE, 40, photo, frame, half.first) ?: half
+    /**
+     * Rifinisce sotto il pixel. Tanti piccoli dettagli (contorni, numeri) si seguono uno per uno dal fotogramma alla foto già raddrizzata, poi
+     * decide la maggioranza: il bordo di un'ombra o una zona appena dipinta non concordano con gli altri punti e restano fuori. Il confronto
+     * dell'immagine intera (ECC, usato fino alla 1.5.0) invece si faceva trascinare proprio da ombre e pittura nuova.
+     */
+    private fun MatScope.refine(photo: Mat, frames: List<Mat>, coarse: Mat): Pair<Mat, Double>? {
+        var homography = coarse
+        var score = 0.0
+        repeat(TRACK_ROUNDS) {
+            val (correction, share) = trackAll(photo, frames, homography) ?: return null
+            homography = own(correction.matMul(homography))
+            score = share
+        }
+        val total = own(homography.matMul(own(coarse.inv())))
+        val corners = frameCorners(frames[0].size())
+        val moved = own(MatOfPoint2f())
+        Core.perspectiveTransform(corners, moved, total)
+        val drift = corners.toArray().zip(moved.toArray()).maxOf { (a, b) -> Point2(a.x, a.y).distanceTo(Point2(b.x, b.y)) }
+        return if (drift <= MAX_SHIFT) homography to score else null
     }
 
-    /** Una passata di ECC partendo dalla foto già raddrizzata con [coarse]: resta da trovare una correzione piccola. */
-    private fun MatScope.refineAt(eccScale: Double, iterations: Int, photo: Mat, frame: Mat, coarse: Mat): Pair<Mat, Double>? {
-        // Da coordinate piene a ridotte, con il centro dei pixel al posto giusto: senza l'offset resterebbe mezzo pixel di errore.
-        val offset = 0.5 * eccScale - 0.5
-        val scale = own(Mat.eye(3, 3, CvType.CV_64F)).apply {
-            put(0, 0, eccScale, 0.0, offset, 0.0, eccScale, offset, 0.0, 0.0, 1.0)
+    /** Correzione da applicare dopo [homography] e quota di punti d'accordo nel fotogramma che somiglia di più alla foto. */
+    private fun MatScope.trackAll(photo: Mat, frames: List<Mat>, homography: Mat): Pair<Mat, Double>? {
+        val size = frames[0].size()
+        val straight = mat()
+        Imgproc.warpPerspective(photo, straight, homography, size)
+        val valid = visibleMask(homography, photo.size(), size)
+        // Lontano dai bordi della foto: il riquadro attorno al punto deve starci tutto.
+        val margin = TRACK_WINDOW + 4.0
+        Imgproc.erode(valid, valid, own(Mat.ones(Size(margin, margin), CvType.CV_8U)), Point(-1.0, -1.0), 1, Core.BORDER_CONSTANT, Scalar(0.0))
+        val from = mutableListOf<Point>()
+        val to = mutableListOf<Point>()
+        val groups = frames.map { frame ->
+            val first = from.size
+            val tried = track(frame, straight, valid, from, to)
+            Triple(first, from.size, tried)
         }
-        val small = mat()
-        Imgproc.resize(frame, small, Size(), eccScale, eccScale, Imgproc.INTER_AREA)
-        val toSmall = own(scale.matMul(coarse))
-        val warped = mat()
-        Imgproc.warpPerspective(photo, warped, toSmall, small.size())
-        val valid = visibleMask(toSmall, photo.size(), small.size())
-        Imgproc.erode(valid, valid, own(Mat.ones(9, 9, CvType.CV_8U)), Point(-1.0, -1.0), 1, Core.BORDER_CONSTANT, Scalar(0.0))
-        val correction = own(Mat.eye(3, 3, CvType.CV_32F))
-        val score = try {
-            Video.findTransformECC(
-                small, warped, correction, Video.MOTION_HOMOGRAPHY,
-                TermCriteria(TermCriteria.COUNT + TermCriteria.EPS, iterations, 1e-6), valid, 5,
-            )
-        } catch (_: CvException) {
-            return null // OpenCV segnala così la mancata convergenza
+        if (from.size < TRACK_MIN_POINTS) return null
+        val mask = mat()
+        val correction = own(
+            Calib3d.findHomography(
+                own(MatOfPoint2f(*from.toTypedArray())), own(MatOfPoint2f(*to.toTypedArray())), Calib3d.RANSAC, TRACK_RANSAC_PIXELS, mask,
+            ),
+        )
+        if (correction.empty() || Core.countNonZero(mask) < TRACK_MIN_POINTS) return null
+        val agreed = own(mask.reshape(1, 1)).let { row -> ByteArray(row.cols()).also { row.get(0, 0, it) } }
+        val share = groups.maxOf { (first, last, tried) -> if (tried == 0) 0.0 else (first until last).count { agreed[it] != 0.toByte() } / tried.toDouble() }
+        return correction to share
+    }
+
+    /** Aggiunge a [from] (foto raddrizzata) e [to] (fotogramma) i punti seguiti bene. Restituisce quanti ne ha provati. */
+    private fun MatScope.track(frame: Mat, straight: Mat, valid: Mat, from: MutableList<Point>, to: MutableList<Point>): Int {
+        val found = own(MatOfPoint())
+        Imgproc.goodFeaturesToTrack(frame, found, TRACK_POINTS, 0.01, TRACK_SPACING, valid)
+        if (found.empty()) return 0
+        val start = own(MatOfPoint2f(*found.toArray()))
+        val there = own(MatOfPoint2f())
+        val back = own(MatOfPoint2f())
+        val okThere = own(MatOfByte())
+        val okBack = own(MatOfByte())
+        val error = own(MatOfFloat())
+        val window = Size(TRACK_WINDOW.toDouble(), TRACK_WINDOW.toDouble())
+        val stop = TermCriteria(TermCriteria.COUNT + TermCriteria.EPS, 30, 0.01)
+        Video.calcOpticalFlowPyrLK(frame, straight, start, there, okThere, error, window, 2, stop)
+        Video.calcOpticalFlowPyrLK(straight, frame, there, back, okBack, error, window, 2, stop)
+        val a = start.toArray()
+        val b = there.toArray()
+        val c = back.toArray()
+        val ok = okThere.toArray().zip(okBack.toArray()) { x, y -> x == 1.toByte() && y == 1.toByte() }
+        for (k in a.indices) if (ok[k] && Point2(a[k].x, a[k].y).distanceTo(Point2(c[k].x, c[k].y)) < TRACK_RETURN) {
+            from += b[k]
+            to += a[k]
         }
-        if (!score.isFinite()) return null
-        correction.convertTo(correction, CvType.CV_64F)
-        // correction porta il fotogramma sulla foto raddrizzata: serve il verso opposto, riportato a risoluzione piena.
-        val back = mat()
-        if (Core.invert(correction, back) == 0.0) return null
-        val scaleInverse = mat()
-        Core.invert(scale, scaleInverse)
-        val shift = own(own(scaleInverse.matMul(back)).matMul(scale))
-        val corners = frameCorners(frame.size())
-        val moved = own(MatOfPoint2f())
-        Core.perspectiveTransform(corners, moved, shift)
-        val drift = corners.toArray().zip(moved.toArray()).maxOf { (a, b) -> Point2(a.x, a.y).distanceTo(Point2(b.x, b.y)) }
-        if (!(drift <= ECC_MAX_SHIFT)) return null
-        return own(shift.matMul(coarse)) to score
+        return a.size
     }
 }
 

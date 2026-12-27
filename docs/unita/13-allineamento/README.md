@@ -23,7 +23,7 @@ Video di prova «prima/dopo»: `testdata/video-prova/` (fuori da git).
    che lo mette in coda, `ExistingWorkPolicy.APPEND_OR_REPLACE` garantisce che ne giri uno alla volta.
 2. `align/CanvasDetector.kt`: i quattro bordi della tela. Cerca linee dritte (trasformata di Hough) e sceglie il quadrilatero meglio appoggiato.
 3. `align/ShotAligner.kt`: tre passi. **ORB** trova punti riconoscibili e li abbina; **RANSAC** scarta gli abbinamenti sbagliati e ricava
-   l'omografia (la matrice 3×3 che descrive il cambio di punto di vista su una superficie piana); **ECC** rifinisce sotto il pixel.
+   l'omografia (la matrice 3×3 che descrive il cambio di punto di vista su una superficie piana); la **rifinitura a punti** arriva sotto il pixel.
 4. `align/LightNormalizer.kt` + `LightFit.kt`: quanto è cambiata la luce, ignorando le zone dipinte nel frattempo.
 5. `align/MatScope.kt`: le immagini di OpenCV stanno in memoria nativa, fuori dal garbage collector. Come `imagedestroy()` in GD, ma automatico.
 6. `ui/canvas/`: angoli da trascinare con la lente. `ui/camera/CameraViewModel.kt` (`ShotCheck`): cosa succede dopo lo scatto.
@@ -45,6 +45,24 @@ Video di prova «prima/dopo»: `testdata/video-prova/` (fuori da git).
 - La **barra del cavalletto** finiva dentro la tela: ora, se tra due linee basse c'è una striscia di colore molto diverso dalla tela, vince quella più alta.
 - **Riga scura** dove il pezzo mancante si unisce al fotogramma precedente: i pixel sul confine si scartano.
 - Due test nuovi, che senza le correzioni falliscono. I quadri già iniziati conservano i vecchi bordi: si correggono con «Bordi della tela».
+
+## Corretto il 27/12/2026: ombra netta e tela quasi bianca
+Trovato con un quadro simulato: una foto con un'ombra netta veniva scartata. La posizione trovata da ORB era buona (circa 1,6 px di errore), ma la rifinitura la
+**peggiorava**: ECC confronta l'immagine intera, e su una tela quasi bianca il segnale più forte sono il bordo dell'ombra e la pittura nuova, non i contorni sottili.
+Con molta pittura nuova un fotogramma storto di oltre 4 px veniva perfino accettato.
+Ora si seguono circa 3000 piccoli dettagli per fotogramma, avanti e indietro (`calcOpticalFlowPyrLK`), e decide la maggioranza.
+
+| | Prima (ECC) | Ora (a punti) |
+|---|---|---|
+| 15 varianti simulate, errore vero | 0,06–20 px | 0,05–0,10 px |
+| quadro simulato, foto allineate | 9 su 10 | 10 su 10 |
+| 20 foto vere, coppia peggiore (95° percentile) | 1,61 px | 1,61 px |
+| tempo a foto, emulatore | 1,4 s | 0,6 s |
+
+- **Tolleranza di 6 px** nel voto finale: una tela vera non è piatta, e con 1–3 px le foto molto inclinate superavano i 2 px. Tra 5 e 8 il risultato è stabile.
+- `alignmentScore` ora è la quota di punti ritrovati, non più la correlazione: i valori vecchi e nuovi non si confrontano. L'app non lo mostra.
+- `ShotAlignerTest` disegna la tela da solo e conosce la posizione vera: gira anche senza le foto di `testdata/`.
+- Le foto già allineate o già scartate restano come sono; per rifarle basta salvare di nuovo «Bordi della tela».
 
 ## Limiti
 - Un'**ombra netta** (una lampada che proietta un pennello) resta visibile: si correggono solo le variazioni graduali. Consiglio per lei: luce diffusa.
