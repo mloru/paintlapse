@@ -20,6 +20,8 @@ Va rifatta perché è cambiato `backup/`: ora il recupero è un quadro alla volt
 - [ ] «Novità» prima di installare: **solo dall'aggiornamento successivo**, perché serve già la versione nuova dell'app.
 - [ ] Quadro di prova: una foto venuta bene, poi una storta tenuta con «Va bene così». Alla terza, in trasparenza c'è la prima.
 - [ ] «Video» di un quadro con luci diverse, con «Uniforma la luce» acceso e poi spento: la differenza si vede, la tela non si sposta.
+- [ ] Quadro di prova con 4 o più foto, una con l'ombra della mano (non l'ultima): nel video l'ombra non c'è, nemmeno il contorno, e la pittura è intatta. Segnare i secondi
+  che impiega «Crea il video».
 - [ ] Fotografa la tela con l'ombra netta di un oggetto sopra: la foto viene accettata e in «Foto» la tela non si sposta.
 - [ ] Scatta una foto e apri subito «Video»: finché la sistema «Crea il video» è spento, poi si riaccende da solo e nel video la foto c'è.
 

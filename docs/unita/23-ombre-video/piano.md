@@ -1,6 +1,6 @@
 # 23 — Ombre fuori dal video
 
-**Stato (27/12/2026): prototipo sul PC riuscito, non ancora nell'app.** Completa «Uniforma la luce» (unità 22), senza AI e senza toccare le foto.
+**Stato (27/12/2026): nell'app, da provare sul Pixel.** Come funziona il codice: [README](README.md). Completa «Uniforma la luce» (unità 22), senza AI e senza toccare le foto.
 
 ## Idea
 **La pittura resta, l'ombra passa.** Si guardano tutte le foto insieme (idea di Mirko), a un quarto della misura:
@@ -35,8 +35,7 @@ Valori scelti guardando gli stessi due quadri su cui si misura: da confermare co
 - Attorno all'ombra tolta la luce può differire di pochissimo dal resto: si vede solo amplificando.
 
 ## Passi
-1. Provare il «flat field» sul quadro simulato con un'ombra fissa.
-2. Portarlo in Kotlin/OpenCV (`video/`), sotto lo stesso interruttore, con cache; misurare tempo e memoria con 40 foto.
-3. Test con ombra e pittura note, più le foto vere; prova sul Pixel.
+1. Fatto: prototipo, codice nell'app (`ShadowRemover`), test con ombra e pittura note.
+2. Da fare: prova sul Pixel; «flat field» per l'ombra fissa del cavalletto, quando ci sarà un quadro con la prima foto a tela bianca.
 
 `prototipo.py`, `prototipo_bordi.py` e `quadro_simulato.py` sono codice di prova (numpy, scipy, Pillow): `CARTELLA_DI_LAVORO` va sostituita e i fotogrammi vanno estratti dall'app.

@@ -22,14 +22,21 @@ import org.opencv.imgproc.Imgproc
 /** I video vecchi si buttano dopo un giorno, non subito: WhatsApp potrebbe leggerli ancora. */
 private val KEEP: Duration = Duration.ofDays(1)
 
+/** Parte della barra di avanzamento dedicata a togliere le ombre. */
+private const val SHADOWS = 0.5f
+
 /** Un fotogramma allineato, il momento dello scatto e la foto originale (serve solo per la luce vera). */
 data class VideoPhoto(val file: File, val takenAt: Instant, val original: File? = null)
 
 /** Monta il timelapse dai fotogrammi allineati. Il risultato sta in cache: si può sempre rifare dalle foto. */
-class VideoMaker(private val dir: File, private val trueLight: TrueLight = TrueLight(File(dir, "luce"))) {
+class VideoMaker(
+    private val dir: File,
+    private val shadows: ShadowRemover,
+    private val trueLight: TrueLight,
+) {
     /**
-     * [photos]: fotogrammi in ordine di scatto, almeno due, da girare di [rotation] gradi in senso orario. [evenLight]: con la luce uniformata,
-     * altrimenti ogni foto con la sua. [onProgress] riceve 0..1. Cancellare la coroutine ferma tutto e non lascia file a metà.
+     * [photos]: fotogrammi in ordine di scatto, almeno due, da girare di [rotation] gradi in senso orario. [evenLight]: con la luce uniformata
+     * e senza ombre di passaggio, altrimenti ogni foto con la sua. [onProgress] riceve 0..1. Cancellare la coroutine ferma tutto e non lascia file a metà.
      */
     suspend fun make(
         photos: List<VideoPhoto>, title: String, transition: Transition, stamp: DateStamp, rotation: Int = 0, evenLight: Boolean = true,
@@ -41,10 +48,17 @@ class VideoMaker(private val dir: File, private val trueLight: TrueLight = TrueL
             val now = System.currentTimeMillis()
             dir.listFiles { f -> f.lastModified() < now - KEEP.toMillis() }?.filter { it.isFile }?.forEach { it.delete() }
             trueLight.clean(now - KEEP.toMillis())
+            shadows.forget(now - KEEP.toMillis())
             val target = File(dir, "${videoName(title)}-$now.mp4")
             val staging = File(dir, "${target.name}.tmp")
             try {
-                encode(photos, timeline(photos.size, transition), stamp, rotation, evenLight, staging, onProgress)
+                val context = currentCoroutineContext()
+                val lit = if (!evenLight) photos else shadows.clean(photos.map { it.file }) { done ->
+                    context.ensureActive()
+                    onProgress(done * SHADOWS)
+                }.mapIndexed { i, file -> photos[i].copy(file = file) }
+                val start = if (evenLight) SHADOWS else 0f
+                encode(lit, timeline(photos.size, transition), stamp, rotation, evenLight, staging) { onProgress(start + it * (1 - start)) }
                 if (!staging.renameTo(target)) throw IOException("impossibile rinominare il video")
                 Log.i("VideoMaker", "${photos.size} foto, $transition, luce ${if (evenLight) "uniforme" else "vera"}, ${target.length() / 1024} KB in ${System.currentTimeMillis() - now} ms")
                 target
