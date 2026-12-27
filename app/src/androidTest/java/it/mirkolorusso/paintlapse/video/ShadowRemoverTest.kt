@@ -135,10 +135,32 @@ class ShadowRemoverTest {
         assertTrue("media $mean, punto peggiore $worst", mean < 1.5 && worst < 16)
     }
 
-    /** L'ultima foto non ha un dopo con cui confrontarla: un'ombra lì non si distingue dalla pittura. */
+    /**
+     * Nessuna foto dopo smentisce l'ombra: bastano quelle prima, se sotto si legge ancora il disegno. Il punto peggiore è più largo che negli
+     * altri test: dove si è dipinto proprio in quella foto, sul bordo dell'ombra, nessuna foto dice com'era il colore.
+     */
     @Test
-    fun lUltimaFotoNonSiTocca() {
-        val files = shots(mapOf(SHOTS - 1 to { shade(it, Scalar.all(0.5)) }))
+    fun lOmbraNelleUltimeFotoSparisce() {
+        val shaded = listOf(SHOTS - 2, SHOTS - 1)
+        val files = shots(shaded.associateWith { i -> { image: Mat -> shade(image, Scalar.all(0.55), i * 3.0) } })
+        val result = remover.clean(files)
+        for (i in shaded) {
+            val (m0, w0) = error(files[i], i)
+            val (m, w) = error(result[i], i)
+            Log.i("ShadowRemover", "ultime, foto $i: media %.2f -> %.2f, punto peggiore %.0f -> %.0f".format(m0, m, w0, w))
+            assertTrue("foto $i: media $m, punto peggiore $w", m < 1.5 && w < 80)
+        }
+        for (i in files.indices - shaded) assertEquals("foto $i senza ombra", files[i], result[i])
+    }
+
+    /** Molte caselle vicine dipinte di scuro nell'ultima foto: è pittura, e nel quadro finito deve restare scura. */
+    @Test
+    fun laPitturaScuraDellUltimaFotoNonSiTocca() {
+        fun paint(image: Mat) = image.also {
+            Imgproc.rectangle(it, Rect(200, 100, 400, 500), Scalar(48.0, 40.0, 44.0), -1)
+            Imgproc.circle(it, Point(750.0, 450.0), 150, Scalar(90.0, 96.0, 92.0), -1)
+        }
+        val files = shots(mapOf(SHOTS - 1 to ::paint))
         assertEquals(files, remover.clean(files))
     }
 

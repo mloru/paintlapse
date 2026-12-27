@@ -10,12 +10,6 @@ Ogni unità ha la cartella `docs/unita/NN-nome/`.
 - **SCRITTO nel ramo `feature/snap`, da provare sul Pixel con Mirko prima di unirlo** (lì, `docs/unita/18-snap/README.md`). **Scatto guidato («snap», idea di Mirko, 23/12/2026):** durante l'inquadratura l'app riconosce la tela, ne mostra il contorno e segnala quando coincide con lo scatto precedente (eventualmente scatta da sola). Da valutare dopo la feature 2, di cui riusa il codice; niente punteggi, solo un aiuto visivo.
   Precisazione di Mirko: deve «offrire resistenza» vicino alla posizione giusta, senza impedire il movimento, come una calamita. Deciso: **dopo il video**. Proposta: contorno che si aggancia (soglia di uscita più larga di quella di entrata) + un colpetto di vibrazione; eventuale secondo passo, anteprima che resta agganciata entro un piccolo margine. L'allineamento resta sempre attivo; con lo snap l'overlay diventerebbe facoltativo, da decidere provando.
   Piano: `docs/unita/18-snap/piano.md`.
-- **Ombra nell'ultima foto del video (approvata da Mirko per il backlog, 27/12/2026).** Oggi non si toglie: senza una foto dopo non si distingue dalla pittura
-  nuova, e la nota sotto «Uniforma la luce» consiglia di scattarne un'altra. Idea: un'ombra scurisce nella stessa proporzione tutti i colori che attraversa, anche
-  quelli dipinti da tempo; la pittura nuova riempie singole zone. Confrontando l'ultima foto con le precedenti si toglierebbero le ombre più evidenti.
-  Visto sul Pixel il 27/12/2026: l'appoggio del cavalletto in basso, nelle ultime due foto (ma è quasi nera: non si
-  recupera nemmeno con foto successive). Rischio: schiarire le zone in ombra dipinte proprio in quella sessione, nel quadro finito che nel video resta fermo più a lungo. Nel dubbio non si tocca.
-  Si può provare subito sul PC con il quadro simulato (`docs/unita/23-ombre-video/`). Se riesce, vanno cambiati la nota e il test `lUltimaFotoNonSiTocca`.
 
 ### Bloccate: servono foto, account o una scelta
 - **Luce uniforme nel video: resta l'ombra fissa (idea di Mirko, 25/12/2026).** Il cavalletto fa ombra in alto al centro del quadro. Già fatti: l'interruttore
@@ -80,6 +74,7 @@ Ogni unità ha la cartella `docs/unita/NN-nome/`.
 ### In `develop`, per la prossima versione (26-27/12/2026)
 - **Allineamento: ombra netta e molta pittura nuova** non spostano più il fotogramma (`docs/unita/13-allineamento/README.md`, «Corretto il 27/12/2026»).
 - **«Uniforma la luce» nel video**, acceso di default (`docs/unita/22-luce-video/`): spento, ogni foto ha la sua luce vera.
+- **Ombra che resta fino all'ultima foto** tolta dal video, solo se è evidente (`docs/unita/24-ombra-ultime-foto/`). Scritta il 27/12/2026, da provare sul Pixel.
 - **Ombre di passaggio tolte dal video**, contorni compresi, con «Uniforma la luce» acceso (`docs/unita/23-ombre-video/`). Provate sul Pixel e corrette il 27/12/2026: ombre del cavalletto, riflessi, foto tagliate.
 - **Il video aspetta le foto in lavorazione** (`docs/unita/22-luce-video/`): prima le ultime potevano mancare senza avviso. Trovato da Mirko il 27/12/2026.
 - **Prima foto a tela bianca consigliata**, con il motivo, in «Nuovo quadro» e sotto «Uniforma la luce».

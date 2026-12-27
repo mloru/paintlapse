@@ -6,7 +6,9 @@ Quando Mirko dice di pubblicare, Claude gli propone queste prove e pubblica solo
 I passi tecnici del rilascio sono in `scripts/README.md` (`rilascia.sh`).
 
 ## 1. Prossima versione
-Niente ancora: ogni unità nuova aggiunge qui le sue prove.
+Ogni unità nuova aggiunge qui le sue prove.
+- [ ] «Il maialo fa il bagnetto»: ricreare il video con «Uniforma la luce». L'ombra a destra del muso, nelle foto dalle 18:59, non c'è più e la pittura è intatta.
+- [ ] Una seduta con pittura scura nuova nell'ultima foto: nel video resta scura.
 
 ## 2. Rimaste dalla 1.6.0 (pubblicata il 27/12/2026, aggiornata sul Pixel dall'app)
 Le prove fatte prima di pubblicare sono nella storia di questo file (tag `v1.6.0`).

@@ -48,6 +48,6 @@ La striscia scura in basso nelle ultime due foto è l'ombra dell'appoggio del ca
 foto senza** (provato): è sottile e quasi nera, livello 7-30 su 255, e lì sotto non c'è più pittura leggibile da schiarire. Si evita alzando la lampada.
 
 ## Limiti
-Restano le ombre piccole lontane dai bordi, quelle nell'ultima foto (o nelle ultime, se è sempre la stessa) e quelle presenti in tutte le foto (il cavalletto). Sotto le 3 foto non si fa niente. Un'ombra tolta male non
+Restano le ombre piccole lontane dai bordi, quelle nelle ultime foto se non sono evidenti (`docs/unita/24-ombra-ultime-foto/`) e quelle presenti in tutte le foto (il cavalletto). Sotto le 3 foto non si fa niente. Un'ombra tolta male non
 rovina nulla: si spegne l'interruttore. Valori scelti su pochi quadri: da confermare con uno nuovo.
 
