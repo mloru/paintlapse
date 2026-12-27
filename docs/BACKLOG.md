@@ -10,6 +10,11 @@ Ogni unità ha la cartella `docs/unita/NN-nome/`.
 - **SCRITTO nel ramo `feature/snap`, da provare sul Pixel con Mirko prima di unirlo** (lì, `docs/unita/18-snap/README.md`). **Scatto guidato («snap», idea di Mirko, 23/12/2026):** durante l'inquadratura l'app riconosce la tela, ne mostra il contorno e segnala quando coincide con lo scatto precedente (eventualmente scatta da sola). Da valutare dopo la feature 2, di cui riusa il codice; niente punteggi, solo un aiuto visivo.
   Precisazione di Mirko: deve «offrire resistenza» vicino alla posizione giusta, senza impedire il movimento, come una calamita. Deciso: **dopo il video**. Proposta: contorno che si aggancia (soglia di uscita più larga di quella di entrata) + un colpetto di vibrazione; eventuale secondo passo, anteprima che resta agganciata entro un piccolo margine. L'allineamento resta sempre attivo; con lo snap l'overlay diventerebbe facoltativo, da decidere provando.
   Piano: `docs/unita/18-snap/piano.md`.
+- **Ombra nell'ultima foto del video (approvata da Mirko per il backlog, 27/12/2026).** Oggi non si toglie: senza una foto dopo non si distingue dalla pittura
+  nuova, e la nota sotto «Uniforma la luce» consiglia di scattarne un'altra. Idea: un'ombra scurisce nella stessa proporzione tutti i colori che attraversa, anche
+  quelli dipinti da tempo; la pittura nuova riempie singole zone. Confrontando l'ultima foto con le precedenti si toglierebbero le ombre più evidenti.
+  Rischio: schiarire le zone in ombra dipinte proprio in quella sessione, nel quadro finito che nel video resta fermo più a lungo. Nel dubbio non si tocca.
+  Si può provare subito sul PC con il quadro simulato (`docs/unita/23-ombre-video/`). Se riesce, vanno cambiati la nota e il test `lUltimaFotoNonSiTocca`.
 
 ### Bloccate: servono foto, account o una scelta
 - **Luce uniforme nel video: resta l'ombra fissa (idea di Mirko, 25/12/2026).** Il cavalletto fa ombra in alto al centro del quadro. Già fatti: l'interruttore
@@ -18,11 +23,6 @@ Ogni unità ha la cartella `docs/unita/NN-nome/`.
   mai toccate, niente AI. Idea tecnica (correzione «flat field»): la prima foto è la tela bianca, quindi le sue differenze di luminosità sono luce e ombra, non
   pittura; tolti linee e numeri se ne ricava una mappa e si divide. Le foto dopo sono già portate alla luce della prima, quindi la mappa vale per tutte.
   **Servono le foto del quadro nuovo, con la prima a tela bianca.** Rischio: se la prima foto non è bianca la mappa non vale.
-- **Ombra nell'ultima foto del video (approvata da Mirko per il backlog, 27/12/2026).** Oggi non si toglie: senza una foto dopo non si distingue dalla pittura
-  nuova, e la nota sotto «Uniforma la luce» consiglia di scattarne un'altra. Idea: un'ombra scurisce nella stessa proporzione tutti i colori che attraversa, anche
-  quelli dipinti da tempo; la pittura nuova riempie singole zone. Confrontando l'ultima foto con le precedenti si toglierebbero le ombre più evidenti.
-  Rischio: schiarire le zone in ombra dipinte proprio in quella sessione, nel quadro finito che nel video resta fermo più a lungo. Nel dubbio non si tocca.
-  Si può provare subito sul PC con il quadro simulato (`docs/unita/23-ombre-video/`). Se riesce, vanno cambiati la nota e il test `lUltimaFotoNonSiTocca`.
 - **Zone dimenticate, aggiunte approvate da Mirko (25/12/2026):** tocco su «È già dipinta» per togliere una segnalazione, che non torna più; testo prudente
   («Controlla questi punti»); solo su richiesta di lei, senza avvisi.
 - **Copia automatica su Google Drive (chiesto da Mirko, 25/12/2026). Ricerca fatta: [google-drive.md](ricerche/google-drive.md); si può fare, servono una prova sul Pixel, un progetto Google Cloud e l'ok al vincolo.** Opzione in più nella schermata «Backup/ripristino», spenta di default, accanto alla
@@ -79,7 +79,8 @@ Ogni unità ha la cartella `docs/unita/NN-nome/`.
 ### In `develop`, per la prossima versione (26-27/12/2026)
 - **Allineamento: ombra netta e molta pittura nuova** non spostano più il fotogramma (`docs/unita/13-allineamento/README.md`, «Corretto il 27/12/2026»).
 - **«Uniforma la luce» nel video**, acceso di default (`docs/unita/22-luce-video/`): spento, ogni foto ha la sua luce vera.
-- **Il video aspetta le foto in lavorazione** (stesso README): prima le ultime potevano mancare senza avviso. Trovato da Mirko il 27/12/2026.
+- **Ombre di passaggio tolte dal video**, contorni compresi, con «Uniforma la luce» acceso (`docs/unita/23-ombre-video/`). Manca la prova sul Pixel.
+- **Il video aspetta le foto in lavorazione** (`docs/unita/22-luce-video/`): prima le ultime potevano mancare senza avviso. Trovato da Mirko il 27/12/2026.
 - **Prima foto a tela bianca consigliata**, con il motivo, in «Nuovo quadro» e sotto «Uniforma la luce».
 - **Aggiornamenti:** niente download doppi e «Installa ora»; «non disponibile» distinto da «rete assente»; nome e novità prima di installare; un controllo a vuoto non
   nasconde più quello pronto. Dettagli: `docs/unita/05-aggiornamento-pianificazione/README.md`, «Aggiunte del 26/12/2026».
