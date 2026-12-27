@@ -9,6 +9,10 @@ programma: cosa si può fare e dove si trova, senza parole tecniche. Questa intr
 prove, quel titolo diventa `## <versionName> (versionCode <N>) — gg/mm/aaaa, hh:mm` e si aggiorna la riga in cima: senza titolo, `scripts/rilascia.sh` si ferma.
 Nelle versioni già pubblicate si può migliorare il testo, non i fatti. Ogni voce sta su una riga sola; il formato lo controlla `ChangelogTest`.
 
+## In preparazione (non pubblicato)
+### Miglioramenti
+- Con «Uniforma la luce» acceso, dal video spariscono anche le ombre che restano fino all'ultima foto, per esempio se dipingi sempre con la stessa lampada. Se l'app non è sicura che sia un'ombra e non pittura, non tocca niente.
+
 ## 1.6.0 (versionCode 9) — 27/12/2026, 19:03
 ### Novità
 - Quando c'è un aggiornamento da installare, l'avviso nella lista dei quadri ha anche il pulsante «Novità»: toccalo per leggere che cosa cambia prima di installarlo.

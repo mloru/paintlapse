@@ -37,12 +37,12 @@ class EaselPhotosTest {
         dir.deleteRecursively()
     }
 
-    private fun align(photos: List<File>, keepCut: Int? = null): List<Session> = runBlocking {
+    private fun align(photos: List<File>, vararg keepCut: Int): List<Session> = runBlocking {
         photos.forEachIndexed { i, photo ->
             val path = "paintings/${db.seededId}/$i.jpg"
             photo.copyTo(File(app.filesDir, path).also { it.parentFile!!.mkdirs() })
             val id = repository.addSession(db.seededId, path, aeLocked = true, awbLocked = true, takenAt = Instant.ofEpochSecond(1_000L + i))
-            if (i == keepCut) repository.keepCut(id)
+            if (i in keepCut) repository.keepCut(id)
         }
         app.container.alignmentProcessor.processPending()
         repository.getSessions(db.seededId)
@@ -78,7 +78,7 @@ class EaselPhotosTest {
 
     @Test
     fun ilPezzoMancanteHaLaStessaLuceDelRestoDellaTela() {
-        val sessions = align(PhotoSet.cutWithOtherLight(), keepCut = 9)
+        val sessions = align(PhotoSet.cutWithOtherLight(), 9)
         // Gradino più alto fra una colonna e l'altra nel cielo in basso a sinistra, dove passa il confine del pezzo aggiunto.
         fun step(session: Session): Double {
             val image = Imgcodecs.imread(frame(session).path)
@@ -95,9 +95,29 @@ class EaselPhotosTest {
     @Test
     fun laPitturaScuraCheDopoRifletteLaLampadaNonSiTocca() {
         val photos = PhotoSet.painting().drop(12) // dalla tredicesima: le prime due hanno un'ombra vera, la quinta è tagliata
-        val frames = align(photos, keepCut = 4).map(::frame)
+        val frames = align(photos, 4).map(::frame)
         val clean = ShadowRemover(dir).clean(frames)
         assertTrue("la prima ha un'ombra", clean[0] != frames[0])
         for (i in 2 until frames.size) assertTrue("foto ${i + 13} non ha ombre", clean[i] == frames[i])
+    }
+
+    /** Le ultime foto hanno tutte la stessa ombra, in basso a destra: nessuna foto dopo dice che lì è passata, solo quelle prima. */
+    @Test
+    fun lOmbraCheRestaFinoAllUltimaFotoSparisce() {
+        val frames = align(PhotoSet.shadowToTheEnd(), 10, 11, 12).filter { it.alignedPath != null }.map(::frame)
+        val clean = ShadowRemover(dir).clean(frames)
+        // Acqua in ombra contro acqua appena fuori, alla stessa altezza.
+        fun dip(file: File): Double {
+            val image = Imgcodecs.imread(file.path)
+            return light(image, 0.80, 0.68, 0.84, 0.70) - light(image, 0.94, 0.68, 0.98, 0.70)
+        }
+        val usual = dip(frames[7])
+        val last = (8..frames.lastIndex).map { i ->
+            Log.i("Cavalletto", "foto ${i + 1}: %.2f -> %.2f (senza ombra %.2f)".format(dip(frames[i]), dip(clean[i]), usual))
+            abs(dip(clean[i]) - usual)
+        }
+        assertTrue("foto con l'ombra: ${last.size}", last.size >= 4)
+        assertTrue("ombra rimasta: $last", last.all { it < 0.1 })
+        for (i in listOf(0, 1, 2, 6, 7)) assertTrue("foto ${i + 1} non ha ombre", clean[i] == frames[i])
     }
 }
