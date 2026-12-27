@@ -10,7 +10,8 @@ Ogni unità nuova aggiunge qui le sue prove. Per ora nessuna.
 
 ## 2. Rimaste dalla 1.7.0 (pubblicata il 28/12/2026)
 Le prove fatte prima di pubblicare sono nella storia di questo file (tag `v1.7.0`).
-- [ ] Sul Pixel, aggiornamento dall'app: «Novità» si legge prima di installare, poi «Aggiornamenti» dice 1.7.0 e quadri e foto ci sono ancora.
+- [x] (28/12/2026) Sul Pixel, aggiornamento dall'app: «Aggiornamenti» dice 1.7.0, quadri e foto ci sono ancora.
+- [ ] «Novità» prima di installare: Mirko non ricorda di averla guardata. Si riprova al prossimo aggiornamento.
 - [ ] Una seduta con pittura scura nuova nell'ultima foto: nel video resta scura.
 - [ ] Sui prossimi quadri (da Mirko, 27/12/2026): foto di giorno e di sera dalla sua postazione, che è fissa in una stanza: colori simili e pittura nuova intatta. Un ambiente diverso è una prova in più, meno urgente.
 - [ ] Una foto con la tela tagliata, tenuta con «Tienila così»: nessuno stacco di luce (sull'emulatore è a posto).
