@@ -44,7 +44,8 @@ Stanza buia, due lampade puntate sulla tela e spostate ogni tanto: il caso peggi
 - **Stacco verticale in una foto tagliata.** Non è di questa unità: il pezzo mancante viene dalla foto precedente, che aveva un'altra luce. Ora prende quella lungo il
   confine (`LightNormalizer.matchAtSeam`). I fotogrammi già salvati restano com'erano.
 
-La striscia scura in basso nelle ultime due foto è l'appoggio del cavalletto. C'è anche nell'ultima, quindi resta: sparisce scattandone altre senza.
+La striscia scura in basso nelle ultime due foto è l'ombra dell'appoggio del cavalletto, con la lampada bassa davanti alla tela. **Resta anche aggiungendo dopo una
+foto senza** (provato): è sottile e quasi nera, livello 7-30 su 255, e lì sotto non c'è più pittura leggibile da schiarire. Si evita alzando la lampada.
 
 ## Limiti
 Restano le ombre piccole lontane dai bordi, quelle nell'ultima foto (o nelle ultime, se è sempre la stessa) e quelle presenti in tutte le foto (il cavalletto). Sotto le 3 foto non si fa niente. Un'ombra tolta male non
