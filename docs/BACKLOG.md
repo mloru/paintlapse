@@ -74,7 +74,7 @@ Ogni unità ha la cartella `docs/unita/NN-nome/`.
 ### In `develop`, per la prossima versione (26-27/12/2026)
 - **Allineamento: ombra netta e molta pittura nuova** non spostano più il fotogramma (`docs/unita/13-allineamento/README.md`, «Corretto il 27/12/2026»).
 - **«Uniforma la luce» nel video**, acceso di default (`docs/unita/22-luce-video/`): spento, ogni foto ha la sua luce vera.
-- **Colori pareggiati nel video** fra foto di giorno e di sera (`docs/unita/25-colori-video/`). Scritto il 27/12/2026, da provare sul Pixel.
+- **Colori pareggiati nel video** fra foto di giorno e di sera (`docs/unita/25-colori-video/`). Scritto e provato sul Pixel il 27/12/2026.
 - **Ombra che resta fino all'ultima foto** tolta dal video, solo se è evidente (`docs/unita/24-ombra-ultime-foto/`). Scritta e provata sul Pixel il 27/12/2026.
 - **Ombre di passaggio tolte dal video**, contorni compresi, con «Uniforma la luce» acceso (`docs/unita/23-ombre-video/`). Provate sul Pixel e corrette il 27/12/2026: ombre del cavalletto, riflessi, foto tagliate.
 - **Il video aspetta le foto in lavorazione** (`docs/unita/22-luce-video/`): prima le ultime potevano mancare senza avviso. Trovato da Mirko il 27/12/2026.

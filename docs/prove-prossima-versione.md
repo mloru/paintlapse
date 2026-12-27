@@ -7,9 +7,9 @@ I passi tecnici del rilascio sono in `scripts/README.md` (`rilascia.sh`).
 
 ## 1. Prossima versione
 Ogni unità nuova aggiunge qui le sue prove.
-- [ ] «Il maialo fa il bagnetto» in stop-motion, «Uniforma la luce» acceso: nelle tre foto del 24/12 mattina orecchie e acqua non cambiano più colore di colpo; dal 27/12 l'acqua resta azzurra.
+- [x] (27/12/2026) «Il maialo fa il bagnetto» in stop-motion, «Uniforma la luce» acceso: nelle tre foto del 24/12 mattina orecchie e acqua non cambiano più colore di colpo; dal 27/12 l'acqua resta azzurra.
 - [ ] Sui prossimi quadri (da Mirko, 27/12/2026): foto di giorno e di sera dalla sua postazione, che è fissa in una stanza: colori simili e pittura nuova intatta. Un ambiente diverso è una prova in più, meno urgente.
-- [ ] Lo stesso video con l'interruttore spento: ogni foto ha la sua luce, come prima.
+- [x] (27/12/2026) Lo stesso video con l'interruttore spento: ogni foto ha la sua luce, come prima.
 - [x] (27/12/2026) «Il maialo fa il bagnetto»: ricreare il video con «Uniforma la luce». L'ombra a destra del muso, nelle foto dalle 18:59, non c'è più e la pittura è intatta.
 - [ ] Una seduta con pittura scura nuova nell'ultima foto: nel video resta scura.
 
