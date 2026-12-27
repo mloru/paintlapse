@@ -18,6 +18,11 @@ Ogni unità ha la cartella `docs/unita/NN-nome/`.
   mai toccate, niente AI. Idea tecnica (correzione «flat field»): la prima foto è la tela bianca, quindi le sue differenze di luminosità sono luce e ombra, non
   pittura; tolti linee e numeri se ne ricava una mappa e si divide. Le foto dopo sono già portate alla luce della prima, quindi la mappa vale per tutte.
   **Servono le foto del quadro nuovo, con la prima a tela bianca.** Rischio: se la prima foto non è bianca la mappa non vale.
+- **Ombra nell'ultima foto del video (approvata da Mirko per il backlog, 27/12/2026).** Oggi non si toglie: senza una foto dopo non si distingue dalla pittura
+  nuova, e la nota sotto «Uniforma la luce» consiglia di scattarne un'altra. Idea: un'ombra scurisce nella stessa proporzione tutti i colori che attraversa, anche
+  quelli dipinti da tempo; la pittura nuova riempie singole zone. Confrontando l'ultima foto con le precedenti si toglierebbero le ombre più evidenti.
+  Rischio: schiarire le zone in ombra dipinte proprio in quella sessione, nel quadro finito che nel video resta fermo più a lungo. Nel dubbio non si tocca.
+  Si può provare subito sul PC con il quadro simulato (`docs/unita/23-ombre-video/`). Se riesce, vanno cambiati la nota e il test `lUltimaFotoNonSiTocca`.
 - **Zone dimenticate, aggiunte approvate da Mirko (25/12/2026):** tocco su «È già dipinta» per togliere una segnalazione, che non torna più; testo prudente
   («Controlla questi punti»); solo su richiesta di lei, senza avvisi.
 - **Copia automatica su Google Drive (chiesto da Mirko, 25/12/2026). Ricerca fatta: [google-drive.md](ricerche/google-drive.md); si può fare, servono una prova sul Pixel, un progetto Google Cloud e l'ok al vincolo.** Opzione in più nella schermata «Backup/ripristino», spenta di default, accanto alla
