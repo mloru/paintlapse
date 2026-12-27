@@ -29,4 +29,10 @@ class ShotFilesTest {
         val b = ShotFiles.fileName(Instant.parse("2026-12-21T10:00:00.000Z"))
         assertTrue(a < b)
     }
+
+    @Test
+    fun fotogrammaAllineatoInSottocartella() = assertEquals(
+        "paintings/7/allineate/20261221-143005-123-42.jpg",
+        ShotFiles.alignedPath("paintings/7/20261221-143005-123.jpg", 42),
+    )
 }

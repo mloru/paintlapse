@@ -10,8 +10,10 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.rule.GrantPermissionRule
+import it.mirkolorusso.paintlapse.align.PhotoSet
 import it.mirkolorusso.paintlapse.photo.ShotFiles
 import java.io.File
+import java.time.Instant
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -41,7 +43,17 @@ class CaptureTest {
 
         rule.onNodeWithContentDescription("Scatta").performClick()
 
-        // Conferma, poi la lista con il conteggio aggiornato.
+        // La scena virtuale non contiene una tela: l'app lo dice, si chiude l'avviso e si esce. (Se trovasse un rettangolo, tornerebbe da sola.)
+        rule.waitUntil(20_000) {
+            rule.onAllNodes(hasText("Non trovo i bordi", substring = true) or hasText("1 sessione", substring = true)).fetchSemanticsNodes().isNotEmpty()
+        }
+        if (rule.onAllNodes(hasText("Rifai la foto")).fetchSemanticsNodes().isNotEmpty()) {
+            rule.onNodeWithText("Rifai la foto").performClick()
+            rule.waitUntil(5_000) { rule.pulsanteScattaAttivo() }
+            rule.activity.runOnUiThread { rule.activity.onBackPressedDispatcher.onBackPressed() }
+        }
+
+        // Poi la lista con il conteggio aggiornato.
         rule.waitUntil(15_000) { rule.onAllNodes(hasText("1 sessione", substring = true)).fetchSemanticsNodes().isNotEmpty() }
 
         val id = db.seededId
@@ -68,6 +80,24 @@ class CaptureTest {
         assertEquals(false, diagnostics.awbLockAvailable)
         assertTrue(diagnostics.lastShotAt > 0)
         assertFalse(diagnostics.lastAeLocked)
+    }
+
+    /** Quadro già avviato con una foto vera; lo scatto nella scena virtuale non può sovrapporsi: l'app propone di rifarlo. */
+    @Test
+    fun scatto_che_non_si_allinea_propone_di_rifarlo() {
+        val source = PhotoSet.painting().first()
+        val path = "paintings/${db.seededId}/primo.jpg"
+        source.copyTo(File(app.filesDir, path).also { it.parentFile!!.mkdirs() })
+        runBlocking {
+            app.container.paintingRepository.addSession(db.seededId, path, aeLocked = true, awbLocked = true, takenAt = Instant.EPOCH)
+            app.container.alignmentProcessor.processPending()
+        }
+        rule.onNodeWithText("Girasoli").performClick()
+        rule.waitUntil(10_000) { rule.pulsanteScattaAttivo() }
+        rule.onNodeWithContentDescription("Scatta").performClick()
+        rule.waitUntil(25_000) { rule.onAllNodes(hasText("Questa foto non si allinea")).fetchSemanticsNodes().isNotEmpty() }
+        rule.onNodeWithText("Va bene così").performClick()
+        rule.waitUntil(10_000) { rule.onAllNodes(hasText("2 sessioni", substring = true)).fetchSemanticsNodes().isNotEmpty() }
     }
 
     private fun androidx.compose.ui.test.junit4.ComposeTestRule.pulsanteScattaAttivo(): Boolean =

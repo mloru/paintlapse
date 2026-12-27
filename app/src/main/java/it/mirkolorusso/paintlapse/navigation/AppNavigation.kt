@@ -11,6 +11,8 @@ import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import it.mirkolorusso.paintlapse.ui.camera.CameraScreen
+import it.mirkolorusso.paintlapse.ui.canvas.CanvasScreen
+import it.mirkolorusso.paintlapse.ui.canvas.rememberCanvasViewModel
 import it.mirkolorusso.paintlapse.ui.paintings.PaintingListScreen
 import it.mirkolorusso.paintlapse.ui.paintings.rememberPaintingListViewModel
 import it.mirkolorusso.paintlapse.ui.photos.PhotosScreen
@@ -27,6 +29,10 @@ data class Camera(val paintingId: Long) : NavKey
 
 @Serializable
 data class Photos(val paintingId: Long) : NavKey
+
+/** Correzione dei bordi della tela. */
+@Serializable
+data class Canvas(val paintingId: Long) : NavKey
 
 @Serializable
 data object Updates : NavKey
@@ -73,12 +79,23 @@ fun AppNavigation() {
                     paintingId = key.paintingId,
                     // Dopo lo scatto si torna alla lista, che mostra «N sessioni».
                     onShotSaved = { if (backStack.size > 1) backStack.removeLastOrNull() },
+                    // Al posto della camera, non sopra: chiusi i bordi si torna alla lista.
+                    onEditCanvas = { backStack[backStack.lastIndex] = Canvas(key.paintingId) },
                 )
             }
             entry<Photos> { key ->
                 val vm = rememberPhotosViewModel(key.paintingId)
                 val uiState by vm.uiState.collectAsStateWithLifecycle()
-                PhotosScreen(uiState, onBack = { if (backStack.size > 1) backStack.removeLastOrNull() })
+                PhotosScreen(
+                    uiState,
+                    onBack = { if (backStack.size > 1) backStack.removeLastOrNull() },
+                    onEditCanvas = { backStack.add(Canvas(key.paintingId)) },
+                )
+            }
+            entry<Canvas> { key ->
+                val vm = rememberCanvasViewModel(key.paintingId)
+                val uiState by vm.uiState.collectAsStateWithLifecycle()
+                CanvasScreen(uiState, onMove = vm::moveCorner, onSave = vm::save, onClose = { if (backStack.size > 1) backStack.removeLastOrNull() })
             }
             entry<Updates> { UpdateScreen(onBack = { backStack.removeLastOrNull() }) }
         },

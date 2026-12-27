@@ -44,6 +44,20 @@ interface PaintingDao {
     @Query("UPDATE painting SET reference_photo_path = :path WHERE id = :id")
     suspend fun setReferencePhoto(id: Long, path: String)
 
+    /** Riferimento e bordi insieme: i bordi valgono solo per quella foto. */
+    @Query(
+        """
+        UPDATE painting SET reference_photo_path = :path,
+            corner_tl_x = :tlX, corner_tl_y = :tlY, corner_tr_x = :trX, corner_tr_y = :trY,
+            corner_br_x = :brX, corner_br_y = :brY, corner_bl_x = :blX, corner_bl_y = :blY
+        WHERE id = :id
+        """,
+    )
+    suspend fun setCanvas(
+        id: Long, path: String,
+        tlX: Double, tlY: Double, trX: Double, trY: Double, brX: Double, brY: Double, blX: Double, blY: Double,
+    )
+
     /** Stato e data insieme, in un solo UPDATE: restano sempre coerenti. Su un quadro già finito non fa nulla. */
     @Query("UPDATE painting SET status = 'FINITO', finished_at = :finishedAt WHERE id = :id AND status = 'IN_CORSO'")
     suspend fun finish(id: Long, finishedAt: Instant)

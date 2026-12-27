@@ -75,6 +75,8 @@ class ShotSaver(
     private val scope: CoroutineScope,
     private val clock: Clock = Clock.systemUTC(),
     private val usableSpace: () -> Long = { filesDir.usableSpace },
+    /** Chiamato a foto salvata, qualunque schermata sia aperta: qui parte l'allineamento. */
+    private val onSaved: () -> Unit = {},
     /** Registra la sessione nel database. Iniettabile per provare il ramo «file scritto, database fallito». */
     private val recordSession: suspend (paintingId: Long, originalPath: String, aeLocked: Boolean, awbLocked: Boolean, takenAt: Instant) -> Long =
         { paintingId, originalPath, aeLocked, awbLocked, takenAt ->
@@ -124,7 +126,7 @@ class ShotSaver(
                 // Parte subito e va avanti mentre si riduce e si salva la foto (non è cancellabile: vive oltre questa coroutine).
                 unlocking = launch(NonCancellable) { safely(Unit) { exposure.unlock() } }
             }
-            saveFromFile(raw, paintingId, Instant.now(clock), appliedLock)
+            saveFromFile(raw, paintingId, Instant.now(clock), appliedLock).also { onSaved() }
         } finally {
             raw.delete()
             withContext(NonCancellable) { unlocking?.join() }

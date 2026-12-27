@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -66,6 +67,7 @@ private const val CONFIRMATION_MILLIS = 1_000L
 fun CameraScreen(
     paintingId: Long,
     onShotSaved: () -> Unit,
+    onEditCanvas: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: CameraViewModel = rememberCameraViewModel(paintingId),
 ) {
@@ -87,11 +89,23 @@ fun CameraScreen(
     }
 
     // Conferma breve, poi la lista (che mostra «N sessioni»). Se la schermata esce prima, l'effetto si annulla.
-    LaunchedEffect(uiState.saved) {
-        if (uiState.saved) {
+    LaunchedEffect(uiState.check) {
+        if (uiState.check == ShotCheck.DONE) {
             delay(CONFIRMATION_MILLIS)
             onShotSaved()
         }
+    }
+
+    when (uiState.check) {
+        ShotCheck.RETAKE -> CheckDialog(
+            R.string.camera_rifai_titolo, R.string.camera_rifai_testo,
+            R.string.camera_rifai to viewModel::retake, R.string.camera_va_bene to viewModel::acceptShot,
+        )
+        ShotCheck.CANVAS_NOT_FOUND -> CheckDialog(
+            R.string.camera_tela_titolo, R.string.camera_tela_testo,
+            R.string.camera_tela_indica to onEditCanvas, R.string.camera_rifai to viewModel::retake,
+        )
+        else -> Unit
     }
 
     Scaffold(
@@ -115,6 +129,18 @@ fun CameraScreen(
             )
         }
     }
+}
+
+/** Domanda dopo uno scatto. Non si chiude toccando fuori: la foto è già salvata, ma lei deve sapere com'è andata. */
+@Composable
+private fun CheckDialog(title: Int, text: Int, confirm: Pair<Int, () -> Unit>, dismiss: Pair<Int, () -> Unit>) {
+    AlertDialog(
+        onDismissRequest = {},
+        title = { Text(stringResource(title)) },
+        text = { Text(stringResource(text)) },
+        confirmButton = { TextButton(onClick = confirm.second) { Text(stringResource(confirm.first)) } },
+        dismissButton = { TextButton(onClick = dismiss.second) { Text(stringResource(dismiss.first)) } },
+    )
 }
 
 /**
@@ -198,14 +224,14 @@ private fun CameraPreview(viewModel: CameraViewModel, uiState: CameraUiState) {
                 }
                 ShutterButton(
                     saving = uiState.saving,
-                    enabled = uiState.cameraReady && !uiState.saving && !uiState.saved,
+                    enabled = uiState.cameraReady && !uiState.saving && uiState.check == null,
                     onClick = viewModel::capture,
                     // Poco margine: su schermi corti il pannello non deve salire sopra la tela inquadrata.
                     modifier = Modifier.padding(horizontal = 24.dp, vertical = 12.dp),
                 )
             }
         }
-        if (uiState.saved) {
+        if (uiState.check == ShotCheck.CHECKING || uiState.check == ShotCheck.DONE) {
             MaterialSurface(
                 color = MaterialTheme.colorScheme.inverseSurface,
                 contentColor = MaterialTheme.colorScheme.inverseOnSurface,
@@ -213,7 +239,7 @@ private fun CameraPreview(viewModel: CameraViewModel, uiState: CameraUiState) {
                 modifier = Modifier.align(Alignment.Center),
             ) {
                 Text(
-                    stringResource(R.string.camera_foto_salvata),
+                    stringResource(if (uiState.check == ShotCheck.DONE) R.string.camera_foto_salvata else R.string.camera_controllo),
                     modifier = Modifier.padding(horizontal = 24.dp, vertical = 12.dp),
                     style = MaterialTheme.typography.titleMedium,
                 )

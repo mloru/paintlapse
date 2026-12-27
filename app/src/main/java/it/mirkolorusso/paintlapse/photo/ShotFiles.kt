@@ -21,4 +21,14 @@ object ShotFiles {
     /** Es. `paintings/7/20261221-143005-123.jpg`: è il valore salvato in `Session.originalPath`. */
     fun relativePath(paintingId: Long, takenAt: Instant): String =
         "$ROOT_DIR/$paintingId/${fileName(takenAt)}"
+
+    /**
+     * Fotogramma allineato di [originalPath], es. `paintings/7/allineate/20261221-143005-123-1766400000000.jpg`.
+     * [version] rende il nome sempre nuovo: rifacendo l'allineamento la UI vede un path diverso e ricarica l'immagine.
+     */
+    fun alignedPath(originalPath: String, version: Long): String {
+        val dir = originalPath.substringBeforeLast('/')
+        val name = originalPath.substringAfterLast('/').substringBeforeLast('.')
+        return "$dir/allineate/$name-$version.jpg"
+    }
 }

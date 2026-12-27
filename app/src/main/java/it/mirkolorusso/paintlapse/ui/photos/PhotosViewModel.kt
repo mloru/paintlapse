@@ -8,7 +8,9 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import it.mirkolorusso.paintlapse.PaintLapseApp
+import it.mirkolorusso.paintlapse.data.AlignmentStatus
 import it.mirkolorusso.paintlapse.data.PaintingRepository
+import it.mirkolorusso.paintlapse.data.alignmentStatus
 import java.io.File
 import java.time.Instant
 import kotlinx.coroutines.flow.SharingStarted
@@ -16,13 +18,21 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 
-/** Una foto da mostrare: dove si trova e quando è stata scattata. */
-data class PhotoItem(val sessionId: Long, val file: File, val takenAt: Instant)
+/** Una foto da mostrare: l'originale, il fotogramma raddrizzato se c'è, e quando è stata scattata. */
+data class PhotoItem(
+    val sessionId: Long,
+    val original: File,
+    val aligned: File?,
+    val status: AlignmentStatus,
+    val takenAt: Instant,
+)
 
 data class PhotosUiState(
     val title: String = "",
     /** Dalla più vecchia alla più recente; null finché il database non risponde. */
     val photos: List<PhotoItem>? = null,
+    /** La tela non è stata riconosciuta: senza bordi non si raddrizza nulla, vanno indicati a mano. */
+    val canvasMissing: Boolean = false,
 )
 
 /** Foto di un quadro in ordine di scatto. Sola lettura: unisce due query osservate in un unico stato per la UI. */
@@ -31,7 +41,10 @@ class PhotosViewModel(paintingId: Long, repository: PaintingRepository, filesDir
         combine(repository.observePainting(paintingId), repository.observeSessions(paintingId)) { painting, sessions ->
             PhotosUiState(
                 title = painting?.title.orEmpty(),
-                photos = sessions.map { PhotoItem(it.id, File(filesDir, it.originalPath), it.takenAt) },
+                photos = sessions.map { 
+                    PhotoItem(it.id, File(filesDir, it.originalPath), it.alignedPath?.let { p -> File(filesDir, p) }, it.alignmentStatus, it.takenAt)
+                 },
+                canvasMissing = painting != null && painting.corners == null && sessions.any { it.alignmentStatus == AlignmentStatus.FAILED },
             )
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), PhotosUiState())
 }

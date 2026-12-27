@@ -25,7 +25,11 @@ import it.mirkolorusso.paintlapse.PaintLapseApp
 import it.mirkolorusso.paintlapse.camera.CAMERA_LOG_TAG
 import it.mirkolorusso.paintlapse.camera.CameraDiagnosticsStore
 import it.mirkolorusso.paintlapse.camera.ExposureLocker
+import it.mirkolorusso.paintlapse.data.AlignmentStatus
 import it.mirkolorusso.paintlapse.data.PaintingRepository
+import it.mirkolorusso.paintlapse.data.Session
+import it.mirkolorusso.paintlapse.data.alignmentStatus
+import it.mirkolorusso.paintlapse.data.isPending
 import it.mirkolorusso.paintlapse.photo.PixelSize
 import it.mirkolorusso.paintlapse.photo.decodePhoto
 import it.mirkolorusso.paintlapse.photo.ShotError
@@ -41,12 +45,15 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 
 private const val TAG = "CameraViewModel"
 
@@ -54,6 +61,24 @@ private const val TAG = "CameraViewModel"
 val CAMERA_RESOLUTION: ResolutionSelector = ResolutionSelector.Builder()
     .setAspectRatioStrategy(AspectRatioStrategy.RATIO_4_3_FALLBACK_AUTO_STRATEGY)
     .build()
+
+/** Come è andata la foto appena salvata, dal punto di vista del timelapse. */
+enum class ShotCheck {
+    /** Allineamento in corso. */
+    CHECKING,
+
+    /** A posto, oppure troppo lento per aspettarlo: finirà in background. */
+    DONE,
+
+    /** La tela non si sovrappone alle foto precedenti: conviene rifarla. */
+    RETAKE,
+
+    /** Bordi della tela non riconosciuti: vanno indicati a mano (o si rifà la foto). */
+    CANVAS_NOT_FOUND,
+}
+
+/** Oltre questo tempo non si fa aspettare lei: il lavoro continua in background. */
+private const val CHECK_TIMEOUT_MILLIS = 12_000L
 
 data class CameraUiState(
     /** Richiesta di superficie di CameraX: la vista la mostra con `CameraXViewfinder`. */
@@ -66,8 +91,8 @@ data class CameraUiState(
     val cameraReady: Boolean = false,
     /** Scatto e salvataggio in corso: «Scatta» è disattivato (niente doppio scatto). */
     val saving: Boolean = false,
-    /** Foto salvata: la UI mostra la conferma e poi torna alla lista. Resta vero finché il ViewModel vive. */
-    val saved: Boolean = false,
+    /** Null = nessuna foto appena salvata. Con [ShotCheck.DONE] la UI conferma e torna alla lista. */
+    val check: ShotCheck? = null,
     /** Motivo dell'ultimo scatto non riuscito, finché la UI non lo ha mostrato. */
     val error: ShotError? = null,
     /** Foto dell'ultima sessione, decodificata alla dimensione dello schermo; null se non c'è o non si legge. */
@@ -80,9 +105,13 @@ data class CameraUiState(
     val overlayVisible: Boolean = true,
 )
 
+/** La foto da sovrapporre: l'ultima, saltando quelle rifiutate (chi rifà una foto storta non deve ricalcarla). */
+fun overlaySession(sessions: List<Session>): Session? =
+    sessions.lastOrNull { it.alignmentStatus != AlignmentStatus.FAILED } ?: sessions.lastOrNull()
+
 class CameraViewModel(
     private val paintingId: Long,
-    repository: PaintingRepository,
+    private val repository: PaintingRepository,
     private val shotSaver: ShotSaver,
     diagnostics: CameraDiagnosticsStore,
     private val overlaySettings: OverlaySettingsStore,
@@ -113,7 +142,7 @@ class CameraViewModel(
     @OptIn(ExperimentalCoroutinesApi::class)
     private suspend fun loadOverlay(repository: PaintingRepository) {
         repository.observeSessions(paintingId)
-            .map { sessions -> sessions.lastOrNull()?.originalPath }
+            .map { sessions -> overlaySession(sessions)?.originalPath }
             .distinctUntilChanged()
             .onEach { path -> _uiState.update { it.copy(hasPreviousShot = path != null) } }
             .mapLatest { path -> path?.let { decodePhoto(File(filesDir, it), overlayLimit) } }
@@ -182,13 +211,15 @@ class CameraViewModel(
      */
     fun capture() {
         val state = _uiState.value
-        if (!state.cameraReady || state.saving || state.saved) return
+        if (!state.cameraReady || state.saving || state.check != null) return
         _uiState.update { it.copy(saving = true, error = null) }
         val job = shotSaver.captureAndSave(imageCapture, paintingId, exposureLocker)
         viewModelScope.launch {
             try {
-                job.await()
-                _uiState.update { it.copy(saving = false, saved = true) }
+                val sessionId = job.await()
+                _uiState.update { it.copy(saving = false, check = ShotCheck.CHECKING) }
+                val check = awaitCheck(sessionId)
+                _uiState.update { it.copy(check = check) }
             } catch (e: CancellationException) {
                 throw e // schermata chiusa: il salvataggio continua nello scope applicativo
             } catch (e: Exception) {
@@ -198,6 +229,23 @@ class CameraViewModel(
             }
         }
     }
+
+    private suspend fun awaitCheck(sessionId: Long): ShotCheck {
+        val session = withTimeoutOrNull(CHECK_TIMEOUT_MILLIS) {
+            repository.observeSession(sessionId).filterNotNull().first { !it.isPending }
+        }
+        return when {
+            session?.alignmentStatus != AlignmentStatus.FAILED -> ShotCheck.DONE
+            repository.getPainting(paintingId)?.corners == null -> ShotCheck.CANVAS_NOT_FOUND
+            else -> ShotCheck.RETAKE
+        }
+    }
+
+    /** «Rifai la foto»: si torna a inquadrare. Quella di prima resta salvata, solo fuori dal timelapse. */
+    fun retake() = _uiState.update { it.copy(check = null) }
+
+    /** «Va bene così». */
+    fun acceptShot() = _uiState.update { it.copy(check = ShotCheck.DONE) }
 
     /** La UI ha mostrato l'errore. */
     fun onErrorShown() {
