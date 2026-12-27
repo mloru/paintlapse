@@ -54,7 +54,7 @@
     <string name="lista_vuota">Qui troverai i tuoi quadri. Quando inizi un nuovo kit, tocca «Nuovo quadro» e fotografa la tela ancora bianca.</string>
     <string name="nuovo_quadro">Nuovo quadro</string>
     <string name="nuovo_quadro_titolo">Come si chiama il quadro?</string>
-    <string name="nuovo_quadro_tela_bianca">Poi fotografa la tela ancora bianca, prima di dipingere.</string>
+    <string name="nuovo_quadro_tela_bianca">Poi fotografa la tela ancora bianca, prima di dipingere e con una bella luce. Il video parte da lì e le altre foto prendono la luce di quella. Dopo non si può più rifare.</string>
     <string name="nuovo_quadro_crea">Crea</string>
     <string name="nuovo_quadro_annulla">Annulla</string>
     <string name="camera_scatta">Scatta</string>
@@ -90,7 +90,7 @@
     <string name="video_stop_motion">Stop-motion: una foto dopo l\'altra</string>
     <string name="video_dissolvenza">Dissolvenza: ogni foto sfuma nella successiva</string>
     <string name="video_luce">Uniforma la luce</string>
-    <string name="video_luce_nota">Se la spegni, ogni foto ha la luce di quando l\'hai scattata. Le foto salvate non cambiano.</string>
+    <string name="video_luce_nota">Funziona meglio se la prima foto è della tela bianca, con una bella luce. Se la spegni, ogni foto ha la luce di quando l\'hai scattata.</string>
     <string name="video_guida">Metto in fila %1$d foto e ne faccio un video da guardare o mandare a chi vuoi.</string>
     <string name="video_poche_foto">Per fare il video servono almeno due foto raddrizzate. Continua a dipingere!</string>
     <string name="video_in_corso">Sto montando il video: %1$s</string>

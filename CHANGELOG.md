@@ -14,6 +14,7 @@ Nelle versioni già pubblicate si può migliorare il testo, non i fatti. Ogni vo
 - Prima di installare un aggiornamento puoi leggere che cosa cambia: tocca «Novità» accanto a «Installa ora».
 - Nel video la luce delle foto viene resa simile, come è sempre stato. Ora puoi spegnere «Uniforma la luce» e vedere ogni foto con la luce di quando l'hai scattata.
 ### Miglioramenti
+- Quando crei un quadro, l'app ti spiega perché conviene fotografare la tela ancora bianca, prima di dipingere.
 - Nei tre puntini in alto, «Novità» ora si chiama «Cronologia aggiornamenti».
 - Un aggiornamento già scaricato si installa subito con «Installa ora», senza scaricarlo di nuovo.
 - Recuperare una copia di sicurezza richiede meno spazio libero. Se si interrompe, puoi riprovare senza ritrovarti quadri doppi.

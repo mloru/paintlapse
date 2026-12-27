@@ -29,6 +29,10 @@ Limite: un punto diventato bianco pieno per la correzione non torna esattamente 
 - **Non si ricorda:** riaprendo «Video» è di nuovo acceso, così si spegne sempre di proposito. L'alternativa era ricordarlo come la data.
 - Interruttore e non casella, uguale a «Data sulle foto».
 
+## La prima foto a tela bianca
+Consigliata sotto l'interruttore e in «Nuovo quadro», con il motivo (chiesto da Mirko, 27/12/2026). Oggi non è indispensabile: conta che la prima foto abbia una
+buona luce, perché le altre prendono la sua. Il bianco servirà per ricavare i colori veri (backlog, «Luce uniforme nel video»), e dopo non si può più fotografare.
+
 ## Da provare sul Pixel
 Quadro con luci diverse, video acceso e spento: la differenza si vede e la tela non si sposta.
 
