@@ -16,7 +16,14 @@ Le prove fatte prima di pubblicare sono nella storia di questo file (tag `v1.7.0
 - [ ] Sui prossimi quadri (da Mirko, 27/12/2026): foto di giorno e di sera dalla sua postazione, che è fissa in una stanza: colori simili e pittura nuova intatta. Un ambiente diverso è una prova in più, meno urgente.
 - [ ] Una foto con la tela tagliata, tenuta con «Tienila così»: nessuno stacco di luce (sull'emulatore è a posto).
 
+Rimaste dalle prime unità, sul Pixel (senza urgenza):
+- [ ] «Nuovo quadro»: la tastiera si apre da sola? (se no: `LocalSoftwareKeyboardController.current?.show()`)
+- [ ] Uscendo dalla fotocamera, il pallino verde in alto sparisce dopo qualche secondo.
+- [ ] Permesso della fotocamera tolto dalle impostazioni: l'app spiega cosa fare. Poi ridarlo.
+- [ ] Con la prossima versione: annullare la conferma di installazione (l'app lo dice e si può riprovare), poi vedere se si installa da sola ad app chiusa.
+
 ## 3. Sull'A25, dopo l'aggiornamento
+- [ ] Aggiornamento con Blocco automatico acceso: che cosa dice l'app? I nomi dei menu Samsung nei testi («Sicurezza e privacy → Blocco automatico», «Consenti da questa origine») sono giusti?
 - [ ] Snap: il contorno segue la mano senza ritardo, il telefono non scalda, il colpetto si sente. Se dà fastidio, si spegne con «Contorno».
 - [ ] «Aggiornamenti» dice 1.7.0; quanti secondi impiega «Crea il video» con «Uniforma la luce» acceso.
 - [ ] Quadri e foto ci sono ancora; scegliere con lei la cartella della copia di sicurezza.
