@@ -82,6 +82,35 @@ class CaptureTest {
         assertFalse(diagnostics.lastAeLocked)
     }
 
+    /**
+     * Prima, oltre i 12 secondi l'app tornava alla lista senza dire nulla. Sul Pixel il controllo arriva a 7 secondi: un telefono
+     * più lento, come l'A25, può superarli.
+     * Qui la coda è tenuta ferma a mano per più tempo: l'avviso deve arrivare lo stesso.
+     */
+    @Test
+    fun se_il_controllo_e_lento_l_avviso_arriva_comunque() {
+        val source = PhotoSet.painting().first()
+        val path = "paintings/${db.seededId}/primo.jpg"
+        source.copyTo(File(app.filesDir, path).also { it.parentFile!!.mkdirs() })
+        runBlocking {
+            app.container.paintingRepository.addSession(db.seededId, path, aeLocked = true, awbLocked = true, takenAt = Instant.EPOCH)
+            app.container.alignmentProcessor.processPending()
+        }
+        rule.onNodeWithText("Girasoli").performClick()
+        rule.waitUntil(10_000) { rule.pulsanteScattaAttivo() }
+        runBlocking {
+            app.container.alignmentProcessor.whilePaused {
+                rule.onNodeWithContentDescription("Scatta").performClick()
+                rule.waitUntil(25_000) { rule.onAllNodes(hasText("Non aspettare")).fetchSemanticsNodes().isNotEmpty() }
+                Thread.sleep(6_000) // oltre i vecchi 12 secondi
+                rule.onNodeWithText("la sto raddrizzando", substring = true).assertExists()
+            }
+        }
+        rule.waitUntil(25_000) { rule.onAllNodes(hasText("Questa foto non si allinea")).fetchSemanticsNodes().isNotEmpty() }
+        rule.onNodeWithText("Rifai la foto").performClick()
+        rule.waitUntil(5_000) { rule.pulsanteScattaAttivo() }
+    }
+
     /** Quadro già avviato con una foto vera; lo scatto nella scena virtuale non può sovrapporsi: l'app propone di rifarlo. */
     @Test
     fun scatto_che_non_si_allinea_propone_di_rifarlo() {
