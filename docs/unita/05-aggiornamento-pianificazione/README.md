@@ -43,7 +43,19 @@ automatici (i pulsanti manuali sì). Criterio della feature 0 rispettato **solo 
 ## Dopo le prove sul Pixel (23/12/2026)
 - `UpdateBanner` applica `WindowInsets.navigationBars`: `Scaffold` non lo fa per una `bottomBar` scritta a mano, e con i tre tasti i
   pulsanti non si potevano toccare. Verificato con i tre tasti a densità 420.
-- Play Protect può chiedere un controllo dell'app durante l'installazione: vedi BACKLOG, «Prova dell'aggiornamento sul Pixel».
+- Play Protect può chiedere un controllo dell'app durante l'installazione: vedi `docs/diario.md`, «Prova dell'aggiornamento sul Pixel».
+
+## Aggiunte del 26/12/2026
+- **Niente download doppi:** se l'APK della versione del manifest è già in cache con lo SHA-256 giusto si usa quello (`UpdateManager.isDownloaded`).
+- **«Installa ora» al posto di «Controlla ora»** quando c'è un aggiornamento pronto (`UpdateMessage.offersCheck`): rilegge comunque il manifest, quindi una versione
+  ancora più nuova non si perde.
+- **Errore `UNAVAILABLE`:** il server risponde ma manca il file (HTTP non 2xx). Prima diceva «rete assente».
+- **Un controllo a vuoto non cancella l'aggiornamento pronto** (`recordFor`): era un bug, visto rosso nei test. Resta l'esito «pronto» e l'errore si annota
+  accanto, così «Installa ora» senza rete dice perché non succede niente. Dopo un `TIMEOUT` la programmata diventa «da installare»: la sessione non c'è più.
+- **Nome e novità prima di installare:** campo facoltativo `changelog` nel manifest (`scripts/manifest-aggiornamento.sh`: ultime 10 versioni, sotto i 48 KB), salvato in
+  `UpdateRecord.offered`. Un testo strano o illeggibile fa sparire solo il pulsante, mai l'aggiornamento. **Si vede dall'aggiornamento successivo**
+  a quello che contiene questa funzione. Se salta più di 10 versioni, il pulsante mostra solo le ultime.
+- Provato sull'emulatore con le build 3 e 4: server spento, file tolto, installazione. Non provato sul Pixel.
 
 ## Decisioni prese in autonomia
 - **Installazione differita solo con l'app aperta; il worker installa subito.** Il piano proponeva differita + ripiego (`ELSE_NOW`).
@@ -56,7 +68,7 @@ automatici (i pulsanti manuali sì). Criterio della feature 0 rispettato **solo 
 - **Prove del worker:** WorkManager non lascia anticipare il job periodico né un job in backoff (`cmd jobscheduler run` non basta). In
   staging c'è `DebugWorkerReceiver` (job una tantum, stessi vincoli, backoff 10 s): è quello che lancia `worker-aggiornamento.sh esegui`.
   `DebugUpdateActivity` è rimossa. Scartato: salire il periodo a 15 min.
-- **Messaggio senza numero di versione** nel banner «pronto» (il record non conosce il `versionName` del manifest); «aggiornata alla versione X» usa il nome installato.
+- (Superata il 26/12/2026) **Messaggio senza numero di versione** nel banner «pronto» (il record non conosce il `versionName` del manifest); «aggiornata alla versione X» usa il nome installato.
 - **Icone:** ⋮ e ← sono caratteri di testo con `contentDescription`, per non aggiungere `material-icons`.
 - Il timeout di 120 s senza esito dal sistema ora dà `TIMEOUT` (riprovabile), non `INSTALL_FAILED`.
 - WorkManager 2.12.0 porta `room-runtime` 2.7.0: l'unità 06 dovrà alzarla.

@@ -24,12 +24,12 @@ private const val READ_TIMEOUT_MS = 30_000
  * `Dispatchers.IO` e controlla la cancellazione a ogni blocco letto. Paragone PHP: curl/Guzzle sincrono,
  * ma qui il thread chiamante (principale) non viene mai bloccato.
  */
-class Downloader {
-    /** Scarica un testo piccolo (il manifest). Oltre [maxBytes] → TOO_LARGE. */
-    suspend fun fetchText(url: String, maxBytes: Int = MAX_MANIFEST_BYTES): String = withContext(Dispatchers.IO) {
+class Downloader : UpdateSource {
+    /** Scarica un testo piccolo (il manifest). Oltre [MAX_MANIFEST_BYTES] → TOO_LARGE. */
+    override suspend fun fetchText(url: String): String = withContext(Dispatchers.IO) {
         open(url) { conn ->
             val buf = java.io.ByteArrayOutputStream()
-            readLoop(conn.inputStream, maxBytes.toLong()) { b, n -> buf.write(b, 0, n) }
+            readLoop(conn.inputStream, MAX_MANIFEST_BYTES.toLong()) { b, n -> buf.write(b, 0, n) }
             buf.toString(Charsets.UTF_8.name())
         }
     }
@@ -38,7 +38,7 @@ class Downloader {
      * Scarica l'APK in [dest] calcolando l'SHA-256 mentre legge. Restituisce l'SHA-256 (esadecimale).
      * [onProgress] riceve la percentuale (0–100) solo quando cambia, e solo se il server dichiara la lunghezza.
      */
-    suspend fun downloadApk(url: String, dest: File, onProgress: (Int) -> Unit): String = withContext(Dispatchers.IO) {
+    override suspend fun downloadApk(url: String, dest: File, onProgress: (Int) -> Unit): String = withContext(Dispatchers.IO) {
         open(url) { conn ->
             val total = conn.contentLengthLong
             if (total > MAX_APK_BYTES) throw UpdateException(UpdateError.TOO_LARGE, "Content-Length $total oltre il limite")
@@ -88,7 +88,7 @@ class Downloader {
             val code = try { conn.responseCode } catch (e: IOException) {
                 throw UpdateException(UpdateError.NETWORK, "connessione fallita: ${e.javaClass.simpleName}", e)
             }
-            if (code !in 200..299) throw UpdateException(UpdateError.NETWORK, "HTTP $code")
+            if (code !in 200..299) throw UpdateException(UpdateError.UNAVAILABLE, "HTTP $code")
             return block(conn)
         } finally {
             conn.disconnect()

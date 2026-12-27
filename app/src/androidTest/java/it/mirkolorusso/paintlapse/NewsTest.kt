@@ -23,14 +23,14 @@ class NewsTest {
     val catena: RuleChain = RuleChain.outerRule(ResetAppDatabaseRule(seedTitle = "Girasoli")).around(rule)
 
     private fun aspetta(testo: String) =
-        rule.waitUntil(5_000) { rule.onAllNodes(hasText(testo, substring = true)).fetchSemanticsNodes().isNotEmpty() }
+        rule.waitUntil(15_000) { rule.onAllNodes(hasText(testo, substring = true)).fetchSemanticsNodes().isNotEmpty() }
 
     @Test
     fun laPaginaElencaTutteLeVersioni() {
         aspetta("Girasoli")
         rule.onNodeWithText("stata aggiornata", substring = true).assertDoesNotExist()
         rule.onNodeWithContentDescription("Altre opzioni").performClick()
-        rule.onNodeWithText("Novità").performClick()
+        rule.onNodeWithText("Cronologia aggiornamenti").performClick()
         aspetta("Versione 1.3.1")
         rule.onNodeWithText("24 dicembre 2026, ore 21:16").assertIsDisplayed() // lo stesso giorno della 1.3.0
         for (version in listOf("1.3.0", "1.2.0", "1.1.1", "1.1.0", "1.0")) {

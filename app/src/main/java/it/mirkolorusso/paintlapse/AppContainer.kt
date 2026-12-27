@@ -19,11 +19,14 @@ import it.mirkolorusso.paintlapse.ui.camera.OverlaySettingsStore
 import it.mirkolorusso.paintlapse.update.ApkInspector
 import it.mirkolorusso.paintlapse.update.Downloader
 import it.mirkolorusso.paintlapse.update.UpdateCoordinator
+import it.mirkolorusso.paintlapse.update.OfferedVersion
 import it.mirkolorusso.paintlapse.update.UpdateInstaller
 import it.mirkolorusso.paintlapse.update.UpdateManager
 import it.mirkolorusso.paintlapse.update.UpdateStore
 import it.mirkolorusso.paintlapse.update.recordFor
 import it.mirkolorusso.paintlapse.video.DateStampStore
+import it.mirkolorusso.paintlapse.video.ShadowRemover
+import it.mirkolorusso.paintlapse.video.TrueLight
 import it.mirkolorusso.paintlapse.video.VideoGallery
 import it.mirkolorusso.paintlapse.video.VideoMaker
 import java.io.File
@@ -70,7 +73,9 @@ class AppContainer(context: Context, private val isAppInForeground: () -> Boolea
 
     val videoGallery: VideoGallery by lazy { VideoGallery(appContext) }
 
-    val videoMaker: VideoMaker by lazy { VideoMaker(File(appContext.cacheDir, "video")) }
+    val trueLight: TrueLight by lazy { TrueLight(File(appContext.cacheDir, "luce")) }
+
+    val videoMaker: VideoMaker by lazy { VideoMaker(File(appContext.cacheDir, "video"), ShadowRemover(File(appContext.cacheDir, "ombre")), trueLight) }
 
     val postcardMaker: PostcardMaker by lazy { PostcardMaker(File(appContext.cacheDir, "cartoline")) }
 
@@ -143,10 +148,13 @@ class AppContainer(context: Context, private val isAppInForeground: () -> Boolea
             installer = UpdateInstaller(appContext),
             // Unico punto in cui si registra un esito: fine giro e esiti tardivi del sistema.
             onOutcome = { state ->
-                updateStore.update { previous -> recordFor(state, System.currentTimeMillis(), previous) ?: previous }
+                updateStore.update { previous -> recordFor(state, System.currentTimeMillis(), previous, installedVersionCode()) ?: previous }
             },
+            onNewVersion = { m -> updateStore.update { it.copy(offered = OfferedVersion(m.versionCode, m.versionName, m.changelogText)) } },
         )
     }
+
+    private fun installedVersionCode(): Long = appContext.packageManager.getPackageInfo(appContext.packageName, 0).longVersionCode
 
     val updateCoordinator: UpdateCoordinator by lazy {
         UpdateCoordinator(

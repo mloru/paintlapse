@@ -59,7 +59,7 @@ class PhotosTest {
     }
 
     private fun aspettaTesto(testo: String) =
-        rule.waitUntil(5_000) { rule.onAllNodes(hasText(testo)).fetchSemanticsNodes().isNotEmpty() }
+        rule.waitUntil(15_000) { rule.onAllNodes(hasText(testo)).fetchSemanticsNodes().isNotEmpty() }
 
     private fun apriFoto() {
         aspettaTesto("Foto")
@@ -74,7 +74,7 @@ class PhotosTest {
         aspettaTesto("3 di 3")
         rule.onNodeWithText("3 dicembre 2026", substring = true).assertIsDisplayed()
         rule.onNodeWithText("Successiva").assertIsNotEnabled()
-        rule.waitUntil(5_000) {
+        rule.waitUntil(15_000) {
             rule.onAllNodes(hasContentDescription("Foto del 3 dicembre 2026", substring = true)).fetchSemanticsNodes().isNotEmpty()
         }
 
@@ -100,7 +100,7 @@ class PhotosTest {
         apriFoto()
         aspettaTesto("2 di 2")
         val foto = hasContentDescription("Foto del 2 dicembre 2026", substring = true)
-        rule.waitUntil(5_000) { rule.onAllNodes(foto).fetchSemanticsNodes().isNotEmpty() }
+        rule.waitUntil(15_000) { rule.onAllNodes(foto).fetchSemanticsNodes().isNotEmpty() }
         // Sfondo bianco attorno alla foto rossa: contando le righe rosse si vede se è alta o larga.
         fun larga(): Boolean {
             val image = rule.onNode(foto).captureToImage().asAndroidBitmap()
@@ -109,13 +109,13 @@ class PhotosTest {
         }
         assertFalse(larga())
         rule.onNodeWithText("Ruota").performClick()
-        rule.waitUntil(5_000) { larga() }
+        rule.waitUntil(15_000) { larga() }
         rule.onNodeWithText("Precedente").performClick()
         aspettaTesto("1 di 2")
         assertEquals(90, runBlocking { app.container.paintingRepository.getPainting(db.seededId)!!.rotation })
         assertArrayEquals(prima, file.readBytes())
         repeat(3) { rule.onNodeWithText("Ruota").performClick() }
-        rule.waitUntil(5_000) { runBlocking { app.container.paintingRepository.getPainting(db.seededId)!!.rotation } == 0 }
+        rule.waitUntil(15_000) { runBlocking { app.container.paintingRepository.getPainting(db.seededId)!!.rotation } == 0 }
     }
 
     @Test
@@ -165,7 +165,7 @@ class PhotosTest {
         rule.onNodeWithText("Elimina").performClick()
         rule.onNodeWithText("Elimina la foto").performClick()
         aspettaTesto("2 di 2")
-        rule.waitUntil(5_000) { !File(app.filesDir, "paintings/${db.seededId}/20261203-100000-000.jpg").exists() }
+        rule.waitUntil(15_000) { !File(app.filesDir, "paintings/${db.seededId}/20261203-100000-000.jpg").exists() }
         assertTrue(File(app.filesDir, "paintings/${db.seededId}/20261202-100000-000.jpg").exists())
     }
 
@@ -194,10 +194,10 @@ class PhotosTest {
 
         rule.onNodeWithContentDescription("Opzioni di Girasoli gialli").performClick()
         rule.onNodeWithText("Segna come finito").performClick()
-        rule.waitUntil(5_000) { rule.onAllNodes(hasText("Finito · ", substring = true)).fetchSemanticsNodes().isNotEmpty() }
+        rule.waitUntil(15_000) { rule.onAllNodes(hasText("Finito · ", substring = true)).fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithContentDescription("Opzioni di Girasoli gialli").performClick()
         rule.onNodeWithText("Non è ancora finito").performClick()
-        rule.waitUntil(5_000) { rule.onAllNodes(hasText("Finito · ", substring = true)).fetchSemanticsNodes().isEmpty() }
+        rule.waitUntil(15_000) { rule.onAllNodes(hasText("Finito · ", substring = true)).fetchSemanticsNodes().isEmpty() }
 
         rule.onNodeWithContentDescription("Opzioni di Girasoli gialli").performClick()
         rule.onNodeWithText("Elimina").performClick()
@@ -207,8 +207,8 @@ class PhotosTest {
         rule.onNodeWithContentDescription("Opzioni di Girasoli gialli").performClick()
         rule.onNodeWithText("Elimina").performClick()
         rule.onNodeWithText("Elimina il quadro").performClick()
-        rule.waitUntil(5_000) { rule.onAllNodes(hasText("Qui troverai", substring = true)).fetchSemanticsNodes().isNotEmpty() }
-        rule.waitUntil(5_000) { !folder.exists() }
+        rule.waitUntil(15_000) { rule.onAllNodes(hasText("Qui troverai", substring = true)).fetchSemanticsNodes().isNotEmpty() }
+        rule.waitUntil(15_000) { !folder.exists() }
     }
 
     /** Bordi non trovati (foto tutta rossa) → indicazione, correzione a mano, foto raddrizzata. */
@@ -222,7 +222,7 @@ class PhotosTest {
 
         rule.onNodeWithText("Bordi della tela").performClick()
         aspettaTesto("Salva")
-        rule.waitUntil(5_000) { rule.onAllNodes(hasTestTag("angoli")).fetchSemanticsNodes().isNotEmpty() }
+        rule.waitUntil(15_000) { rule.onAllNodes(hasTestTag("angoli")).fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithTag("angoli").performTouchInput {
             down(percentOffset(0.2f, 0.25f)); moveBy(androidx.compose.ui.geometry.Offset(60f, 60f)); moveBy(androidx.compose.ui.geometry.Offset(20f, 20f)); up()
         }

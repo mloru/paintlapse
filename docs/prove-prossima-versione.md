@@ -1,30 +1,32 @@
 # Prove prima di pubblicare la prossima versione
 
-Qui sotto ci sono quelle della 1.4.0 (versionCode 7). Per la versione dopo si svuotano le parti 1 e 2 e si riscrivono.
+Le parti 1 e 2 sono quelle della versione in preparazione. Dopo la pubblicazione si svuotano e si riscrivono.
 
 Quando Mirko dice di pubblicare, Claude gli propone queste prove e pubblica solo dopo il suo ok. Ogni unità nuova aggiunge qui le sue.
 I passi tecnici del rilascio sono in `scripts/README.md` (`rilascia.sh`).
 
-## 1. Sull'emulatore, prima di tutto: disinstallare e recuperare
-La prova più importante: se il ripristino ha un difetto, si perdono le foto. Claude prepara emulatore e quadri di prova; **la disinstallazione la fa Mirko**.
-**Fatta il 25/12/2026, riuscita.** Android chiede se conservare i dati (risposto no). Recuperati 2 quadri e 12 foto, identiche byte per byte, con date, stato
-«finito» e link; la copia è rimasta intatta.
+## 1. Sull'emulatore: fatte il 27/12/2026
+Con la build ottimizzata e firmata (`staging`, come la release ma con il server degli aggiornamenti sul PC), su emulatori creati vuoti. Tutte riuscite.
+- [x] **Aggiornamento 1.5.0 → nuova**, da solo, con 30 foto dentro e l'allineamento in corso: foto originali identiche, allineamento ripreso.
+- [x] **Aggiornamento nuova → successiva**, con il codice degli aggiornamenti cambiato: da solo, uscendo dall'app.
+- [x] **Build ottimizzata:** scatto, foto che non si allinea, foto guida (resta l'ultima buona), video con le ombre tolte.
+- [x] **Recupero della copia su un'app appena installata** (al posto di «disinstalla e recupera»: per l'app è la stessa situazione, senza cancellare niente).
+  Chiusa a metà, due quadri su tre erano tornati interi; rifatto, tre quadri e 21 foto identici agli originali, nessun doppione.
 
-**Rifatta lo stesso giorno con gli zip, uno per quadro: riuscita**, di nuovo 12 foto identiche. Da rifare solo se cambia `backup/`.
-
-## 2. Sul Pixel
-**Fatte da Mirko il 25/12/2026: «provato tutto, sembra tutto ok».**
-**Mai disinstallare l'app dal Pixel.** Le eliminazioni si provano solo su un quadro creato apposta.
-- [x] Dopo l'aggiornamento quadri e foto ci sono ancora tutti.
-- [ ] L'aggiornamento si installa senza toccare niente? (criterio della feature 0, ancora aperto) Non provato: la 1.4.0 è stata installata via cavo. Alla prossima versione.
-- [x] Al primo avvio compare in basso il banner con «Novità» e «Ho capito»; chiuso in un modo o nell'altro, non torna. ⋮ → «Novità» elenca tutte le versioni.
-- [x] Icona nuova nella schermata principale, anche con le icone a tema.
-- [x] Quadro di prova: promemoria della tela bianca quando si dà il nome e nella fotocamera; due foto; eliminarne una; rinominare; segnare finito e
-  tornare indietro; eliminare il quadro.
-- [x] Video con «Data sulle foto»: scegliere i due colori col dito, togliere il bordo, combinare gli stili; l'anteprima corrisponde al video, anche salvato nella galleria.
-- [x] Scheda del quadro (⋮ → «Scheda»): trascinare la linea tra prima e dopo; i colori somigliano a quelli del quadro? Condividere la cartolina su WhatsApp.
-- [x] Nella scheda, «Modifica»: calendario in italiano, date salvate; incollare il link di un kit e aprirlo con «Apri la pagina del kit».
-- [x] ⋮ → «Backup/ripristino»: scegliere una cartella di Documenti. Nella cartella c'è uno zip per quadro.
+## 2. Sul Pixel, prima di pubblicare (deciso da Mirko, 27/12/2026)
+Build di prova `verifiche/pixel/paintlapse-prova.apk`: release vera, firmata, con **versionCode 8 come la 1.5.0**. Così, quando si pubblica la 9, il Pixel la
+trova e si prova anche l'aggiornamento. Si installa solo con `adb install -r`. **Mai disinstallare l'app dal Pixel**: se la firma non combacia ci si ferma.
+Le eliminazioni si provano solo su un quadro creato apposta.
+- [x] Dopo l'installazione quadri e foto ci sono ancora tutti. **Sì (27/12).**
+- [ ] (Solo dopo la pubblicazione) ⋮ → «Aggiornamenti» con un aggiornamento pronto: c'è «Installa ora» e non «Controlla ora»; in modalità aereo «Installa ora» dice che forse manca la rete, e il
+  pulsante resta.
+- [ ] «Novità» prima di installare: **solo dall'aggiornamento successivo**, perché serve già la versione nuova dell'app.
+- [x] Quadro di prova: una foto venuta bene, poi una storta tenuta con «Va bene così». Alla terza, in trasparenza c'è la prima. **Sì (27/12).**
+- [ ] «Video» di un quadro con luci diverse, con «Uniforma la luce» acceso e poi spento: la differenza si vede, la tela non si sposta.
+- [x] Quadro di prova con 4 o più foto, una con l'ombra della mano (non l'ultima): nel video l'ombra non c'è, nemmeno il contorno, e la pittura è intatta. Segnare i secondi
+  che impiega «Crea il video». **Provato con l'ombra del morsetto invece della mano: corretta e riprovata, 4-4,5 s per 8 foto (27/12).**
+- [ ] Fotografa la tela con l'ombra netta di un oggetto sopra: la foto viene accettata e in «Foto» la tela non si sposta.
+- [ ] Scatta una foto e apri subito «Video»: finché la sistema «Crea il video» è spento, poi si riaccende da solo e nel video la foto c'è.
 
 ## 2b. Sul Pixel, per la 1.5.0 (dopo la pubblicazione)
 - [ ] L'aggiornamento dalla 1.4.0 si installa senza toccare niente?

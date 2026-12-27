@@ -70,4 +70,11 @@ class UpdateManifestTest {
         assertEquals("https://example.invalid/paintlapse/paintlapse-1.0-prova.apk", m.apkUrl)
         assertEquals("Nuova versione: più veloce", m.notes)
     }
+
+    @Test fun changelogFacoltativoENonFermaMaiLAggiornamento() {
+        fun changelog(extra: String) = parseManifest(json(extra = extra), "https://h/u.json").changelogText
+        assertEquals("## 1.6.0", changelog(""","changelog":"## 1.6.0""""))
+        assertEquals("", changelog(""))
+        for (strano in listOf("null", "3", "{}", "[\"a\"]")) assertEquals(strano, "", changelog(""","changelog":$strano"""))
+    }
 }

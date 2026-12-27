@@ -56,7 +56,7 @@ fun rememberUpdateViewModel(): UpdateViewModel {
 /** Testo di un [UpdateMessage] con i suoi argomenti (anche quelli che sono risorse). */
 @Composable
 fun UpdateMessage.resolve(): String {
-    val resolved = args.map { if (it is ResArg) stringResource(it.id) else it }
+    val resolved = args.map { if (it is ResArg) stringResource(it.id, *it.args.toTypedArray()) else it }
     return stringResource(text, *resolved.toTypedArray())
 }
 
@@ -82,8 +82,8 @@ fun UpdateActionHandler(vm: UpdateViewModel, ui: UpdateUiState): (UpdateAction) 
 }
 
 /**
- * Banner in fondo alla lista dei quadri: nessuna notifica; si chiude con «Ho capito». Dopo un aggiornamento ha anche «Novità»: lette quelle,
- * si chiude da solo.
+ * Banner in fondo alla lista dei quadri: nessuna notifica; si chiude con «Ho capito». «Novità» dice che cosa cambierà o, dopo un aggiornamento,
+ * che cosa è cambiato: in questo caso, lette quelle, si chiude da solo.
  */
 @Composable
 fun UpdateBanner(modifier: Modifier = Modifier, vm: UpdateViewModel = rememberUpdateViewModel()) {
@@ -91,10 +91,11 @@ fun UpdateBanner(modifier: Modifier = Modifier, vm: UpdateViewModel = rememberUp
     val onAction = UpdateActionHandler(vm, ui)
     val banner = ui.banner ?: return
     var showNews by rememberSaveable { mutableStateOf(false) }
-    if (showNews && ui.news.isNotEmpty()) {
-        NewsDialog(ui.news, onClose = {
+    val news = if (ui.bannerIsUpdatedNotice) ui.news else ui.upcoming
+    if (showNews && news.isNotEmpty()) {
+        NewsDialog(news, onClose = {
             showNews = false
-            vm.dismissBanner()
+            if (ui.bannerIsUpdatedNotice) vm.dismissBanner()
         })
     }
     Surface(modifier.fillMaxWidth(), color = MaterialTheme.colorScheme.secondaryContainer, tonalElevation = 3.dp) {
@@ -106,7 +107,7 @@ fun UpdateBanner(modifier: Modifier = Modifier, vm: UpdateViewModel = rememberUp
         ) {
             Text(banner.resolve(), style = MaterialTheme.typography.bodyMedium)
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
-                if (ui.news.isNotEmpty()) TextButton(onClick = { showNews = true }) { Text(stringResource(R.string.novita_titolo)) }
+                if (news.isNotEmpty()) TextButton(onClick = { showNews = true }) { Text(stringResource(R.string.novita_titolo)) }
                 TextButton(onClick = vm::dismissBanner) {
                     Text(stringResource(if (banner.action == null) R.string.update_ho_capito else R.string.update_piu_tardi))
                 }

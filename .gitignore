@@ -22,3 +22,4 @@ verifiche/
 /.idea/inspectionProfiles
 scripts/dispositivi-sviluppo.txt
 /rilasci/
+.kotlin/

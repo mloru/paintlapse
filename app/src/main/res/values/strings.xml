@@ -54,7 +54,7 @@
     <string name="lista_vuota">Qui troverai i tuoi quadri. Quando inizi un nuovo kit, tocca «Nuovo quadro» e fotografa la tela ancora bianca.</string>
     <string name="nuovo_quadro">Nuovo quadro</string>
     <string name="nuovo_quadro_titolo">Come si chiama il quadro?</string>
-    <string name="nuovo_quadro_tela_bianca">Poi fotografa la tela ancora bianca, prima di dipingere.</string>
+    <string name="nuovo_quadro_tela_bianca">Poi fotografa la tela ancora bianca, prima di dipingere e con una bella luce. Il video parte da lì e le altre foto prendono la luce di quella. Dopo non si può più rifare.</string>
     <string name="nuovo_quadro_crea">Crea</string>
     <string name="nuovo_quadro_annulla">Annulla</string>
     <string name="camera_scatta">Scatta</string>
@@ -89,8 +89,14 @@
     <string name="video_titolo">Video del quadro</string>
     <string name="video_stop_motion">Stop-motion: una foto dopo l\'altra</string>
     <string name="video_dissolvenza">Dissolvenza: ogni foto sfuma nella successiva</string>
+    <string name="video_luce">Uniforma la luce</string>
+    <string name="video_luce_nota">Toglie anche le ombre di passaggio. Se ce n\'è una nell\'ultima foto, scattane un\'altra senza ombra. Funziona meglio se la prima foto è della tela bianca, con una bella luce. Se la spegni, ogni foto ha la luce di quando l\'hai scattata.</string>
     <string name="video_guida">Metto in fila %1$d foto e ne faccio un video da guardare o mandare a chi vuoi.</string>
     <string name="video_poche_foto">Per fare il video servono almeno due foto raddrizzate. Continua a dipingere!</string>
+    <plurals name="video_attesa">
+        <item quantity="one">Sto ancora sistemando %1$d foto: un attimo e puoi creare il video.</item>
+        <item quantity="other">Sto ancora sistemando %1$d foto: un attimo e puoi creare il video.</item>
+    </plurals>
     <string name="video_in_corso">Sto montando il video: %1$s</string>
     <string name="video_errore">Non sono riuscito a creare il video. Libera un po\' di spazio e riprova.</string>
     <string name="video_crea">Crea il video</string>
@@ -157,6 +163,7 @@
     <string name="camera_apri_impostazioni">Apri impostazioni</string>
     <string name="camera_non_disponibile">Questo telefono non ha una fotocamera posteriore utilizzabile.</string>
     <string name="menu_altre_opzioni">Altre opzioni</string>
+    <string name="cronologia_titolo">Cronologia aggiornamenti</string>
     <string name="novita_titolo">Novità</string>
     <string name="novita_avviso">Che cosa c\'è di nuovo</string>
     <string name="novita_chiudi">Chiudi</string>
@@ -194,7 +201,7 @@
     </plurals>
     <string name="copia_illeggibile">In questa cartella c\'è una copia che non riesco a leggere. Non l\'ho toccata: scegli un\'altra cartella.</string>
     <string name="copia_errore_cartella">Non riesco a usare questa cartella. Scegline un\'altra.</string>
-    <string name="copia_errore_ripristino">Il recupero non è riuscito e non ho aggiunto niente. Controlla che ci sia spazio sul telefono e riprova.</string>
+    <string name="copia_errore_ripristino">Il recupero non è finito. I quadri già tornati restano nell\'app: controlla che ci sia spazio sul telefono, poi scegli di nuovo la cartella e riprende da dove era arrivato.</string>
     <string name="menu_aggiornamenti">Aggiornamenti</string>
     <string name="quadro_foto">Foto</string>
     <string name="foto_nessuna">Non ci sono ancora foto di questo quadro.</string>
@@ -217,7 +224,7 @@
     <string name="update_ho_capito">Ho capito</string>
     <string name="update_piu_tardi">Più tardi</string>
     <string name="update_azione_impostazioni">Apri impostazioni</string>
-    <string name="update_azione_aggiorna_ora">Aggiorna ora</string>
+    <string name="update_azione_installa_ora">Installa ora</string>
     <string name="update_azione_riprova">Riprova</string>
     <string name="update_in_corso_controllo">Controllo se ci sono aggiornamenti…</string>
     <string name="update_in_corso_download">Scarico l\'aggiornamento: %1$d%%</string>
@@ -225,13 +232,17 @@
     <string name="update_aggiornata">PaintLapse è aggiornata.</string>
     <string name="update_installata">L\'aggiornamento è stato installato.</string>
     <string name="update_aggiornata_versione">PaintLapse è stata aggiornata alla versione %1$s.</string>
-    <string name="update_serve_permesso">Per aggiornarsi da sola, PaintLapse ha bisogno del permesso «Installa app sconosciute». Tocca Apri impostazioni e attiva «Consenti da questa origine». Se l\'interruttore non si attiva, disattiva temporaneamente Blocco automatico (apri Impostazioni e cerca «Blocco automatico») e riprova.</string>
-    <string name="update_pronta">È pronto un aggiornamento. Toccando Aggiorna ora l\'app si chiude per qualche secondo e poi puoi riaprirla.</string>
-    <string name="update_programmata">Un aggiornamento verrà installato da solo quando esci dall\'app.</string>
+    <string name="update_serve_permesso">C\'è %1$s. Per installarlo PaintLapse ha bisogno del permesso «Installa app sconosciute». Tocca Apri impostazioni e attiva «Consenti da questa origine». Se l\'interruttore non si attiva, disattiva temporaneamente Blocco automatico (apri Impostazioni e cerca «Blocco automatico») e riprova.</string>
+    <string name="update_pronta">È pronto %1$s. Toccando Installa ora l\'app si chiude per qualche secondo e poi puoi riaprirla.</string>
+    <string name="update_programmata">È pronto %1$s: si installa da solo quando esci dall\'app. Per farlo subito tocca Installa ora: l\'app si chiude per qualche secondo e poi puoi riaprirla.</string>
+    <string name="update_pronta_non_ora">È pronto %1$s, ma in questo momento non riesco a installarlo: forse manca la rete. Riprova più tardi.</string>
+    <string name="update_nome_generico">un aggiornamento</string>
+    <string name="update_nome_versione">l\'aggiornamento %1$s</string>
     <string name="update_bloccata_samsung">Il telefono ha bloccato l\'installazione. Disattiva temporaneamente Blocco automatico (apri Impostazioni e cerca «Blocco automatico»), poi torna qui e tocca Riprova.</string>
     <string name="update_bloccata">Il telefono ha bloccato l\'installazione. Controlla le impostazioni di sicurezza, poi tocca Riprova.</string>
     <string name="update_spazio">Non c\'è abbastanza spazio sul telefono per aggiornare. Libera un po\' di spazio e tocca Riprova.</string>
     <string name="update_riprovera">Non riesco a controllare gli aggiornamenti in questo momento (rete assente o lenta). Riproverò da solo più tardi.</string>
+    <string name="update_non_disponibile">Gli aggiornamenti non sono disponibili in questo momento. Non dipende dal tuo telefono né dalla rete: riproverò da solo più tardi.</string>
     <string name="update_errore_generico">L\'aggiornamento non è andato a buon fine, ma non devi fare nulla: avvisa %1$s e digli il codice %2$s.</string>
     <string name="camera_diag_mai">Fotocamera: non ancora usata.</string>
     <string name="camera_diag_stato">Fotocamera (livello %1$s): blocco dell\'esposizione %2$s, del bilanciamento del bianco %3$s. %4$s</string>

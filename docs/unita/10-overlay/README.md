@@ -1,5 +1,8 @@
 # Unità 10 — overlay dell'ultimo scatto con opacità regolabile
 
+> **Dal 26/12/2026** la foto guida non è più sempre l'ultima: è l'ultima allineata e intera; se non c'è, una tagliata che lei ha tenuto; poi una ancora
+> in attesa del controllo; altrimenti niente. Mai una esclusa dal video. Regola: `overlaySession` in `CameraViewModel.kt`, test `OverlaySessionTest`.
+
 ## Cosa e perché
 Nella schermata di scatto, sopra l'anteprima, compare la foto dell'**ultima sessione** del quadro con opacità regolabile
 (default 40%, ricordata tra le sessioni) e un tasto «Nascondi»/«Mostra». Al primo scatto (tela vuota) niente overlay: un testo

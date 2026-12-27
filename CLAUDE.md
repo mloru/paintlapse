@@ -66,9 +66,9 @@ posteriori, imparando dal lavoro fatto.
 2. **Ritaglio della tela (solo sul primo scatto).** Trovare i 4 bordi (linee di Hough: Otsu, provato, fondeva la
    tela con lo sfondo) e raddrizzare con `warpPerspective`. L'utente può correggere gli angoli trascinandoli a mano.
 3. **Allineamento degli scatti successivi al riferimento.** Feature ORB (circa 5000),
-   matching con ratio test contro il riferimento e l'ultimo fotogramma allineato, omografia con RANSAC; poi rifinitura con
-   `findTransformECC` (MOTION_HOMOGRAPHY) in scala di grigi, prima a metà risoluzione e poi a piena.
-   Se lo score è basso, l'app chiede all'utente di rifare lo scatto invece di salvare un
+   matching con ratio test contro il riferimento e l'ultimo fotogramma allineato, omografia con RANSAC; poi rifinitura a punti
+   (`calcOpticalFlowPyrLK` andata e ritorno, di nuovo RANSAC). Non `findTransformECC`: si faceva trascinare da ombre nette e pittura nuova.
+   Se i punti d'accordo sono pochi, l'app chiede all'utente di rifare lo scatto invece di salvare un
    fotogramma storto. Una foto con la tela tagliata resta fuori dal video, salvo scelta esplicita dell'utente.
 4. **Normalizzazione della luce.** Sempre: un guadagno per canale che varia gradualmente sulla tela, stimato in modo
    robusto sui punti non dipinti nel frattempo. Dettagli e misure in `docs/unita/13-allineamento/README.md`.

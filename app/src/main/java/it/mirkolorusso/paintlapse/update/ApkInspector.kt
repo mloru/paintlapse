@@ -7,13 +7,12 @@ import java.io.File
 import java.security.MessageDigest
 
 /** Legge pacchetto, versione e firma dell'app installata e di un APK scaricato. */
-class ApkInspector(private val context: Context) {
+class ApkInspector(private val context: Context) : ApkReader {
     private val flags = PackageManager.PackageInfoFlags.of(PackageManager.GET_SIGNING_CERTIFICATES.toLong())
 
-    fun installed(): ApkIdentity = identity(context.packageManager.getPackageInfo(context.packageName, flags))
+    override fun installed(): ApkIdentity = identity(context.packageManager.getPackageInfo(context.packageName, flags))
 
-    /** `null` se il file non è un APK leggibile. */
-    fun inspect(apk: File): ApkIdentity? =
+    override fun inspect(apk: File): ApkIdentity? =
         context.packageManager.getPackageArchiveInfo(apk.absolutePath, flags)?.let(::identity)
 
     private fun identity(info: PackageInfo): ApkIdentity {

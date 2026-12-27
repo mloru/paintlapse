@@ -1,13 +1,31 @@
 # Changelog
 
-**Ultima versione pubblicata: 1.5.0.**
+**Ultima versione pubblicata: 1.6.0.**
 
-**Questo file si legge anche nell'app:** da qui vengono l'avviso dopo ogni aggiornamento e la pagina «Novità». Va scritto per chi dipinge, non per chi
+**Questo file si legge anche nell'app:** da qui vengono l'avviso dopo ogni aggiornamento e la pagina «Cronologia aggiornamenti». Va scritto per chi dipinge, non per chi
 programma: cosa si può fare e dove si trova, senza parole tecniche. Questa introduzione e «In preparazione» nell'app non compaiono.
 
 **Come si aggiorna:** chi finisce una modifica che si nota usando l'app aggiunge una riga a «In preparazione», nello stesso ramo. Solo al rilascio, dopo le
 prove, quel titolo diventa `## <versionName> (versionCode <N>) — gg/mm/aaaa, hh:mm` e si aggiorna la riga in cima: senza titolo, `scripts/rilascia.sh` si ferma.
 Nelle versioni già pubblicate si può migliorare il testo, non i fatti. Ogni voce sta su una riga sola; il formato lo controlla `ChangelogTest`.
+
+## 1.6.0 (versionCode 9) — 27/12/2026, 19:03
+### Novità
+- Quando c'è un aggiornamento da installare, l'avviso nella lista dei quadri ha anche il pulsante «Novità»: toccalo per leggere che cosa cambia prima di installarlo.
+- Quando crei un video c'è un nuovo interruttore, «Uniforma la luce». Quando è acceso, luminosità e tonalità sono simili dall'inizio alla fine; spento, ogni foto appare come l'hai scattata. Quelle salvate non cambiano.
+- Con «Uniforma la luce» acceso, dal video spariscono anche le ombre di passaggio, come quella della mano, del pennello o del cavalletto. Restano quelle piccole lontane dai bordi e quelle che ci sono in tutte le foto. Se ce n'è una nell'ultima foto, scattane un'altra senza ombra.
+### Miglioramenti
+- Quando crei un quadro, l'app ti spiega perché conviene fotografare la tela ancora bianca, prima di dipingere.
+- La pagina che elenca le novità di tutte le versioni ora si chiama «Cronologia aggiornamenti». La trovi nella lista dei quadri, toccando i tre puntini in alto.
+- «Installa ora» è più veloce: se l'aggiornamento è già sul telefono lo installa subito. Prima poteva scaricarlo una seconda volta.
+- Recuperare una copia di sicurezza richiede meno spazio libero. Se si interrompe, puoi riprovare senza ritrovarti quadri doppi.
+- La foto in trasparenza che ti guida è sempre l'ultima venuta bene, mai una rimasta fuori dal video.
+### Correzioni
+- Le foto con un'ombra netta, o fatte quando la tela è ancora quasi tutta bianca, ora si sovrappongono bene alle altre.
+- Se tieni una foto con la tela tagliata, il pezzo aggiunto dall'app ha la stessa luce del resto. Prima si poteva vedere uno stacco. Vale per le foto nuove.
+- Se crei il video subito dopo aver scattato, l'app aspetta di aver sistemato tutte le foto. Prima le ultime potevano mancare senza avviso.
+- L'avviso che c'è un aggiornamento da installare resta anche quando il telefono è senza rete. Prima poteva sparire.
+- Se l'app non riesce a controllare gli aggiornamenti, il messaggio dice il motivo giusto. Prima parlava di rete assente anche quando la rete funzionava.
 
 ## 1.5.0 (versionCode 8) — 25/12/2026, 18:55
 ### Novità
@@ -25,7 +43,7 @@ Nelle versioni già pubblicate si può migliorare il testo, non i fatti. Ogni vo
 - Puoi tenere una copia di sicurezza di quadri e foto in una cartella del telefono, che si aggiorna da sola. La trovi nei tre puntini in alto, alla voce «Backup/ripristino».
 - Nel video puoi mostrare la data di ogni foto. Scegli tu posizione, carattere, stile e qualsiasi colore, con o senza bordo.
 - L'app ha un'icona nuova: il quadro del maialino e la mano che lo dipinge.
-- Dopo ogni aggiornamento trovi qui che cosa è cambiato. Puoi rileggerlo quando vuoi: tre puntini in alto, poi «Novità».
+- Dopo ogni aggiornamento trovi qui che cosa è cambiato. Puoi rileggerlo quando vuoi: tre puntini in alto, poi «Cronologia aggiornamenti».
 ### Miglioramenti
 - Quando inizi un quadro, l'app ti ricorda di fotografare la tela ancora bianca.
 

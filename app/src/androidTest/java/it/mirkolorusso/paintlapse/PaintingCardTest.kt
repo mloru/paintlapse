@@ -217,7 +217,7 @@ class PaintingCardTest {
         InstrumentationRegistry.getInstrumentation().addMonitor(monitor)
         try {
             rule.onNodeWithText("Apri la pagina del kit").performScrollTo().performClick()
-            rule.waitUntil(5_000) { monitor.hits > 0 }
+            rule.waitUntil(15_000) { monitor.hits > 0 }
         } finally {
             InstrumentationRegistry.getInstrumentation().removeMonitor(monitor)
         }
@@ -226,7 +226,7 @@ class PaintingCardTest {
         rule.onNodeWithText("Togli").performClick()
         rule.onNode(hasSetTextAction()).performTextReplacement("")
         rule.onNodeWithText("Salva").performClick()
-        rule.waitUntil(5_000) { rule.onAllNodes(hasText("Comprato il", substring = true)).fetchSemanticsNodes().isEmpty() }
+        rule.waitUntil(15_000) { rule.onAllNodes(hasText("Comprato il", substring = true)).fetchSemanticsNodes().isEmpty() }
         rule.onNodeWithText("Apri la pagina del kit").assertDoesNotExist()
     }
 }

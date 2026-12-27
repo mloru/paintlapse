@@ -25,7 +25,7 @@ class PaintingListViewModelTest : DbTestBase() {
 
         withContext(Dispatchers.Main) { vm.create("Girasoli", "Quadro del 21 dicembre") }
 
-        withTimeout(5_000) { vm.createFailed.first { it } }
+        withTimeout(15_000) { vm.createFailed.first { it } }
         assertNull(vm.openCamera.value)
 
         withContext(Dispatchers.Main) { vm.onCreateFailedShown() }

@@ -126,4 +126,45 @@ class UpdateRulesTest {
         assertFalse(isStale(rec(UpdateOutcome.SCHEDULED, vc = 4), 3))
         assertFalse(isStale(rec(UpdateOutcome.UP_TO_DATE), 3))
     }
+
+    @Test fun controlloFallitoNonNascondeUnAggiornamentoPronto() {
+        for (o in listOf(UpdateOutcome.SCHEDULED, UpdateOutcome.READY_TO_INSTALL, UpdateOutcome.NEEDS_USER_ACTION)) {
+            for (e in listOf(UpdateError.NETWORK, UpdateError.UNAVAILABLE)) {
+                val dopo = recordFor(UpdateState.Failed(e, null), 30 * h, rec(o, vc = 3, at = 5))!!
+                assertEquals("$o dopo $e", o, dopo.outcome)
+                assertEquals(3L, dopo.versionCode)
+                assertEquals("un controllo fallito non rimanda il prossimo", 5L, dopo.at)
+            }
+        }
+    }
+
+    @Test fun installazioneSenzaEsitoRestaProntaMaNonPiuProgrammata() {
+        // Dopo il TIMEOUT la sessione programmata non c'è più: «si installa da solo quando esci» sarebbe falso, e bloccherebbe il worker.
+        val dopo = recordFor(UpdateState.Failed(UpdateError.TIMEOUT, 3), 100, rec(UpdateOutcome.SCHEDULED, vc = 3))!!
+        assertEquals(UpdateOutcome.READY_TO_INSTALL, dopo.outcome)
+        assertEquals(3L, dopo.versionCode)
+    }
+
+    @Test fun senzaNienteDiProntoLErroreDiReteSiRegistra() {
+        val dopo = recordFor(UpdateState.Failed(UpdateError.NETWORK, null), 100, rec(UpdateOutcome.UP_TO_DATE))!!
+        assertEquals(UpdateOutcome.FAILED, dopo.outcome)
+        assertEquals(UpdateError.NETWORK, dopo.error)
+    }
+
+    @Test fun unErroreVeroSostituisceQuelloPronto() {
+        for (e in UpdateError.entries.filter { !it.retryable }) {
+            assertEquals(e.name, UpdateOutcome.FAILED, recordFor(UpdateState.Failed(e, 3), 100, rec(UpdateOutcome.SCHEDULED, vc = 3))!!.outcome)
+        }
+    }
+
+    @Test fun aggiornamentoOrmaiInstallatoNonRestaPronto() {
+        val dopo = recordFor(UpdateState.Failed(UpdateError.NETWORK, null), 100, rec(UpdateOutcome.SCHEDULED, vc = 3), installedVersionCode = 3)!!
+        assertEquals(UpdateOutcome.FAILED, dopo.outcome)
+    }
+
+    @Test fun unControlloAVuotoNonRiapreUnBannerChiuso() {
+        val pronta = rec(UpdateOutcome.SCHEDULED, vc = 3)
+        val chiusa = pronta.copy(dismissedKey = dismissKey(pronta))
+        assertTrue(isDismissed(recordFor(UpdateState.Failed(UpdateError.NETWORK, null), 100, chiusa)!!))
+    }
 }

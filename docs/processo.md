@@ -45,7 +45,12 @@ per lo stesso motivo, l'implementatore successivo passa a Opus `high`. La scelta
 9. Stato aggiornato in `docs/BACKLOG.md`.
 10. Se la modifica si nota usando l'app: una riga in `CHANGELOG.md`, in «In preparazione», scritta per lei e non per un tecnico: compare nell'app (regola di Mirko, 25/12/2026). Se va provata a mano, anche in `docs/prove-prossima-versione.md`.
 
-`master` lo tocca solo Mirko (merge di `develop` dopo la revisione). Niente push.
+`master` lo tocca solo Mirko (merge di `develop` dopo la revisione), o Claude quando Mirko lo chiede. Niente push.
+
+**Rilasci (regola di Mirko, 27/12/2026):** si rilascia da `master`, dopo averci unito `develop`: `master` contiene sempre
+tutte le versioni pubblicate. Il rilascio da `develop` è un'eccezione: `rilascia.sh` lo rifiuta senza `--da-develop`,
+e subito dopo la pubblicazione il tag si unisce a `master`.
+I merge in `master` si chiamano sempre `Merge develop: versione X.Y.Z`.
 
 ## README dell'unità (per Mirko, che non conosce Kotlin né Android)
 Max ~150 righe. Sezioni:
@@ -67,6 +72,11 @@ Le prove sul Pixel si fanno con Mirko presente: annotarle in "Serve Mirko".
 - Agente principale: legge solo riepiloghi e BACKLOG; piani, codice e revisioni li fanno i subagenti.
 - Ai subagenti si passano percorsi di file, non contenuti. Ogni subagente chiude con un riepilogo di max 15 righe.
 - I documenti restano brevi e separati; si legge solo quello che serve.
+- **Lettura dei file (Mirko, 27/12/2026)**, anche per i subagenti:
+  - File lunghi (oltre circa 300 righe) e log: prima si cerca (`grep -n`, `git diff`), poi si leggono solo le righe utili, allargando se manca contesto.
+  - File intero quando conviene: è corto, va revisionato o ristrutturato, oppure ha una logica intrecciata che non si conosce ancora.
+  - Non si rilegge un file già letto e non cambiato, salvo dopo una compattazione.
+  - Immagini: ridotte o unite in una tavola prima di aprirle; a piena risoluzione solo se serve giudicare un dettaglio, meglio su un ritaglio.
 - **Quando compattare (regola di Mirko, 21–22/12/2026):**
   - Contesto entro il **60–70%**, poi si compatta: meglio a lavoro concluso (fine unità, cambio di argomento), dopo aver salvato lo
     stato in BACKLOG e fatto il commit.
@@ -74,6 +84,8 @@ Le prove sul Pixel si fanno con Mirko presente: annotarle in "Serve Mirko".
   - Argomento del tutto nuovo: meglio `/clear` o una sessione nuova, si riparte da BACKLOG. Non compattare di continuo: anche il riassunto costa.
   - Claude non vede la percentuale e non può lanciare `/compact`: a fine blocco di lavoro, o quando il contesto si allunga, salva e
     **avvisa Mirko**, che controlla con `/context`.
+  - **Tra una funzione e l'altra (Mirko, 26/12/2026):** Claude salva sempre lo stato in `docs/ripresa.md`, così il contesto si può compattare o svuotare in qualsiasi
+    momento senza perdere niente. Se è di notte e Mirko non c'è, si prosegue: la compattazione automatica scatta da sola quando il contesto si riempie.
 
 ## Blocchi
 - Serve una decisione o un'azione di Mirko → annotarla in BACKLOG "Serve Mirko", passare all'unità successiva non dipendente.

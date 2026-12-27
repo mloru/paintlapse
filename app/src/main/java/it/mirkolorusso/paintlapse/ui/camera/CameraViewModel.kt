@@ -113,9 +113,14 @@ data class CameraUiState(
     val overlayVisible: Boolean = true,
 )
 
-/** La foto da sovrapporre: l'ultima, saltando quelle rifiutate (chi rifà una foto storta non deve ricalcarla). */
-fun overlaySession(sessions: List<Session>): Session? =
-    sessions.lastOrNull { it.alignmentStatus != AlignmentStatus.FAILED } ?: sessions.lastOrNull()
+/**
+ * La foto da sovrapporre: un'inquadratura da ripetere. Mai una esclusa dal video: chi la ricalca rifà lo stesso errore. Una tagliata che
+ * lei ha voluto tenere, o una ancora da controllare, solo se non c'è di meglio.
+ */
+fun overlaySession(sessions: List<Session>): Session? {
+    val aligned = sessions.filter { it.alignmentStatus == AlignmentStatus.ALIGNED }
+    return aligned.lastOrNull { !it.keepCut } ?: aligned.lastOrNull() ?: sessions.lastOrNull { it.isPending }
+}
 
 class CameraViewModel(
     private val paintingId: Long,
@@ -154,9 +159,9 @@ class CameraViewModel(
     @OptIn(ExperimentalCoroutinesApi::class)
     private suspend fun loadOverlay(repository: PaintingRepository) {
         repository.observeSessions(paintingId)
+            .onEach { sessions -> _uiState.update { it.copy(hasPreviousShot = sessions.isNotEmpty()) } }
             .map { sessions -> overlaySession(sessions)?.originalPath }
             .distinctUntilChanged()
-            .onEach { path -> _uiState.update { it.copy(hasPreviousShot = path != null) } }
             .mapLatest { path -> path?.let { decodePhoto(File(filesDir, it), overlayLimit) } }
             .collect { bitmap -> _uiState.update { it.copy(overlay = bitmap) } }
     }

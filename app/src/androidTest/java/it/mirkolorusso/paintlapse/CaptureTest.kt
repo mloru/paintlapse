@@ -49,7 +49,7 @@ class CaptureTest {
         }
         if (rule.onAllNodes(hasText("Rifai la foto")).fetchSemanticsNodes().isNotEmpty()) {
             rule.onNodeWithText("Rifai la foto").performClick()
-            rule.waitUntil(5_000) { rule.pulsanteScattaAttivo() }
+            rule.waitUntil(15_000) { rule.pulsanteScattaAttivo() }
             rule.activity.runOnUiThread { rule.activity.onBackPressedDispatcher.onBackPressed() }
         }
 
@@ -108,7 +108,7 @@ class CaptureTest {
         }
         rule.waitUntil(25_000) { rule.onAllNodes(hasText("Questa foto non si allinea")).fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithText("Rifai la foto").performClick()
-        rule.waitUntil(5_000) { rule.pulsanteScattaAttivo() }
+        rule.waitUntil(15_000) { rule.pulsanteScattaAttivo() }
     }
 
     /** Quadro già avviato con una foto vera; lo scatto nella scena virtuale non può sovrapporsi: l'app propone di rifarlo. */

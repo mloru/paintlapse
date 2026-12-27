@@ -22,27 +22,45 @@ import org.opencv.imgproc.Imgproc
 /** I video vecchi si buttano dopo un giorno, non subito: WhatsApp potrebbe leggerli ancora. */
 private val KEEP: Duration = Duration.ofDays(1)
 
-/** Un fotogramma allineato e il momento dello scatto. */
-data class VideoPhoto(val file: File, val takenAt: Instant)
+/** Parte della barra di avanzamento dedicata a togliere le ombre. */
+private const val SHADOWS = 0.5f
+
+/** Un fotogramma allineato, il momento dello scatto e la foto originale (serve solo per la luce vera). */
+data class VideoPhoto(val file: File, val takenAt: Instant, val original: File? = null)
 
 /** Monta il timelapse dai fotogrammi allineati. Il risultato sta in cache: si può sempre rifare dalle foto. */
-class VideoMaker(private val dir: File) {
+class VideoMaker(
+    private val dir: File,
+    private val shadows: ShadowRemover,
+    private val trueLight: TrueLight,
+) {
     /**
-     * [photos]: fotogrammi in ordine di scatto, almeno due, da girare di [rotation] gradi in senso orario. [onProgress] riceve 0..1. Cancellare la coroutine ferma tutto e non
-     * lascia file a metà.
+     * [photos]: fotogrammi in ordine di scatto, almeno due, da girare di [rotation] gradi in senso orario. [evenLight]: con la luce uniformata
+     * e senza ombre di passaggio, altrimenti ogni foto con la sua. [onProgress] riceve 0..1. Cancellare la coroutine ferma tutto e non lascia file a metà.
      */
-    suspend fun make(photos: List<VideoPhoto>, title: String, transition: Transition, stamp: DateStamp, rotation: Int = 0, onProgress: (Float) -> Unit): File =
+    suspend fun make(
+        photos: List<VideoPhoto>, title: String, transition: Transition, stamp: DateStamp, rotation: Int = 0, evenLight: Boolean = true,
+        onProgress: (Float) -> Unit,
+    ): File =
         withContext(Dispatchers.Default) {
             if (!OpenCv.available) throw IOException("OpenCV non disponibile")
             dir.mkdirs()
             val now = System.currentTimeMillis()
-            dir.listFiles { f -> f.lastModified() < now - KEEP.toMillis() }?.forEach { it.delete() }
+            dir.listFiles { f -> f.lastModified() < now - KEEP.toMillis() }?.filter { it.isFile }?.forEach { it.delete() }
+            trueLight.clean(now - KEEP.toMillis())
+            shadows.forget(now - KEEP.toMillis())
             val target = File(dir, "${videoName(title)}-$now.mp4")
             val staging = File(dir, "${target.name}.tmp")
             try {
-                encode(photos, timeline(photos.size, transition), stamp, rotation, staging, onProgress)
+                val context = currentCoroutineContext()
+                val lit = if (!evenLight) photos else shadows.clean(photos.map { it.file }) { done ->
+                    context.ensureActive()
+                    onProgress(done * SHADOWS)
+                }.mapIndexed { i, file -> photos[i].copy(file = file) }
+                val start = if (evenLight) SHADOWS else 0f
+                encode(lit, timeline(photos.size, transition), stamp, rotation, evenLight, staging) { onProgress(start + it * (1 - start)) }
                 if (!staging.renameTo(target)) throw IOException("impossibile rinominare il video")
-                Log.i("VideoMaker", "${photos.size} foto, $transition, ${target.length() / 1024} KB in ${System.currentTimeMillis() - now} ms")
+                Log.i("VideoMaker", "${photos.size} foto, $transition, luce ${if (evenLight) "uniforme" else "vera"}, ${target.length() / 1024} KB in ${System.currentTimeMillis() - now} ms")
                 target
             } finally {
                 staging.delete()
@@ -50,7 +68,8 @@ class VideoMaker(private val dir: File) {
         }
 
     private suspend fun encode(
-        photos: List<VideoPhoto>, steps: List<Step>, stamp: DateStamp, rotation: Int, output: File, onProgress: (Float) -> Unit,
+        photos: List<VideoPhoto>, steps: List<Step>, stamp: DateStamp, rotation: Int, evenLight: Boolean, output: File,
+        onProgress: (Float) -> Unit,
     ) = withMats {
         val size = videoSize(own(read(photos[0].file, rotation)).size())
         val yuv = YuvFrame(size.width.toInt(), size.height.toInt())
@@ -65,7 +84,8 @@ class VideoMaker(private val dir: File) {
             for (step in steps) {
                 previous = current.also { current = previous }
                 previousDate = currentDate.also { currentDate = previousDate }
-                val photo = read(photos[step.photo].file, rotation)
+                val shot = photos[step.photo]
+                val photo = read(if (evenLight) shot.file else trueLight.frame(shot), rotation)
                 // Un quadro girato di lato è più basso di 1080: va ingrandito, e lì INTER_AREA farebbe i quadretti.
                 Imgproc.resize(photo, current, size, 0.0, 0.0, if (photo.rows() < size.height) Imgproc.INTER_CUBIC else Imgproc.INTER_AREA)
                 photo.release()

@@ -53,7 +53,7 @@ Prima parte, sul PC (nessun rischio per il telefono di lei):
    se diventa privato o si rinomina, gli aggiornamenti rischiano di fermarsi.
 2. (Fatto) In `gradle.properties` `updateManifestUrl=https://github.com/mloru/paintlapse/releases/latest/download/update.json` (l'URL pubblico **definitivo** del file: è dentro l'APK
    e non si cambia senza un nuovo rilascio; lo script lo registra e dal secondo rilascio rifiuta un URL diverso) e committa.
-3. Dal branch `master` (o `develop`): `scripts/rilascia.sh --primo-rilascio 1 1.0 "Prima versione"`. Leggi il riepilogo.
+3. Dal branch `master`: `scripts/rilascia.sh --primo-rilascio 1 1.0 "Prima versione"`. Leggi il riepilogo.
    `--primo-rilascio` serve perché il manifest non esiste ancora online (404): senza, lo script si ferma. È accettato solo se
    non esistono tag `v*` né rilasci nell'archivio.
 4. Pubblica come stampato dallo script (push del tag, nuova release su GitHub con i due file di `rilasci/1/pubblica/`, mai «pre-release»), poi `scripts/controlla-pubblicazione.sh 1`:

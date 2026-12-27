@@ -147,28 +147,23 @@ class PaintingRepository(
     }
 
     /**
-     * Inserisce i quadri di una copia, tutti o nessuno. [place] mette al suo posto il file di una foto: se fallisce si annulla tutto.
+     * Inserisce un quadro di una copia, tutto o niente. [place] mette al suo posto il file di una foto: se fallisce si annulla tutto.
      * Se manca la foto di riferimento lo diventa la prima rimasta, senza bordi.
      */
-    suspend fun restore(
-        items: List<Pair<BackupPainting, List<BackupPhoto>>>,
-        place: (photo: BackupPhoto, path: String) -> Unit,
-    ) = db.withTransaction {
-        for ((saved, photos) in items) {
-            val id = paintings.insert(saved.toPainting())
-            fun path(photo: BackupPhoto) = "${ShotFiles.paintingDir(id)}/${photo.name}"
-            val reference = photos.firstOrNull { it.name == saved.reference }
-            if (reference != null) paintings.setReferencePhoto(id, path(reference))
-            else paintings.resetCanvas(id, photos.firstOrNull()?.let(::path))
-            for (photo in photos) {
-                sessions.insert(
-                    Session(
-                        paintingId = id, takenAt = Instant.ofEpochMilli(photo.takenAt), originalPath = path(photo), note = photo.note,
-                        aeLocked = photo.aeLocked, awbLocked = photo.awbLocked, keepCut = photo.keepCut,
-                    ),
-                )
-                place(photo, path(photo))
-            }
+    suspend fun restore(saved: BackupPainting, photos: List<BackupPhoto>, place: (photo: BackupPhoto, path: String) -> Unit) = db.withTransaction {
+        val id = paintings.insert(saved.toPainting())
+        fun path(photo: BackupPhoto) = "${ShotFiles.paintingDir(id)}/${photo.name}"
+        val reference = photos.firstOrNull { it.name == saved.reference }
+        if (reference != null) paintings.setReferencePhoto(id, path(reference))
+        else paintings.resetCanvas(id, photos.firstOrNull()?.let(::path))
+        for (photo in photos) {
+            sessions.insert(
+                Session(
+                    paintingId = id, takenAt = Instant.ofEpochMilli(photo.takenAt), originalPath = path(photo), note = photo.note,
+                    aeLocked = photo.aeLocked, awbLocked = photo.awbLocked, keepCut = photo.keepCut,
+                ),
+            )
+            place(photo, path(photo))
         }
     }
 

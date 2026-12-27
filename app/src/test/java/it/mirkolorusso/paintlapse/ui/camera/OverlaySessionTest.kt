@@ -15,11 +15,24 @@ class OverlaySessionTest {
     @Test
     fun saltaLeFotoRifiutate() = assertEquals(1L, overlaySession(listOf(session(1, "a", 0.9), session(2, score = 0.0)))?.id)
 
+    /** Finché il controllo non è finito non si sa se la foto appena fatta va bene. */
     @Test
-    fun usaAncheQuellaInAttesa() = assertEquals(2L, overlaySession(listOf(session(1, "a", 0.9), session(2)))?.id)
+    fun quellaInAttesaNonGuidaSeCeNeUnaBuona() = assertEquals(1L, overlaySession(listOf(session(1, "a", 0.9), session(2)))?.id)
+
+    /** Per esempio dopo un ripristino: nessuna è ancora stata controllata. */
+    @Test
+    fun seSonoTutteInAttesaUsaLUltima() = assertEquals(2L, overlaySession(listOf(session(1), session(2)))?.id)
 
     @Test
-    fun seSonoTutteRifiutateUsaLUltima() = assertEquals(2L, overlaySession(listOf(session(1, score = 0.0), session(2, score = 0.0)))?.id)
+    fun unaFotoEsclusaDalVideoNonGuidaMai() = assertNull(overlaySession(listOf(session(1, score = 0.0), session(2, score = 0.0))))
+
+    /** È nel video perché l'ha voluta lei, ma la tela è tagliata: l'inquadratura non è da ripetere. */
+    @Test
+    fun quellaTagliataTenutaNonGuidaSeCeNeUnaIntera() =
+        assertEquals(1L, overlaySession(listOf(session(1, "a", 0.9), session(2, "b", 0.9).copy(keepCut = true)))?.id)
+
+    @Test
+    fun meglioTagliataCheNiente() = assertEquals(2L, overlaySession(listOf(session(1, score = 0.0), session(2, "b", 0.9).copy(keepCut = true)))?.id)
 
     @Test
     fun nessunoScatto() = assertNull(overlaySession(emptyList()))

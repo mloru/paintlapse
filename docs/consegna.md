@@ -32,9 +32,9 @@ adb install -r rilasci/4/paintlapse-1.2.0.apk
 ## 3. Provare l'aggiornamento (il controllo più importante)
 - [ ] Apri PaintLapse, con il wifi attivo
 - [ ] Alla richiesta tocca **Apri impostazioni** → «Consenti da questa origine» → torna indietro
-- [ ] Se serve, tocca **Aggiorna ora**. L'installazione parte **uscendo dall'app**. Play Protect probabilmente apre una sua finestra: accetta l'analisi e aspetta (sul Pixel circa 30 secondi)
+- [ ] Se serve, tocca **Installa ora**. L'installazione parte **uscendo dall'app**. Play Protect probabilmente apre una sua finestra: accetta l'analisi e aspetta (sul Pixel circa 30 secondi)
 - [ ] ⋮ → **Aggiornamenti**: versione installata **1.3.1**
-- Se non si aggiorna: riprova una volta con «Aggiorna ora», poi installa a mano dal PC:
+- Se non si aggiorna: riprova una volta con «Installa ora», poi installa a mano dal PC:
   `adb install -r rilasci/6/paintlapse-1.3.1.apk`
 
 ## 4. Due foto di prova

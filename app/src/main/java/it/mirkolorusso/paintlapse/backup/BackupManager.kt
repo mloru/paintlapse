@@ -192,29 +192,62 @@ class BackupManager(private val filesDir: File, private val repository: Painting
     private fun photoName(path: String): String = path.substringAfterLast('/')
 
     /**
-     * Aggiunge i quadri della copia a quelli presenti. Prima si estraggono tutte le foto in una cartella di appoggio, poi una sola
-     * transazione inserisce le righe e mette a posto i file: interrotto a metà, non lascia quadri a metà né doppioni.
+     * Aggiunge i quadri della copia a quelli presenti, uno alla volta: foto in una cartella di appoggio, poi una transazione che inserisce
+     * le righe e mette a posto i file. Così serve solo lo spazio di un quadro in più, e nessun quadro resta a metà. Se si interrompe,
+     * quelli già tornati restano: riprovando si saltano, perché identici a quelli della copia.
      */
     suspend fun restore(folder: BackupFolder, copy: BackupCopy): RestoreResult = withContext(Dispatchers.IO) {
         mutex.withLock {
             val staging = File(filesDir, STAGING_DIR)
-            staging.deleteRecursively()
-            staging.mkdirs()
+            val present = repository.snapshot().map { it.toKey() }.toMutableList()
+            var photos = 0
             try {
-                // Per identità e non per valore: due quadri potrebbero avere la stessa foto, ognuno con il suo file.
-                val files = IdentityHashMap<BackupPhoto, File>()
-                copy.archives.forEachIndexed { i, archive -> files += extract(folder, archive, File(staging, "$i")) }
-                val total = copy.photoCount
-                repository.restore(copy.paintings.map { it to it.photos.filter(files::containsKey) }) { photo, path ->
-                    val target = File(filesDir, path)
-                    target.parentFile!!.mkdirs()
-                    files.getValue(photo).copyTo(target, overwrite = true)
+                for (archive in copy.archives) {
+                    ensureActive()
+                    val paintings = archive.index.paintings
+                    if (present.removeEach(paintings.map { it.toKey(it.photos) })) {
+                        photos += archive.index.photoCount
+                        continue
+                    }
+                    staging.deleteRecursively()
+                    val files = extract(folder, archive, staging)
+                    for (painting in paintings) {
+                        val good = painting.photos.filter(files::containsKey)
+                        photos += good.size
+                        // Con una foto rovinata nella copia, il quadro già tornato è uguale a questo solo contando quelle buone.
+                        if (present.remove(painting.toKey(good))) continue
+                        repository.restore(painting, good) { photo, path ->
+                            val target = File(filesDir, path)
+                            target.parentFile!!.mkdirs()
+                            files.getValue(photo).copyTo(target, overwrite = true)
+                        }
+                    }
                 }
-                RestoreResult(copy.paintings.size, files.size, total - files.size, copy.unreadable).also { Log.i(TAG, "ripristino: $it") }
+                RestoreResult(copy.paintings.size, photos, copy.photoCount - photos, copy.unreadable).also { Log.i(TAG, "ripristino: $it") }
             } finally {
                 staging.deleteRecursively()
             }
         }
+    }
+
+    /**
+     * Ciò che rende un quadro lo stesso: inizio e foto (i nomi hanno i millisecondi, non si ripetono). Non il titolo, che lei può aver
+     * cambiato dopo il primo tentativo. Una foto senza più il suo file non conta: quel quadro va recuperato.
+     */
+    private data class PaintingKey(val startedAt: Long, val photos: Set<String>)
+
+    private fun PaintingWithSessions.toKey() =
+        PaintingKey(painting.startedAt.toEpochMilli(), sessions.map { it.originalPath }.filter { File(filesDir, it).isFile }.map(::photoName).toSet())
+
+    private fun BackupPainting.toKey(photos: List<BackupPhoto>) = PaintingKey(startedAt, photos.map { it.name }.toSet())
+
+    /** Toglie [keys] solo se ci sono tutte. Ognuna una volta sola: due quadri uguali nella copia restano due. */
+    private fun MutableList<PaintingKey>.removeEach(keys: List<PaintingKey>): Boolean {
+        val rest = toMutableList()
+        if (!keys.all(rest::remove)) return false
+        clear()
+        addAll(rest)
+        return true
     }
 
     private fun CoroutineScope.extract(folder: BackupFolder, archive: Archive, into: File): Map<BackupPhoto, File> {
