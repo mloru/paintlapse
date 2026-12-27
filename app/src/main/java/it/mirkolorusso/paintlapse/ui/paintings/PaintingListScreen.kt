@@ -124,7 +124,7 @@ fun PaintingListScreen(
                             },
                         )
                         DropdownMenuItem(
-                            text = { Text(stringResource(R.string.novita_titolo)) },
+                            text = { Text(stringResource(R.string.cronologia_titolo)) },
                             onClick = {
                                 menuOpen = false
                                 onOpenNews()

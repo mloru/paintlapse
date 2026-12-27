@@ -6,7 +6,7 @@ che dice cosa c'è in produzione. Qui l'artefatto è un APK, il "server" è un r
 e il telefono di lei fa polling di un file JSON (il **manifest**).
 
 `scripts/rilascia.sh <versionCode> <versionName> "<note>"` fa tutto **tranne** pubblicare:
-1. controlli (argomenti, URL https e uguale a quello dell'ultimo rilascio, versione che cresce rispetto ad archivio, tag e manifest online, working tree pulita, branch `master`/`develop`, tag libero);
+1. controlli (argomenti, URL https e uguale a quello dell'ultimo rilascio, versione che cresce rispetto ad archivio, tag e manifest online, working tree pulita, branch `master` (`develop` solo con `--da-develop`), tag libero);
 2. build di release con `-PversionCode`, `-PversionName`, `-PupdateManifestUrl`;
 3. controlli sull'APK (firma con l'impronta attesa, URL del manifest presente nel dex, classi accessibili);
 4. cartella `rilasci/<versionCode>/` (APK, `manifest.json`, `mapping.txt`, `url.txt`) e copia in `~/paintlapse-rilasci/<versionCode>/`;

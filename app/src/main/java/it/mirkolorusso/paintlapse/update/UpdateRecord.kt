@@ -31,8 +31,8 @@ data class UpdateRecord(
 )
 
 /** Persistenza di [UpdateRecord] in `SharedPreferences`; scrive con `commit()` perché il processo può morire subito dopo. */
-class UpdateStore(context: Context) {
-    private val prefs = context.applicationContext.getSharedPreferences("update_state", Context.MODE_PRIVATE)
+class UpdateStore(context: Context, name: String = "update_state") {
+    private val prefs = context.applicationContext.getSharedPreferences(name, Context.MODE_PRIVATE)
     private val _record = MutableStateFlow(read())
     val record: StateFlow<UpdateRecord> = _record.asStateFlow()
 

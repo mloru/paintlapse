@@ -54,7 +54,7 @@
     <string name="lista_vuota">Qui troverai i tuoi quadri. Quando inizi un nuovo kit, tocca «Nuovo quadro» e fotografa la tela ancora bianca.</string>
     <string name="nuovo_quadro">Nuovo quadro</string>
     <string name="nuovo_quadro_titolo">Come si chiama il quadro?</string>
-    <string name="nuovo_quadro_tela_bianca">Poi fotografa la tela ancora bianca, prima di dipingere.</string>
+    <string name="nuovo_quadro_tela_bianca">Poi fotografa la tela ancora bianca, prima di dipingere e con una bella luce. Il video parte da lì e le altre foto prendono la luce di quella. Dopo non si può più rifare.</string>
     <string name="nuovo_quadro_crea">Crea</string>
     <string name="nuovo_quadro_annulla">Annulla</string>
     <string name="camera_scatta">Scatta</string>
@@ -89,8 +89,14 @@
     <string name="video_titolo">Video del quadro</string>
     <string name="video_stop_motion">Stop-motion: una foto dopo l\'altra</string>
     <string name="video_dissolvenza">Dissolvenza: ogni foto sfuma nella successiva</string>
+    <string name="video_luce">Uniforma la luce</string>
+    <string name="video_luce_nota">Rende simili luce e colori di tutte le foto e toglie le ombre di passaggio. Se ne resta una alla fine, scatta un\'altra foto senza ombra. Funziona meglio se la prima foto è della tela bianca, con una bella luce. Se la spegni, ogni foto ha la luce di quando l\'hai scattata.</string>
     <string name="video_guida">Metto in fila %1$d foto e ne faccio un video da guardare o mandare a chi vuoi.</string>
     <string name="video_poche_foto">Per fare il video servono almeno due foto raddrizzate. Continua a dipingere!</string>
+    <plurals name="video_attesa">
+        <item quantity="one">Sto ancora sistemando %1$d foto: un attimo e puoi creare il video.</item>
+        <item quantity="other">Sto ancora sistemando %1$d foto: un attimo e puoi creare il video.</item>
+    </plurals>
     <string name="video_in_corso">Sto montando il video: %1$s</string>
     <string name="video_errore">Non sono riuscito a creare il video. Libera un po\' di spazio e riprova.</string>
     <string name="video_crea">Crea il video</string>
@@ -157,6 +163,7 @@
     <string name="camera_apri_impostazioni">Apri impostazioni</string>
     <string name="camera_non_disponibile">Questo telefono non ha una fotocamera posteriore utilizzabile.</string>
     <string name="menu_altre_opzioni">Altre opzioni</string>
+    <string name="cronologia_titolo">Cronologia aggiornamenti</string>
     <string name="novita_titolo">Novità</string>
     <string name="novita_avviso">Che cosa c\'è di nuovo</string>
     <string name="novita_chiudi">Chiudi</string>

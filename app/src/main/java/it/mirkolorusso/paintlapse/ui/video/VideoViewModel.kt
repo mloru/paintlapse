@@ -9,21 +9,29 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import it.mirkolorusso.paintlapse.PaintLapseApp
+import it.mirkolorusso.paintlapse.align.alignmentRunning
 import it.mirkolorusso.paintlapse.data.PaintingRepository
+import it.mirkolorusso.paintlapse.data.isPending
 import it.mirkolorusso.paintlapse.video.DateStamp
 import it.mirkolorusso.paintlapse.video.DateStampStore
 import it.mirkolorusso.paintlapse.video.Transition
+import it.mirkolorusso.paintlapse.video.TrueLight
 import it.mirkolorusso.paintlapse.video.VideoGallery
 import it.mirkolorusso.paintlapse.video.VideoMaker
 import it.mirkolorusso.paintlapse.video.VideoPhoto
 import java.io.File
+import java.io.IOException
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /** Copia del video pronto nella galleria. */
 enum class GallerySave { IDLE, SAVING, SAVED, FAILED }
@@ -32,9 +40,13 @@ data class VideoUiState(
     val title: String = "",
     /** Foto raddrizzate disponibili; null finché il database non risponde. */
     val photos: Int? = null,
+    /** Foto ancora in lavorazione: finché ce ne sono il video non si crea, perché resterebbero fuori senza che lei lo sappia. */
+    val waiting: Int = 0,
     val transition: Transition = Transition.STOP_MOTION,
     val stamp: DateStamp = DateStamp(),
-    /** L'ultima foto, per l'anteprima della data. */
+    /** Luce uniformata tra le foto, come si è sempre fatto. Non si ricorda: riparte accesa, e va tolta ogni volta di proposito. */
+    val evenLight: Boolean = true,
+    /** L'ultima foto, per l'anteprima: con la luce scelta. */
     val sample: VideoPhoto? = null,
     /** Gradi di cui girare le foto per vederle dritte. */
     val rotation: Int = 0,
@@ -52,12 +64,15 @@ class VideoViewModel(
     private val maker: VideoMaker,
     private val gallery: VideoGallery,
     private val stampStore: DateStampStore,
+    private val trueLight: TrueLight,
     private val filesDir: File,
+    private val aligning: Flow<Boolean>,
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(VideoUiState(stamp = stampStore.load()))
     val uiState: StateFlow<VideoUiState> = _uiState.asStateFlow()
     private var frames: List<VideoPhoto> = emptyList()
     private var job: Job? = null
+    private var sampleJob: Job? = null
 
     init {
         viewModelScope.launch {
@@ -70,9 +85,13 @@ class VideoViewModel(
             }
         }
         viewModelScope.launch {
-            repository.observeSessions(paintingId).collect { sessions ->
-                frames = sessions.mapNotNull { s -> s.alignedPath?.let { VideoPhoto(File(filesDir, it), s.takenAt) } }
-                _uiState.update { it.copy(photos = frames.size, sample = frames.lastOrNull()) }
+            // Si aspetta solo se la lavorazione è davvero in corso: una foto rimasta indietro per un guasto non deve bloccare il video.
+            combine(repository.observeSessions(paintingId), aligning) { sessions, running ->
+                sessions to if (running) sessions.count { it.isPending } else 0
+            }.collect { (sessions, waiting) ->
+                frames = sessions.mapNotNull { s -> s.alignedPath?.let { VideoPhoto(File(filesDir, it), s.takenAt, File(filesDir, s.originalPath)) } }
+                _uiState.update { it.copy(photos = frames.size, waiting = waiting) }
+                showSample()
             }
         }
     }
@@ -90,6 +109,32 @@ class VideoViewModel(
         _uiState.update { it.copy(stamp = stamp, video = null, failed = false, gallery = GallerySave.IDLE) }
     }
 
+    fun changeLight(even: Boolean) {
+        if (_uiState.value.progress != null || even == _uiState.value.evenLight) return
+        _uiState.update { it.copy(evenLight = even, video = null, failed = false, gallery = GallerySave.IDLE) }
+        showSample()
+    }
+
+    private fun showSample() {
+        sampleJob?.cancel()
+        val last = frames.lastOrNull()
+        if (last == null || _uiState.value.evenLight) {
+            _uiState.update { it.copy(sample = last) }
+            return
+        }
+        sampleJob = viewModelScope.launch {
+            val shown = withContext(Dispatchers.Default) {
+                try {
+                    last.copy(file = trueLight.frame(last))
+                } catch (e: IOException) {
+                    Log.w("VideoViewModel", "anteprima senza luce vera", e)
+                    last
+                }
+            }
+            _uiState.update { it.copy(sample = shown) }
+        }
+    }
+
     /** Vale per tutto il quadro, anche nelle schermate «Foto» e «Scheda». */
     fun rotate() {
         if (_uiState.value.progress != null) return
@@ -98,11 +143,11 @@ class VideoViewModel(
 
     fun create() {
         val state = _uiState.value
-        if (job?.isActive == true || frames.size < 2) return
+        if (job?.isActive == true || frames.size < 2 || state.waiting > 0) return
         _uiState.update { it.copy(progress = 0f, video = null, failed = false, gallery = GallerySave.IDLE) }
         job = viewModelScope.launch {
             try {
-                val video = maker.make(frames, state.title, state.transition, state.stamp, state.rotation) { p -> _uiState.update { it.copy(progress = p) } }
+                val video = maker.make(frames, state.title, state.transition, state.stamp, state.rotation, state.evenLight) { p -> _uiState.update { it.copy(progress = p) } }
                 _uiState.update { it.copy(progress = null, video = video) }
             } catch (e: CancellationException) {
                 throw e
@@ -142,7 +187,7 @@ fun rememberVideoViewModel(paintingId: Long): VideoViewModel {
             initializer {
                 VideoViewModel(
                     paintingId, app.container.paintingRepository, app.container.videoMaker, app.container.videoGallery,
-                    app.container.dateStampStore, app.filesDir,
+                    app.container.dateStampStore, app.container.trueLight, app.filesDir, alignmentRunning(app),
                 )
             }
         },

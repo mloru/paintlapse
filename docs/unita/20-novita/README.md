@@ -1,6 +1,6 @@
 # 20 — Novità nell'app (1.4.0)
 
-Dopo un aggiornamento, in fondo alla lista dei quadri, un banner dice la nuova versione e ha i pulsanti «Novità» e «Ho capito». In ⋮ → «Novità» ci sono tutte le versioni, con numero e data.
+Dopo un aggiornamento, in fondo alla lista dei quadri, un banner dice la nuova versione e ha i pulsanti «Novità» e «Ho capito». In ⋮ → «Cronologia aggiornamenti» ci sono tutte le versioni, con numero e data.
 
 ## Scelte
 - **Una fonte sola:** `CHANGELOG.md`. La compilazione lo copia dentro l'app. Tenerlo aggiornato aggiorna anche l'avviso e la pagina.

@@ -30,10 +30,11 @@ class NewsTest {
         aspetta("Girasoli")
         rule.onNodeWithText("stata aggiornata", substring = true).assertDoesNotExist()
         rule.onNodeWithContentDescription("Altre opzioni").performClick()
-        rule.onNodeWithText("Novità").performClick()
-        aspetta("Versione 1.3.1")
+        rule.onNodeWithText("Cronologia aggiornamenti").performClick()
+        aspetta("Versione ") // la più recente; le altre possono essere più in basso
+        rule.onNode(hasScrollToNodeAction()).performScrollToNode(hasText("24 dicembre 2026, ore 21:16"))
         rule.onNodeWithText("24 dicembre 2026, ore 21:16").assertIsDisplayed() // lo stesso giorno della 1.3.0
-        for (version in listOf("1.3.0", "1.2.0", "1.1.1", "1.1.0", "1.0")) {
+        for (version in listOf("1.3.1", "1.3.0", "1.2.0", "1.1.1", "1.1.0", "1.0")) {
             rule.onNode(hasScrollToNodeAction()).performScrollToNode(hasText("Versione $version"))
             rule.onNodeWithText("Versione $version").assertIsDisplayed()
         }
