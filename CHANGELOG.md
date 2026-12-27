@@ -2,7 +2,7 @@
 
 **Ultima versione pubblicata: 1.5.0.**
 
-**Questo file si legge anche nell'app:** da qui vengono l'avviso dopo ogni aggiornamento e la pagina «Novità». Va scritto per chi dipinge, non per chi
+**Questo file si legge anche nell'app:** da qui vengono l'avviso dopo ogni aggiornamento e la pagina «Cronologia aggiornamenti». Va scritto per chi dipinge, non per chi
 programma: cosa si può fare e dove si trova, senza parole tecniche. Questa introduzione e «In preparazione» nell'app non compaiono.
 
 **Come si aggiorna:** chi finisce una modifica che si nota usando l'app aggiunge una riga a «In preparazione», nello stesso ramo. Solo al rilascio, dopo le
@@ -13,6 +13,7 @@ Nelle versioni già pubblicate si può migliorare il testo, non i fatti. Ogni vo
 ### Novità
 - Prima di installare un aggiornamento puoi leggere che cosa cambia: tocca «Novità» accanto a «Installa ora».
 ### Miglioramenti
+- Nei tre puntini in alto, «Novità» ora si chiama «Cronologia aggiornamenti».
 - Un aggiornamento già scaricato si installa subito con «Installa ora», senza scaricarlo di nuovo.
 - Recuperare una copia di sicurezza richiede meno spazio libero. Se si interrompe, puoi riprovare senza ritrovarti quadri doppi.
 - La foto in trasparenza che ti guida è sempre l'ultima venuta bene, mai una rimasta fuori dal video.
@@ -36,7 +37,7 @@ Nelle versioni già pubblicate si può migliorare il testo, non i fatti. Ogni vo
 - Puoi tenere una copia di sicurezza di quadri e foto in una cartella del telefono, che si aggiorna da sola. La trovi nei tre puntini in alto, alla voce «Backup/ripristino».
 - Nel video puoi mostrare la data di ogni foto. Scegli tu posizione, carattere, stile e qualsiasi colore, con o senza bordo.
 - L'app ha un'icona nuova: il quadro del maialino e la mano che lo dipinge.
-- Dopo ogni aggiornamento trovi qui che cosa è cambiato. Puoi rileggerlo quando vuoi: tre puntini in alto, poi «Novità».
+- Dopo ogni aggiornamento trovi qui che cosa è cambiato. Puoi rileggerlo quando vuoi: tre puntini in alto, poi «Cronologia aggiornamenti».
 ### Miglioramenti
 - Quando inizi un quadro, l'app ti ricorda di fotografare la tela ancora bianca.
 

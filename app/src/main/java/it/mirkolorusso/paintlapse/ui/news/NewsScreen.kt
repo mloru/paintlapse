@@ -36,7 +36,7 @@ import java.util.Locale
 private val DAY = DateTimeFormatter.ofPattern("d MMMM yyyy", Locale.ITALIAN)
 private val DAY_AND_TIME = DateTimeFormatter.ofPattern("d MMMM yyyy, 'ore' HH:mm", Locale.ITALIAN)
 
-/** Pagina «Novità»: tutte le versioni, dalla più recente. */
+/** Pagina «Cronologia aggiornamenti»: tutte le versioni, dalla più recente. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun NewsScreen(releases: List<Release>, onBack: () -> Unit) {
@@ -44,7 +44,7 @@ fun NewsScreen(releases: List<Release>, onBack: () -> Unit) {
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(stringResource(R.string.novita_titolo)) },
+                title = { Text(stringResource(R.string.cronologia_titolo)) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         val description = stringResource(R.string.indietro)
