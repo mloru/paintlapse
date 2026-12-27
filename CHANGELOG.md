@@ -13,7 +13,7 @@ Nelle versioni già pubblicate si può migliorare il testo, non i fatti. Ogni vo
 ### Novità
 - Quando c'è un aggiornamento da installare, l'avviso nella lista dei quadri ha anche il pulsante «Novità»: toccalo per leggere che cosa cambia prima di installarlo.
 - Quando crei un video c'è un nuovo interruttore, «Uniforma la luce». Quando è acceso, luminosità e tonalità sono simili dall'inizio alla fine; spento, ogni foto appare come l'hai scattata. Quelle salvate non cambiano.
-- Con «Uniforma la luce» acceso, dal video spariscono anche le ombre di passaggio, come quella della mano o del pennello. Restano quelle piccole, quelle nell'ultima foto e quelle che ci sono in tutte le foto.
+- Con «Uniforma la luce» acceso, dal video spariscono anche le ombre di passaggio, come quella della mano o del pennello. Restano quelle piccole e quelle che ci sono in tutte le foto. Se ce n'è una nell'ultima foto, scattane un'altra senza ombra.
 ### Miglioramenti
 - Quando crei un quadro, l'app ti spiega perché conviene fotografare la tela ancora bianca, prima di dipingere.
 - La pagina che elenca le novità di tutte le versioni ora si chiama «Cronologia aggiornamenti». La trovi nella lista dei quadri, toccando i tre puntini in alto.
