@@ -1,7 +1,7 @@
 # Prossimi passi (per Mirko)
 
-Riepilogo del 27 dicembre 2026, in ordine di priorità. L'elenco completo è in [BACKLOG.md](BACKLOG.md), sezione «Serve Mirko».
-Online c'è la 1.6.0. In `develop`, non pubblicati: snap a calamita, ombra tolta anche dalle ultime foto, colori simili fra giorno e sera.
+Riepilogo del 28 dicembre 2026, in ordine di priorità. L'elenco completo è in [BACKLOG.md](BACKLOG.md), sezione «Serve Mirko».
+Online c'è la 1.7.0: snap a calamita, ombra tolta anche dalle ultime foto, colori simili fra giorno e sera.
 
 ## 1. Backup della chiave (se non l'hai già completato)
 Senza quella chiave non si può più aggiornare l'app sul telefono di lei.
@@ -12,14 +12,14 @@ Senza quella chiave non si può più aggiornare l'app sul telefono di lei.
 
 ## 2. Sul telefono di lei
 Le prove sono in [prove-prossima-versione.md](prove-prossima-versione.md), parte 3. Le più importanti:
-- «Aggiornamenti» dice 1.6.0, e quadri e foto ci sono ancora;
+- «Aggiornamenti» dice 1.7.0, e quadri e foto ci sono ancora;
 - scegliere con lei la cartella della copia di sicurezza;
 - Blocco automatico: se è acceso, gli aggiornamenti si fermano (l'app lo segnala). Decidere se lasciarlo spento.
 
 **Solo `adb install -r` con un APK di `rilasci/`.** Mai Android Studio, mai `adb uninstall`, mai «Cancella dati».
 
 ## 3. Prima della prossima versione
-Stesso file, parte 1: foto di giorno e di sera dalla sua postazione, e una seduta con pittura scura nuova nell'ultima foto. Poi basta dire «pubblica».
+Stesso file, parte 2: foto di giorno e di sera dalla sua postazione, e una seduta con pittura scura nuova nell'ultima foto. Poi basta dire «pubblica».
 
 ## 4. Da provare quando hai tempo
 - **Google Drive:** vedere se il selettore di «Backup/ripristino» sul Pixel lo offre ([ricerca](ricerche/google-drive.md)).

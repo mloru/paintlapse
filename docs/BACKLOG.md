@@ -49,7 +49,7 @@ Niente al momento.
 - **Google Drive:** vedere se il selettore di «Backup/ripristino» sul Pixel offre Drive; ok a cambiare il vincolo «Tutto in locale»; progetto Google Cloud. [Ricerca](ricerche/google-drive.md).
 - **Seguire un quadro:** chi seguirebbe chi? Se è una coppia sola forse basta il video su WhatsApp. [Progetto](ricerche/backend-condivisione.md).
 - **Completare il backup della chiave di firma** (oggi `.jks` e `keystore.properties` sono solo su Google Drive, insieme): (1) seconda copia di `~/keystores/paintlapse-release.jks` fuori da Drive (chiavetta o password manager); (2) password (`storePassword` in `keystore.properties`) e alias `paintlapse` nel password manager, poi togliere `keystore.properties` da Drive o metterlo in un archivio cifrato. Verifica di una copia: `sha256sum` = `ba23c723154aa40a22e3ac57a7f20337a4e95945b56af2119e3342c31545b5bb`.
-- Rivedere le unità fatte (vedi il README di ciascuna). `master` è fermo alla 1.6.0: il merge si fa a ogni rilascio.
+- Rivedere le unità fatte (vedi il README di ciascuna). `master` è fermo alla 1.7.0: il merge si fa a ogni rilascio.
 - Prove sul Pixel: unità 08 (vedi «Da provare sul Pixel» nel README: log `PaintLapseCamera`, 2000 px, 4 rotazioni; `scripts/foto.sh` funziona anche sul Pixel se il suo seriale è in `dispositivi-sviluppo.txt`), poi unità 03, 04 (aggiornamento via `adb reverse`: prima installazione con o senza conferma? stato su Samsung con Auto Blocker), 09 (con **uno scatto in release**: `installa.sh release`, `fonte STILL` nel log e riga in Aggiornamenti; tempo prima di «Scatta» all'apertura), 10; poi il criterio della feature 1 (20 scatti a mano libera).
 - Prove sul Pixel/Samsung per l'unità 05: (a) dopo `adb install` la differita è rifiutata: l'app mostra «Aggiorna ora», il worker installa da solo a app chiusa; la prima installazione chiede conferma? (b) i nomi dei menu One UI nei testi («Sicurezza e privacy → Blocco automatico», «Consenti da questa origine») sono scritti a memoria: controllarli sul Samsung; (c) conferma annullata e `BLOCKED` con Auto Blocker non provati sull'emulatore.
 - Decidere su Auto Blocker del Samsung: se lei lo riattiva, ogni aggiornamento automatico verrà bloccato (l'app lo segnala). Opzioni: lasciarlo disattivato, oppure accettare di disattivarlo a ogni aggiornamento. Verificare sul Samsung i nomi dei menu nei testi.
@@ -61,13 +61,17 @@ Niente al momento.
 ## Fatto
 
 ### Versioni pubblicate
+- **1.7.0 (versionCode 10), 28/12/2026:** pubblicata e controllata online. Suite 171 su 171. Contenuto: «Uscito con la 1.7.0», qui sotto.
 - **1.6.0 (versionCode 9), 27/12/2026:** pubblicata e controllata online; il Pixel si è aggiornato dall'app con una conferma. Suite 162 su 162. Contenuto: «Uscito con la 1.6.0», qui sotto.
-- **Pixel:** ha la build di prova `1.7.0-snap5` (stesso codice di `develop`, versionCode 9), installata il 27/12/2026.
+- **Pixel:** ha la build di prova `1.7.0-snap5` (stesso codice della 1.7.0, versionCode 9), installata il 27/12/2026: da aggiornare dall'app.
 - **1.5.0 (versionCode 8), 25/12/2026:** girare foto e video (`docs/unita/21-rotazione/`). Pubblicata in fretta su richiesta di Mirko: provata su emulatore, non a mano sul Pixel.
 - **1.4.0 (versionCode 7) pubblicata il 25/12/2026** e controllata online; provata da Mirko sul Pixel. Suite 130 su 130. Prove rimaste sull'A25: `docs/prove-prossima-versione.md`, parte 3.
 - Le precedenti (1.0 – 1.3.1) sono in [CHANGELOG.md](../CHANGELOG.md) e nel [diario](diario.md).
 
 ### In `develop`, per la prossima versione
+Niente al momento.
+
+### Uscito con la 1.7.0 (28/12/2026)
 - **Snap a calamita** (idea di Mirko, 23/12/2026; `docs/unita/18-snap/`): contorno della tela che si aggancia alla posizione della foto precedente, con un colpetto. Si spegne con «Contorno». Provato sul Pixel il 27/12/2026, da provare sull'A25.
 - **Colori pareggiati nel video** fra foto di giorno e di sera (`docs/unita/25-colori-video/`). Scritto e provato sul Pixel il 27/12/2026.
 - **Ombra che resta fino all'ultima foto** tolta dal video, solo se è evidente (`docs/unita/24-ombra-ultime-foto/`). Scritta e provata sul Pixel il 27/12/2026.
