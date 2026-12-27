@@ -2,11 +2,9 @@ package it.mirkolorusso.paintlapse.video
 
 import android.util.Log
 import it.mirkolorusso.paintlapse.align.MatScope
-import it.mirkolorusso.paintlapse.align.OpenCv
 import it.mirkolorusso.paintlapse.align.withMats
 import java.io.File
 import java.io.IOException
-import java.security.MessageDigest
 import java.util.concurrent.Callable
 import java.util.concurrent.ExecutionException
 import java.util.concurrent.Executors
@@ -19,10 +17,8 @@ import kotlin.math.min
 import kotlin.math.roundToInt
 import kotlin.math.sqrt
 import org.opencv.core.Core
-import org.opencv.core.CvException
 import org.opencv.core.CvType
 import org.opencv.core.Mat
-import org.opencv.core.MatOfInt
 import org.opencv.core.Point
 import org.opencv.core.Scalar
 import org.opencv.core.Size
@@ -31,7 +27,7 @@ import org.opencv.imgproc.Imgproc
 
 private const val TAG = "ShadowRemover"
 
-/** Da cambiare quando cambia il calcolo: i fotogrammi in cache fatti con quello vecchio non valgono più. */
+/** Da cambiare quando cambia il calcolo (vedi [FrameCache]). */
 private const val VERSION = 3
 
 /** Si lavora sui logaritmi (un'ombra moltiplica la luce, e nel logaritmo diventa una somma); questo evita il logaritmo di zero. */
@@ -81,38 +77,14 @@ private const val REFINE_THREADS = 2
  * un'ombra che c'è in tutte le foto. Foto e fotogrammi salvati non cambiano: il risultato sta in [dir],
  * nella cache.
  */
-class ShadowRemover(private val dir: File) {
+class ShadowRemover(dir: File) {
+    private val cache = FrameCache(dir, VERSION, "ombre")
+
     /**
      * [frames] in ordine di scatto; ne torna altrettanti, e quelli senza ombre sono gli stessi file. [onStep] riceve 0..1 e può lanciare
      * un'eccezione per fermare il lavoro.
      */
-    fun clean(frames: List<File>, onStep: (Float) -> Unit = {}): List<File> {
-        if (frames.size < 3 || !OpenCv.available) return frames
-        val key = key(frames)
-        val done = File(dir, "$key.txt") // quali foto avevano ombre: c'è solo se il lavoro era finito
-        fun target(i: Int) = File(dir, "$key-$i.jpg")
-        if (done.isFile) {
-            val changed = done.readText().split(' ').mapNotNull { it.toIntOrNull() }
-            if (changed.all { target(it).isFile }) return frames.mapIndexed { i, f -> if (i in changed) target(i) else f }
-        }
-        return try {
-            dir.mkdirs()
-            val changed = remove(frames, ::target, onStep)
-            done.writeText(changed.joinToString(" "))
-            frames.mapIndexed { i, f -> if (i in changed) target(i) else f }
-        } catch (e: CvException) {
-            Log.w(TAG, "ombre non tolte", e)
-            frames
-        } catch (e: OutOfMemoryError) { // meglio un video con le ombre che nessun video
-            Log.w(TAG, "ombre non tolte: memoria finita", e)
-            frames
-        }
-    }
-
-    /** Il nome di un fotogramma cambia ogni volta che lo si rifà: gli stessi nomi sono le stesse immagini. */
-    private fun key(frames: List<File>): String =
-        MessageDigest.getInstance("SHA-256").digest((listOf("v$VERSION") + frames.map { it.path }).joinToString("\n").toByteArray())
-            .take(8).joinToString("") { "%02x".format(it) }
+    fun clean(frames: List<File>, onStep: (Float) -> Unit = {}): List<File> = cache.retouch(frames) { target -> remove(frames, target, onStep) }
 
     private fun remove(frames: List<File>, target: (Int) -> File, onStep: (Float) -> Unit): List<Int> = withMats {
         val scope = this
@@ -178,17 +150,11 @@ class ShadowRemover(private val dir: File) {
         Core.multiply(light, factor, light)
         Core.subtract(light, Scalar.all(OFFSET.toDouble()), light)
         light.convertTo(image, CvType.CV_8UC3)
-        val staging = File(dir, "tmp-${target.name}")
-        if (!Imgcodecs.imwrite(staging.path, image, own(MatOfInt(Imgcodecs.IMWRITE_JPEG_QUALITY, 95))) || !staging.renameTo(target)) {
-            staging.delete()
-            throw IOException("fotogramma non scritto: $target")
-        }
+        cache.write(image, target)
     }
 
     /** Via quelli più vecchi di [before] (ms dal 1970). */
-    fun forget(before: Long) {
-        dir.listFiles { f -> f.lastModified() < before }?.forEach { it.delete() }
-    }
+    fun forget(before: Long) = cache.forget(before)
 }
 
 // --- Attrezzi comuni. Le immagini passano da `Mat` (filtri di OpenCV) a FloatArray (conti punto per punto): tre valori a punto, uno per colore.

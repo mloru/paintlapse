@@ -12,6 +12,7 @@ Nelle versioni già pubblicate si può migliorare il testo, non i fatti. Ogni vo
 ## In preparazione (non pubblicato)
 ### Miglioramenti
 - Con «Uniforma la luce» acceso, dal video spariscono anche le ombre che restano fino all'ultima foto, per esempio se dipingi sempre con la stessa lampada. Se l'app non è sicura che sia un'ombra e non pittura, non tocca niente.
+- Con «Uniforma la luce» acceso, i colori non cambiano più di colpo se fotografi un po' di giorno e un po' di sera. Le foto salvate restano come sono.
 
 ## 1.6.0 (versionCode 9) — 27/12/2026, 19:03
 ### Novità

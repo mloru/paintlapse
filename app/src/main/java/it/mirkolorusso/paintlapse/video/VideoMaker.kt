@@ -22,8 +22,9 @@ import org.opencv.imgproc.Imgproc
 /** I video vecchi si buttano dopo un giorno, non subito: WhatsApp potrebbe leggerli ancora. */
 private val KEEP: Duration = Duration.ofDays(1)
 
-/** Parte della barra di avanzamento dedicata a togliere le ombre. */
-private const val SHADOWS = 0.5f
+/** Fin dove arriva la barra di avanzamento con le ombre tolte, e poi con i colori pareggiati. */
+private const val SHADOWS = 0.45f
+private const val COLORS = 0.55f
 
 /** Un fotogramma allineato, il momento dello scatto e la foto originale (serve solo per la luce vera). */
 data class VideoPhoto(val file: File, val takenAt: Instant, val original: File? = null)
@@ -32,10 +33,11 @@ data class VideoPhoto(val file: File, val takenAt: Instant, val original: File? 
 class VideoMaker(
     private val dir: File,
     private val shadows: ShadowRemover,
+    private val colors: ColorMatcher,
     private val trueLight: TrueLight,
 ) {
     /**
-     * [photos]: fotogrammi in ordine di scatto, almeno due, da girare di [rotation] gradi in senso orario. [evenLight]: con la luce uniformata
+     * [photos]: fotogrammi in ordine di scatto, almeno due, da girare di [rotation] gradi in senso orario. [evenLight]: con luce e colori uniformati
      * e senza ombre di passaggio, altrimenti ogni foto con la sua. [onProgress] riceve 0..1. Cancellare la coroutine ferma tutto e non lascia file a metà.
      */
     suspend fun make(
@@ -49,15 +51,21 @@ class VideoMaker(
             dir.listFiles { f -> f.lastModified() < now - KEEP.toMillis() }?.filter { it.isFile }?.forEach { it.delete() }
             trueLight.clean(now - KEEP.toMillis())
             shadows.forget(now - KEEP.toMillis())
+            colors.forget(now - KEEP.toMillis())
             val target = File(dir, "${videoName(title)}-$now.mp4")
             val staging = File(dir, "${target.name}.tmp")
             try {
                 val context = currentCoroutineContext()
-                val lit = if (!evenLight) photos else shadows.clean(photos.map { it.file }) { done ->
+                fun step(progress: Float) {
                     context.ensureActive()
-                    onProgress(done * SHADOWS)
-                }.mapIndexed { i, file -> photos[i].copy(file = file) }
-                val start = if (evenLight) SHADOWS else 0f
+                    onProgress(progress)
+                }
+                val lit = if (!evenLight) photos else {
+                    // Prima le ombre: altrimenti conterebbero come colori diversi.
+                    val clean = shadows.clean(photos.map { it.file }) { step(it * SHADOWS) }
+                    colors.match(clean) { step(SHADOWS + it * (COLORS - SHADOWS)) }.mapIndexed { i, file -> photos[i].copy(file = file) }
+                }
+                val start = if (evenLight) COLORS else 0f
                 encode(lit, timeline(photos.size, transition), stamp, rotation, evenLight, staging) { onProgress(start + it * (1 - start)) }
                 if (!staging.renameTo(target)) throw IOException("impossibile rinominare il video")
                 Log.i("VideoMaker", "${photos.size} foto, $transition, luce ${if (evenLight) "uniforme" else "vera"}, ${target.length() / 1024} KB in ${System.currentTimeMillis() - now} ms")

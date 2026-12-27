@@ -11,6 +11,7 @@ import java.io.File
 import java.time.Instant
 import kotlin.math.abs
 import kotlin.math.ln
+import kotlin.math.sqrt
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertTrue
@@ -18,9 +19,11 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.opencv.core.Core
+import org.opencv.core.CvType
 import org.opencv.core.Mat
 import org.opencv.core.Rect
 import org.opencv.imgcodecs.Imgcodecs
+import org.opencv.imgproc.Imgproc
 
 /** Difetti visti da Mirko sul Pixel il 27/12/2026, rifatti con le sue foto: dallo scatto al fotogramma che entra nel video. */
 class EaselPhotosTest {
@@ -100,6 +103,41 @@ class EaselPhotosTest {
         assertTrue("la prima ha un'ombra", clean[0] != frames[0])
         for (i in 2 until frames.size) assertTrue("foto ${i + 13} non ha ombre", clean[i] == frames[i])
     }
+
+    /** Tre foto fatte di mattina, fra altre fatte di sera: sul Pixel le orecchie diventavano di colpo rosa acceso, e poi tornavano come prima. */
+    @Test
+    fun iColoriDellaMattinaDiventanoComeQuelliDellaSera() {
+        val frames = align(PhotoSet.shadowToTheEnd(), 10, 11, 12).filter { it.alignedPath != null }.map(::frame)
+        val clean = ShadowRemover(File(dir, "ombre")).clean(frames)
+        val started = System.nanoTime()
+        val matched = ColorMatcher(File(dir, "colori")).match(clean)
+        Log.i("Cavalletto", "colori di ${frames.size} foto in ${(System.nanoTime() - started) / 1_000_000} ms, corrette ${matched.indices.filter { matched[it] != clean[it] }.map { it + 1 }}")
+        fun ear(file: File) = lab(file, 0.25, 0.24, 0.28, 0.27)
+        fun nose(file: File) = lab(file, 0.585, 0.46, 0.61, 0.51)
+        fun water(file: File) = lab(file, 0.05, 0.42, 0.20, 0.50)
+        for (i in 3..5) for ((name, part) in listOf("orecchio" to ::ear, "muso" to ::nose)) {
+            val before = far(part(clean[i]), part(clean[2]))
+            val after = far(part(matched[i]), part(clean[2]))
+            Log.i("Cavalletto", "foto ${i + 1}, $name: distanza %.1f -> %.1f".format(before, after))
+            assertTrue("$name della foto ${i + 1}: $before -> $after", after < 5)
+        }
+        // L'azzurro dipinto dopo il 25 resta: non c'è una foto dopo che torni com'era.
+        for (i in 8..matched.lastIndex) assertTrue("acqua della foto ${i + 1}", far(water(matched[i]), water(clean[i])) < 2.5)
+        for (i in listOf(0, 1, 2, matched.lastIndex)) assertTrue("foto ${i + 1} già a posto", matched[i] == clean[i])
+    }
+
+    /** Colore medio Lab di un rettangolo dato in parti della tela. */
+    private fun lab(file: File, left: Double, top: Double, right: Double, bottom: Double): List<Double> {
+        val image = Imgcodecs.imread(file.path)
+        val w = image.cols()
+        val h = image.rows()
+        val area = Mat()
+        image.submat(Rect((left * w).toInt(), (top * h).toInt(), ((right - left) * w).toInt(), ((bottom - top) * h).toInt())).convertTo(area, CvType.CV_32FC3, 1 / 255.0)
+        Imgproc.cvtColor(area, area, Imgproc.COLOR_BGR2Lab)
+        return Core.mean(area).`val`.take(3)
+    }
+
+    private fun far(a: List<Double>, b: List<Double>) = sqrt(a.zip(b).sumOf { (x, y) -> (x - y) * (x - y) })
 
     /** Le ultime foto hanno tutte la stessa ombra, in basso a destra: nessuna foto dopo dice che lì è passata, solo quelle prima. */
     @Test
