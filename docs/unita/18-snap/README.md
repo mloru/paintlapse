@@ -55,8 +55,8 @@ Aggancio in circa 14 secondi dalla prima volta che la tela si vede, fermo sul 2%
 - **Il colpetto c'è sempre**, anche con la vibrazione al tocco spenta. Serve il permesso `VIBRATE`, che Android concede senza chiedere. Usa `Vibrator` con l'uso
   «media»: con l'uso «tocco» seguirebbe l'impostazione.
 
-- **Si spegne con «Contorno»**, accanto a «Nascondi» (idea di Mirko). La scelta si ricorda; di partenza è acceso. Spento, la tela non si cerca proprio.
-  Per farcelo stare le scritte accanto sono più corte: «Basta avvicinarsi» e «Opacità: 40%».
+- **Si spegne con «Contorno»**, accanto a «Nascondi foto» (idea di Mirko). La scelta si ricorda; di partenza è acceso. Spento, la tela non si cerca proprio.
+  Per farcelo stare le scritte accanto sono più corte: «Basta avvicinarsi» e «Opacità: 40%». «Nascondi» è diventato «Nascondi foto»: da solo non diceva che cosa (Mirko).
 
 ## Decisioni prese in autonomia
 - **Verde e più spesso**, non solo verde: si capisce anche senza distinguere i colori.

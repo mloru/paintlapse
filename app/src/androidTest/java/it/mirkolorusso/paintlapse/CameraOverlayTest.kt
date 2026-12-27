@@ -70,9 +70,9 @@ class CameraOverlayTest {
         rule.onNodeWithContentDescription(slider)
             .assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "40%"))
 
-        rule.onNodeWithText("Nascondi").performClick()
+        rule.onNodeWithText("Nascondi foto").performClick()
         rule.waitUntil(15_000) { !rule.esiste("overlay") }
-        rule.onNodeWithText("Mostra").performClick()
+        rule.onNodeWithText("Mostra foto").performClick()
         rule.waitUntil(15_000) { rule.esiste("overlay") }
     }
 

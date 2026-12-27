@@ -11,7 +11,7 @@ Nelle versioni già pubblicate si può migliorare il testo, non i fatti. Ogni vo
 
 ## In preparazione (non pubblicato)
 ### Novità
-- Mentre inquadri, l'app disegna il contorno della tela. Quando sei nella stessa posizione della foto precedente diventa verde e il telefono dà un colpetto. Si spegne con «Contorno», accanto a «Nascondi».
+- Mentre inquadri, l'app disegna il contorno della tela. Quando sei nella stessa posizione della foto precedente diventa verde e il telefono dà un colpetto. Si spegne con «Contorno», accanto a «Nascondi foto».
 ### Miglioramenti
 - Con «Uniforma la luce» acceso, dal video spariscono anche le ombre che restano fino all'ultima foto, per esempio se dipingi sempre con la stessa lampada. Se l'app non è sicura che sia un'ombra e non pittura, non tocca niente.
 - Con «Uniforma la luce» acceso, i colori non cambiano più di colpo se fotografi un po' di giorno e un po' di sera. Le foto salvate restano come sono.

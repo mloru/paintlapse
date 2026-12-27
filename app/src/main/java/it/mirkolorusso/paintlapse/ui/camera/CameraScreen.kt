@@ -294,7 +294,7 @@ private fun FirstShotHint() {
     }
 }
 
-/** Etichetta, valore, «Contorno» acceso o spento, «Nascondi»/«Mostra» e slider 0–100% a passi di 5 (steps = 19 → 20 intervalli). */
+/** Etichetta, valore, «Contorno» acceso o spento, «Nascondi foto»/«Mostra foto» e slider 0–100% a passi di 5 (steps = 19 → 20 intervalli). */
 @Composable
 private fun OverlayControls(
     opacity: Float,

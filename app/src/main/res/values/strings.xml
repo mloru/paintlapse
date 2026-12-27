@@ -63,8 +63,8 @@
     <string name="camera_overlay_guida">Basta avvicinarsi</string>
     <string name="camera_overlay_etichetta">Opacità: %1$s</string>
     <string name="camera_overlay_opacita">Opacità della foto precedente</string>
-    <string name="camera_overlay_nascondi">Nascondi</string>
-    <string name="camera_overlay_mostra">Mostra</string>
+    <string name="camera_overlay_nascondi">Nascondi foto</string>
+    <string name="camera_overlay_mostra">Mostra foto</string>
     <string name="camera_contorno">Contorno</string>
     <string name="camera_foto_salvata">Foto salvata</string>
     <string name="camera_controllo">Foto salvata, la sto raddrizzando…</string>

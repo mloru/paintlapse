@@ -113,7 +113,7 @@ data class CameraUiState(
     val hasPreviousShot: Boolean? = null,
     /** Opacità dell'overlay, 0..1. Cambia durante il trascinamento; si salva solo a gesto finito. */
     val opacity: Float = DEFAULT_OVERLAY_OPACITY,
-    /** «Nascondi»: non è persistito, a ogni apertura l'overlay riparte visibile. */
+    /** «Nascondi foto»: non è persistito, a ogni apertura l'overlay riparte visibile. */
     val overlayVisible: Boolean = true,
     /** Contorno della tela e colpetto. Si ricorda; spento, la tela non si cerca proprio. */
     val snapEnabled: Boolean = true,
