@@ -13,11 +13,12 @@ Con la build ottimizzata e firmata (`staging`, come la release ma con il server 
 - [x] **Recupero della copia su un'app appena installata** (al posto di «disinstalla e recupera»: per l'app è la stessa situazione, senza cancellare niente).
   Chiusa a metà, due quadri su tre erano tornati interi; rifatto, tre quadri e 21 foto identici agli originali, nessun doppione.
 
-## 2. Sul telefono di lei, dopo l'aggiornamento (deciso da Mirko, 27/12/2026: non sul Pixel)
-Con Mirko presente e una copia di sicurezza appena fatta. Le prove si fanno su un quadro creato apposta, mai sul suo.
-**Mai disinstallare l'app.** Le eliminazioni si provano solo su un quadro creato apposta.
-- [ ] Dopo l'aggiornamento quadri e foto ci sono ancora tutti.
-- [ ] ⋮ → «Aggiornamenti» con un aggiornamento pronto: c'è «Installa ora» e non «Controlla ora»; in modalità aereo «Installa ora» dice che forse manca la rete, e il
+## 2. Sul Pixel, prima di pubblicare (deciso da Mirko, 27/12/2026)
+Build di prova `verifiche/pixel/paintlapse-prova.apk`: release vera, firmata, con **versionCode 8 come la 1.5.0**. Così, quando si pubblica la 9, il Pixel la
+trova e si prova anche l'aggiornamento. Si installa solo con `adb install -r`. **Mai disinstallare l'app dal Pixel**: se la firma non combacia ci si ferma.
+Le eliminazioni si provano solo su un quadro creato apposta.
+- [ ] Dopo l'installazione quadri e foto ci sono ancora tutti.
+- [ ] (Solo dopo la pubblicazione) ⋮ → «Aggiornamenti» con un aggiornamento pronto: c'è «Installa ora» e non «Controlla ora»; in modalità aereo «Installa ora» dice che forse manca la rete, e il
   pulsante resta.
 - [ ] «Novità» prima di installare: **solo dall'aggiornamento successivo**, perché serve già la versione nuova dell'app.
 - [ ] Quadro di prova: una foto venuta bene, poi una storta tenuta con «Va bene così». Alla terza, in trasparenza c'è la prima.
