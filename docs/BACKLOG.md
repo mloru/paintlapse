@@ -13,7 +13,8 @@ Ogni unità ha la cartella `docs/unita/NN-nome/`.
 - **Ombra nell'ultima foto del video (approvata da Mirko per il backlog, 27/12/2026).** Oggi non si toglie: senza una foto dopo non si distingue dalla pittura
   nuova, e la nota sotto «Uniforma la luce» consiglia di scattarne un'altra. Idea: un'ombra scurisce nella stessa proporzione tutti i colori che attraversa, anche
   quelli dipinti da tempo; la pittura nuova riempie singole zone. Confrontando l'ultima foto con le precedenti si toglierebbero le ombre più evidenti.
-  Visto sul Pixel il 27/12/2026: l'appoggio del cavalletto in basso, nelle ultime due foto. Rischio: schiarire le zone in ombra dipinte proprio in quella sessione, nel quadro finito che nel video resta fermo più a lungo. Nel dubbio non si tocca.
+  Visto sul Pixel il 27/12/2026: l'appoggio del cavalletto in basso, nelle ultime due foto (ma è quasi nera: non si
+  recupera nemmeno con foto successive). Rischio: schiarire le zone in ombra dipinte proprio in quella sessione, nel quadro finito che nel video resta fermo più a lungo. Nel dubbio non si tocca.
   Si può provare subito sul PC con il quadro simulato (`docs/unita/23-ombre-video/`). Se riesce, vanno cambiati la nota e il test `lUltimaFotoNonSiTocca`.
 
 ### Bloccate: servono foto, account o una scelta
