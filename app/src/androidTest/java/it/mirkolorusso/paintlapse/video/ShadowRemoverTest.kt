@@ -6,7 +6,6 @@ import androidx.test.core.app.ApplicationProvider
 import it.mirkolorusso.paintlapse.align.OpenCv
 import it.mirkolorusso.paintlapse.align.withMats
 import java.io.File
-import kotlin.random.Random
 import org.junit.After
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
@@ -26,11 +25,6 @@ import org.opencv.core.Size
 import org.opencv.imgcodecs.Imgcodecs
 import org.opencv.imgproc.Imgproc
 
-private const val WIDTH = 1000
-private const val HEIGHT = 800
-private const val CELL = 100
-private const val SHOTS = 8
-
 /** Una tela disegnata dal test, dipinta un po' alla volta: di ogni foto si conosce anche la versione senza ombra. */
 class ShadowRemoverTest {
     private val dir = File(ApplicationProvider.getApplicationContext<Context>().cacheDir, "prova-ombre")
@@ -46,20 +40,6 @@ class ShadowRemoverTest {
     @After
     fun pulisci() {
         dir.deleteRecursively()
-    }
-
-    /** La tela alla foto [shot]: ogni casella si dipinge a una foto precisa, qualcuna mai. */
-    private fun canvas(shot: Int): Mat {
-        val random = Random(7)
-        val image = Mat(HEIGHT, WIDTH, CvType.CV_8UC3, Scalar(228.0, 236.0, 238.0))
-        for (y in 0 until HEIGHT step CELL) for (x in 0 until WIDTH step CELL) {
-            val color = Scalar(List(3) { random.nextInt(40, 225).toDouble() }.toDoubleArray())
-            val cell = Rect(x, y, CELL, CELL)
-            if (random.nextInt(1, SHOTS + 3) <= shot) Imgproc.rectangle(image, cell, color, -1)
-            else Imgproc.putText(image, "${x / CELL}", Point(x + 40.0, y + 60.0), Imgproc.FONT_HERSHEY_SIMPLEX, 0.6, Scalar(150.0, 130.0, 120.0), 1)
-            Imgproc.rectangle(image, cell, Scalar(150.0, 130.0, 120.0), 1)
-        }
-        return image
     }
 
     /** Ombra larga 200 punti, di traverso, sfumata sul bordo. [light]: luce che resta, per colore. */
@@ -80,12 +60,12 @@ class ShadowRemoverTest {
         image.release()
     }
 
-    private fun shots(shaded: Map<Int, (Mat) -> Mat>): List<File> = (0 until SHOTS).map { i -> save("$i.jpg", canvas(i).let { shaded[i]?.invoke(it) ?: it }) }
+    private fun shots(shaded: Map<Int, (Mat) -> Mat>): List<File> = (0 until SHOTS).map { i -> save("$i.jpg", drawnCanvas(i).let { shaded[i]?.invoke(it) ?: it }) }
 
     /** Scarto medio dalla verità, scarto del punto peggiore dopo una sfocatura leggera (così contano macchie e contorni, non i puntini del JPEG). */
     private fun error(result: File, shot: Int): Pair<Double, Double> = withMats {
         val a = own(Imgcodecs.imread(result.path))
-        val b = own(canvas(shot))
+        val b = own(drawnCanvas(shot))
         for (m in listOf(a, b)) Imgproc.blur(m, m, Size(15.0, 15.0))
         val d = mat()
         Core.absdiff(a, b, d)

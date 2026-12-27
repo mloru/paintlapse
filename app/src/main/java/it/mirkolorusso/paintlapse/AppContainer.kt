@@ -24,6 +24,7 @@ import it.mirkolorusso.paintlapse.update.UpdateInstaller
 import it.mirkolorusso.paintlapse.update.UpdateManager
 import it.mirkolorusso.paintlapse.update.UpdateStore
 import it.mirkolorusso.paintlapse.update.recordFor
+import it.mirkolorusso.paintlapse.video.ColorMatcher
 import it.mirkolorusso.paintlapse.video.DateStampStore
 import it.mirkolorusso.paintlapse.video.ShadowRemover
 import it.mirkolorusso.paintlapse.video.TrueLight
@@ -75,7 +76,10 @@ class AppContainer(context: Context, private val isAppInForeground: () -> Boolea
 
     val trueLight: TrueLight by lazy { TrueLight(File(appContext.cacheDir, "luce")) }
 
-    val videoMaker: VideoMaker by lazy { VideoMaker(File(appContext.cacheDir, "video"), ShadowRemover(File(appContext.cacheDir, "ombre")), trueLight) }
+    val videoMaker: VideoMaker by lazy {
+        val cache = appContext.cacheDir
+        VideoMaker(File(cache, "video"), ShadowRemover(File(cache, "ombre")), ColorMatcher(File(cache, "colori")), trueLight)
+    }
 
     val postcardMaker: PostcardMaker by lazy { PostcardMaker(File(appContext.cacheDir, "cartoline")) }
 
