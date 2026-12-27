@@ -10,14 +10,17 @@ Ogni unità ha la cartella `docs/unita/NN-nome/`.
 - **SCRITTO nel ramo `feature/snap`, da provare sul Pixel con Mirko prima di unirlo** (lì, `docs/unita/18-snap/README.md`). **Scatto guidato («snap», idea di Mirko, 23/12/2026):** durante l'inquadratura l'app riconosce la tela, ne mostra il contorno e segnala quando coincide con lo scatto precedente (eventualmente scatta da sola). Da valutare dopo la feature 2, di cui riusa il codice; niente punteggi, solo un aiuto visivo.
   Precisazione di Mirko: deve «offrire resistenza» vicino alla posizione giusta, senza impedire il movimento, come una calamita. Deciso: **dopo il video**. Proposta: contorno che si aggancia (soglia di uscita più larga di quella di entrata) + un colpetto di vibrazione; eventuale secondo passo, anteprima che resta agganciata entro un piccolo margine. L'allineamento resta sempre attivo; con lo snap l'overlay diventerebbe facoltativo, da decidere provando.
   Piano: `docs/unita/18-snap/piano.md`.
+- **Ombra netta su tela quasi bianca: la foto non si allinea (27/12/2026).** Nel quadro simulato 1 foto su 10 (tela quasi vuota, ombra netta a sinistra) viene scartata, anche con
+  l'ombra più chiara. Causa non trovata: può essere la simulazione (senza numeri e con pochi contorni fallivano quasi tutte) o un limite dell'app. Se è un limite, rischia di scartare
+  le prime foto di un kit nuovo. Da capire prima del quadro nuovo.
 
 ### Bloccate: servono foto, account o una scelta
-- **Luce uniforme nel video (idea di Mirko, 25/12/2026).** Il cavalletto fa ombra in alto al centro del quadro. Interruttore nella schermata «Video»: toglie
-  l'ombra e uniforma la luce **solo nel video**, le foto salvate restano come sono. Come la data: spento all'inizio, ricordato, con anteprima su una foto vera, indipendente dagli altri. Niente AI, solo calcolo ripetibile. Idea tecnica (correzione «flat field»): la prima
+- **Luce uniforme nel video (idea di Mirko, 25/12/2026).** Il cavalletto fa ombra in alto al centro del quadro. **L'interruttore «Uniforma la luce» c'è già**
+  (acceso di default, `docs/unita/22-luce-video/`) e comanda la correzione graduale di oggi. Resta da migliorare la correzione: ombre nette, difetti di luce della prima foto, colori veri.
+  Sempre solo nel video, foto mai toccate, niente AI, solo calcolo ripetibile. Idea tecnica (correzione «flat field»): la prima
   foto è la tela bianca, quindi le sue differenze di luminosità sono luce e ombra, non pittura; tolti linee e numeri se ne ricava una mappa e si divide.
   Le foto dopo sono già portate alla luce della prima (`docs/unita/13-allineamento/README.md`), quindi la stessa mappa vale per tutte. Da provare prima sul PC, con le foto
-  del quadro nuovo. **Ripresa da Mirko il 27/12/2026:** casella nella creazione del video, foto mai toccate, niente AI, metodo deterministico e riconosciuto.
-  Oggi `LightNormalizer` corregge già (sempre) le differenze graduali; mancano le ombre nette e i difetti di luce della prima foto. Primo passo proposto: prototipo sul PC
+  del quadro nuovo. Primo passo proposto: prototipo sul PC
   con le 20 foto di `testdata/` (quadro fermo e luci diverse: ogni differenza rimasta è luce, quindi si misura). **Idea di Mirko (27/12/2026): stimare la luce guardando tutte le foto insieme**, non solo la prima e la precedente. Da confrontare nel prototipo: oggi tutto
   prende la tinta della prima foto (gialla, nel set di prova). Il consenso tra le foto toglie i casi isolati e fa risaltare le ombre; il colore vero però lo dà solo un
   bianco noto, cioè la tela vuota. Rischi: ombra netta che si sposta tra una foto e l'altra (aloni), disturbo nelle parti molto scure, prima foto non bianca (la mappa non vale).
@@ -51,7 +54,8 @@ Ogni unità ha la cartella `docs/unita/NN-nome/`.
 - Bug in TDD: prima il test rosso, poi la correzione. Suite completa a fine blocco.
 
 ## Serve Mirko
-- **Snap a calamita (26/12/2026):** provarlo sul Pixel dal ramo `feature/snap`. Le prove da fare sono nel suo README.
+- **Snap a calamita (26/12/2026):** provarlo sul Pixel dal ramo `feature/snap`. Sull'emulatore si può già provare: `adb emu virtualscene-image wall <immagine>` appende un quadro
+  e la macro «Walk to image room» ci porta davanti la fotocamera. Le prove da fare sono nel suo README.
 - **Google Drive:** vedere se il selettore di «Backup/ripristino» sul Pixel offre Drive; ok a cambiare il vincolo «Tutto in locale»; progetto Google Cloud. [Ricerca](ricerche/google-drive.md).
 - **Seguire un quadro:** chi seguirebbe chi? Se è una coppia sola forse basta il video su WhatsApp. [Progetto](ricerche/backend-condivisione.md).
 - **Completare il backup della chiave di firma** (oggi `.jks` e `keystore.properties` sono solo su Google Drive, insieme): (1) seconda copia di `~/keystores/paintlapse-release.jks` fuori da Drive (chiavetta o password manager); (2) password (`storePassword` in `keystore.properties`) e alias `paintlapse` nel password manager, poi togliere `keystore.properties` da Drive o metterlo in un archivio cifrato. Verifica di una copia: `sha256sum` = `ba23c723154aa40a22e3ac57a7f20337a4e95945b56af2119e3342c31545b5bb`.
@@ -75,6 +79,8 @@ Ogni unità ha la cartella `docs/unita/NN-nome/`.
 
 ### In `develop`, per la prossima versione (26-27/12/2026)
 - **«Uniforma la luce» nel video**, acceso di default (`docs/unita/22-luce-video/`): spento, ogni foto ha la sua luce vera.
+- **Il video aspetta le foto in lavorazione** (stesso README): prima le ultime potevano mancare senza avviso. Trovato da Mirko il 27/12/2026.
+- **Prima foto a tela bianca consigliata**, con il motivo, in «Nuovo quadro» e sotto «Uniforma la luce».
 - **Aggiornamenti:** niente download doppi e «Installa ora»; «non disponibile» distinto da «rete assente»; nome e novità prima di installare; un controllo a vuoto non
   nasconde più quello pronto. Dettagli: `docs/unita/05-aggiornamento-pianificazione/README.md`, «Aggiunte del 26/12/2026».
 - **Recupero della copia un quadro alla volta**, senza doppioni se si interrompe: `docs/unita/16-copia-dati/`.
