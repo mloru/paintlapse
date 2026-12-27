@@ -3,12 +3,10 @@
 Riepilogo del 28 dicembre 2026, in ordine di priorità. L'elenco completo è in [BACKLOG.md](BACKLOG.md), sezione «Serve Mirko».
 Online c'è la 1.7.0: snap a calamita, ombra tolta anche dalle ultime foto, colori simili fra giorno e sera.
 
-## 1. Backup della chiave (se non l'hai già completato)
-Senza quella chiave non si può più aggiornare l'app sul telefono di lei.
-- Seconda copia di `~/keystores/paintlapse-release.jks` fuori da Drive: chiavetta o password manager.
-- Password (`storePassword` in `keystore.properties`) e alias `paintlapse` nel password manager; poi togli `keystore.properties` da Drive.
-- Per verificare una copia, `sha256sum` deve dare `ba23c723154aa40a22e3ac57a7f20337a4e95945b56af2119e3342c31545b5bb`.
-- Salva anche `~/paintlapse-rilasci/`: contiene i `mapping.txt`, senza i quali gli errori della release non si leggono.
+## 1. Chiave di firma: copia fatta (28/12/2026)
+- Se `keystore.properties` è ancora su Drive, toglilo e svuota il cestino: lì accanto alla chiave c'è anche la password.
+- Dopo ogni versione pubblicata, copia sulla chiavetta la cartella nuova di `~/paintlapse-rilasci/`.
+- Per verificare una copia della chiave, `sha256sum` deve dare `ba23c723154aa40a22e3ac57a7f20337a4e95945b56af2119e3342c31545b5bb`.
 
 ## 2. Sul telefono di lei
 Le prove sono in [prove-prossima-versione.md](prove-prossima-versione.md), parte 3. Le più importanti:
