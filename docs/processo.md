@@ -50,6 +50,7 @@ per lo stesso motivo, l'implementatore successivo passa a Opus `high`. La scelta
 **Rilasci (regola di Mirko, 27/12/2026):** si rilascia da `master`, dopo averci unito `develop`: `master` contiene sempre
 tutte le versioni pubblicate. Il rilascio da `develop` è un'eccezione: `rilascia.sh` lo rifiuta senza `--da-develop`,
 e subito dopo la pubblicazione il tag si unisce a `master`.
+I merge in `master` si chiamano sempre `Merge develop: versione X.Y.Z`.
 
 ## README dell'unità (per Mirko, che non conosce Kotlin né Android)
 Max ~150 righe. Sezioni:

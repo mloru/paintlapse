@@ -55,7 +55,7 @@ if [ "$CONSENTI_BRANCH" = 0 ]; then
   case "$BRANCH" in
     master) ;;
     develop)
-      [ "$DA_DEVELOP" = 1 ] || errore "si rilascia da master: unisci prima develop in master (git switch master && git merge --no-ff develop) e rilancia da lì. Solo in casi eccezionali: --da-develop"
+      [ "$DA_DEVELOP" = 1 ] || errore "si rilascia da master: unisci prima develop in master (git switch master && git merge --no-ff develop -m 'Merge develop: versione $NAME') e rilancia da lì. Solo in casi eccezionali: --da-develop"
       echo "ATTENZIONE (--da-develop): rilascio eccezionale da develop; dopo la pubblicazione va unito a master." >&2 ;;
     *) errore "branch '$BRANCH': si rilascia solo da master (--consenti-branch solo per provare lo script)" ;;
   esac
@@ -243,7 +243,7 @@ case "$BRANCH" in
   git push origin master
 " ;;
   develop) DOPO="Rilascio da develop: porta la versione su master, che deve contenere tutte quelle rilasciate:
-  git switch master && git merge --no-ff $TAG -m 'Merge versione $NAME' && git push origin master
+  git switch master && git merge --no-ff $TAG -m 'Merge develop: versione $NAME' && git push origin master
 " ;;
 esac
 cat <<EOT
