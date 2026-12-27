@@ -183,7 +183,7 @@ class AlignmentProcessor(
                 // Sul confine i pixel sono già mescolati con il nero di fuori: si scartano, altrimenti resta una riga scura.
                 Imgproc.erode(visible, visible, own(Mat.ones(7, 7, CvType.CV_8U)))
                 Core.bitwise_not(visible, missing)
-                (previous ?: reference).copyTo(lit, missing)
+                if (Core.countNonZero(missing) > 0) own(LightNormalizer.matchAtSeam(previous ?: reference, lit, visible)).copyTo(lit, missing)
                 save(lit, session, corners, result.score)
             }
         }

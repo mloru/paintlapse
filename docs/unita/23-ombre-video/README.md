@@ -10,10 +10,11 @@ uguale è pittura. Per questo servono tutte le foto insieme (idea di Mirko).
 
 ## Ordine di lettura
 1. `ShadowRemover.clean` in `video/ShadowRemover.kt`: entra una lista di file, ne esce una uguale con al posto dei fotogrammi in ombra quelli corretti (in cache).
-2. `ShadowFinder.find`: dove sono le ombre, in piccolo (270 punti di altezza). Tiene solo quelle estese almeno il 2% della tela.
+2. `ShadowFinder.find`: dove sono le ombre, in piccolo (270 punti di altezza). Tiene solo quelle estese almeno il 2% della tela, o lo 0,4% se
+   toccano il bordo (cavalletto). `acrossTheDrawing` scarta poi le zone che seguono i contorni dipinti.
 3. `ShadowEdges.refine`: rimisura la luce dentro e sul bordo, solo con foto che lì non hanno ombra. Senza, restava il contorno.
 4. `VideoMaker.make`: dove si innesta. La prima metà della barra di avanzamento è per le ombre.
-5. `ShadowRemoverTest`: una tela disegnata dal test, di cui si conosce la versione senza ombra.
+5. `ShadowRemoverTest`: una tela disegnata dal test, di cui si conosce la versione senza ombra. `EaselPhotosTest`: le foto vere del Pixel.
 
 ## Concetti, con paragoni PHP
 - **Logaritmo:** un'ombra moltiplica la luce (metà, un terzo). Nel logaritmo una moltiplicazione diventa una somma, e «quanta luce manca» è una sottrazione.
@@ -33,6 +34,19 @@ uguale è pittura. Per questo servono tutte le foto insieme (idea di Mirko).
 La seconda volta il risultato viene dalla cache (un giorno). Sul telefono non è misurato. Scarto dal prototipo: 0,3 livelli su 255.
 Il test disegnato ha trovato due errori che le foto vere non mostravano: una zona in ombra dipinta poco dopo restava scura, e sul bordo un colore simile ingannava la misura.
 
+## Corretto dopo la prova sul Pixel (27/12/2026)
+Stanza buia, due lampade puntate sulla tela e spostate ogni tanto: il caso peggiore. 8 foto in 2,4-6 secondi. Tre difetti trovati da Mirko nei video:
+- **L'ombra del morsetto in cima restava.** Occupa l'1-1,6% della tela, sotto la soglia del 2%. Abbassata solo sul bordo. Restava poi una «V», perché il centro, quasi
+  nero, era troppo diverso dal resto dell'ombra. Regola aggiunta: se la foto prima e quella dopo danno la stessa differenza, è luce. La pittura non torna indietro.
+- **Pittura scura schiarita, e un bagliore bianco che nella foto non c'era.** In una foto dopo, la lampada si rifletteva sul viola lucido, e «dopo è più chiaro» sembrava
+  «prima era in ombra». Un'ombra attraversa il disegno, un riflesso ne segue i contorni: il bordo delle ombre vere ci cade per il 20% al massimo, quello dei falsi
+  dal 61% in su.
+- **Stacco verticale in una foto tagliata.** Non è di questa unità: il pezzo mancante viene dalla foto precedente, che aveva un'altra luce. Ora prende quella lungo il
+  confine (`LightNormalizer.matchAtSeam`). I fotogrammi già salvati restano com'erano.
+
+La striscia scura in basso nelle ultime due foto è l'appoggio del cavalletto. C'è anche nell'ultima, quindi resta: sparisce scattandone altre senza.
+
 ## Limiti
-Restano le ombre piccole, quelle nell'ultima foto e quelle presenti in tutte le foto (il cavalletto). Sotto le 3 foto non si fa niente. Un'ombra tolta male non
-rovina nulla: si spegne l'interruttore. Valori scelti su due soli quadri: da confermare con uno nuovo.
+Restano le ombre piccole lontane dai bordi, quelle nell'ultima foto (o nelle ultime, se è sempre la stessa) e quelle presenti in tutte le foto (il cavalletto). Sotto le 3 foto non si fa niente. Un'ombra tolta male non
+rovina nulla: si spegne l'interruttore. Valori scelti su pochi quadri: da confermare con uno nuovo.
+

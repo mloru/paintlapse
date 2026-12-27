@@ -31,7 +31,7 @@ import org.opencv.imgproc.Imgproc
 private const val TAG = "ShadowRemover"
 
 /** Da cambiare quando cambia il calcolo: i fotogrammi in cache fatti con quello vecchio non valgono più. */
-private const val VERSION = 1
+private const val VERSION = 2
 
 /** Si lavora sui logaritmi (un'ombra moltiplica la luce, e nel logaritmo diventa una somma); questo evita il logaritmo di zero. */
 private const val OFFSET = 4f
@@ -54,6 +54,14 @@ private const val DARK = 35f
 
 /** Superficie minima, in parte della tela: le macchie più piccole sono riflessi o pittura. */
 private const val MIN_AREA = 0.02
+
+/** Un'ombra che arriva dal bordo della tela è quasi sempre del cavalletto (il morsetto, l'appoggio): vale anche se è piccola. */
+private const val MIN_AREA_AT_EDGE = 0.004
+private const val EDGE = 4
+
+/** Da quanto un contorno conta come disegno, e quanta parte del bordo di un'ombra può caderci: nelle foto vere 0,2 le ombre, da 0,6 i riflessi. */
+private const val DRAWN = 0.08f
+private const val MAX_DRAWN_BORDER = 0.4f
 
 /** Foto con cui confrontarsi nella rifinitura: quelle prima e quelle dopo. */
 private const val BEFORE = 4
@@ -299,7 +307,8 @@ private object ShadowFinder {
         if (sure.count { it } > 60) spread(gain, sure, after, before, painted, rows)
 
         val level = FloatArray(n) { p -> (exp(base[3 * p]) + exp(base[3 * p + 1]) + exp(base[3 * p + 2])) / 3 - OFFSET }
-        val inside = extended(BooleanArray(n) { p -> max3(gain, p) > STRONG && level[p] > DARK }.opened(rows, 2), rows)
+        val lit = extended(BooleanArray(n) { p -> max3(gain, p) > STRONG && level[p] > DARK }.opened(rows, 2), rows)
+        val inside = acrossTheDrawing(lit, listOf(images[t + 1], images.last()).map { edges(logOf(it), rows) }, rows)
         if (inside.none { it }) return FloatArray(base.size).toMat(rows)
         val ramp = blur(inside.grown(rows, 7).let { m -> FloatArray(n) { if (m[it]) 1f else 0f } }, rows, 1, 1.5)
         for (i in gain.indices) gain[i] *= ramp[i / 3]
@@ -381,11 +390,43 @@ private object ShadowFinder {
         val labels = mat()
         val stats = mat()
         val count = Imgproc.connectedComponentsWithStats(own(whole.opened(rows, 4).toMask(rows)), labels, stats, mat(), 4, CvType.CV_32S)
-        val large = BooleanArray(count) { it > 0 && stats.get(it, Imgproc.CC_STAT_AREA)[0] > MIN_AREA * whole.size }
+        val cols = whole.size / rows
+        val large = BooleanArray(count) {
+            fun stat(which: Int) = stats.get(it, which)[0].toInt()
+            val left = stat(Imgproc.CC_STAT_LEFT)
+            val top = stat(Imgproc.CC_STAT_TOP)
+            val atEdge = left <= EDGE || top <= EDGE ||
+                left + stat(Imgproc.CC_STAT_WIDTH) >= cols - EDGE || top + stat(Imgproc.CC_STAT_HEIGHT) >= rows - EDGE
+            it > 0 && stat(Imgproc.CC_STAT_AREA) > (if (atEdge) MIN_AREA_AT_EDGE else MIN_AREA) * whole.size
+        }
         val label = IntArray(whole.size).also { labels.get(0, 0, it) }
         var result = BooleanArray(whole.size) { large[label[it]] }
         repeat(4) { result = result.grown(rows, 1).also { g -> for (p in g.indices) g[p] = g[p] && (whole[p] || result[p]) } }
         result
+    }
+
+    /**
+     * Solo le zone che attraversano il disegno. Un'ombra cade dove capita; una zona che finisce proprio sui contorni dipinti è invece pittura,
+     * di solito scura e lucida, che nelle foto dopo riflette una lampada: schiarirla sarebbe sbagliato. I contorni ([drawings]) si guardano in
+     * due foto dopo, perché nella prima può esserci ancora la stessa ombra, con il suo bordo.
+     */
+    private fun acrossTheDrawing(area: BooleanArray, drawings: List<FloatArray>, rows: Int): BooleanArray = withMats {
+        if (area.none { it }) return area
+        val labels = mat()
+        val count = Imgproc.connectedComponents(own(area.toMask(rows)), labels, 4, CvType.CV_32S)
+        val label = IntArray(area.size).also { labels.get(0, 0, it) }
+        val cols = area.size / rows
+        val border = IntArray(count)
+        val drawn = Array(drawings.size) { IntArray(count) }
+        for (y in EDGE + 1 until rows - EDGE - 1) for (x in EDGE + 1 until cols - EDGE - 1) {
+            val p = y * cols + x
+            val k = label[p]
+            if (k == 0 || label[p - 1] == k && label[p + 1] == k && label[p - cols] == k && label[p + cols] == k) continue
+            border[k]++
+            drawings.forEachIndexed { i, edge -> if (edge[p] > DRAWN) drawn[i][k]++ }
+        }
+        val keep = BooleanArray(count) { k -> k > 0 && drawn.minOf { it[k] } <= MAX_DRAWN_BORDER * border[k] }
+        BooleanArray(area.size) { keep[label[it]] }
     }
 
     /** Sui contorni forti e nelle zone molto scure la misura non è affidabile: lì la luce si prende dai vicini. */
@@ -414,7 +455,7 @@ private class ShadowEdges(private val images: List<Mat>, gains: List<Mat>) {
     private val n = rows * images[0].cols()
     private val rough: List<Mat?> = gains.map { g -> if (Core.norm(g, Core.NORM_INF) == 0.0) null else Mat().also { Imgproc.resize(g, it, images[0].size(), 0.0, 0.0, Imgproc.INTER_LINEAR) } }
     private val shadows: List<BooleanArray?> = rough.map { g ->
-        g?.floats()?.let { f -> BooleanArray(n) { max3(f, it) > 0.08f }.opened(rows, 2) }?.takeIf { m -> m.count { it } >= n / 100 }
+        g?.floats()?.let { f -> BooleanArray(n) { max3(f, it) > 0.08f }.opened(rows, 2) }?.takeIf { m -> m.count { it } >= n * MIN_AREA_AT_EDGE / 2 }
     }
     private val around: List<BooleanArray?> = shadows.map { it?.grown(rows, 14) }
 
@@ -426,6 +467,9 @@ private class ShadowEdges(private val images: List<Mat>, gains: List<Mat>) {
 
         /** Come [gain], ma secondo la sola foto più vicina nel tempo: è la meno probabile che sia stata dipinta nel frattempo. */
         val nearest = FloatArray(3 * n)
+
+        /** La differenza dalla foto più vicina senza ombra lì, così com'è: senza chiedere che somigli al resto dell'ombra. */
+        val plain = FloatArray(3 * n)
         val votes = IntArray(n)
         val free = BooleanArray(n)
     }
@@ -451,14 +495,17 @@ private class ShadowEdges(private val images: List<Mat>, gains: List<Mat>) {
             val seen = after.votes[p] > 0 && before.votes[p] > 0
             val both = seen && distance(after.gain, before.gain, p) < 0.07f
             val close = seen && !both && distance(after.nearest, before.nearest, p) < 0.07f
+            // Una foto prima e una dopo che dicono la stessa cosa bastano, anche dove l'ombra è molto più scura che altrove: la pittura non torna indietro.
+            val same = !both && !close && before.free[p] && after.free[p] && mean3(after.plain, p) > -FAINT && distance(after.plain, before.plain, p) < 0.07f
             val alone = !before.free[p] && after.votes[p] >= 3
             for (i in 3 * p until 3 * p + 3) gain[i] = when {
                 both -> (after.gain[i] + before.gain[i]) / 2
                 close -> (after.nearest[i] + before.nearest[i]) / 2
+                same -> (after.plain[i] + before.plain[i]) / 2
                 alone -> after.gain[i]
                 else -> 0f
             }
-            both || close || alone
+            both || close || same || alone
         }.opened(rows, 1)
         // Dove non concordano (lì si è dipinto) vale quella delle due che continua la zona già certa.
         for (step in 1..30) {
@@ -521,6 +568,7 @@ private class ShadowEdges(private val images: List<Mat>, gains: List<Mat>) {
                 var found = 0
                 for (s in line.indices) {
                     if (masks[s]?.get(p) == true) continue
+                    if (!side.free[p]) line[s].copyInto(side.plain, i, x, x + 3)
                     side.free[p] = true
                     // La differenza dev'essere una parte di quell'ombra, con lo stesso colore: se no lì è cambiata la pittura.
                     val d = line[s]

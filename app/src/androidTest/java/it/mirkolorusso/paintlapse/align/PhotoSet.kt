@@ -14,6 +14,12 @@ object PhotoSet {
 
     fun other(): File = photos("altro", atLeast = 1).first()
 
+    /** Otto foto dal Pixel: nella quarta, quinta e sesta il morsetto del cavalletto fa ombra in cima alla tela. */
+    fun easelShadow(): List<File> = photos("cavalletto", atLeast = 8)
+
+    /** Undici foto dal Pixel, con luci diverse: la decima ha la tela tagliata a sinistra. */
+    fun cutWithOtherLight(): List<File> = photos("tagliata", atLeast = 11)
+
     private fun photos(name: String, atLeast: Int): List<File> {
         val found = File(root, name).listFiles { f -> f.extension == "jpg" }?.sortedBy { it.name }.orEmpty()
         assumeTrue("foto di prova assenti: usa scripts/prove-allineamento.sh", found.size >= atLeast)
