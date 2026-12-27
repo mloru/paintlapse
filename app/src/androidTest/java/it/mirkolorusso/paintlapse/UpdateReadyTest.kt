@@ -11,13 +11,18 @@ import it.mirkolorusso.paintlapse.ui.update.UpdateScreen
 import it.mirkolorusso.paintlapse.ui.update.UpdateViewModel
 import it.mirkolorusso.paintlapse.update.InstalledVersion
 import it.mirkolorusso.paintlapse.update.OfferedVersion
+import it.mirkolorusso.paintlapse.update.UpdateCoordinator
 import it.mirkolorusso.paintlapse.update.UpdateOutcome
 import it.mirkolorusso.paintlapse.update.UpdateRecord
 import it.mirkolorusso.paintlapse.update.UpdateStore
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
+
+private const val STORE = "prova-aggiornamento-pronto"
 
 private const val CHANGELOG = """
 ## 9.1 (versionCode 901) — 02/01/2027, 10:00
@@ -34,14 +39,19 @@ class UpdateReadyTest {
     @get:Rule val rule = createComposeRule()
     private val context = ApplicationProvider.getApplicationContext<Context>()
     private val container = (context as PaintLapseApp).container
-    private val store = container.updateStore
 
-    @After fun ripristina() = store.update { UpdateRecord() }
+    // Registro tutto suo: in quello dell'app scrive anche il controllo vero, che parte all'avvio negli altri test.
+    private val store = UpdateStore(context, STORE)
+    private val coordinator = UpdateCoordinator(context, container.updateManager, store, enabled = false, CoroutineScope(Dispatchers.Default))
+
+    @After fun ripristina() {
+        context.deleteSharedPreferences(STORE)
+    }
 
     private fun pronto(changelog: String = CHANGELOG): UpdateViewModel {
         store.update { UpdateRecord(UpdateOutcome.SCHEDULED, versionCode = 901, at = 1, offered = OfferedVersion(901, "9.1", changelog)) }
         return UpdateViewModel(
-            container.updateCoordinator, enabled = true, container.cameraDiagnosticsStore.record, container.news, InstalledVersion(900, "9.0"),
+            coordinator, enabled = true, container.cameraDiagnosticsStore.record, container.news, InstalledVersion(900, "9.0"),
         )
     }
 
@@ -79,6 +89,6 @@ class UpdateReadyTest {
     @Test
     fun laVersionePropostaSiRicordaDopoUnRiavvio() {
         pronto()
-        assertEquals(store.record.value, UpdateStore(context).record.value)
+        assertEquals(store.record.value, UpdateStore(context, STORE).record.value)
     }
 }

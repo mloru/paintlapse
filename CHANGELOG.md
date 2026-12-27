@@ -12,6 +12,7 @@ Nelle versioni già pubblicate si può migliorare il testo, non i fatti. Ogni vo
 ## In preparazione (non pubblicato)
 ### Novità
 - Prima di installare un aggiornamento puoi leggere che cosa cambia: tocca «Novità» accanto a «Installa ora».
+- Nel video la luce delle foto viene resa simile, come è sempre stato. Ora puoi spegnere «Uniforma la luce» e vedere ogni foto con la luce di quando l'hai scattata.
 ### Miglioramenti
 - Nei tre puntini in alto, «Novità» ora si chiama «Cronologia aggiornamenti».
 - Un aggiornamento già scaricato si installa subito con «Installa ora», senza scaricarlo di nuovo.

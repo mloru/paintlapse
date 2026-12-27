@@ -19,6 +19,7 @@ import org.opencv.imgproc.Imgproc
 import org.opencv.video.Video
 
 private const val ORB_FEATURES = 5000
+private const val MATCH_FEATURES = 1500
 
 /** Ratio test di Lowe: una corrispondenza vale solo se è nettamente migliore della seconda. */
 private const val MATCH_RATIO = 0.75f
@@ -198,6 +199,42 @@ object ShotAligner {
         if (!(drift <= ECC_MAX_SHIFT)) return null
         return own(shift.matMul(coarse)) to score
     }
+}
+
+/** Lato lungo su cui si confrontano uno scatto e il suo stesso fotogramma: sono la stessa immagine, basta poco. */
+private const val MATCH_SIDE = 1000.0
+
+/**
+ * Trasformazione da uno scatto al **suo** fotogramma, già allineato in passato. Più semplice e veloce di [ShotAligner.align]: il contenuto è
+ * identico, quindi bastano i punti notevoli. Precisa a meno di un pixel o due, null se non si trova.
+ */
+fun MatScope.matchFrame(shot: Mat, frame: Mat): Mat? {
+    fun smallGray(image: Mat, k: Double): Mat {
+        val small = own(toComparableGray(image))
+        Imgproc.resize(small, small, Size(), k, k, Imgproc.INTER_AREA)
+        return small
+    }
+    val shotScale = minOf(1.0, MATCH_SIDE / maxOf(shot.cols(), shot.rows()))
+    val frameScale = minOf(1.0, MATCH_SIDE / maxOf(frame.cols(), frame.rows()))
+    val orb = ORB.create(MATCH_FEATURES)
+    val shotPoints = own(MatOfKeyPoint())
+    val framePoints = own(MatOfKeyPoint())
+    val shotDescriptors = mat()
+    val frameDescriptors = mat()
+    orb.detectAndCompute(smallGray(shot, shotScale), mat(), shotPoints, shotDescriptors)
+    orb.detectAndCompute(smallGray(frame, frameScale), mat(), framePoints, frameDescriptors)
+    if (shotDescriptors.rows() < 2 || frameDescriptors.rows() < 2) return null
+    val pairs = mutableListOf<MatOfDMatch>()
+    DescriptorMatcher.create(DescriptorMatcher.BRUTEFORCE_HAMMING).knnMatch(shotDescriptors, frameDescriptors, pairs, 2)
+    val a = shotPoints.toArray()
+    val b = framePoints.toArray()
+    val good = pairs.map { own(it).toArray() }.filter { it.size == 2 && it[0].distance < MATCH_RATIO * it[1].distance }.map { it[0] }
+    if (good.size < MIN_INLIERS) return null
+    val from = good.map { m -> a[m.queryIdx].pt.let { Point(it.x / shotScale, it.y / shotScale) } }
+    val to = good.map { m -> b[m.trainIdx].pt.let { Point(it.x / frameScale, it.y / frameScale) } }
+    val mask = mat()
+    val homography = own(Calib3d.findHomography(own(MatOfPoint2f(*from.toTypedArray())), own(MatOfPoint2f(*to.toTypedArray())), Calib3d.RANSAC, RANSAC_PIXELS, mask))
+    return homography.takeIf { !it.empty() && Core.countNonZero(mask) >= MIN_INLIERS }
 }
 
 /** 255 dove il fotogramma è coperto dalla foto, 0 dove la foto non arriva. */

@@ -9,7 +9,6 @@ import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
-import androidx.test.espresso.Espresso.pressBack
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.rule.GrantPermissionRule
 import org.junit.Assert.assertTrue
@@ -33,6 +32,9 @@ class NavigationTest {
     @get:Rule
     val catena: RuleChain = RuleChain.outerRule(ResetAppDatabaseRule()).around(permesso).around(rule)
 
+    /** Direttamente all'app: con il tasto, se la tastiera del titolo è ancora in arrivo, si chiuderebbe quella e non la schermata. */
+    private fun indietro() = rule.runOnUiThread { rule.activity.onBackPressedDispatcher.onBackPressed() }
+
     @Test
     fun nuovoQuadro_apreLaCamera_sopravvive_e_compareInLista() {
         val titolo = "Girasoli d'estate è così"
@@ -48,7 +50,7 @@ class NavigationTest {
         assertTrue(rule.cameraShown())
         rule.onNodeWithText(titolo).assertIsDisplayed()
 
-        pressBack()
+        indietro()
         // Il titolo c'è in tutte e due le schermate: si aspetta ciò che c'è solo nella lista, a passaggio finito.
         rule.waitUntil(15_000) { rule.onNodeWithText("Iniziato il", substring = true).isDisplayed() }
         rule.onNodeWithText(titolo).assertIsDisplayed()
@@ -62,7 +64,8 @@ class NavigationTest {
         rule.onNodeWithText("Nuovo quadro", useUnmergedTree = true).performClick()
         rule.onNodeWithText("Crea").performClick()
         rule.waitUntil(15_000) { rule.cameraShown() }
-        pressBack()
+        indietro()
+        rule.waitUntil(15_000) { rule.onNodeWithText("Iniziato il", substring = true).isDisplayed() }
         rule.onNodeWithText("Quadro del ", substring = true).assertIsDisplayed()
     }
 }

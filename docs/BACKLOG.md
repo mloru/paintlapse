@@ -18,7 +18,9 @@ Ogni unità ha la cartella `docs/unita/NN-nome/`.
   Le foto dopo sono già portate alla luce della prima (`docs/unita/13-allineamento/README.md`), quindi la stessa mappa vale per tutte. Da provare prima sul PC, con le foto
   del quadro nuovo. **Ripresa da Mirko il 27/12/2026:** casella nella creazione del video, foto mai toccate, niente AI, metodo deterministico e riconosciuto.
   Oggi `LightNormalizer` corregge già (sempre) le differenze graduali; mancano le ombre nette e i difetti di luce della prima foto. Primo passo proposto: prototipo sul PC
-  con le 20 foto di `testdata/` (quadro fermo e luci diverse: ogni differenza rimasta è luce, quindi si misura). Rischi: ombra netta che si sposta tra una foto e l'altra (aloni), disturbo nelle parti molto scure, prima foto non bianca (la mappa non vale).
+  con le 20 foto di `testdata/` (quadro fermo e luci diverse: ogni differenza rimasta è luce, quindi si misura). **Idea di Mirko (27/12/2026): stimare la luce guardando tutte le foto insieme**, non solo la prima e la precedente. Da confrontare nel prototipo: oggi tutto
+  prende la tinta della prima foto (gialla, nel set di prova). Il consenso tra le foto toglie i casi isolati e fa risaltare le ombre; il colore vero però lo dà solo un
+  bianco noto, cioè la tela vuota. Rischi: ombra netta che si sposta tra una foto e l'altra (aloni), disturbo nelle parti molto scure, prima foto non bianca (la mappa non vale).
 - **Zone dimenticate, aggiunte approvate da Mirko (25/12/2026):** tocco su «È già dipinta» per togliere una segnalazione, che non torna più; testo prudente
   («Controlla questi punti»); solo su richiesta di lei, senza avvisi.
 - **Copia automatica su Google Drive (chiesto da Mirko, 25/12/2026). Ricerca fatta: [google-drive.md](ricerche/google-drive.md); si può fare, servono una prova sul Pixel, un progetto Google Cloud e l'ok al vincolo.** Opzione in più nella schermata «Backup/ripristino», spenta di default, accanto alla
@@ -71,7 +73,8 @@ Ogni unità ha la cartella `docs/unita/NN-nome/`.
 - **Pixel:** ha la 1.4.0 pubblicata (stesso sha256), installata il 25/12/2026 sopra la build di prova.
 - Le precedenti (1.0 – 1.3.1) sono in [CHANGELOG.md](../CHANGELOG.md) e nel [diario](diario.md).
 
-### In `develop`, per la prossima versione (26/12/2026)
+### In `develop`, per la prossima versione (26-27/12/2026)
+- **«Uniforma la luce» nel video**, acceso di default (`docs/unita/22-luce-video/`): spento, ogni foto ha la sua luce vera.
 - **Aggiornamenti:** niente download doppi e «Installa ora»; «non disponibile» distinto da «rete assente»; nome e novità prima di installare; un controllo a vuoto non
   nasconde più quello pronto. Dettagli: `docs/unita/05-aggiornamento-pianificazione/README.md`, «Aggiunte del 26/12/2026».
 - **Recupero della copia un quadro alla volta**, senza doppioni se si interrompe: `docs/unita/16-copia-dati/`.

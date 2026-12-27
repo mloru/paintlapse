@@ -57,6 +57,7 @@ fun VideoScreen(
     uiState: VideoUiState,
     onChoose: (Transition) -> Unit,
     onStampChange: (DateStamp) -> Unit,
+    onLightChange: (Boolean) -> Unit,
     onCreate: () -> Unit,
     onSave: () -> Unit,
     onRotate: () -> Unit,
@@ -100,6 +101,7 @@ fun VideoScreen(
                 TransitionRow(R.string.video_stop_motion, uiState.transition == Transition.STOP_MOTION, progress == null) { onChoose(Transition.STOP_MOTION) }
                 TransitionRow(R.string.video_dissolvenza, uiState.transition == Transition.DISSOLVE, progress == null) { onChoose(Transition.DISSOLVE) }
             }
+            SwitchRow(R.string.video_luce, uiState.evenLight, enabled = progress == null, onLightChange, note = R.string.video_luce_nota)
             DateRow(uiState.stamp, enabled = progress == null, onStampChange, onEdit = { editingDate = true })
             Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
                 val video = uiState.video
@@ -158,15 +160,24 @@ private fun TransitionRow(label: Int, selected: Boolean, enabled: Boolean, onCli
 }
 
 @Composable
+private fun SwitchRow(label: Int, checked: Boolean, enabled: Boolean, onChange: (Boolean) -> Unit, note: Int? = null) {
+    Row(
+        Modifier.fillMaxWidth().toggleable(checked, enabled = enabled, role = Role.Switch, onValueChange = onChange),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(stringResource(label), style = MaterialTheme.typography.bodyLarge)
+            if (note != null) Text(stringResource(note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        Switch(checked = checked, onCheckedChange = null, enabled = enabled)
+    }
+}
+
+@Composable
 private fun DateRow(stamp: DateStamp, enabled: Boolean, onChange: (DateStamp) -> Unit, onEdit: () -> Unit) {
     Column {
-        Row(
-            Modifier.fillMaxWidth().toggleable(stamp.enabled, enabled = enabled, role = Role.Switch) { onChange(stamp.copy(enabled = it)) },
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(stringResource(R.string.data_sulle_foto), Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
-            Switch(checked = stamp.enabled, onCheckedChange = null, enabled = enabled)
-        }
+        SwitchRow(R.string.data_sulle_foto, stamp.enabled, enabled, { onChange(stamp.copy(enabled = it)) })
         if (stamp.enabled) TextButton(onClick = onEdit, enabled = enabled) { Text(stringResource(R.string.data_cambia)) }
     }
 }
