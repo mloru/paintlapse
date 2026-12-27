@@ -7,9 +7,7 @@ Ogni unità ha la cartella `docs/unita/NN-nome/`.
 ## Da fare
 
 ### In corso o pronte da iniziare (Claude da solo)
-- **SCRITTO nel ramo `feature/snap`, da provare sul Pixel con Mirko prima di unirlo** (lì, `docs/unita/18-snap/README.md`). **Scatto guidato («snap», idea di Mirko, 23/12/2026):** durante l'inquadratura l'app riconosce la tela, ne mostra il contorno e segnala quando coincide con lo scatto precedente (eventualmente scatta da sola). Da valutare dopo la feature 2, di cui riusa il codice; niente punteggi, solo un aiuto visivo.
-  Precisazione di Mirko: deve «offrire resistenza» vicino alla posizione giusta, senza impedire il movimento, come una calamita. Deciso: **dopo il video**. Proposta: contorno che si aggancia (soglia di uscita più larga di quella di entrata) + un colpetto di vibrazione; eventuale secondo passo, anteprima che resta agganciata entro un piccolo margine. L'allineamento resta sempre attivo; con lo snap l'overlay diventerebbe facoltativo, da decidere provando.
-  Piano: `docs/unita/18-snap/piano.md`.
+Niente al momento.
 
 ### Bloccate: servono foto, account o una scelta
 - **Luce uniforme nel video: resta l'ombra fissa (idea di Mirko, 25/12/2026).** Il cavalletto fa ombra in alto al centro del quadro. Già fatti: l'interruttore
@@ -48,8 +46,6 @@ Ogni unità ha la cartella `docs/unita/NN-nome/`.
 - Bug in TDD: prima il test rosso, poi la correzione. Suite completa a fine blocco.
 
 ## Serve Mirko
-- **Snap a calamita (26/12/2026):** provarlo sul Pixel dal ramo `feature/snap`. Sull'emulatore si può già provare: `adb emu virtualscene-image wall <immagine>` appende un quadro
-  e la macro «Walk to image room» ci porta davanti la fotocamera. Le prove da fare sono nel suo README.
 - **Google Drive:** vedere se il selettore di «Backup/ripristino» sul Pixel offre Drive; ok a cambiare il vincolo «Tutto in locale»; progetto Google Cloud. [Ricerca](ricerche/google-drive.md).
 - **Seguire un quadro:** chi seguirebbe chi? Se è una coppia sola forse basta il video su WhatsApp. [Progetto](ricerche/backend-condivisione.md).
 - **Completare il backup della chiave di firma** (oggi `.jks` e `keystore.properties` sono solo su Google Drive, insieme): (1) seconda copia di `~/keystores/paintlapse-release.jks` fuori da Drive (chiavetta o password manager); (2) password (`storePassword` in `keystore.properties`) e alias `paintlapse` nel password manager, poi togliere `keystore.properties` da Drive o metterlo in un archivio cifrato. Verifica di una copia: `sha256sum` = `ba23c723154aa40a22e3ac57a7f20337a4e95945b56af2119e3342c31545b5bb`.
@@ -66,12 +62,13 @@ Ogni unità ha la cartella `docs/unita/NN-nome/`.
 
 ### Versioni pubblicate
 - **1.6.0 (versionCode 9), 27/12/2026:** pubblicata e controllata online; il Pixel si è aggiornato dall'app con una conferma. Suite 162 su 162. Contenuto: «Uscito con la 1.6.0», qui sotto.
-- **Pixel:** ha la build di prova `1.7.0-prova2` (stesso codice di `develop`, versionCode 9), installata il 27/12/2026 sopra la 1.6.0.
+- **Pixel:** ha la build di prova `1.7.0-snap5` (stesso codice di `develop`, versionCode 9), installata il 27/12/2026.
 - **1.5.0 (versionCode 8), 25/12/2026:** girare foto e video (`docs/unita/21-rotazione/`). Pubblicata in fretta su richiesta di Mirko: provata su emulatore, non a mano sul Pixel.
 - **1.4.0 (versionCode 7) pubblicata il 25/12/2026** e controllata online; provata da Mirko sul Pixel. Suite 130 su 130. Prove rimaste sull'A25: `docs/prove-prossima-versione.md`, parte 3.
 - Le precedenti (1.0 – 1.3.1) sono in [CHANGELOG.md](../CHANGELOG.md) e nel [diario](diario.md).
 
 ### In `develop`, per la prossima versione
+- **Snap a calamita** (idea di Mirko, 23/12/2026; `docs/unita/18-snap/`): contorno della tela che si aggancia alla posizione della foto precedente, con un colpetto. Si spegne con «Contorno». Provato sul Pixel il 27/12/2026, da provare sull'A25.
 - **Colori pareggiati nel video** fra foto di giorno e di sera (`docs/unita/25-colori-video/`). Scritto e provato sul Pixel il 27/12/2026.
 - **Ombra che resta fino all'ultima foto** tolta dal video, solo se è evidente (`docs/unita/24-ombra-ultime-foto/`). Scritta e provata sul Pixel il 27/12/2026.
 

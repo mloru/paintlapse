@@ -1,13 +1,13 @@
 # 18 — Snap a calamita
 
-**Stato (26/12/2026): scritto e provato sull'emulatore, nel ramo `feature/snap`. Non è in `develop`:** prima va provato sul Pixel con Mirko.
+**Stato (27/12/2026): provato da Mirko sul Pixel e unito a `develop`.** Manca la prova sull'A25.
 
 ## Cosa e perché
 Mentre inquadra, lei vede il contorno della tela. Quando coincide con la foto guida, il contorno diventa verde e spesso, si ferma, e il telefono dà un colpetto.
 Per staccarsi serve uno spostamento più grande di quello che serve per agganciarsi: è la «resistenza» chiesta da Mirko. Non impedisce niente e non scatta da solo.
 
 ## Come rivederla
-`git diff develop...feature/snap`, in quest'ordine:
+Leggi in quest'ordine:
 1. `snap/SnapTracker.kt` e `SnapTrackerTest`: tutta la logica della calamita, senza Android.
 2. `snap/CanvasWatcher.kt`: prende i fotogrammi dalla fotocamera e ci cerca la tela con il `CanvasDetector` che c'era già.
 3. `ui/camera/SnapOutline.kt`: disegno e vibrazione.
@@ -43,13 +43,18 @@ tratteggio. A posto: colpetto partito con la vibrazione al tocco spenta, 53 ms a
 ## Seconda prova (stessa sera, 3% e 5%, bersaglio tratteggiato)
 Aggancio in circa 14 secondi dalla prima volta che la tela si vede, fermo sul 2% fino allo scatto. Prima, 6 secondi attorno al 4%.
 
-## Da provare sul Pixel, con Mirko
-- [ ] Il contorno segue la mano senza ritardo? Il telefono si scalda?
-- [ ] 3% e 5% sono giusti a mano libera? Se non si aggancia mai, alzare `SNAP_ENTER`; se si stacca di continuo, `SNAP_EXIT`.
-- [ ] Il colpetto si sente, anche con la «vibrazione al tocco» spenta? E con il telefono in silenzioso?
-- [ ] La tela **bianca** su un muro chiaro si riconosce?
-- [ ] Il blocco dell'esposizione funziona con i tre flussi? Nel log `PaintLapseCamera` deve esserci `ramo LOCKED`. Sull'emulatore è provato con foto e analisi, non con
-  anche l'anteprima.
+## Terza prova (stessa sera, foto guida dritta): «mi torna tutto»
+Primo aggancio in circa 6 secondi dall'apertura, poi altri 9 in poco più di un minuto, staccandosi apposta. Le soglie restano 3% e 5%. In un'apertura successiva, però, Mirko è
+rimasto a lungo fra il 4% e il 6%: se con l'uso l'aggancio risultasse faticoso, la prima cosa da alzare è `SNAP_ENTER`. 53 ms a fotogramma, `ramo LOCKED` in tutti gli scatti,
+Pixel non caldo.
+
+**Un rettangolo luminoso sembra una tela:** inquadrando lo schermo del portatile il contorno bianco ricompare. Si lascia così: l'aggancio scatta solo se coincide con la foto precedente.
+
+## Da provare sull'A25
+- [ ] Il contorno segue la mano senza ritardo? Il telefono si scalda? Se sì, spegnere «Contorno».
+- [ ] Il colpetto si sente?
+- [ ] La tela **bianca**, o quasi, su un muro chiaro si riconosce?
+- [ ] Il blocco dell'esposizione funziona ancora: nel log `PaintLapseCamera` deve esserci `ramo LOCKED`.
 
 ## Deciso da Mirko (27/12/2026)
 - **Il colpetto c'è sempre**, anche con la vibrazione al tocco spenta. Serve il permesso `VIBRATE`, che Android concede senza chiedere. Usa `Vibrator` con l'uso
