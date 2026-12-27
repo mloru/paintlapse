@@ -1,12 +1,13 @@
 #!/usr/bin/env bash
-# Uso: scripts/rilascia.sh [--url URL] [--consenti-branch] [--primo-rilascio] [--cambia-url] <versionCode> <versionName> "<note>"
+# Uso: scripts/rilascia.sh [--url URL] [--da-develop] [--consenti-branch] [--primo-rilascio] [--cambia-url] <versionCode> <versionName> "<note>"
 # Prepara in locale una versione da pubblicare: APK release firmato, manifest, mapping.txt, archivio privato
 # e tag git annotato v<versionName>. NON fa push e non pubblica nulla: stampa i comandi per farlo.
 #   --url URL           manifest di aggiornamento (https); default: updateManifestUrl di gradle.properties.
 #                       L'apkUrl del manifest sta nella stessa cartella di questo URL (con GitHub Releases: nella
 #                       release v<versionName>). Un URL diverso da
 #                       gradle.properties è ammesso solo con --consenti-branch (prove).
-#   --consenti-branch   salta i controlli «branch master o develop» e voce in CHANGELOG.md (solo per provare lo script)
+#   --da-develop        eccezione: rilascia da develop invece che da master. Dopo la pubblicazione il tag va unito a master.
+#   --consenti-branch   salta i controlli «branch master» e voce in CHANGELOG.md (solo per provare lo script)
 #   --primo-rilascio    il manifest pubblicato può non esistere (404) o non essere raggiungibile; ammesso solo se
 #                       non esiste nessun tag v* e nessuna cartella nell'archivio. Senza questo flag il manifest
 #                       pubblicato DEVE essere letto: un errore di rete ferma lo script, mai un salto silenzioso.
@@ -29,10 +30,11 @@ errore() { echo "errore: $*" >&2; exit 1; }
 
 D="$(mktemp -d)"; trap 'rm -rf "$D"' EXIT
 
-URL=""; CONSENTI_BRANCH=0; PRIMO=0; CAMBIA_URL=0
+URL=""; CONSENTI_BRANCH=0; DA_DEVELOP=0; PRIMO=0; CAMBIA_URL=0
 while [[ "${1:-}" == --* ]]; do
   case "$1" in
     --url) URL="${2:?manca URL}"; shift 2 ;;
+    --da-develop) DA_DEVELOP=1; shift ;;
     --consenti-branch) CONSENTI_BRANCH=1; shift ;;
     --primo-rilascio) PRIMO=1; shift ;;
     --cambia-url) CAMBIA_URL=1; shift ;;
@@ -47,6 +49,17 @@ CODE="$1"; NAME="$2"; NOTE="$3"
 [ "${#CODE}" -le 10 ] && [ "$CODE" -le "$VERSION_CODE_MAX" ] || errore "versionCode $CODE troppo grande: Android accetta al massimo $VERSION_CODE_MAX"
 [[ "$NAME" =~ ^[0-9A-Za-z][0-9A-Za-z._-]*$ ]] || errore "versionName '$NAME': ammessi lettere, cifre, punto, trattino e underscore (finisce in nome file, URL e tag)"
 [ -n "$NOTE" ] || errore "le note di rilascio non possono essere vuote"
+# Branch: si rilascia da master; develop è un'eccezione da dichiarare (deciso da Mirko il 27/12/2026).
+BRANCH="$(git branch --show-current)"
+if [ "$CONSENTI_BRANCH" = 0 ]; then
+  case "$BRANCH" in
+    master) ;;
+    develop)
+      [ "$DA_DEVELOP" = 1 ] || errore "si rilascia da master: unisci prima develop in master (git switch master && git merge --no-ff develop) e rilancia da lì. Solo in casi eccezionali: --da-develop"
+      echo "ATTENZIONE (--da-develop): rilascio eccezionale da develop; dopo la pubblicazione va unito a master." >&2 ;;
+    *) errore "branch '$BRANCH': si rilascia solo da master (--consenti-branch solo per provare lo script)" ;;
+  esac
+fi
 if [ "$CONSENTI_BRANCH" = 0 ]; then
   VOCE="## $NAME (versionCode $CODE) — "
   DATA="$(awk -v v="$VOCE" 'index($0, v) == 1 { print substr($0, length(v) + 1); exit }' CHANGELOG.md)"
@@ -150,14 +163,6 @@ controlla_url_precedente "tag git" "$TAG_MAX" "$TAG_URL"
 
 # --- 4. Git -------------------------------------------------------------------
 [ -z "$(git status --porcelain)" ] || { git status --short | head -n 10 >&2; errore "working tree non pulita: committa o metti da parte le modifiche"; }
-BRANCH="$(git branch --show-current)"
-if [ "$CONSENTI_BRANCH" = 0 ]; then
-  case "$BRANCH" in
-    master) ;;
-    develop) echo "ATTENZIONE: rilascio da develop; di norma si rilascia da master dopo la revisione di Mirko." >&2 ;;
-    *) errore "branch '$BRANCH': si rilascia solo da master o develop (--consenti-branch solo per provare lo script)" ;;
-  esac
-fi
 TAG="v$NAME"
 git rev-parse -q --verify "refs/tags/$TAG" >/dev/null && errore "il tag $TAG esiste già"
 [ -f keystore.properties ] || errore "keystore.properties assente: la release uscirebbe non firmata"
@@ -232,6 +237,15 @@ else
   COME_PUBBLICARE="Per pubblicare: carica i due file di $ROOT/$R/pubblica/ nella cartella $BASE/
 Consigliato, nel repository dell'app: git push origin $TAG"
 fi
+DOPO=""
+case "$BRANCH" in
+  master) DOPO="Poi invia master, così contiene la versione rilasciata:
+  git push origin master
+" ;;
+  develop) DOPO="Rilascio da develop: porta la versione su master, che deve contenere tutte quelle rilasciate:
+  git switch master && git merge --no-ff $TAG -m 'Merge versione $NAME' && git push origin master
+" ;;
+esac
 cat <<EOT
 
 Pronto: PaintLapse $NAME (versionCode $CODE), firmato con la chiave di rilascio (impronta verificata).
@@ -245,7 +259,7 @@ Pronto: PaintLapse $NAME (versionCode $CODE), firmato con la chiave di rilascio 
 Non è stato pubblicato nulla. $COME_PUBBLICARE
 Poi controlla che ciò che è online sia identico (manifest e sha256 dell'APK):
   scripts/controlla-pubblicazione.sh $CODE
-
+$DOPO
 Prima installazione sul telefono di lei: segui «Il giorno della prima installazione» in
 docs/unita/11-script-rilascio/README.md (Opzioni sviluppatore, Debug USB, Auto Blocker, un solo dispositivo).
 Il comando finale è solo questo, con l'APK di $R e mai altro:
