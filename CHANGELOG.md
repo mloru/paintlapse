@@ -1,6 +1,6 @@
 # Changelog
 
-**Ultima versione pubblicata: 1.5.0.**
+**Ultima versione pubblicata: 1.6.0.**
 
 **Questo file si legge anche nell'app:** da qui vengono l'avviso dopo ogni aggiornamento e la pagina «Cronologia aggiornamenti». Va scritto per chi dipinge, non per chi
 programma: cosa si può fare e dove si trova, senza parole tecniche. Questa introduzione e «In preparazione» nell'app non compaiono.
@@ -9,7 +9,7 @@ programma: cosa si può fare e dove si trova, senza parole tecniche. Questa intr
 prove, quel titolo diventa `## <versionName> (versionCode <N>) — gg/mm/aaaa, hh:mm` e si aggiorna la riga in cima: senza titolo, `scripts/rilascia.sh` si ferma.
 Nelle versioni già pubblicate si può migliorare il testo, non i fatti. Ogni voce sta su una riga sola; il formato lo controlla `ChangelogTest`.
 
-## In preparazione (non pubblicato)
+## 1.6.0 (versionCode 9) — 27/12/2026, 19:03
 ### Novità
 - Quando c'è un aggiornamento da installare, l'avviso nella lista dei quadri ha anche il pulsante «Novità»: toccalo per leggere che cosa cambia prima di installarlo.
 - Quando crei un video c'è un nuovo interruttore, «Uniforma la luce». Quando è acceso, luminosità e tonalità sono simili dall'inizio alla fine; spento, ogni foto appare come l'hai scattata. Quelle salvate non cambiano.
