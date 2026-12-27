@@ -26,6 +26,7 @@ import org.opencv.imgproc.Imgproc
 /** Non più di un'analisi ogni tanto: per la mano bastano, e il telefono non si scalda. */
 private const val MIN_INTERVAL_MILLIS = 100L
 private const val LOG_EVERY = 50
+private const val LOG_DISTANCE_EVERY = 5
 private const val TAG = "CanvasWatcher"
 
 /** Cerca la tela in ogni fotogramma dell'anteprima e la confronta con quella dello scatto da ripetere. */
@@ -82,6 +83,10 @@ class CanvasWatcher(private val onState: (SnapState) -> Unit) {
         val state = current.update(seen, SystemClock.elapsedRealtime())
         if (tracker === current) onState(state) // nel frattempo si può essere fermato
         logSpeed(SystemClock.elapsedRealtime() - now, image)
+        // Per tarare le soglie sulle prove vere.
+        if (state.justSnapped || frames % LOG_DISTANCE_EVERY == 0) {
+            Log.i(TAG, "distanza ${state.distance?.let { "%.1f%%".format(it * 100) } ?: "—"}${if (state.snapped) ", agganciato" else ""}")
+        }
     }
 
     private fun detect(image: ImageProxy): Quad? = withMats {

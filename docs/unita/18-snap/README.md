@@ -17,7 +17,8 @@ Per staccarsi serve uno spostamento più grande di quello che serve per aggancia
 - Bersaglio: la tela nella foto guida, la stessa della trasparenza. Se lì non si riconosce, niente contorno: tutto come prima.
 - Primo scatto: solo il contorno, senza calamita.
 - Durante lo scatto e il controllo si ferma: la vibrazione muoverebbe la foto.
-- Soglie, in frazione del lato lungo della foto: aggancio sotto 1,5%, sgancio sopra 3%.
+- Soglie, in frazione del lato lungo della foto: aggancio sotto 3%, sgancio sopra 5%.
+- Finché non ci si aggancia, il posto da raggiungere si vede tratteggiato in verde.
 
 ## Misure
 | Cosa | Risultato |
@@ -35,9 +36,13 @@ Nella scena virtuale la finestra della stanza fa da tela. Scatto, poi fotocamera
 31,4° resta agganciato; a 33° si sgancia; tornando a 30,3° si riaggancia, seconda vibrazione. Puntando altrove, nessun contorno falso nelle due viste provate.
 Per girare la fotocamera: emulatore con `-grpc <porta>` e chiamata `setPhysicalModel`. **L'API così è aperta a tutta la rete: solo per il tempo della prova.**
 
+## Prima prova sul Pixel (Mirko, 27/12/2026)
+Con 1,5% e 3% e una foto guida molto inclinata: un aggancio solo in circa 40 secondi, «difficile beccare il punto esatto». Da qui le soglie più larghe e il
+tratteggio. A posto: colpetto partito con la vibrazione al tocco spenta, 53 ms a fotogramma (circa 8,6 al secondo), `ramo LOCKED` allo scatto.
+
 ## Da provare sul Pixel, con Mirko
 - [ ] Il contorno segue la mano senza ritardo? Il telefono si scalda?
-- [ ] 1,5% e 3% sono giusti a mano libera? Se non si aggancia mai, alzare `SNAP_ENTER`; se si stacca di continuo, `SNAP_EXIT`.
+- [ ] 3% e 5% sono giusti a mano libera? Se non si aggancia mai, alzare `SNAP_ENTER`; se si stacca di continuo, `SNAP_EXIT`.
 - [ ] Il colpetto si sente, anche con la «vibrazione al tocco» spenta? E con il telefono in silenzioso?
 - [ ] La tela **bianca** su un muro chiaro si riconosce?
 - [ ] Il blocco dell'esposizione funziona con i tre flussi? Nel log `PaintLapseCamera` deve esserci `ramo LOCKED`. Sull'emulatore è provato con foto e analisi, non con

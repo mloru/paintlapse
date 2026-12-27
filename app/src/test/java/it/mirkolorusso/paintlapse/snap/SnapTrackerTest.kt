@@ -21,27 +21,28 @@ class SnapTrackerTest {
 
     @Test fun lontanoSegueLaTelaVicinoSiAggancia() {
         val t = SnapTracker(target)
-        val far = t.hold(0.05).last()
+        val far = t.hold(0.08).last()
         assertFalse(far.snapped)
-        assertEquals(quad(0.05), far.outline)
-        val near = t.hold(0.01).last()
+        assertEquals(quad(0.08), far.outline)
+        assertEquals("si vede dove arrivare", target, far.target)
+        val near = t.hold(0.025).last()
         assertTrue(near.snapped)
         assertEquals("agganciato, il contorno sta fermo sul bersaglio", target, near.outline)
     }
 
     @Test fun nellaZonaIntermediaRestaComEra() {
         val t = SnapTracker(target)
-        assertFalse("arrivando da fuori", t.hold(0.022).last().snapped)
+        assertFalse("arrivando da fuori", t.hold(0.04).last().snapped)
         t.hold(0.0)
-        assertTrue("arrivando da dentro", t.hold(0.022).last().snapped)
-        assertFalse("oltre la soglia larga", t.hold(0.04).last().snapped)
+        assertTrue("arrivando da dentro", t.hold(0.04).last().snapped)
+        assertFalse("oltre la soglia larga", t.hold(0.07).last().snapped)
     }
 
     @Test fun unColpettoSoloPerAggancio() {
         val t = SnapTracker(target)
-        val states = t.hold(0.05) + t.hold(0.0) + t.hold(0.02) + t.hold(0.0)
+        val states = t.hold(0.08) + t.hold(0.0) + t.hold(0.04) + t.hold(0.0)
         assertEquals(1, states.count { it.justSnapped })
-        assertEquals("riagganciando, di nuovo", 1, (t.hold(0.06) + t.hold(0.0)).count { it.justSnapped })
+        assertEquals("riagganciando, di nuovo", 1, (t.hold(0.08) + t.hold(0.0)).count { it.justSnapped })
     }
 
     @Test fun unFotogrammaSbagliatoNonSgancia() {
@@ -70,5 +71,7 @@ class SnapTrackerTest {
         assertFalse(s.snapped)
     }
 
-    @Test fun senzaTelaNonCompareNulla() = assertEquals(SnapState(), SnapTracker(target).see(null))
+    @Test fun senzaTelaSiVedeSoloDoveArrivare() = assertEquals(SnapState(target = target), SnapTracker(target).see(null))
+
+    @Test fun alPrimoScattoSenzaTelaNonCompareNulla() = assertEquals(SnapState(), SnapTracker(null).see(null))
 }
