@@ -60,11 +60,12 @@
     <string name="camera_scatta">Scatta</string>
     <string name="camera_primo_scatto">Primo scatto: la tela ancora bianca, prima di dipingere</string>
     <string name="camera_primo_scatto_perche">È l\'inizio del video, e dopo non si può più rifare.</string>
-    <string name="camera_overlay_guida">Basta avvicinarsi alla foto precedente</string>
-    <string name="camera_overlay_etichetta">Opacità della foto precedente: %1$s</string>
+    <string name="camera_overlay_guida">Basta avvicinarsi</string>
+    <string name="camera_overlay_etichetta">Opacità: %1$s</string>
     <string name="camera_overlay_opacita">Opacità della foto precedente</string>
     <string name="camera_overlay_nascondi">Nascondi</string>
     <string name="camera_overlay_mostra">Mostra</string>
+    <string name="camera_contorno">Contorno</string>
     <string name="camera_foto_salvata">Foto salvata</string>
     <string name="camera_controllo">Foto salvata, la sto raddrizzando…</string>
     <string name="camera_non_aspettare">Non aspettare</string>

@@ -115,6 +115,8 @@ data class CameraUiState(
     val opacity: Float = DEFAULT_OVERLAY_OPACITY,
     /** «Nascondi»: non è persistito, a ogni apertura l'overlay riparte visibile. */
     val overlayVisible: Boolean = true,
+    /** Contorno della tela e colpetto. Si ricorda; spento, la tela non si cerca proprio. */
+    val snapEnabled: Boolean = true,
 )
 
 /**
@@ -140,7 +142,7 @@ class CameraViewModel(
 ) : ViewModel() {
     private var lastSessionId: Long? = null
     private var checkJob: Job? = null
-    private val _uiState = MutableStateFlow(CameraUiState(opacity = overlaySettings.opacity))
+    private val _uiState = MutableStateFlow(CameraUiState(opacity = overlaySettings.opacity, snapEnabled = overlaySettings.snap))
     val uiState: StateFlow<CameraUiState> = _uiState.asStateFlow()
 
     private val _snap = MutableStateFlow(SnapState())
@@ -179,18 +181,16 @@ class CameraViewModel(
 
     /**
      * Quando cercare la tela, e con che cosa confrontarla. Ferma durante scatto e controllo: il colpetto di vibrazione muoverebbe la foto.
-     * Se nello scatto da ripetere la tela non si riconosce, niente contorno: tutto come senza calamita.
+     * Al primo scatto di un quadro, o se nella foto da ripetere la tela non si riconosce, niente contorno: tutto come senza calamita.
      */
     @OptIn(ExperimentalCoroutinesApi::class)
     private suspend fun watchCanvas() {
         val target = repository.observeSessions(paintingId)
-            .map { sessions -> sessions.isEmpty() to overlaySession(sessions)?.originalPath }
+            .map { sessions -> overlaySession(sessions)?.originalPath }
             .distinctUntilChanged()
-            .mapLatest { (firstShot, path) ->
-                firstShot to withContext(Dispatchers.Default) { path?.let { CanvasWatcher.canvasIn(File(filesDir, it)) } }
-            }
-        val aiming = _uiState.map { it.cameraReady && !it.saving && it.check == null }.distinctUntilChanged()
-        combine(target, aiming) { (firstShot, quad), active -> if (active && (firstShot || quad != null)) ({ watcher.start(quad) }) else watcher::stop }
+            .mapLatest { path -> withContext(Dispatchers.Default) { path?.let { CanvasWatcher.canvasIn(File(filesDir, it)) } } }
+        val aiming = _uiState.map { it.snapEnabled && it.cameraReady && !it.saving && it.check == null }.distinctUntilChanged()
+        combine(target, aiming) { quad, active -> if (active && quad != null) ({ watcher.start(quad) }) else watcher::stop }
             .collect { it() }
     }
 
@@ -208,6 +208,11 @@ class CameraViewModel(
 
     fun toggleOverlay() {
         _uiState.update { it.copy(overlayVisible = !it.overlayVisible) }
+    }
+
+    fun onSnapChange(enabled: Boolean) {
+        overlaySettings.snap = enabled
+        _uiState.update { it.copy(snapEnabled = enabled) }
     }
 
     // Rotazione sempre ROTATION_0: la schermata di scatto è bloccata in verticale (vedi CameraScreen), quindi ogni foto ha

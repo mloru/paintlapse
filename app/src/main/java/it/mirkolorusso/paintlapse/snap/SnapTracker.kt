@@ -25,17 +25,17 @@ data class SnapState(
     val snapped: Boolean = false,
     /** Agganciato proprio adesso: un colpetto, uno solo. */
     val justSnapped: Boolean = false,
-    /** Dove portare il contorno: la tela nello scatto da ripetere; null al primo scatto. */
+    /** Dove portare il contorno: la tela nello scatto da ripetere; null quando non si guarda. */
     val target: Quad? = null,
     /** L'angolo più lontano dal suo posto, in frazione del lato lungo; null se non c'è niente da confrontare. */
     val distance: Double? = null,
 )
 
 /**
- * La «calamita»: confronta la tela inquadrata con [target], quella dello scatto da ripetere. Senza [target] (primo scatto) dà solo il
- * contorno. Classe pura, senza Android: si prova con una sequenza di posizioni finte.
+ * La «calamita»: confronta la tela inquadrata con [target], quella dello scatto da ripetere. Al primo scatto di un quadro non
+ * si usa: non c'è niente da ripetere. Classe pura, senza Android: si prova con una sequenza di posizioni finte.
  */
-class SnapTracker(private val target: Quad?) {
+class SnapTracker(private val target: Quad) {
     private val recent = ArrayDeque<Quad>()
     private var lastSeenAt = 0L
     private var snapped = false
@@ -53,11 +53,10 @@ class SnapTracker(private val target: Quad?) {
             return SnapState(target = target)
         }
         val current = median(recent)
-        val goal = target ?: return SnapState(current)
-        val distance = current.points.zip(goal.points).maxOf { (a, b) -> a.distanceTo(b) }
+        val distance = current.points.zip(target.points).maxOf { (a, b) -> a.distanceTo(b) }
         val before = snapped
         snapped = distance < if (before) SNAP_EXIT else SNAP_ENTER
-        return SnapState(if (snapped) goal else current, snapped, justSnapped = snapped && !before, goal, distance)
+        return SnapState(if (snapped) target else current, snapped, justSnapped = snapped && !before, target, distance)
     }
 
     private fun median(quads: List<Quad>): Quad {

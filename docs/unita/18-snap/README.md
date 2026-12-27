@@ -15,7 +15,7 @@ Per staccarsi serve uno spostamento più grande di quello che serve per aggancia
 
 ## Come si comporta
 - Bersaglio: la tela nella foto guida, la stessa della trasparenza. Se lì non si riconosce, niente contorno: tutto come prima.
-- Primo scatto: solo il contorno, senza calamita.
+- Primo scatto di un quadro: niente contorno e niente interruttore, non c'è nulla da ripetere (Mirko, 27/12/2026).
 - Durante lo scatto e il controllo si ferma: la vibrazione muoverebbe la foto.
 - Soglie, in frazione del lato lungo della foto: aggancio sotto 3%, sgancio sopra 5%.
 - Finché non ci si aggancia, il posto da raggiungere si vede tratteggiato in verde.
@@ -40,6 +40,9 @@ Per girare la fotocamera: emulatore con `-grpc <porta>` e chiamata `setPhysicalM
 Con 1,5% e 3% e una foto guida molto inclinata: un aggancio solo in circa 40 secondi, «difficile beccare il punto esatto». Da qui le soglie più larghe e il
 tratteggio. A posto: colpetto partito con la vibrazione al tocco spenta, 53 ms a fotogramma (circa 8,6 al secondo), `ramo LOCKED` allo scatto.
 
+## Seconda prova (stessa sera, 3% e 5%, bersaglio tratteggiato)
+Aggancio in circa 14 secondi dalla prima volta che la tela si vede, fermo sul 2% fino allo scatto. Prima, 6 secondi attorno al 4%.
+
 ## Da provare sul Pixel, con Mirko
 - [ ] Il contorno segue la mano senza ritardo? Il telefono si scalda?
 - [ ] 3% e 5% sono giusti a mano libera? Se non si aggancia mai, alzare `SNAP_ENTER`; se si stacca di continuo, `SNAP_EXIT`.
@@ -52,8 +55,10 @@ tratteggio. A posto: colpetto partito con la vibrazione al tocco spenta, 53 ms a
 - **Il colpetto c'è sempre**, anche con la vibrazione al tocco spenta. Serve il permesso `VIBRATE`, che Android concede senza chiedere. Usa `Vibrator` con l'uso
   «media»: con l'uso «tocco» seguirebbe l'impostazione.
 
+- **Si spegne con «Contorno»**, accanto a «Nascondi» (idea di Mirko). La scelta si ricorda; di partenza è acceso. Spento, la tela non si cerca proprio.
+  Per farcelo stare le scritte accanto sono più corte: «Basta avvicinarsi» e «Opacità: 40%».
+
 ## Decisioni prese in autonomia
-- **Nessun interruttore per spegnerlo.** Se dà fastidio si aggiunge accanto a «Nascondi». La trasparenza resta com'è.
 - **Verde e più spesso**, non solo verde: si capisce anche senza distinguere i colori.
 - **Al massimo 10 analisi al secondo**, per non scaldare il telefono.
 - Scartata per ora l'anteprima che resta «attaccata»: il piano la prevede solo se il colpetto non basta.

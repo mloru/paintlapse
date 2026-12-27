@@ -53,7 +53,7 @@ class CanvasWatcher(private val onState: (SnapState) -> Unit) {
         .build()
         .apply { setAnalyzer(executor) { image -> image.use(::look) } }
 
-    fun start(target: Quad?) {
+    fun start(target: Quad) {
         tracker = SnapTracker(target)
     }
 

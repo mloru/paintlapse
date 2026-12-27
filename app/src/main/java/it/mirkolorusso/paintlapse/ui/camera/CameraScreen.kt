@@ -25,6 +25,8 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Slider
@@ -241,6 +243,8 @@ private fun CameraPreview(viewModel: CameraViewModel, uiState: CameraUiState) {
                         onOpacityChange = viewModel::onOpacityChange,
                         onOpacityChangeFinished = viewModel::onOpacityChangeFinished,
                         onToggle = viewModel::toggleOverlay,
+                        snap = uiState.snapEnabled,
+                        onSnapChange = viewModel::onSnapChange,
                     )
                 }
                 ShutterButton(
@@ -290,7 +294,7 @@ private fun FirstShotHint() {
     }
 }
 
-/** Etichetta, valore, «Nascondi»/«Mostra» e slider 0–100% a passi di 5 (steps = 19 → 20 intervalli). */
+/** Etichetta, valore, «Contorno» acceso o spento, «Nascondi»/«Mostra» e slider 0–100% a passi di 5 (steps = 19 → 20 intervalli). */
 @Composable
 private fun OverlayControls(
     opacity: Float,
@@ -298,6 +302,8 @@ private fun OverlayControls(
     onOpacityChange: (Float) -> Unit,
     onOpacityChangeFinished: () -> Unit,
     onToggle: () -> Unit,
+    snap: Boolean,
+    onSnapChange: (Boolean) -> Unit,
 ) {
     val percent = "${(opacity * 100).roundToInt()}%"
     val sliderDescription = stringResource(R.string.camera_overlay_opacita)
@@ -327,6 +333,13 @@ private fun OverlayControls(
                     modifier = Modifier.clearAndSetSemantics {},
                 )
             }
+            FilterChip(
+                selected = snap,
+                onClick = { onSnapChange(!snap) },
+                label = { Text(stringResource(R.string.camera_contorno)) },
+                leadingIcon = if (snap) ({ Text("✓", Modifier.clearAndSetSemantics {}) }) else null,
+                colors = FilterChipDefaults.filterChipColors(labelColor = Color.White),
+            )
             TextButton(onClick = onToggle) {
                 Text(stringResource(if (visible) R.string.camera_overlay_nascondi else R.string.camera_overlay_mostra), color = Color.White)
             }

@@ -64,14 +64,5 @@ class SnapTrackerTest {
         assertNull(gone.outline)
     }
 
-    @Test fun primoScattoSoloContorno() {
-        val t = SnapTracker(target = null)
-        val s = t.hold(0.0).last()
-        assertEquals(quad(0.0), s.outline)
-        assertFalse(s.snapped)
-    }
-
     @Test fun senzaTelaSiVedeSoloDoveArrivare() = assertEquals(SnapState(target = target), SnapTracker(target).see(null))
-
-    @Test fun alPrimoScattoSenzaTelaNonCompareNulla() = assertEquals(SnapState(), SnapTracker(null).see(null))
 }
