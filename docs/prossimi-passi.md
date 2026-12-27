@@ -1,7 +1,7 @@
 # Prossimi passi (per Mirko)
 
 Riepilogo del 27 dicembre 2026, in ordine di priorità. L'elenco completo è in [BACKLOG.md](BACKLOG.md), sezione «Serve Mirko».
-Online c'è la 1.6.0. In `develop`, non pubblicate: ombra tolta anche dalle ultime foto e colori simili fra giorno e sera.
+Online c'è la 1.6.0. In `develop`, non pubblicati: snap a calamita, ombra tolta anche dalle ultime foto, colori simili fra giorno e sera.
 
 ## 1. Backup della chiave (se non l'hai già completato)
 Senza quella chiave non si può più aggiornare l'app sul telefono di lei.
@@ -22,7 +22,6 @@ Le prove sono in [prove-prossima-versione.md](prove-prossima-versione.md), parte
 Stesso file, parte 1: foto di giorno e di sera dalla sua postazione, e una seduta con pittura scura nuova nell'ultima foto. Poi basta dire «pubblica».
 
 ## 4. Da provare quando hai tempo
-- **Snap a calamita:** è pronto nel ramo `feature/snap` e aspetta una prova sul Pixel.
 - **Google Drive:** vedere se il selettore di «Backup/ripristino» sul Pixel lo offre ([ricerca](ricerche/google-drive.md)).
 
 ## 5. Senza urgenza

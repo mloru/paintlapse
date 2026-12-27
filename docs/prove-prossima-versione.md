@@ -20,6 +20,7 @@ Le prove fatte prima di pubblicare sono nella storia di questo file (tag `v1.6.0
 - [ ] Una foto con la tela tagliata, tenuta con «Tienila così»: nessuno stacco di luce (sull'emulatore è a posto).
 
 ## 3. Sull'A25, dopo l'aggiornamento
+- [ ] Snap: il contorno segue la mano senza ritardo, il telefono non scalda, il colpetto si sente. Se dà fastidio, si spegne con «Contorno».
 - [ ] «Aggiornamenti» dice 1.6.0; quanti secondi impiega «Crea il video» con «Uniforma la luce» acceso.
 - [ ] Quadri e foto ci sono ancora; scegliere con lei la cartella della copia di sicurezza.
 - [ ] Quadro in corso con foto in orizzontale: «Foto» → «Ruota» finché è dritto.
