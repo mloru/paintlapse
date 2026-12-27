@@ -10,7 +10,15 @@
 
 4. si corregge solo un'ombra **estesa** (almeno il 2% della tela, dopo aver staccato i collegamenti sottili). Senza questa regola si schiarivano per sbaglio i riflessi scuri e un angolo del cielo. Nelle foto vere le ombre coprono il 5-6%, le correzioni sbagliate al massimo il 2,3%.
 
+5. **bordi** (`prototipo_bordi.py`, a metà misura): dentro e attorno a ogni ombra trovata la luce si rimisura da capo, usando solo foto che in quel punto non hanno ombra. Prima si usavano anche foto con la stessa ombra appena spostata, e ne restava il contorno. Fa fede dove le foto prima e quelle dopo concordano; dove non concordano (pittura nuova) decide la zona vicina già certa.
+
 ## Misure (scarti su 255)
+Contorno ancora visibile, lontano dalle linee del disegno (oggi → passi 1-4 → con il passo 5):
+vere, foto 6: 9,8 → 2,1 → 1,1; foto 13: 10,1 → 2,4 → 1,5; foto 14: 4,0 → 2,2 → 1,6; simulate, foto 6: 7,8 → 5,4 → 1,0; foto 8: 8,0 → 1,9 → 1,4.
+Simulata 3: misura non valida (l'immagine di confronto è spostata di poco), controllata a occhio.
+
+La tabella qui sotto riguarda i soli passi 1-4:
+
 | | Oggi | Prototipo |
 |---|---|---|
 | foto vere, zona dell'ombra del pennello | 42,7 | 2,7 |
@@ -24,11 +32,11 @@ Valori scelti guardando gli stessi due quadri su cui si misura: da confermare co
 - **Ombra sempre nello stesso punto in tutte le foto** (il cavalletto): non si distingue dalla pittura. Serve la prima foto a tela bianca (correzione «flat field»), non ancora provata.
 - **Ultima foto:** non ha foto dopo, quindi non si corregge.
 - **Ombre piccole** (sotto il 2% della tela): restano.
-- Resta un filo tenue sul bordo delle ombre nette.
+- Attorno all'ombra tolta la luce può differire di pochissimo dal resto: si vede solo amplificando.
 
 ## Passi
 1. Provare il «flat field» sul quadro simulato con un'ombra fissa.
 2. Portarlo in Kotlin/OpenCV (`video/`), sotto lo stesso interruttore, con cache; misurare tempo e memoria con 40 foto.
 3. Test con ombra e pittura note, più le foto vere; prova sul Pixel.
 
-`prototipo.py` e `quadro_simulato.py` sono codice di prova (numpy, scipy, Pillow): `CARTELLA_DI_LAVORO` va sostituita e i fotogrammi vanno estratti dall'app.
+`prototipo.py`, `prototipo_bordi.py` e `quadro_simulato.py` sono codice di prova (numpy, scipy, Pillow): `CARTELLA_DI_LAVORO` va sostituita e i fotogrammi vanno estratti dall'app.
