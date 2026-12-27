@@ -63,7 +63,7 @@ Niente al momento.
 ### Versioni pubblicate
 - **1.7.0 (versionCode 10), 28/12/2026:** pubblicata e controllata online. Suite 171 su 171. Contenuto: «Uscito con la 1.7.0», qui sotto.
 - **1.6.0 (versionCode 9), 27/12/2026:** pubblicata e controllata online; il Pixel si è aggiornato dall'app con una conferma. Suite 162 su 162. Contenuto: «Uscito con la 1.6.0», qui sotto.
-- **Pixel:** ha la build di prova `1.7.0-snap5` (stesso codice della 1.7.0, versionCode 9), installata il 27/12/2026: da aggiornare dall'app.
+- **Pixel:** ha la 1.7.0, aggiornata dall'app il 28/12/2026; quadri e foto a posto.
 - **1.5.0 (versionCode 8), 25/12/2026:** girare foto e video (`docs/unita/21-rotazione/`). Pubblicata in fretta su richiesta di Mirko: provata su emulatore, non a mano sul Pixel.
 - **1.4.0 (versionCode 7) pubblicata il 25/12/2026** e controllata online; provata da Mirko sul Pixel. Suite 130 su 130. Prove rimaste sull'A25: `docs/prove-prossima-versione.md`, parte 3.
 - Le precedenti (1.0 – 1.3.1) sono in [CHANGELOG.md](../CHANGELOG.md) e nel [diario](diario.md).
