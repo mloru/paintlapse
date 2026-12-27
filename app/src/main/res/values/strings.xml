@@ -90,7 +90,7 @@
     <string name="video_stop_motion">Stop-motion: una foto dopo l\'altra</string>
     <string name="video_dissolvenza">Dissolvenza: ogni foto sfuma nella successiva</string>
     <string name="video_luce">Uniforma la luce</string>
-    <string name="video_luce_nota">Funziona meglio se la prima foto è della tela bianca, con una bella luce. Se la spegni, ogni foto ha la luce di quando l\'hai scattata.</string>
+    <string name="video_luce_nota">Toglie anche le ombre di passaggio, tranne quelle nell\'ultima foto. Funziona meglio se la prima foto è della tela bianca, con una bella luce. Se la spegni, ogni foto ha la luce di quando l\'hai scattata.</string>
     <string name="video_guida">Metto in fila %1$d foto e ne faccio un video da guardare o mandare a chi vuoi.</string>
     <string name="video_poche_foto">Per fare il video servono almeno due foto raddrizzate. Continua a dipingere!</string>
     <plurals name="video_attesa">

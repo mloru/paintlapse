@@ -42,4 +42,4 @@ buona luce, perché le altre prendono la sua. Il bianco servirà per ricavare i 
 Quadro con luci diverse, video acceso e spento: la differenza si vede e la tela non si sposta.
 
 ## Dopo
-Ombre nette e difetti di luce della prima foto restano: vedi «Luce uniforme nel video» nel backlog.
+Le ombre di passaggio si tolgono nell'unità 23. L'ombra presente in tutte le foto resta: vedi «Luce uniforme nel video» nel backlog.
