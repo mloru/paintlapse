@@ -21,6 +21,8 @@ data class Painting(
     @ColumnInfo(name = "purchased_on") val purchasedOn: LocalDate? = null,
     /** Pagina del kit sul sito del produttore, se l'ha aggiunta. */
     val link: String? = null,
+    /** Gradi in senso orario di cui girare foto e video per vederli dritti: 0, 90, 180 o 270. Vedi `photo/Rotation.kt`. */
+    @ColumnInfo(defaultValue = "0") val rotation: Int = 0,
     /** Null finché la tela non è stata riconosciuta (feature 2). */
     @Embedded(prefix = "corner_") val corners: CanvasCorners? = null,
 )

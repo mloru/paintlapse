@@ -84,6 +84,7 @@
     <string name="tela_salva">Salva</string>
     <string name="foto_mostra_originale">Foto intera</string>
     <string name="foto_mostra_tela">Solo la tela</string>
+    <string name="foto_ruota">Ruota</string>
     <string name="foto_video">Video</string>
     <string name="video_titolo">Video del quadro</string>
     <string name="video_stop_motion">Stop-motion: una foto dopo l\'altra</string>

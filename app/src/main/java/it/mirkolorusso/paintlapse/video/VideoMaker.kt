@@ -1,6 +1,7 @@
 package it.mirkolorusso.paintlapse.video
 
 import android.util.Log
+import it.mirkolorusso.paintlapse.align.FRAME_HEIGHT
 import it.mirkolorusso.paintlapse.align.OpenCv
 import it.mirkolorusso.paintlapse.align.withMats
 import java.io.File
@@ -27,10 +28,10 @@ data class VideoPhoto(val file: File, val takenAt: Instant)
 /** Monta il timelapse dai fotogrammi allineati. Il risultato sta in cache: si può sempre rifare dalle foto. */
 class VideoMaker(private val dir: File) {
     /**
-     * [photos]: fotogrammi in ordine di scatto, almeno due. [onProgress] riceve 0..1. Cancellare la coroutine ferma tutto e non
+     * [photos]: fotogrammi in ordine di scatto, almeno due, da girare di [rotation] gradi in senso orario. [onProgress] riceve 0..1. Cancellare la coroutine ferma tutto e non
      * lascia file a metà.
      */
-    suspend fun make(photos: List<VideoPhoto>, title: String, transition: Transition, stamp: DateStamp, onProgress: (Float) -> Unit): File =
+    suspend fun make(photos: List<VideoPhoto>, title: String, transition: Transition, stamp: DateStamp, rotation: Int = 0, onProgress: (Float) -> Unit): File =
         withContext(Dispatchers.Default) {
             if (!OpenCv.available) throw IOException("OpenCV non disponibile")
             dir.mkdirs()
@@ -39,7 +40,7 @@ class VideoMaker(private val dir: File) {
             val target = File(dir, "${videoName(title)}-$now.mp4")
             val staging = File(dir, "${target.name}.tmp")
             try {
-                encode(photos, timeline(photos.size, transition), stamp, staging, onProgress)
+                encode(photos, timeline(photos.size, transition), stamp, rotation, staging, onProgress)
                 if (!staging.renameTo(target)) throw IOException("impossibile rinominare il video")
                 Log.i("VideoMaker", "${photos.size} foto, $transition, ${target.length() / 1024} KB in ${System.currentTimeMillis() - now} ms")
                 target
@@ -49,9 +50,9 @@ class VideoMaker(private val dir: File) {
         }
 
     private suspend fun encode(
-        photos: List<VideoPhoto>, steps: List<Step>, stamp: DateStamp, output: File, onProgress: (Float) -> Unit,
+        photos: List<VideoPhoto>, steps: List<Step>, stamp: DateStamp, rotation: Int, output: File, onProgress: (Float) -> Unit,
     ) = withMats {
-        val size = videoSize(own(read(photos[0].file)).size())
+        val size = videoSize(own(read(photos[0].file, rotation)).size())
         val yuv = YuvFrame(size.width.toInt(), size.height.toInt())
         val total = steps.totalFrames().toFloat()
         var done = 0
@@ -64,8 +65,9 @@ class VideoMaker(private val dir: File) {
             for (step in steps) {
                 previous = current.also { current = previous }
                 previousDate = currentDate.also { currentDate = previousDate }
-                val photo = read(photos[step.photo].file)
-                Imgproc.resize(photo, current, size, 0.0, 0.0, Imgproc.INTER_AREA)
+                val photo = read(photos[step.photo].file, rotation)
+                // Un quadro girato di lato è più basso di 1080: va ingrandito, e lì INTER_AREA farebbe i quadretti.
+                Imgproc.resize(photo, current, size, 0.0, 0.0, if (photo.rows() < size.height) Imgproc.INTER_CUBIC else Imgproc.INTER_AREA)
                 photo.release()
                 if (stamp.enabled) currentDate.draw(size.width.toInt(), size.height.toInt(), stamp.format.text(photos[step.photo].takenAt), stamp)
                 for (i in 1..step.fade) {
@@ -91,12 +93,20 @@ class VideoMaker(private val dir: File) {
         }
     }
 
-    private fun read(file: File): Mat =
-        Imgcodecs.imread(file.path, Imgcodecs.IMREAD_COLOR).also { if (it.empty()) throw IOException("fotogramma illeggibile: $file") }
+    private fun read(file: File, rotation: Int): Mat {
+        val image = Imgcodecs.imread(file.path, Imgcodecs.IMREAD_COLOR)
+        if (image.empty()) throw IOException("fotogramma illeggibile: $file")
+        when (rotation) {
+            90 -> Core.rotate(image, image, Core.ROTATE_90_CLOCKWISE)
+            180 -> Core.rotate(image, image, Core.ROTATE_180)
+            270 -> Core.rotate(image, image, Core.ROTATE_90_COUNTERCLOCKWISE)
+        }
+        return image
+    }
 }
 
-/** Larghezza a multipli di 16: gli encoder hardware lavorano a blocchi, e altri valori su alcuni telefoni danno strisce verdi. */
-internal fun videoSize(frame: Size) = Size((frame.width / 16).roundToInt().coerceAtLeast(1) * 16.0, frame.height)
+/** Sempre alto 1080, con le proporzioni del quadro. Larghezza a multipli di 16: gli encoder hardware lavorano a blocchi, e altri valori su alcuni telefoni danno strisce verdi. */
+internal fun videoSize(frame: Size) = Size((frame.width * FRAME_HEIGHT / frame.height / 16).roundToInt().coerceAtLeast(1) * 16.0, FRAME_HEIGHT.toDouble())
 
 /** Nome del file che vede chi riceve il video: solo caratteri innocui per qualunque app. */
 internal fun videoName(title: String): String =

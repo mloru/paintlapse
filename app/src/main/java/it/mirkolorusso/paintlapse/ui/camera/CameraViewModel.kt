@@ -12,10 +12,10 @@ import androidx.camera.core.resolutionselector.AspectRatioStrategy
 import androidx.camera.core.resolutionselector.ResolutionSelector
 import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.camera.lifecycle.awaitInstance
-import androidx.lifecycle.LifecycleOwner
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -32,16 +32,17 @@ import it.mirkolorusso.paintlapse.data.alignmentStatus
 import it.mirkolorusso.paintlapse.data.canKeepCut
 import it.mirkolorusso.paintlapse.data.isPending
 import it.mirkolorusso.paintlapse.photo.PixelSize
-import it.mirkolorusso.paintlapse.photo.decodePhoto
 import it.mirkolorusso.paintlapse.photo.ShotError
 import it.mirkolorusso.paintlapse.photo.ShotException
 import it.mirkolorusso.paintlapse.photo.ShotSaver
+import it.mirkolorusso.paintlapse.photo.decodePhoto
+import it.mirkolorusso.paintlapse.photo.rotationForDevice
 import java.io.File
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -216,6 +217,13 @@ class CameraViewModel(
         else Log.i(CAMERA_LOG_TAG, message)
     }
 
+    /** Ultima posizione certa del telefono: tenuto piatto sopra il tavolo il sensore non sa dirla, e vale quella di poco prima. */
+    private var rotation: Int? = null
+
+    fun onDeviceTurned(degrees: Int) {
+        rotationForDevice(degrees)?.let { rotation = it }
+    }
+
     /**
      * Scatta e salva. Il lavoro gira nello scope applicativo ([ShotSaver]): se lei esce subito, la foto viene salvata lo stesso
      * e questo ViewModel smette solo di aspettare.
@@ -224,7 +232,7 @@ class CameraViewModel(
         val state = _uiState.value
         if (!state.cameraReady || state.saving || state.check != null) return
         _uiState.update { it.copy(saving = true, error = null) }
-        val job = shotSaver.captureAndSave(imageCapture, paintingId, exposureLocker)
+        val job = shotSaver.captureAndSave(imageCapture, paintingId, exposureLocker, rotation)
         viewModelScope.launch {
             try {
                 val sessionId = job.await()

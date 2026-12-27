@@ -175,6 +175,12 @@ class PaintingRepository(
     /** Annulla «Finito». */
     suspend fun reopenPainting(id: Long) = paintings.reopen(id)
 
+    /** Gira di un quarto di giro tutte le foto e il video. */
+    suspend fun rotatePainting(id: Long) = paintings.rotate(id)
+
+    /** Come era tenuto il telefono alla prima foto; dalla seconda in poi non cambia nulla. */
+    suspend fun setInitialRotation(id: Long, degrees: Int) = paintings.setInitialRotation(id, degrees)
+
     suspend fun renamePainting(id: Long, title: String) = paintings.rename(id, title)
 
     /** Date e link scritti da lei. La fine vale solo per un quadro finito. */

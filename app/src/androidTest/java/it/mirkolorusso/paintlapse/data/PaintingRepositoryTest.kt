@@ -64,4 +64,21 @@ class PaintingRepositoryTest : DbTestBase() {
         assertNull(finished.purchasedOn)
         assertNull(finished.link)
     }
+
+    /** Il telefono decide solo per la prima foto; dopo cambia solo con «Ruota», e torna dritta dopo quattro volte. */
+    @Test
+    fun rotazione() = runBlocking {
+        val repo = PaintingRepository(db)
+        val id = repo.createPainting("x")
+        suspend fun rotation() = repo.getPainting(id)!!.rotation
+        repo.setInitialRotation(id, 270)
+        assertEquals(270, rotation())
+        repo.addSession(id, "a.jpg", aeLocked = true, awbLocked = true)
+        repo.setInitialRotation(id, 90)
+        assertEquals(270, rotation())
+        repo.rotatePainting(id)
+        assertEquals(0, rotation())
+        repo.rotatePainting(id)
+        assertEquals(90, rotation())
+    }
 }

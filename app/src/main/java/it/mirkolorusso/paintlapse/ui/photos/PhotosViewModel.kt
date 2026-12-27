@@ -18,6 +18,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 
 /** Una foto da mostrare: l'originale, il fotogramma raddrizzato se c'è, e quando è stata scattata. */
 data class PhotoItem(
@@ -38,12 +39,14 @@ data class PhotosUiState(
     val photos: List<PhotoItem>? = null,
     /** La tela non è stata riconosciuta: senza bordi non si raddrizza nulla, vanno indicati a mano. */
     val canvasMissing: Boolean = false,
+    /** Gradi di cui girare le foto per vederle dritte. */
+    val rotation: Int = 0,
 )
 
 /** Foto di un quadro in ordine di scatto. Unisce due query osservate in un unico stato per la UI. */
 class PhotosViewModel(
-    paintingId: Long,
-    repository: PaintingRepository,
+    private val paintingId: Long,
+    private val repository: PaintingRepository,
     filesDir: File,
     val keepCutShot: (Long) -> Unit,
     val deletePhoto: (Long) -> Unit,
@@ -56,8 +59,13 @@ class PhotosViewModel(
                     PhotoItem(it.id, File(filesDir, it.originalPath), it.alignedPath?.let { p -> File(filesDir, p) }, it.alignmentStatus, it.takenAt, it.canKeepCut, it.originalPath == painting?.referencePhotoPath)
                  },
                 canvasMissing = painting != null && painting.corners == null && sessions.any { it.alignmentStatus == AlignmentStatus.FAILED },
+                rotation = painting?.rotation ?: 0,
             )
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), PhotosUiState())
+
+    fun rotate() {
+        viewModelScope.launch { repository.rotatePainting(paintingId) }
+    }
 }
 
 @Composable

@@ -1,6 +1,6 @@
 # Changelog
 
-**Ultima versione pubblicata: 1.4.0.**
+**Ultima versione pubblicata: 1.5.0.**
 
 **Questo file si legge anche nell'app:** da qui vengono l'avviso dopo ogni aggiornamento e la pagina «Novità». Va scritto per chi dipinge, non per chi
 programma: cosa si può fare e dove si trova, senza parole tecniche. Questa introduzione e «In preparazione» nell'app non compaiono.
@@ -8,6 +8,13 @@ programma: cosa si può fare e dove si trova, senza parole tecniche. Questa intr
 **Come si aggiorna:** chi finisce una modifica che si nota usando l'app aggiunge una riga a «In preparazione», nello stesso ramo. Solo al rilascio, dopo le
 prove, quel titolo diventa `## <versionName> (versionCode <N>) — gg/mm/aaaa, hh:mm` e si aggiorna la riga in cima: senza titolo, `scripts/rilascia.sh` si ferma.
 Nelle versioni già pubblicate si può migliorare il testo, non i fatti. Ogni voce sta su una riga sola; il formato lo controlla `ChangelogTest`.
+
+## 1.5.0 (versionCode 8) — 25/12/2026, 18:55
+### Novità
+- Se fotografi con il telefono in orizzontale, puoi raddrizzare il quadro: apri «Foto» o «Video» e tocca «Ruota» finché è dritto. Vale per tutte le foto di quel quadro, anche quelle già fatte, per il video e per la cartolina.
+- Nei quadri nuovi non serve: l'app capisce dalla prima foto come tieni il telefono.
+### Correzioni
+- La data nel video finisce al posto giusto anche se le foto sono state fatte in orizzontale.
 
 ## 1.4.0 (versionCode 7) — 25/12/2026, 18:33
 ### Novità

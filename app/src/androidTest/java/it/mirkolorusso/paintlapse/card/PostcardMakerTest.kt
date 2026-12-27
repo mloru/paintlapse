@@ -66,6 +66,16 @@ class PostcardMakerTest {
         assertTrue(card.count(200, 40, 40) > 20_000)
     }
 
+    /** Foto coricata: sulla cartolina il quadro è largo, quindi la cartolina è bassa. */
+    @Test
+    fun quadroGirato() {
+        fun height(rotation: Int): Int {
+            val card = Postcard("X", "2026", foto(600, 1080), emptyList(), rotation)
+            return BitmapFactory.decodeFile(runBlocking { PostcardMaker(dir).make(card) }.path).height
+        }
+        assertTrue(height(90) < height(0) - 400)
+    }
+
     @Test
     fun fotoMancanteNonLasciaFile() {
         assertThrows(IOException::class.java) {

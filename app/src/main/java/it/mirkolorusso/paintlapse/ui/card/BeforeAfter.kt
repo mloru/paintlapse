@@ -42,13 +42,14 @@ import androidx.compose.ui.unit.dp
 import it.mirkolorusso.paintlapse.R
 import it.mirkolorusso.paintlapse.photo.PixelSize
 import it.mirkolorusso.paintlapse.photo.decodePhoto
+import it.mirkolorusso.paintlapse.photo.swapsSides
 import java.io.File
 
 /** Il quadro com'è oggi, da solo. */
 @Composable
-fun CurrentPhoto(file: File, modifier: Modifier = Modifier) {
-    Frame(file, modifier) {
-        val photo = rememberPhoto(file) ?: return@Frame
+fun CurrentPhoto(file: File, rotation: Int, modifier: Modifier = Modifier) {
+    Frame(file, rotation, modifier) {
+        val photo = rememberPhoto(file, rotation) ?: return@Frame
         Image(photo, stringResource(R.string.scheda_oggi), Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
     }
 }
@@ -58,8 +59,8 @@ fun CurrentPhoto(file: File, modifier: Modifier = Modifier) {
  * proprio mentre lei li tocca. Le proporzioni si leggono dall'inizio del file, senza decodificarlo.
  */
 @Composable
-private fun Frame(file: File, modifier: Modifier, content: @Composable () -> Unit) {
-    val ratio = remember(file) { ratioOf(file) }
+private fun Frame(file: File, rotation: Int, modifier: Modifier, content: @Composable () -> Unit) {
+    val ratio = remember(file, rotation) { ratioOf(file)?.let { if (swapsSides(rotation)) 1 / it else it } }
     if (ratio == null) {
         Text(stringResource(R.string.foto_illeggibile), style = MaterialTheme.typography.bodyLarge)
         return
@@ -79,14 +80,14 @@ private fun ratioOf(file: File): Float? {
  * Combaciano perché sono raddrizzate tutte e due sulla stessa tela.
  */
 @Composable
-fun BeforeAfter(before: File, after: File, modifier: Modifier = Modifier) {
-    Frame(after, modifier) { Comparison(before, after) }
+fun BeforeAfter(before: File, after: File, rotation: Int, modifier: Modifier = Modifier) {
+    Frame(after, rotation, modifier) { Comparison(before, after, rotation) }
 }
 
 @Composable
-private fun Comparison(before: File, after: File) {
-    val first = rememberPhoto(before) ?: return
-    val last = rememberPhoto(after) ?: return
+private fun Comparison(before: File, after: File, rotation: Int) {
+    val first = rememberPhoto(before, rotation) ?: return
+    val last = rememberPhoto(after, rotation) ?: return
     var split by rememberSaveable { mutableFloatStateOf(0.5f) }
     val description = stringResource(R.string.scheda_confronto)
     Box(
@@ -142,9 +143,9 @@ private val CORNERS = RoundedCornerShape(12.dp)
 
 /** Null finché carica, o se il file non si legge. */
 @Composable
-private fun rememberPhoto(file: File): ImageBitmap? {
+private fun rememberPhoto(file: File, rotation: Int): ImageBitmap? {
     val metrics = LocalResources.current.displayMetrics
     val limit = PixelSize(metrics.widthPixels, metrics.heightPixels)
-    val photo by produceState<ImageBitmap?>(null, file, limit) { value = decodePhoto(file, limit) }
+    val photo by produceState<ImageBitmap?>(null, file, limit, rotation) { value = decodePhoto(file, limit, rotation) }
     return photo
 }

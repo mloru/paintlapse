@@ -79,6 +79,14 @@ interface PaintingDao {
     @Query("UPDATE painting SET status = 'IN_CORSO', finished_at = NULL WHERE id = :id")
     suspend fun reopen(id: Long)
 
+    /** Un quarto di giro in senso orario. */
+    @Query("UPDATE painting SET rotation = (rotation + 90) % 360 WHERE id = :id")
+    suspend fun rotate(id: Long)
+
+    /** Solo se non c'è ancora nessuna foto: dopo decide lei. */
+    @Query("UPDATE painting SET rotation = :degrees WHERE id = :id AND reference_photo_path IS NULL")
+    suspend fun setInitialRotation(id: Long, degrees: Int)
+
     @Query("UPDATE painting SET title = :title WHERE id = :id")
     suspend fun rename(id: Long, title: String)
 

@@ -36,6 +36,8 @@ data class VideoUiState(
     val stamp: DateStamp = DateStamp(),
     /** L'ultima foto, per l'anteprima della data. */
     val sample: VideoPhoto? = null,
+    /** Gradi di cui girare le foto per vederle dritte. */
+    val rotation: Int = 0,
     /** 0..1 durante il montaggio, altrimenti null. */
     val progress: Float? = null,
     val video: File? = null,
@@ -45,8 +47,8 @@ data class VideoUiState(
 
 /** Montaggio del video. Gira finché la schermata è aperta: dura pochi secondi, e uscendo si annulla. */
 class VideoViewModel(
-    paintingId: Long,
-    repository: PaintingRepository,
+    private val paintingId: Long,
+    private val repository: PaintingRepository,
     private val maker: VideoMaker,
     private val gallery: VideoGallery,
     private val stampStore: DateStampStore,
@@ -59,7 +61,13 @@ class VideoViewModel(
 
     init {
         viewModelScope.launch {
-            repository.observePainting(paintingId).collect { p -> _uiState.update { it.copy(title = p?.title.orEmpty()) } }
+            repository.observePainting(paintingId).collect { p ->
+                val rotation = p?.rotation ?: 0
+                _uiState.update { state ->
+                    val named = state.copy(title = p?.title.orEmpty())
+                    if (rotation == state.rotation) named else named.copy(rotation = rotation, video = null, failed = false, gallery = GallerySave.IDLE)
+                }
+            }
         }
         viewModelScope.launch {
             repository.observeSessions(paintingId).collect { sessions ->
@@ -82,13 +90,19 @@ class VideoViewModel(
         _uiState.update { it.copy(stamp = stamp, video = null, failed = false, gallery = GallerySave.IDLE) }
     }
 
+    /** Vale per tutto il quadro, anche nelle schermate «Foto» e «Scheda». */
+    fun rotate() {
+        if (_uiState.value.progress != null) return
+        viewModelScope.launch { repository.rotatePainting(paintingId) }
+    }
+
     fun create() {
         val state = _uiState.value
         if (job?.isActive == true || frames.size < 2) return
         _uiState.update { it.copy(progress = 0f, video = null, failed = false, gallery = GallerySave.IDLE) }
         job = viewModelScope.launch {
             try {
-                val video = maker.make(frames, state.title, state.transition, state.stamp) { p -> _uiState.update { it.copy(progress = p) } }
+                val video = maker.make(frames, state.title, state.transition, state.stamp, state.rotation) { p -> _uiState.update { it.copy(progress = p) } }
                 _uiState.update { it.copy(progress = null, video = video) }
             } catch (e: CancellationException) {
                 throw e

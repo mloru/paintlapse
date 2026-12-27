@@ -30,7 +30,7 @@ private val DEFAULT_QUAD = Quad(Point2(0.15, 0.2), Point2(0.85, 0.2), Point2(0.8
 data class CanvasUiState(
     val photo: ImageBitmap? = null,
     val unreadable: Boolean = false,
-    /** Angoli in coordinate 0..1 della foto. */
+    /** Angoli in coordinate 0..1 della foto come si vede, cioè già girata. L'ordine resta quello della foto salvata. */
     val quad: Quad = DEFAULT_QUAD,
     val saving: Boolean = false,
     val saved: Boolean = false,
@@ -49,16 +49,18 @@ class CanvasViewModel(
     private val _uiState = MutableStateFlow(CanvasUiState())
     val uiState: StateFlow<CanvasUiState> = _uiState.asStateFlow()
     private var referencePath: String? = null
+    private var rotation = 0
 
     init {
         viewModelScope.launch {
             val painting = repository.getPainting(paintingId)
             val path = painting?.referencePhotoPath
+            rotation = painting?.rotation ?: 0
             // Risoluzione piena: la lente d'ingrandimento deve mostrare dettagli veri.
-            val photo = path?.let { decodePhoto(File(filesDir, it), PixelSize(SAVED_LONG_SIDE, SAVED_LONG_SIDE)) }
+            val photo = path?.let { decodePhoto(File(filesDir, it), PixelSize(SAVED_LONG_SIDE, SAVED_LONG_SIDE), rotation) }
             referencePath = path
             _uiState.update {
-                it.copy(photo = photo, unreadable = photo == null, quad = painting?.corners?.toQuad(1.0, 1.0) ?: DEFAULT_QUAD)
+                it.copy(photo = photo, unreadable = photo == null, quad = (painting?.corners?.toQuad(1.0, 1.0) ?: DEFAULT_QUAD).turned(rotation))
             }
         }
     }
@@ -77,7 +79,7 @@ class CanvasViewModel(
         if (!state.valid || state.saving) return
         _uiState.update { it.copy(saving = true) }
         viewModelScope.launch {
-            repository.setCanvas(paintingId, path, state.quad.toCorners(1.0, 1.0))
+            repository.setCanvas(paintingId, path, state.quad.turned(360 - rotation).toCorners(1.0, 1.0))
             Log.i("CanvasViewModel", "bordi corretti a mano, quadro $paintingId")
             requestAlignment()
             _uiState.update { it.copy(saved = true) }

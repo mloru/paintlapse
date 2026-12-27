@@ -2,12 +2,14 @@ package it.mirkolorusso.paintlapse
 
 import android.graphics.Bitmap
 import android.graphics.Color
+import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.hasContentDescription
-import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -22,6 +24,9 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import java.io.File
 import java.time.Instant
 import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertArrayEquals
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -84,6 +89,33 @@ class PhotosTest {
 
         rule.onNodeWithContentDescription("Indietro").performClick()
         aspettaTesto("I miei quadri")
+    }
+
+    /** «Ruota» gira tutte le foto del quadro insieme, e i file restano com'erano. */
+    @Test
+    fun ruotaGiraTutteLeFoto() {
+        (1..2).forEach { aggiungiFoto(it) }
+        val file = File(app.filesDir, "paintings/${db.seededId}/20261201-100000-000.jpg")
+        val prima = file.readBytes()
+        apriFoto()
+        aspettaTesto("2 di 2")
+        val foto = hasContentDescription("Foto del 2 dicembre 2026", substring = true)
+        rule.waitUntil(5_000) { rule.onAllNodes(foto).fetchSemanticsNodes().isNotEmpty() }
+        // Sfondo bianco attorno alla foto rossa: contando le righe rosse si vede se è alta o larga.
+        fun larga(): Boolean {
+            val image = rule.onNode(foto).captureToImage().asAndroidBitmap()
+            fun rosso(x: Int, y: Int) = image.getPixel(x, y).let { Color.red(it) > 200 && Color.green(it) < 60 }
+            return (0 until image.width).count { rosso(it, image.height / 2) } > (0 until image.height).count { rosso(image.width / 2, it) }
+        }
+        assertFalse(larga())
+        rule.onNodeWithText("Ruota").performClick()
+        rule.waitUntil(5_000) { larga() }
+        rule.onNodeWithText("Precedente").performClick()
+        aspettaTesto("1 di 2")
+        assertEquals(90, runBlocking { app.container.paintingRepository.getPainting(db.seededId)!!.rotation })
+        assertArrayEquals(prima, file.readBytes())
+        repeat(3) { rule.onNodeWithText("Ruota").performClick() }
+        rule.waitUntil(5_000) { runBlocking { app.container.paintingRepository.getPainting(db.seededId)!!.rotation } == 0 }
     }
 
     @Test

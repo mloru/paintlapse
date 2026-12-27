@@ -11,6 +11,7 @@ tela che si riempie di colore.
 - **Allineamento automatico:** riconosce la tela, la raddrizza, la sovrappone alle foto precedenti e uniforma la luce. Le foto originali non vengono
   mai modificate.
 - **Foto da rifare:** se la tela è tagliata o la foto non si allinea, lo dice subito e propone di rifarla.
+- **Foto in verticale o in orizzontale:** il quadro si vede sempre dritto; se serve, si gira con un tocco.
 - **Video:** stop-motion o dissolvenza, da guardare, salvare nella galleria o condividere. A scelta, la data su ogni foto.
 - **Scheda del quadro:** prima e dopo, date, link del kit, colori principali e una cartolina da condividere.
 - **Backup e ripristino:** uno zip per quadro in una cartella del telefono scelta da chi usa l'app, sempre aggiornato.

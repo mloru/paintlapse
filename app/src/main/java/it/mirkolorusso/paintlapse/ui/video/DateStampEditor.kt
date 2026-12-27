@@ -48,9 +48,11 @@ private val PREVIEW = PixelSize(1080, 1080)
 
 /** Aspetto della data: l'anteprima resta ferma in alto, le scelte scorrono sotto. */
 @Composable
-fun DateStampEditor(stamp: DateStamp, sample: VideoPhoto?, onChange: (DateStamp) -> Unit, onDone: () -> Unit, modifier: Modifier = Modifier) {
+fun DateStampEditor(
+    stamp: DateStamp, sample: VideoPhoto?, rotation: Int, onChange: (DateStamp) -> Unit, onDone: () -> Unit, modifier: Modifier = Modifier,
+) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Box(Modifier.weight(0.8f).fillMaxWidth(), contentAlignment = Alignment.Center) { DatePreview(sample, stamp) }
+        Box(Modifier.weight(0.8f).fillMaxWidth(), contentAlignment = Alignment.Center) { DatePreview(sample, stamp, rotation) }
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Choices(R.string.data_formato, DateFormat.entries, stamp.format, DateFormat::label) { onChange(stamp.copy(format = it)) }
             Choices(R.string.data_posizione, DatePosition.entries, stamp.position, DatePosition::label) { onChange(stamp.copy(position = it)) }
@@ -108,8 +110,8 @@ private fun StyleChip(label: Int, selected: Boolean, onChange: (Boolean) -> Unit
 
 /** La data è disegnata dalla stessa funzione che la scrive nel video: quello che si vede qui è quello che esce. */
 @Composable
-fun DatePreview(sample: VideoPhoto?, stamp: DateStamp) {
-    val image by produceState<ImageBitmap?>(null, sample?.file) { value = sample?.let { decodePhoto(it.file, PREVIEW) } }
+fun DatePreview(sample: VideoPhoto?, stamp: DateStamp, rotation: Int) {
+    val image by produceState<ImageBitmap?>(null, sample?.file, rotation) { value = sample?.let { decodePhoto(it.file, PREVIEW, rotation) } }
     val photo = image ?: return
     val takenAt = sample?.takenAt ?: return
     Image(
