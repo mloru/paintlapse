@@ -40,6 +40,7 @@ class MigrationTest {
         /** Identity hash congelato per versione (da `app/schemas/.../N.json`). Una versione già rilasciata non cambia mai. */
         val IDENTITY_HASH = mapOf(
             1 to "c5b04a363813708a11a77c55bd5618d2",
+            2 to "0338ab02a63cc28f2ec72b8ad37c70b9",
         )
     }
 
@@ -73,9 +74,18 @@ class MigrationTest {
             assertEquals(0.93, s.alignmentScore!!, 0.0)
             assertTrue(s.aeLocked)
             assertFalse(s.awbLocked)
+            assertFalse(s.keepCut)
+            assertEquals(null, s.visibleShare)
         } finally {
             db.close()
         }
+    }
+
+    /** Lo schema ottenuto migrando deve essere identico a quello creato da zero. */
+    @Test
+    fun migrazione1a2Valida() {
+        helper.createDatabase(NAME, 1).close()
+        helper.runMigrationsAndValidate(NAME, 2, true).close()
     }
 
     @Test

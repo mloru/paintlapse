@@ -9,6 +9,7 @@ import it.mirkolorusso.paintlapse.ResetAppDatabaseRule
 import it.mirkolorusso.paintlapse.data.AlignmentStatus
 import it.mirkolorusso.paintlapse.data.CanvasCorners
 import it.mirkolorusso.paintlapse.data.alignmentStatus
+import it.mirkolorusso.paintlapse.data.canKeepCut
 import java.io.File
 import java.time.Instant
 import kotlinx.coroutines.runBlocking
@@ -48,13 +49,32 @@ class AlignmentProcessorTest {
         }
     }
 
+    /** Seconda foto del set con il lato destro della tela fuori dall'inquadratura (manca circa il 4%). */
+    private fun addCut(index: Int): Long {
+        val whole = Imgcodecs.imread(PhotoSet.painting()[1].path)
+        val file = File(app.cacheDir, "tagliata.jpg")
+        Imgcodecs.imwrite(file.path, whole.submat(0, whole.rows(), 0, 1330))
+        return add(file, index).also { file.delete() }
+    }
+
+    /** Le foto intere non devono mai finire tra quelle tagliate per un errore di pochi pixel sui bordi. */
+    @Test
+    fun soloLaFotoTagliataDelSetVieneEsclusa() {
+        PhotoSet.painting().forEachIndexed { i, photo -> add(photo, i) }
+        process()
+        val excluded = sessions().withIndex().filter { it.value.alignmentStatus != AlignmentStatus.ALIGNED }
+        assertEquals("quote: ${excluded.map { it.value.visibleShare }}", listOf(16), excluded.map { it.index })
+        assertTrue(excluded.single().value.canKeepCut)
+    }
+
     private fun sessions() = runBlocking { repository.getSessions(db.seededId) }
     private fun process() = runBlocking { processor.processPending() }
 
     /** Il criterio di completamento della feature 2. */
     @Test
     fun setDiProvaSottoIDuePixel() {
-        PhotoSet.painting().forEachIndexed { i, photo -> add(photo, i) }
+        // La 17 ha la tela tagliata a sinistra: qui si misura l'allineamento, quindi si tengono tutte.
+        PhotoSet.painting().forEachIndexed { i, photo -> add(photo, i).also { runBlocking { repository.keepCut(it) } } }
         process()
 
         val done = sessions()
@@ -65,6 +85,43 @@ class AlignmentProcessorTest {
         val residuals = frames.zipWithNext { a, b -> residual(a, b) }
         residuals.forEachIndexed { i, r -> Log.i("Residuo", "${i + 1}-${i + 2} mediana %.2f p95 %.2f su ${r.samples}".format(r.median, r.p95)) }
         residuals.forEachIndexed { i, r -> assertTrue("coppia ${i + 1}: $r", r.p95 < 2.0 && r.samples > 60) }
+    }
+
+    /** Difetto visto sul Pixel: la barra del cavalletto finiva dentro la tela. Posizioni controllate a occhio sulle foto. */
+    @Test
+    fun bordoBassoSullaTelaENonSulCavalletto() {
+        val photos = PhotoSet.painting()
+        for ((index, bottomLeft, bottomRight) in listOf(Triple(9, 0.6712, 0.6763), Triple(8, 0.6645, 0.6697))) {
+            val corners = CanvasDetector.detect(Imgcodecs.imread(photos[index].path))!!
+            assertEquals("foto ${index + 1}, a sinistra", bottomLeft, corners.bottomLeftY, 0.006)
+            assertEquals("foto ${index + 1}, a destra", bottomRight, corners.bottomRightY, 0.006)
+        }
+    }
+
+    /** Difetto visto sul Pixel: una riga scura dove la parte mancante si completa con il fotogramma precedente. */
+    @Test
+    fun fotoTagliataEsclusaFinoAllaSceltaEPoiCompletataSenzaRighe() {
+        val photos = PhotoSet.painting()
+        add(photos[0], 0)
+        addCut(1)
+        process()
+
+        // Da sola resta fuori dal video: il pezzo mancante, preso da una foto vecchia, potrebbe essere sbagliato.
+        val excluded = sessions()[1]
+        assertTrue(excluded.canKeepCut)
+        assertTrue("quota visibile ${excluded.visibleShare}", excluded.visibleShare!! in 0.93..0.985)
+
+        runBlocking { repository.keepCut(excluded.id) }
+        process()
+        val done = sessions()
+        assertEquals(List(2) { AlignmentStatus.ALIGNED }, done.map { it.alignmentStatus })
+
+        val (before, after) = done.map { Imgcodecs.imread(File(app.filesDir, it.alignedPath!!).path, Imgcodecs.IMREAD_GRAYSCALE) }
+        val from = before.cols() * 85 / 100
+        val darkRows = (0 until before.rows()).count { y ->
+            (from until before.cols()).any { x -> before.get(y, x)[0] - after.get(y, x)[0] > 60 }
+        }
+        assertTrue("righe con pixel scuri: $darkRows su ${before.rows()}", darkRows < before.rows() / 50)
     }
 
     @Test

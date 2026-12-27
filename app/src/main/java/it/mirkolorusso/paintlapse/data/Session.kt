@@ -32,6 +32,10 @@ data class Session(
     /** Esposizione e bilanciamento del bianco bloccati allo scatto (registrati per diagnosticare l'A25). */
     @ColumnInfo(name = "ae_locked") val aeLocked: Boolean,
     @ColumnInfo(name = "awb_locked") val awbLocked: Boolean,
+    /** Quota di tela inquadrata (0..1), solo se la foto è esclusa perché ne manca un pezzo che si potrebbe completare. */
+    @ColumnInfo(name = "visible_share") val visibleShare: Double? = null,
+    /** «Tienila così»: entra nel video anche se tagliata, completata con la foto precedente. Lo decide solo lei. */
+    @ColumnInfo(name = "keep_cut", defaultValue = "0") val keepCut: Boolean = false,
 )
 
 /**
@@ -46,6 +50,9 @@ val Session.alignmentStatus: AlignmentStatus
         alignmentScore != null -> AlignmentStatus.FAILED
         else -> AlignmentStatus.PENDING
     }
+
+/** Esclusa solo perché manca un pezzetto di tela: può decidere di tenerla. */
+val Session.canKeepCut: Boolean get() = alignmentStatus == AlignmentStatus.FAILED && visibleShare != null
 
 val Session.isPending: Boolean get() = alignmentStatus == AlignmentStatus.PENDING
 

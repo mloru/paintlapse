@@ -23,6 +23,12 @@ private const val MAX_LINES = 14
  */
 private const val MIN_SCORE = 0.8
 
+/** Punti per riga nel confronto dei colori. */
+private const val BAND_SAMPLES = 60
+
+/** Distanza Lab tra barra del cavalletto e tela: sulle foto di prova circa 100. */
+private const val EASEL_DIFFERENCE = 30.0
+
 /** Punti controllati lungo ogni lato. */
 private const val SIDE_SAMPLES = 80
 
@@ -77,7 +83,61 @@ object CanvasDetector {
         val kernel = own(Mat.ones(3, 3, CvType.CV_8U))
         Imgproc.dilate(horizontal, horizontal, kernel)
         Imgproc.dilate(vertical, vertical, kernel)
-        best(rows, cols, EdgeMap(horizontal), EdgeMap(vertical), w, h)?.toCorners(w.toDouble(), h.toDouble())
+        val horizontalMap = EdgeMap(horizontal)
+        best(rows, cols, horizontalMap, EdgeMap(vertical), w, h)
+            ?.let { withoutEasel(it, rows, horizontalMap, Colors(lab)) }
+            ?.toCorners(w.toDouble(), h.toDouble())
+    }
+
+    /** Colori Lab dell'immagine ridotta, letti una volta sola. */
+    private class Colors(lab: Mat) {
+        private val w = lab.cols()
+        private val h = lab.rows()
+        private val data = ByteArray(w * h * 3).also { lab.get(0, 0, it) }
+
+        /** Colore mediano della striscia tra il segmento [a]–[b] e quello sotto, [c]–[d]. */
+        fun band(a: Point2, b: Point2, c: Point2, d: Point2): DoubleArray {
+            val samples = Array(3) { IntArray(3 * BAND_SAMPLES) }
+            var n = 0
+            for (down in doubleArrayOf(0.25, 0.5, 0.75)) for (i in 0 until BAND_SAMPLES) {
+                val t = 0.04 + 0.92 * i / (BAND_SAMPLES - 1)
+                val x = (a.x + (b.x - a.x) * t) * (1 - down) + (c.x + (d.x - c.x) * t) * down
+                val y = (a.y + (b.y - a.y) * t) * (1 - down) + (c.y + (d.y - c.y) * t) * down
+                val at = (y.roundToInt().coerceIn(0, h - 1) * w + x.roundToInt().coerceIn(0, w - 1)) * 3
+                for (ch in 0 until 3) samples[ch][n] = data[at + ch].toInt() and 0xFF
+                n++
+            }
+            return DoubleArray(3) { samples[it].also { s -> s.sort() }[n / 2].toDouble() }
+        }
+    }
+
+    /**
+     * La barra del cavalletto su cui poggia la tela ha un bordo dritto quanto la tela, e più in basso: il quadrilatero più grande
+     * finisce per comprenderla. Se poco sopra il lato basso c'è un'altra linea, e la striscia in mezzo ha un colore molto diverso
+     * dalla tela subito sopra, il lato vero è quello.
+     */
+    private fun withoutEasel(q: Quad, rows: List<Line>, hor: EdgeMap, colors: Colors): Quad {
+        val height = (q.bl.y + q.br.y - q.tl.y - q.tr.y) / 2
+        val left = lineThrough(q.tl, q.bl)
+        val right = lineThrough(q.tr, q.br)
+        return rows.mapNotNull { line ->
+            val bl = line.cross(left)
+            val br = line.cross(right)
+            val low = minOf(q.bl.y - bl.y, q.br.y - br.y)
+            val high = maxOf(q.bl.y - bl.y, q.br.y - br.y)
+            if (low < 0.012 * height || high > 0.09 * height) return@mapNotNull null
+            val support = hor.support(bl, br)
+            if (support < 0.6) return@mapNotNull null
+            val strip = colors.band(bl, br, q.bl, q.br)
+            val canvas = colors.band(Point2(bl.x, bl.y - high), Point2(br.x, br.y - high), bl, br)
+            val difference = kotlin.math.sqrt((0 until 3).sumOf { (strip[it] - canvas[it]) * (strip[it] - canvas[it]) })
+            if (difference > EASEL_DIFFERENCE) support to q.copy(bl = bl, br = br) else null
+        }.maxByOrNull { it.first }?.second ?: q
+    }
+
+    private fun lineThrough(a: Point2, b: Point2): Line {
+        val theta = kotlin.math.atan2(b.x - a.x, a.y - b.y)
+        return Line(a.x * kotlin.math.cos(theta) + a.y * kotlin.math.sin(theta), theta)
     }
 
     /** Bordi separati per direzione: un lato orizzontale non deve essere «sostenuto» da un tratto verticale che lo incrocia. */

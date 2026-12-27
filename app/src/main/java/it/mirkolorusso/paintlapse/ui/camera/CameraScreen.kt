@@ -101,6 +101,10 @@ fun CameraScreen(
             R.string.camera_rifai_titolo, R.string.camera_rifai_testo,
             R.string.camera_rifai to viewModel::retake, R.string.camera_va_bene to viewModel::acceptShot,
         )
+        ShotCheck.CUT -> CheckDialog(
+            R.string.camera_tagliata_titolo, R.string.camera_tagliata_testo,
+            R.string.camera_rifai to viewModel::retake, R.string.camera_tagliata_tieni to viewModel::keepCut,
+        )
         ShotCheck.CANVAS_NOT_FOUND -> CheckDialog(
             R.string.camera_tela_titolo, R.string.camera_tela_testo,
             R.string.camera_tela_indica to onEditCanvas, R.string.camera_rifai to viewModel::retake,

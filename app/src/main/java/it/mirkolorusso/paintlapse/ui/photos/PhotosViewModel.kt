@@ -11,6 +11,7 @@ import it.mirkolorusso.paintlapse.PaintLapseApp
 import it.mirkolorusso.paintlapse.data.AlignmentStatus
 import it.mirkolorusso.paintlapse.data.PaintingRepository
 import it.mirkolorusso.paintlapse.data.alignmentStatus
+import it.mirkolorusso.paintlapse.data.canKeepCut
 import java.io.File
 import java.time.Instant
 import kotlinx.coroutines.flow.SharingStarted
@@ -25,6 +26,8 @@ data class PhotoItem(
     val aligned: File?,
     val status: AlignmentStatus,
     val takenAt: Instant,
+    /** Fuori dal video solo perché manca un pezzo di tela. */
+    val canKeepCut: Boolean,
 )
 
 data class PhotosUiState(
@@ -36,13 +39,18 @@ data class PhotosUiState(
 )
 
 /** Foto di un quadro in ordine di scatto. Sola lettura: unisce due query osservate in un unico stato per la UI. */
-class PhotosViewModel(paintingId: Long, repository: PaintingRepository, filesDir: File) : ViewModel() {
+class PhotosViewModel(
+    paintingId: Long,
+    repository: PaintingRepository,
+    filesDir: File,
+    val keepCutShot: (Long) -> Unit,
+) : ViewModel() {
     val uiState: StateFlow<PhotosUiState> =
         combine(repository.observePainting(paintingId), repository.observeSessions(paintingId)) { painting, sessions ->
             PhotosUiState(
                 title = painting?.title.orEmpty(),
                 photos = sessions.map { 
-                    PhotoItem(it.id, File(filesDir, it.originalPath), it.alignedPath?.let { p -> File(filesDir, p) }, it.alignmentStatus, it.takenAt)
+                    PhotoItem(it.id, File(filesDir, it.originalPath), it.alignedPath?.let { p -> File(filesDir, p) }, it.alignmentStatus, it.takenAt, it.canKeepCut)
                  },
                 canvasMissing = painting != null && painting.corners == null && sessions.any { it.alignmentStatus == AlignmentStatus.FAILED },
             )
@@ -54,7 +62,7 @@ fun rememberPhotosViewModel(paintingId: Long): PhotosViewModel {
     val app = LocalContext.current.applicationContext as PaintLapseApp
     return viewModel(
         factory = viewModelFactory {
-            initializer { PhotosViewModel(paintingId, app.container.paintingRepository, app.filesDir) }
+            initializer { PhotosViewModel(paintingId, app.container.paintingRepository, app.filesDir, app.container::keepCutShot) }
         },
     )
 }

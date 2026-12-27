@@ -16,6 +16,8 @@ import it.mirkolorusso.paintlapse.update.UpdateInstaller
 import it.mirkolorusso.paintlapse.update.UpdateManager
 import it.mirkolorusso.paintlapse.update.UpdateStore
 import it.mirkolorusso.paintlapse.update.recordFor
+import it.mirkolorusso.paintlapse.video.VideoGallery
+import it.mirkolorusso.paintlapse.video.VideoMaker
 import java.io.File
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -53,8 +55,20 @@ class AppContainer(context: Context, private val isAppInForeground: () -> Boolea
         AlignmentProcessor(appContext.filesDir, paintingRepository, AttemptCounter(appContext))
     }
 
+    val videoGallery: VideoGallery by lazy { VideoGallery(appContext) }
+
+    val videoMaker: VideoMaker by lazy { VideoMaker(File(appContext.cacheDir, "video")) }
+
     /** Da chiamare dopo ogni scatto, dopo una correzione dei bordi e all'avvio (scatti fatti prima di questa versione). */
     fun requestAlignment() = enqueueAlignment(appContext)
+
+    /** «Tienila così» su una foto tagliata. */
+    fun keepCutShot(sessionId: Long) {
+        appScope.launch {
+            paintingRepository.keepCut(sessionId)
+            requestAlignment()
+        }
+    }
 
     /** All'avvio: in coda solo se c'è davvero qualcosa da fare. */
     fun resumeAlignment() {

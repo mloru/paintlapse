@@ -29,6 +29,7 @@ import it.mirkolorusso.paintlapse.data.AlignmentStatus
 import it.mirkolorusso.paintlapse.data.PaintingRepository
 import it.mirkolorusso.paintlapse.data.Session
 import it.mirkolorusso.paintlapse.data.alignmentStatus
+import it.mirkolorusso.paintlapse.data.canKeepCut
 import it.mirkolorusso.paintlapse.data.isPending
 import it.mirkolorusso.paintlapse.photo.PixelSize
 import it.mirkolorusso.paintlapse.photo.decodePhoto
@@ -72,6 +73,9 @@ enum class ShotCheck {
 
     /** La tela non si sovrappone alle foto precedenti: conviene rifarla. */
     RETAKE,
+
+    /** Manca un pezzetto di tela: rifarla, o tenerla completata con la foto precedente. */
+    CUT,
 
     /** Bordi della tela non riconosciuti: vanno indicati a mano (o si rifà la foto). */
     CANVAS_NOT_FOUND,
@@ -118,7 +122,10 @@ class CameraViewModel(
     private val filesDir: File,
     /** Lo schermo: l'overlay non serve più grande, quindi si decodifica a questa misura. */
     private val overlayLimit: PixelSize,
+    /** Fuori dal ViewModel: la schermata si chiude subito dopo la scelta. */
+    private val keepCutShot: (Long) -> Unit,
 ) : ViewModel() {
+    private var lastSessionId: Long? = null
     private val _uiState = MutableStateFlow(CameraUiState(opacity = overlaySettings.opacity))
     val uiState: StateFlow<CameraUiState> = _uiState.asStateFlow()
 
@@ -217,6 +224,7 @@ class CameraViewModel(
         viewModelScope.launch {
             try {
                 val sessionId = job.await()
+                lastSessionId = sessionId
                 _uiState.update { it.copy(saving = false, check = ShotCheck.CHECKING) }
                 val check = awaitCheck(sessionId)
                 _uiState.update { it.copy(check = check) }
@@ -236,13 +244,21 @@ class CameraViewModel(
         }
         return when {
             session?.alignmentStatus != AlignmentStatus.FAILED -> ShotCheck.DONE
+            session.canKeepCut -> ShotCheck.CUT
             repository.getPainting(paintingId)?.corners == null -> ShotCheck.CANVAS_NOT_FOUND
             else -> ShotCheck.RETAKE
         }
     }
 
-    /** «Rifai la foto»: si torna a inquadrare. Quella di prima resta salvata, solo fuori dal timelapse. */
+    /** «Rifai la foto»: si torna a inquadrare. Quella di prima resta salvata, solo fuori dal video. */
     fun retake() = _uiState.update { it.copy(check = null) }
+
+    /** «Tienila così»: si rielabora in background, qui non c'è altro da aspettare. */
+    fun keepCut() {
+        val sessionId = lastSessionId ?: return
+        _uiState.update { it.copy(check = ShotCheck.DONE) }
+        keepCutShot(sessionId)
+    }
 
     /** «Va bene così». */
     fun acceptShot() = _uiState.update { it.copy(check = ShotCheck.DONE) }
@@ -303,6 +319,7 @@ fun rememberCameraViewModel(paintingId: Long): CameraViewModel {
                     app.container.overlaySettingsStore,
                     app.filesDir,
                     PixelSize(minOf(metrics.widthPixels, metrics.heightPixels), maxOf(metrics.widthPixels, metrics.heightPixels)),
+                    app.container::keepCutShot,
                 )
             }
         },
