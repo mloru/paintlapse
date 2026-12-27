@@ -38,10 +38,14 @@ Per girare la fotocamera: emulatore con `-grpc <porta>` e chiamata `setPhysicalM
 ## Da provare sul Pixel, con Mirko
 - [ ] Il contorno segue la mano senza ritardo? Il telefono si scalda?
 - [ ] 1,5% e 3% sono giusti a mano libera? Se non si aggancia mai, alzare `SNAP_ENTER`; se si stacca di continuo, `SNAP_EXIT`.
-- [ ] Il colpetto si sente? Segue l'impostazione «vibrazione al tocco»: se è spenta, non c'è.
+- [ ] Il colpetto si sente, anche con la «vibrazione al tocco» spenta? E con il telefono in silenzioso?
 - [ ] La tela **bianca** su un muro chiaro si riconosce?
 - [ ] Il blocco dell'esposizione funziona con i tre flussi? Nel log `PaintLapseCamera` deve esserci `ramo LOCKED`. Sull'emulatore è provato con foto e analisi, non con
   anche l'anteprima.
+
+## Deciso da Mirko (27/12/2026)
+- **Il colpetto c'è sempre**, anche con la vibrazione al tocco spenta. Serve il permesso `VIBRATE`, che Android concede senza chiedere. Usa `Vibrator` con l'uso
+  «media»: con l'uso «tocco» seguirebbe l'impostazione.
 
 ## Decisioni prese in autonomia
 - **Nessun interruttore per spegnerlo.** Se dà fastidio si aggiunge accanto a «Nascondi». La trasparenza resta com'è.
