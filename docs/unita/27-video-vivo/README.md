@@ -4,15 +4,15 @@
 Dai primi video veri (quadro del maiale, 01/01/2027) sono usciti tre difetti, corretti qui. Foto e fotogrammi salvati non cambiano mai: si ritocca solo il video.
 1. **Quadro finito spento.** L'allineamento porta tutte le foto alla luce della prima, che era la più scura. Ora si misura quanto l'**ultima** foto è cambiata e si applica a tutto
    il video la correzione inversa. Uguale per tutte, quindi niente sbalzi.
-2. **Colore che torna indietro** (notato da Mirko). È il riflesso della lampada sulla pittura lucida, e c'è già negli originali. Dove una zona è uguale prima e dopo ma in mezzo
-   è più chiara, si rimette quello che c'era.
+2. **Colore che torna indietro** (notato da Mirko). È il riflesso della lampada sulla pittura lucida, e c'è già negli originali. Una zona dipinta non sbiadisce: se in una foto vicina
+   (fino a 3 prima e 3 dopo) la stessa pittura è più scura e piena, si prende da lì. Vale anche per la prima e l'ultima foto.
 3. **Striscia sotto la tela.** Si ritaglia l'1,2% da ogni lato, anche con «Uniforma la luce» spento. I primi due valgono solo con l'interruttore acceso.
 
 ## Ordine di lettura
 1. `VideoMaker.make` e `encode`: ombre → colori → riflessi → luce finale e ritaglio (in `read`).
 2. `video/FinalLight.kt`: la correzione unica. Luminosità intera, **tinta a metà**, poi si schiarisce finché i bianchi sono bianchi (al massimo 1,25 volte).
 3. `LightNormalizer.gain` e `apply`: `normalize` divisa in due, per misurare su una foto e applicare alle altre.
-4. `video/GlareRemover.kt`: i riflessi.
+4. `video/GlareRemover.kt`: i riflessi. `compare` decide se è «la stessa pittura più un po' di bianco», `clean` sceglie la foto da cui copiare.
 5. Test: `FinalLightTest` (foto vere), `GlareRemoverTest` (quadri disegnati).
 
 ## Concetti, con paragoni PHP
@@ -21,10 +21,12 @@ Dai primi video veri (quadro del maiale, 01/01/2027) sono usciti tre difetti, co
 - **`own(...)` e `withMats`:** le immagini di OpenCV stanno fuori dalla memoria gestita da Kotlin e vanno liberate a mano. `withMats` le libera alla fine, come un `finally`.
 
 ## Misure (8 foto del maiale, emulatore)
-Cielo, lato scuro contro lato chiaro: da 0,79 a 1,03 (1 = uguali). Riflessi tolti in tutte e 6 le foto in mezzo, dall'1 al 6% della tela. Primo video in circa 10 secondi, il secondo in 2.
+Cielo, lato scuro contro lato chiaro: da 0,79 a 1,03 (1 = uguali). Riflessi tolti in tutte e 8 le foto, dal 4 al 38% della tela (la prima versione, più prudente, si fermava al 6% e se ne vedevano ancora molti). Primo video in circa 10 secondi, il secondo in 2.
 
 ## Limiti e decisioni
 - **Tinta a metà:** con tutta la tinta dell'ultima foto, fatta sotto una lampada calda, il cielo diventava grigio.
-- **La prima e l'ultima foto tengono i loro riflessi:** senza un prima e un dopo, un velo e una mano di pittura più chiara sono indistinguibili. Si rimedia rifacendo la foto.
+- **Un riflesso resta** se la stessa pittura non si vede senza riflesso in nessuna delle foto vicine, o se è su una zona quasi bianca.
+- **Una zona ridipinta con lo stesso colore più chiaro** verrebbe presa per un riflesso: in un paint by numbers ogni zona ha un colore solo, quindi si accetta.
+- **Numeri e contorni già coperti** non devono ricomparire: dove l'altra foto ha un segno stampato che qui non c'è più, non si copia.
 - Se la luce dell'ultima foto è molto sbilanciata, lo diventa tutto il video.
 - L'ombra presente in tutte le foto **tranne l'ultima** si attenua da sola. Quella presente in tutte resta nel backlog.

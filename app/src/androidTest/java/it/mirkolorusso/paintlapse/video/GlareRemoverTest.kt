@@ -52,17 +52,26 @@ class GlareRemoverTest {
         for (i in frames.indices - 3) assertEquals("foto ${i + 1}", frames[i], clean[i])
     }
 
-    /** Senza una foto dopo non c'è la prova: potrebbe essere una mano di pittura più chiara. */
+    /** Anche all'inizio e alla fine: una zona dipinta non sbiadisce verso il bianco. */
     @Test
-    fun nellUltimaFotoNonSiTocca() {
-        val frames = listOf(4, 4, 4, 4).mapIndexed { i, shot -> save(drawnCanvas(shot).also { if (i == 3) veil(it) }, i) }
-        assertEquals(frames, GlareRemover(File(dir, "uscita")).clean(frames))
+    fun ancheNellaPrimaENellUltimaFoto() {
+        for (veiled in listOf(0, 3)) {
+            val frames = listOf(4, 4, 4, 4).mapIndexed { i, shot -> save(drawnCanvas(shot).also { if (i == veiled) veil(it) }, i) }
+            val clean = GlareRemover(File(dir, "uscita$veiled")).clean(frames)
+            assertTrue("foto ${veiled + 1}: resta ${far(clean[veiled], drawnCanvas(4))}", far(clean[veiled], drawnCanvas(4)) < 6)
+            dir.listFiles { f -> f.extension == "png" }!!.forEach { it.delete() }
+        }
     }
 
-    /** Ogni casella cambia una volta sola e poi resta: niente da togliere, nemmeno se la pittura è più chiara di prima. */
+    /** Ogni casella cambia una volta sola: la pittura nuova non deve comparire prima del tempo, né sparire. */
     @Test
     fun laPitturaNuovaResta() {
         val frames = (1..SHOTS).map { save(drawnCanvas(it), it) }
-        assertEquals(frames, GlareRemover(File(dir, "uscita")).clean(frames))
+        val clean = GlareRemover(File(dir, "uscita")).clean(frames)
+        for (i in frames.indices) withMats {
+            val d = mat()
+            Core.absdiff(own(Imgcodecs.imread(clean[i].path)), own(Imgcodecs.imread(frames[i].path)), d)
+            assertTrue("foto ${i + 1}", Core.mean(d).`val`.take(3).average() < 1.0)
+        }
     }
 }
