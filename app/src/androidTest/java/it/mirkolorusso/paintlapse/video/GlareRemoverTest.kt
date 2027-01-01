@@ -151,6 +151,19 @@ class GlareRemoverTest {
         assertTrue("resta ${far(clean[3], dark())}", far(clean[3], dark()) < 2)
     }
 
+    /** Sotto una lampada calda la tela è beige, non bianca: resta tela finché non viene dipinta. */
+    @Test
+    fun laTelaBeigeNonSiDipingePrimaDelTempo() {
+        fun warm(shot: Int) = drawnCanvas(shot).also { Core.multiply(it, Scalar(0.66, 0.78, 0.9), it) }
+        fun zone(painted: Boolean, shot: Int) = warm(shot).also {
+            Imgproc.rectangle(it, area, if (painted) Scalar(90.0, 110.0, 128.0) else Scalar(150.0, 184.0, 214.0), -1)
+        }
+        val shots = listOf(2, 3, 4, 5, 6)
+        val frames = shots.mapIndexed { i, shot -> save(zone(i >= 3, shot), i) }
+        val clean = GlareRemover(File(dir, "uscita")).clean(frames)
+        for (i in frames.indices) assertTrue("foto ${i + 1}: ${far(clean[i], zone(i >= 3, shots[i]))}", far(clean[i], zone(i >= 3, shots[i])) < 2)
+    }
+
     /** Una zona ripassata con un colore più chiaro, o più scuro, e rimasta così: è pittura, e ogni foto tiene il suo colore. */
     @Test
     fun unaZonaRidipintaTieneIlColoreNuovo() {

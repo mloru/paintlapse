@@ -28,6 +28,18 @@ Cielo, lato scuro contro lato chiaro: da 0,79 a 1,03 (1 = uguali). Riflessi tolt
 prima del tempo 0%, colori assenti da tutte le foto 0%, pittura sparita 0% (nella foto 4 segna 0,6%, ma sono nuvole che nell'originale erano in ombra). Errori messi apposta: trovati tutti e tre.
 Le zone cambiate, fra 0,2 e 5% della tela, sono ombre e riflessi. Dove le foto non concordano vale la più scura, non la media: la media contiene i riflessi.
 
+## Limiti ricavati dalle foto (01/01/2027, ramo `feature/video-stabile`)
+Mirko ha notato che la fascia marrone cambiava fra un fotogramma e l'altro, e ha chiesto se le correzioni rischiassero di rovinare altri quadri. Sì: alcune soglie valevano solo per il maiale.
+- **Stessa pittura, stessa foto.** Per ogni punto si prende la prima foto fra le più scure, la stessa per tutto il video (`pickSource`). Prima la scelta cambiava a ogni fotogramma, e con lei la trama.
+- **Quanto può cambiare un colore** si misura per ogni coppia di foto (`usualOff`): scarto tipico più 4,5 volte la sua variazione. Fra la foto 5 e la 1, con luci diverse, è 11,4; con luci simili circa 6. Prima era 8 per tutte.
+- **Che cos'è «bianco»** si misura sulla prima foto (`neutral`). Sotto una lampada calda la tela è beige: scambiata per pittura, veniva riempita con i colori dipinti dopo. Il difetto era anche nella versione precedente.
+- **Zona ridipinta** (`sameCoat`): se il colore cambia una volta e resta fermo (almeno 2 foto prima e 3 dopo) è pittura, e non si tocca. Prima tornava al colore vecchio.
+
+Pittura che non cambia, variazione media fra una foto e la successiva (livelli su 255): maiale da 3,9 a 3,1 rispetto alla versione precedente. Serie del Pixel mai usate per tarare, prima e dopo il passaggio dei riflessi:
+2,6 → 1,8, 4,6 → 2,0, 4,4 → 2,9. Colori assenti da tutte le foto: al massimo 0,2% della tela. Togliere la tinta prima del confronto non serve: quella rimasta è sotto l'1%.
+**Attenzione:** sono altre luci e un altro telefono, ma quasi sempre lo stesso soggetto. Il primo quadro davvero diverso sarà «Lucilla». Una zona ridipinta nelle ultime due foto può ancora tornare al colore vecchio.
+Con 19 foto il passaggio dei riflessi richiede circa 50 secondi sull'emulatore (16 con 9 foto): da misurare sul telefono.
+
 ## Limiti e decisioni
 - **Tinta a metà:** con tutta la tinta dell'ultima foto, fatta sotto una lampada calda, il cielo diventava grigio.
 - **Un riflesso resta** se la stessa pittura non si vede senza riflesso in nessuna delle foto vicine, o se è su una zona quasi bianca.
