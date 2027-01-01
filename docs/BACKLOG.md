@@ -28,7 +28,7 @@ Ogni unità ha la cartella `docs/unita/NN-nome/`.
   sposta: sinistra pulita nelle foto 1 e 4, destra nella 7, il centro in nessuna. In più si vede la trama della tela, a righe verticali. Misure: `verifiche/primo-quadro/biancastro.py`.
   **Prova sul PC (01/01/2027), da far vedere a Mirko:** tra una foto e l'altra la fascia ormai è ferma (al più 5 livelli su 255); restava il centro più chiaro. Togliendo lo schiarimento graduale dentro i confini
   della zona, la luminosità passa da 58-90 a 58-69. Su tutte le zone però ingrigisce il cielo, perché azzurri diversi sembrano una zona sola: va limitata alle zone scure e chiuse (9 nel maiale), dove il resto del quadro non cambia.
-  Confronto: `verifiche/primo-quadro/esperimento/confronto-zona-un-colore.mp4`; codice: `livella-scure.py` lì accanto. Nell'app solo se Mirko la vuole: sarebbe un quinto cursore, da provare prima su un altro quadro.
+  Confronto: `verifiche/primo-quadro/esperimento/confronto-zona-un-colore.mp4`; codice: `livella-scure.py` lì accanto. **Mirko (01/01/2027): la prova è più fedele di adesso**, quindi si fa; resta da decidere quando. Da sistemare: la luminosità è uniforme, ma a destra la tinta resta più rossa. Immagine chiara: `guarda-qui.png` lì accanto.
   Attenzione: il solo colore non basta a dire se due zone sono uguali. Nel maiale il 38 e il nero accanto differiscono di circa 3 livelli su 255 nella tinta, meno di un riflesso.
 - **Luce uniforme nel video: resta l'ombra fissa (idea di Mirko, 25/12/2026).** Il cavalletto fa ombra in alto al centro del quadro. Già fatti: l'interruttore
   «Uniforma la luce» (unità 22), le ombre di passaggio (unità 23), quelle che restano fino all'ultima foto (unità 24) e i colori fra giorno e sera (unità 25).
