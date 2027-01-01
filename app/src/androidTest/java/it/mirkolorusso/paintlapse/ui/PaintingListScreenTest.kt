@@ -28,13 +28,16 @@ class PaintingListScreenTest {
     val rule = createComposeRule()
 
     private val created = mutableListOf<Pair<String, String>>()
+    private val opened = mutableListOf<Long>()
+    private val finished = mutableListOf<Long>()
 
     private fun mostra(stato: PaintingListUiState) {
         rule.setContent {
             PaintLapseTheme {
                 PaintingListScreen(
                     uiState = stato,
-                    onPaintingClick = {},
+                    onPaintingClick = { opened += it },
+                    onSetFinished = { id, _ -> finished += id },
                     onOpenUpdates = {},
                     onCreatePainting = { input, fallback -> created += input to fallback },
                     today = LocalDate.of(2026, 12, 21),
@@ -80,6 +83,34 @@ class PaintingListScreenTest {
     fun etichettaFinitoSoloPerIQuadriFiniti() {
         mostra(PaintingListUiState.Loaded(listOf(quadro(1, "Girasoli"), quadro(2, "Faro", PaintingStatus.FINISHED))))
         rule.onNodeWithText("Finito · ", substring = true).assertIsDisplayed()
+    }
+
+    private fun segnaFinito() {
+        rule.onNodeWithContentDescription("Opzioni di Girasoli").performClick()
+        rule.onNodeWithText("Segna come finito").performClick()
+    }
+
+    @Test
+    fun primaDiFinireSiControllaLUltimaFoto() {
+        mostra(PaintingListUiState.Loaded(listOf(quadro(1, "Girasoli", sessioni = 3))))
+        segnaFinito()
+        rule.onNodeWithText("con le lampade spente", substring = true).assertIsDisplayed()
+        assertEquals(emptyList<Long>(), finished)
+        rule.onNodeWithText("Scatta un'altra foto").performClick()
+        assertEquals(listOf(1L), opened)
+        assertEquals(emptyList<Long>(), finished)
+
+        segnaFinito()
+        rule.onNodeWithText("Il quadro è finito").performClick()
+        assertEquals(listOf(1L), finished)
+        rule.onNodeWithText("L'ultima foto è venuta bene?").assertDoesNotExist()
+    }
+
+    @Test
+    fun senzaFotoSiFinisceSubito() {
+        mostra(PaintingListUiState.Loaded(listOf(quadro(1, "Girasoli"))))
+        segnaFinito()
+        assertEquals(listOf(1L), finished)
     }
 
     private fun apriDialog() = rule.onNodeWithText("Nuovo quadro", useUnmergedTree = true).performClick()

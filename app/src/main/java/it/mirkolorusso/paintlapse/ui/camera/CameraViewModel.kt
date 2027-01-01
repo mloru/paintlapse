@@ -32,6 +32,7 @@ import it.mirkolorusso.paintlapse.data.Session
 import it.mirkolorusso.paintlapse.data.alignmentStatus
 import it.mirkolorusso.paintlapse.data.canKeepCut
 import it.mirkolorusso.paintlapse.data.isPending
+import it.mirkolorusso.paintlapse.photo.PhotoProblem
 import it.mirkolorusso.paintlapse.photo.PixelSize
 import it.mirkolorusso.paintlapse.photo.ShotError
 import it.mirkolorusso.paintlapse.photo.ShotException
@@ -83,6 +84,12 @@ enum class ShotCheck {
     /** Manca un pezzetto di tela: rifarla, o tenerla completata con la foto precedente. */
     CUT,
 
+    /** Allineata, ma mossa o sfocata. */
+    BLURRED,
+
+    /** Allineata, ma con una parte della tela molto più scura dell'altra. */
+    UNEVEN,
+
     /** Bordi della tela non riconosciuti: vanno indicati a mano (o si rifà la foto). */
     CANVAS_NOT_FOUND,
 }
@@ -117,6 +124,8 @@ data class CameraUiState(
     val overlayVisible: Boolean = true,
     /** Contorno della tela e colpetto. Si ricorda; spento, la tela non si cerca proprio. */
     val snapEnabled: Boolean = true,
+    /** Consigli per una buona foto, prima di scattare. Si ricorda. */
+    val tips: Boolean = true,
 )
 
 /**
@@ -139,10 +148,15 @@ class CameraViewModel(
     private val overlayLimit: PixelSize,
     /** Fuori dal ViewModel: la schermata si chiude subito dopo la scelta. */
     private val keepCutShot: (Long) -> Unit,
+    private val inspect: suspend (paintingId: Long, sessionId: Long) -> PhotoProblem?,
+    private val replacePhoto: (oldId: Long, newId: Long) -> Job,
 ) : ViewModel() {
     private var lastSessionId: Long? = null
+
+    /** La foto venuta male che lei sta rifacendo: sparisce quando la nuova è a posto. */
+    private var toReplace: Long? = null
     private var checkJob: Job? = null
-    private val _uiState = MutableStateFlow(CameraUiState(opacity = overlaySettings.opacity, snapEnabled = overlaySettings.snap))
+    private val _uiState = MutableStateFlow(CameraUiState(opacity = overlaySettings.opacity, snapEnabled = overlaySettings.snap, tips = overlaySettings.tips))
     val uiState: StateFlow<CameraUiState> = _uiState.asStateFlow()
 
     private val _snap = MutableStateFlow(SnapState())
@@ -215,6 +229,11 @@ class CameraViewModel(
         _uiState.update { it.copy(snapEnabled = enabled) }
     }
 
+    fun onTipsChange(enabled: Boolean) {
+        overlaySettings.tips = enabled
+        _uiState.update { it.copy(tips = enabled) }
+    }
+
     // Rotazione sempre ROTATION_0: la schermata di scatto è bloccata in verticale (vedi CameraScreen), quindi ogni foto ha
     // lo stesso orientamento rispetto al telefono e l'overlay dell'ultimo scatto combacia con l'anteprima.
     private val preview: Preview = Preview.Builder()
@@ -277,13 +296,14 @@ class CameraViewModel(
             try {
                 val sessionId = job.await()
                 lastSessionId = sessionId
+                val replacing = toReplace?.let { replacePhoto(it, sessionId) }
                 _uiState.update { it.copy(saving = false, check = ShotCheck.CHECKING, canSkipCheck = false) }
                 checkJob = viewModelScope.launch {
                     val patience = launch {
                         delay(SKIP_AFTER_MILLIS)
                         _uiState.update { it.copy(canSkipCheck = true) }
                     }
-                    val check = awaitCheck(sessionId)
+                    val check = awaitCheck(sessionId, replacing)
                     patience.cancel()
                     Log.i(TAG, "esito dello scatto $sessionId: $check")
                     _uiState.update { it.copy(check = check) }
@@ -298,10 +318,19 @@ class CameraViewModel(
         }
     }
 
-    private suspend fun awaitCheck(sessionId: Long): ShotCheck {
+    private suspend fun awaitCheck(sessionId: Long, replacing: Job?): ShotCheck {
+        // Se la foto sostituita era la prima del quadro, questa prende il suo posto e si rielabora: l'esito che conta è quello dopo.
+        replacing?.join()
         val session = repository.observeSession(sessionId).filterNotNull().first { !it.isPending }
         return when {
-            session.alignmentStatus != AlignmentStatus.FAILED -> ShotCheck.DONE
+            session.alignmentStatus != AlignmentStatus.FAILED -> {
+                toReplace = null
+                when (inspect(paintingId, sessionId)) {
+                    PhotoProblem.BLURRED -> ShotCheck.BLURRED
+                    PhotoProblem.UNEVEN -> ShotCheck.UNEVEN
+                    null -> ShotCheck.DONE
+                }
+            }
             session.canKeepCut -> ShotCheck.CUT
             repository.getPainting(paintingId)?.corners == null -> ShotCheck.CANVAS_NOT_FOUND
             else -> ShotCheck.RETAKE
@@ -317,11 +346,18 @@ class CameraViewModel(
     /** «Rifai la foto»: si torna a inquadrare. Quella di prima resta salvata, solo fuori dal video. */
     fun retake() = _uiState.update { it.copy(check = null) }
 
+    /** «Rifai la foto» per una foto venuta male ma allineata: nel video ci entrerebbe, quindi la nuova prende il suo posto. */
+    fun retakeReplacing() {
+        toReplace = lastSessionId
+        retake()
+    }
+
     /** «Tienila così»: si rielabora in background, qui non c'è altro da aspettare. */
     fun keepCut() {
         val sessionId = lastSessionId ?: return
         _uiState.update { it.copy(check = ShotCheck.DONE) }
         keepCutShot(sessionId)
+        toReplace = null
     }
 
     /** «Va bene così». */
@@ -392,6 +428,8 @@ fun rememberCameraViewModel(paintingId: Long): CameraViewModel {
                     app.filesDir,
                     PixelSize(minOf(metrics.widthPixels, metrics.heightPixels), maxOf(metrics.widthPixels, metrics.heightPixels)),
                     app.container::keepCutShot,
+                    app.container.photoInspector::inspect,
+                    app.container::replacePhoto,
                 )
             }
         },

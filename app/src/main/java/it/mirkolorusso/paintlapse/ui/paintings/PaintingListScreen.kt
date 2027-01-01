@@ -8,6 +8,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -87,6 +89,7 @@ fun PaintingListScreen(
     // rememberSaveable: il dialog aperto sopravvive a rotazione e morte del processo.
     var dialogOpen by rememberSaveable { mutableStateOf(false) }
     var renamingId by rememberSaveable { mutableStateOf<Long?>(null) }
+    var finishingId by rememberSaveable { mutableStateOf<Long?>(null) }
     var deletingId by rememberSaveable { mutableStateOf<Long?>(null) }
     val defaultTitle = stringResource(
         R.string.quadro_titolo_predefinito,
@@ -178,7 +181,7 @@ fun PaintingListScreen(
                                 onCardClick = { onCardClick(painting.id) },
                                 onPhotosClick = { onPhotosClick(painting.id) },
                                 onRename = { renamingId = painting.id },
-                                onSetFinished = { onSetFinished(painting.id, it) },
+                                onSetFinished = { finished -> if (finished && painting.sessionCount > 0) finishingId = painting.id else onSetFinished(painting.id, finished) },
                                 onDelete = { deletingId = painting.id },
                             )
                         }
@@ -214,6 +217,19 @@ fun PaintingListScreen(
             confirmLabel = R.string.quadro_rinomina_salva,
         )
     }
+    paintings.firstOrNull { it.id == finishingId }?.let { painting ->
+        FinishPaintingDialog(
+            onConfirm = {
+                finishingId = null
+                onSetFinished(painting.id, true)
+            },
+            onShoot = {
+                finishingId = null
+                onPaintingClick(painting.id)
+            },
+            onDismiss = { finishingId = null },
+        )
+    }
     paintings.firstOrNull { it.id == deletingId }?.let { painting ->
         DeletePaintingDialog(
             painting,
@@ -224,6 +240,18 @@ fun PaintingListScreen(
             onDismiss = { deletingId = null },
         )
     }
+}
+
+/** Il momento in cui si sa qual è l'ultima foto: la luce del video viene da lì, e rifarla adesso è ancora facile. */
+@Composable
+private fun FinishPaintingDialog(onConfirm: () -> Unit, onShoot: () -> Unit, onDismiss: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.quadro_finito_titolo)) },
+        text = { Text(stringResource(R.string.quadro_finito_testo), Modifier.verticalScroll(rememberScrollState())) },
+        confirmButton = { TextButton(onClick = onConfirm) { Text(stringResource(R.string.quadro_finito_conferma)) } },
+        dismissButton = { TextButton(onClick = onShoot) { Text(stringResource(R.string.quadro_finito_scatta)) } },
+    )
 }
 
 @Composable

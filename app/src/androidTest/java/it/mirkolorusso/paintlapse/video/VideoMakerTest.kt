@@ -31,7 +31,7 @@ import org.junit.runner.RunWith
 @RunWith(AndroidJUnit4::class)
 class VideoMakerTest {
     private val dir = File(ApplicationProvider.getApplicationContext<Context>().cacheDir, "prova-video")
-    private val maker = VideoMaker(File(dir, "uscita"), ShadowRemover(File(dir, "ombre")), ColorMatcher(File(dir, "colori")), TrueLight(File(dir, "luce")))
+    private val maker = VideoMaker(File(dir, "uscita"), ShadowRemover(File(dir, "ombre")), ColorMatcher(File(dir, "colori")), GlareRemover(File(dir, "riflessi")), TrueLight(File(dir, "luce")))
     private val colors = listOf(Color.rgb(200, 60, 50), Color.rgb(60, 170, 80), Color.rgb(50, 80, 190))
 
     @Before

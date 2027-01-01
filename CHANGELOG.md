@@ -12,6 +12,13 @@ Nelle versioni già pubblicate si può migliorare il testo, non i fatti. Ogni vo
 ## In preparazione (non pubblicato)
 ### Novità
 - Puoi scegliere quanto dura il video: nella schermata «Video» tocca «Cambia ritmo» e scegli «Lento», «Normale» o «Veloce». Con «Su misura» decidi tu quanto resta ferma ogni foto e quanto dura la dissolvenza.
+- Dopo lo scatto l'app ti avvisa se la foto è mossa o sfocata, o se una parte della tela è molto più scura dell'altra. Puoi tenerla così o rifarla: la nuova prende il posto di quella venuta male.
+### Miglioramenti
+- L'app spiega come scattare bene le due foto che contano di più per il video: la prima, quando crei il quadro, e l'ultima, quando tocchi «Segna come finito». Se l'ultima non è venuta bene, puoi rifarla subito da lì.
+- Nella fotocamera, prima di scattare, vedi in alto i consigli su luce, ombre e riflessi. Si spengono con «Consigli», e la scelta resta.
+- Con «Uniforma la luce» acceso il video è più luminoso e il quadro finito ha colori più vivi. Prima, se la prima foto era scura, restava spento fino alla fine.
+- Con «Uniforma la luce» acceso spariscono anche i riflessi della lampada sulla pittura, che facevano sembrare il colore più chiaro per un attimo. Se ne resta uno, scatta un'altra foto spostandoti un po'.
+- Nel video non si vede più la striscia di tavolo o di cavalletto lungo il bordo della tela.
 
 ## 1.7.0 (versionCode 10) — 28/12/2026, 00:10
 ### Novità

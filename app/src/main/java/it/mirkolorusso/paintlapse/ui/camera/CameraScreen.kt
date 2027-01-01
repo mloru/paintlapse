@@ -54,6 +54,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -110,6 +111,14 @@ fun CameraScreen(
             R.string.camera_tagliata_titolo, R.string.camera_tagliata_testo,
             R.string.camera_rifai to viewModel::retake, R.string.camera_tagliata_tieni to viewModel::keepCut,
         )
+        ShotCheck.BLURRED -> CheckDialog(
+            R.string.camera_mossa_titolo, R.string.camera_mossa_testo,
+            R.string.camera_rifai to viewModel::retakeReplacing, R.string.camera_tagliata_tieni to viewModel::acceptShot,
+        )
+        ShotCheck.UNEVEN -> CheckDialog(
+            R.string.camera_luce_titolo, R.string.camera_luce_testo,
+            R.string.camera_rifai to viewModel::retakeReplacing, R.string.camera_tagliata_tieni to viewModel::acceptShot,
+        )
         ShotCheck.CANVAS_NOT_FOUND -> CheckDialog(
             R.string.camera_tela_titolo, R.string.camera_tela_testo,
             R.string.camera_tela_indica to onEditCanvas, R.string.camera_rifai to viewModel::retake,
@@ -119,7 +128,17 @@ fun CameraScreen(
 
     Scaffold(
         modifier = modifier,
-        topBar = { TopAppBar(title = { Text(uiState.title.orEmpty()) }) },
+        topBar = {
+            TopAppBar(
+                title = { Text(uiState.title.orEmpty(), maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                // Qui e non accanto a «Contorno»: in basso non c'è più spazio, e al primo scatto quella riga non c'è.
+                actions = {
+                    if (permission.state == CameraPermissionState.GRANTED) {
+                        ToggleChip(R.string.camera_consigli, uiState.tips, viewModel::onTipsChange, Modifier.padding(end = 12.dp))
+                    }
+                },
+            )
+        },
     ) { innerPadding ->
         Box(modifier = Modifier.fillMaxSize().padding(innerPadding), contentAlignment = Alignment.Center) {
             if (permission.state == CameraPermissionState.GRANTED) {
@@ -228,6 +247,9 @@ private fun CameraPreview(viewModel: CameraViewModel, uiState: CameraUiState) {
             )
         }
         if (request != null) SnapOutline(viewModel.snap)
+        if (request != null && uiState.tips) {
+            uiState.hasPreviousShot?.let { Tips(firstShot = !it, Modifier.align(Alignment.TopCenter)) }
+        }
         if (uiState.unavailable) {
             Text(stringResource(R.string.camera_non_disponibile), color = Color.White)
         } else {
@@ -282,6 +304,31 @@ private fun CameraPreview(viewModel: CameraViewModel, uiState: CameraUiState) {
 
 private val PanelColor = Color.Black.copy(alpha = 0.6f)
 
+/** Cosa controllare prima di scattare. Poche righe: coprono il bordo alto dell'anteprima, e chi le conosce le spegne. */
+@Composable
+private fun Tips(firstShot: Boolean, modifier: Modifier = Modifier) {
+    Text(
+        stringResource(if (firstShot) R.string.camera_consigli_prima else R.string.camera_consigli_altre),
+        modifier.fillMaxWidth().background(PanelColor).padding(horizontal = 16.dp, vertical = 6.dp),
+        color = Color.White,
+        style = MaterialTheme.typography.bodySmall,
+        textAlign = TextAlign.Center,
+    )
+}
+
+/** Un interruttore piccolo, con la spunta quando è acceso. */
+@Composable
+private fun ToggleChip(label: Int, selected: Boolean, onChange: (Boolean) -> Unit, modifier: Modifier = Modifier, labelColor: Color = Color.Unspecified) {
+    FilterChip(
+        selected = selected,
+        onClick = { onChange(!selected) },
+        label = { Text(stringResource(label)) },
+        modifier = modifier,
+        leadingIcon = if (selected) ({ Text("✓", Modifier.clearAndSetSemantics {}) }) else null,
+        colors = FilterChipDefaults.filterChipColors(labelColor = labelColor),
+    )
+}
+
 /** Primo scatto: la tela è ancora vuota, non c'è nulla da sovrapporre. */
 @Composable
 private fun FirstShotHint() {
@@ -333,13 +380,7 @@ private fun OverlayControls(
                     modifier = Modifier.clearAndSetSemantics {},
                 )
             }
-            FilterChip(
-                selected = snap,
-                onClick = { onSnapChange(!snap) },
-                label = { Text(stringResource(R.string.camera_contorno)) },
-                leadingIcon = if (snap) ({ Text("✓", Modifier.clearAndSetSemantics {}) }) else null,
-                colors = FilterChipDefaults.filterChipColors(labelColor = Color.White),
-            )
+            ToggleChip(R.string.camera_contorno, snap, onSnapChange, labelColor = Color.White)
             TextButton(onClick = onToggle) {
                 Text(stringResource(if (visible) R.string.camera_overlay_nascondi else R.string.camera_overlay_mostra), color = Color.White)
             }

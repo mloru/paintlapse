@@ -8,6 +8,8 @@ I passi tecnici del rilascio sono in `scripts/README.md` (`rilascia.sh`).
 ## 1. Prossima versione
 Ogni unità nuova aggiunge qui le sue prove.
 - [ ] «Cambia ritmo»: un video lento e uno «Su misura»; uscendo e rientrando la scelta resta.
+- [ ] Il video del maiale rifatto: colori più vivi, niente striscia in basso, muso che non sbiadisce nelle foto in mezzo. Quanti secondi impiega sull'A25?
+- [ ] Un quadro fotografato sul Pixel con luci diverse: il video non prende una tinta strana.
 
 ## 2. Rimaste dalla 1.7.0 (pubblicata il 28/12/2026)
 Le prove fatte prima di pubblicare sono nella storia di questo file (tag `v1.7.0`).
@@ -30,3 +32,7 @@ Rimaste dalle prime unità, sul Pixel (senza urgenza):
 - [ ] Quadri e foto ci sono ancora; scegliere con lei la cartella della copia di sicurezza.
 - [ ] Quadro in corso con foto in orizzontale: «Foto» → «Ruota» finché è dritto.
 - [ ] Carattere «A mano» della data: si legge bene? (sul Samsung può essere diverso)
+- [ ] «Segna come finito»: prima compaiono i consigli sull'ultima foto; «Scatta un'altra foto» apre la fotocamera e il quadro resta in corso.
+- [ ] Fotocamera: i consigli in alto si leggono, non coprono la tela inquadrata, e con «Consigli» spento non tornano.
+- [ ] Foto mossa apposta: compare «La foto è mossa o sfocata». «Rifai la foto», scatta bene: in «Foto» ce n'è una sola, quella nuova.
+- [ ] Foto con la lampada tutta da un lato: compare l'avviso sulla luce. Con la luce di tutti i giorni **non** deve comparire: se succede spesso, alzare la tolleranza (`MIN_BALANCE_SHARE`).

@@ -7,14 +7,20 @@ Ogni unità ha la cartella `docs/unita/NN-nome/`.
 ## Da fare
 
 ### In corso o pronte da iniziare (Claude da solo)
-- **Dal primo quadro finito (video reali, 01/01/2027; foto in `testdata/2027-01-01-maiale/`, 8 scatti dall'A25):**
-  - **Video spento.** Con «Uniforma la luce» tutto prende la luce della prima foto, qui la più scura e fredda: il muso finale passa da 220,156,151 a 185,134,138. Idea: una sola
-    correzione, uguale per tutte le foto, che riporti il quadro finito ai colori della sua foto.
-  - **Il colore torna indietro (notato da Mirko).** Muso e orecchio nell'ultima foto, muso nella terza: è il riflesso della luce sulla pittura, c'è già negli originali (narici grigie, grana
-    bianca). Toglierlo solo dove le altre foto mostrano la stessa zona più scura e più colorata; nell'ultima, nel dubbio, non toccare. In più un consiglio allo scatto: «Evita i riflessi sulla pittura».
-  - **Striscia in basso** (e a volte una riga in alto): si vede oltre il bordo della tela e cambia a ogni foto. Ritagliare circa l'1% per lato, solo nel video.
+- **Ramo `feature/video-vivo`** (contiene anche `feature/ritmo-video`): ritmo, video più vivo, consigli prima dello scatto e sull'ultima foto. Tutto salvato nei commit, **non unito a `develop`**: Mirko vuole prima
+  vedere il risultato. Dentro c'è anche l'avviso per foto mosse o con luce sbilanciata (unità 28).
+- **Altri controlli sulla foto appena scattata**, senza AI. «Mossa o sfocata» e «luce sbilanciata» ci sono (unità 28); mancano foto sbagliate apposta per fissare le altre soglie:
+  - **Troppo scura o bruciata:** punti chiari della tela (153-205 nelle foto vere) e parte oltre 250 (sempre 0%).
+  - **Riflessi:** confronto con le foto precedenti, come in `GlareRemover`. Non si può sulla prima foto né sulla pittura nuova.
+  - **Tinta della lampada:** solo sulla tela bianca. Da sola non basta: di giorno rosso/blu era 0,6 sul Pixel, di sera 1,3-1,5.
+  Tela tagliata e foto che non combacia ci sono già.
 
 ### Bloccate: servono foto, account o una scelta
+- **Una zona, un colore** (idea di Mirko, 01/01/2027). In un paint by numbers ogni zona ha una tinta sola, e zone con lo stesso numero hanno la stessa: se una parte è più chiara o più scura del resto,
+  è luce, non pittura. Servirebbe per riflessi e ombre presenti in **tutte** le foto, che oggi restano perché manca una versione pulita da cui copiare; poi anche per zone dimenticate e palette.
+  1. Zone dai contorni stampati della prima foto (tela bianca), senza leggere i numeri: dentro ogni zona si uniforma la luce. Da provare con il quadro «Lucilla», appena ha qualche foto.
+  2. Stesso colore fra zone diverse leggendo i numeri. Nelle foto salvate (2000 px) le cifre più grandi sono alte circa 7 px e le piccole illeggibili: servirebbe tenere la prima foto a piena risoluzione.
+  Attenzione: il solo colore non basta a dire se due zone sono uguali. Nel maiale il 38 e il nero accanto differiscono di circa 3 livelli su 255 nella tinta, meno di un riflesso.
 - **Luce uniforme nel video: resta l'ombra fissa (idea di Mirko, 25/12/2026).** Il cavalletto fa ombra in alto al centro del quadro. Già fatti: l'interruttore
   «Uniforma la luce» (unità 22), le ombre di passaggio (unità 23), quelle che restano fino all'ultima foto (unità 24) e i colori fra giorno e sera (unità 25).
   Mancano l'ombra presente in **tutte** le foto, i difetti di luce della prima e i colori veri (oggi tutto prende la tinta della prima foto). Sempre solo nel video, foto
@@ -72,6 +78,9 @@ Ogni unità ha la cartella `docs/unita/NN-nome/`.
 
 ### In `develop`, per la prossima versione
 - **Ritmo del video** (chiesto da Mirko, 01/01/2027; `docs/unita/26-ritmo-video/`): Lento, Normale, Veloce o «Su misura».
+- **Video più vivo** (`docs/unita/27-video-vivo/`), dai primi video veri: quadro finito non più spento, riflessi di passaggio tolti, via la striscia sotto la tela. Resta da valutare un consiglio
+  sui riflessi nella schermata di scatto: per ora è nella nota di «Uniforma la luce».
+- **Consigli per la prima e l'ultima foto** (01/01/2027): criteri che si controllano a occhio, quando si crea il quadro e quando si tocca «Segna come finito» (con «Scatta un'altra foto») e, in breve, sopra l'anteprima della fotocamera (interruttore «Consigli», acceso di suo).
 
 ### Uscito con la 1.7.0 (28/12/2026)
 - **Snap a calamita** (idea di Mirko, 23/12/2026; `docs/unita/18-snap/`): contorno della tela che si aggancia alla posizione della foto precedente, con un colpetto. Si spegne con «Contorno». Provato sul Pixel il 27/12/2026, da provare sull'A25.
