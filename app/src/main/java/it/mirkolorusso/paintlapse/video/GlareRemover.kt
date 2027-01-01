@@ -31,6 +31,9 @@ private const val MAX_VEIL = 0.38f
 /** Nei punti dove la lampada si specchia in pieno il velo è più forte: vale solo se attorno è già riflesso. */
 private const val MAX_SPARK = 0.85f
 
+/** Dove una foto precedente mostra già la stessa pittura, e quindi tela non può essere, si accetta un velo più forte. */
+private const val MAX_KNOWN_VEIL = 0.6f
+
 /** Distanza dalla retta «stesso colore più bianco», in livelli e in parte della differenza: oltre, il colore è un altro. */
 private const val MAX_OFF = 8f
 private const val MAX_OFF_PART = 0.3f
@@ -132,12 +135,13 @@ class GlareRemover(dir: File) {
         val darkest = IntArray(n) { Int.MAX_VALUE }
         val source = IntArray(n) { -1 } // da quale foto prendere ogni punto
         val veiled = ByteArray(n)
-        for (s in others) {
+        val painted = BooleanArray(n) // dove una foto precedente mostra già questa pittura
+        for (s in others.sortedBy { it > t }) { // prima le precedenti, dalla più vicina; poi le successive
             val other = near.getValue(s)
             if (other.cols != now.cols || other.rows != now.rows) continue
             val sure = ByteArray(n)
             val spark = ByteArray(n)
-            compare(now, other, earlier = s < t, sure, spark)
+            compare(now, other, earlier = s < t, painted, sure, spark)
             // Le scintille contano solo in mezzo ai punti sicuri.
             val closed = own(Mat(now.rows, now.cols, CvType.CV_8U)).apply { put(0, 0, sure) }
             Imgproc.morphologyEx(closed, closed, Imgproc.MORPH_CLOSE, square(9))
@@ -182,14 +186,15 @@ class GlareRemover(dir: File) {
      * Per ogni punto: in [sure] [YES] se in [now] c'è la pittura di [other] sotto un velo, [MAYBE] se è la stessa senza velo; in [spark] [YES] se il
      * velo sarebbe molto forte.
      */
-    private fun compare(now: Half, other: Half, earlier: Boolean, sure: ByteArray, spark: ByteArray) {
+    private fun compare(now: Half, other: Half, earlier: Boolean, painted: BooleanArray, sure: ByteArray, spark: ByteArray) {
         val lamp = now.white * 1.08f
         for (i in sure.indices) {
             val b = now.color.at(i * 3)
             val g = now.color.at(i * 3 + 1)
             val r = now.color.at(i * 3 + 2)
             // Tela, o pittura quasi bianca. Se però prima lì c'era già del colore, tela non è: è un riflesso forte.
-            if (pale(now, i) && (!earlier || pale(other, i))) continue
+            val known = earlier || painted[i]
+            if (pale(now, i) && (!known || pale(other, i))) continue
             // Il numero stampato che nel frattempo è stato coperto non deve tornare.
             val print = other.print.at(i)
             if (print > PRINTED && now.print.at(i) < 0.6f * print) continue
@@ -197,7 +202,7 @@ class GlareRemover(dir: File) {
             val pg = other.color.at(i * 3 + 1)
             val pr = other.color.at(i * 3 + 2)
             // Da una foto successiva non si prende la pittura accanto alla tela: un filetto non ancora dipinto sembrerebbe un riflesso.
-            if (!earlier && (now.thread.at(i) > THREAD || now.canvas.at(i) - maxOf(pb, pg, pr) > CANVAS_STEP)) continue
+            if (!known && (now.thread.at(i) > THREAD || now.canvas.at(i) - maxOf(pb, pg, pr) > CANVAS_STEP)) continue
             val db = (b - pb).toFloat()
             val dg = (g - pg).toFloat()
             val dr = (r - pr).toFloat()
@@ -205,10 +210,11 @@ class GlareRemover(dir: File) {
             val wg = lamp - pg
             val wr = lamp - pr
             val veil = (db * wb + dg * wg + dr * wr) / max(wb * wb + wg * wg + wr * wr, 1f)
-            if (veil < -0.03f || veil > (if (!earlier || other.step.at(i) > EDGE_STEP) MAX_VEIL else MAX_SPARK)) continue
+            if (veil < -0.03f || veil > (if (!known || other.step.at(i) > EDGE_STEP) MAX_VEIL else MAX_SPARK)) continue
             val off = length(db - veil * wb, dg - veil * wg, dr - veil * wr)
             if (off > max(MAX_OFF, MAX_OFF_PART * length(db, dg, dr))) continue
-            if (veil > MAX_VEIL) spark[i] = YES else sure[i] = if (veil > MIN_VEIL) YES else MAYBE
+            if (earlier && other.canvas.at(i) == 0 && other.thread.at(i) <= THREAD) painted[i] = true
+            if (veil > (if (painted[i]) MAX_KNOWN_VEIL else MAX_VEIL)) spark[i] = YES else sure[i] = if (veil > MIN_VEIL) YES else MAYBE
         }
     }
 

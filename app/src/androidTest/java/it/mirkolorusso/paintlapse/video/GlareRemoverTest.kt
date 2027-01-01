@@ -32,8 +32,9 @@ class GlareRemoverTest {
 
     private fun save(image: Mat, i: Int) = File(dir.apply { mkdirs() }, "f$i.png").also { Imgcodecs.imwrite(it.path, image) }
 
-    /** Un velo bianco al 25% su [area]. */
-    private fun veil(image: Mat) = image.submat(area).let { Core.addWeighted(it, 0.75, Mat(it.size(), it.type(), Scalar.all(255.0)), 0.25, 0.0, it) }
+    /** Un velo bianco su [area]. */
+    private fun veil(image: Mat, white: Double = 0.25) =
+        image.submat(area).let { Core.addWeighted(it, 1 - white, Mat(it.size(), it.type(), Scalar.all(255.0)), white, 0.0, it) }
 
     private fun far(file: File, wanted: Mat): Double = withMats {
         val d = mat()
@@ -82,6 +83,15 @@ class GlareRemoverTest {
                 assertTrue("largo $width, foto ${i + 1}: ${Core.mean(d)}", Core.mean(d).`val`.take(3).average() < 2)
             }
         }
+    }
+
+    /** Riflesso forte, e l'unica foto pulita viene dopo: si toglie lo stesso, perché prima lì c'era già pittura. */
+    @Test
+    fun ilRiflessoForteSuPitturaGiaVistaSparisce() {
+        fun dark() = drawnCanvas(4).also { Imgproc.rectangle(it, area, Scalar(70.0, 50.0, 60.0), -1) }
+        val frames = listOf(0.12, 0.45, 0.0).mapIndexed { i, white -> save(dark().also { veil(it, white) }, i) }
+        val clean = GlareRemover(File(dir, "uscita")).clean(frames)
+        assertTrue("resta ${far(clean[1], dark())}", far(clean[1], dark()) < 5)
     }
 
     /** Ogni casella cambia una volta sola: la pittura nuova non deve comparire prima del tempo, né sparire. */

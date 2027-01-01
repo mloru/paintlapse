@@ -24,6 +24,10 @@ Dai primi video veri (quadro del maiale, 01/01/2027) sono usciti tre difetti, co
 ## Misure (8 foto del maiale, emulatore)
 Cielo, lato scuro contro lato chiaro: da 0,79 a 1,03 (1 = uguali). Riflessi tolti in tutte e 8 le foto, dall'8 al 40% circa della tela (la prima versione, più prudente, si fermava al 6% e se ne vedevano ancora molti). Fascia scura sotto il muso: luminosità 65-67 in 7 foto su 8 e 75 nella quinta (prima 67-84). Primo video in circa 15 secondi, il secondo in 2.
 
+**Controprova con le foto originali** (chiesta da Mirko, 01/01/2027; script fuori dall'app, in `verifiche/primo-quadro/`): originali raddrizzati da capo e confrontati col video. Con la soglia normale: pittura comparsa
+prima del tempo 0%, colori assenti da tutte le foto 0%, pittura sparita 0% (nella foto 4 segna 0,6%, ma sono nuvole che nell'originale erano in ombra). Errori messi apposta: trovati tutti e tre.
+Le zone cambiate, fra 0,2 e 5% della tela, sono ombre e riflessi. Dove le foto non concordano vale la più scura, non la media: la media contiene i riflessi.
+
 ## Limiti e decisioni
 - **Tinta a metà:** con tutta la tinta dell'ultima foto, fatta sotto una lampada calda, il cielo diventava grigio.
 - **Un riflesso resta** se la stessa pittura non si vede senza riflesso in nessuna delle foto vicine, o se è su una zona quasi bianca.
