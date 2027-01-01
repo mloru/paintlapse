@@ -12,6 +12,7 @@ Ogni unità ha la cartella `docs/unita/NN-nome/`.
 - **Correzioni del video più oggettive**: fatte e unite a `develop` in locale il 01/01/2027 (195 prove verdi). Dettagli nel README dell'unità 27.
 - **Correzioni del video a scelta** (unità 29, ramo `feature/correzioni-a-scelta`, **in corso**): codice e prove scritti, 14 prove mirate verdi. Cosa manca è in cima a `docs/unita/29-correzioni-a-scelta/piano.md`.
 - **Correzioni foto per foto** (idea di Mirko, 01/01/2027; dopo l'unità 29): fattibile, proposta in `docs/unita/30-correzioni-per-foto/piano.md`, **in attesa del suo ok**.
+  **Da ricordare a Mirko alla ripresa** (l'ha chiesto lui): vuole la scelta foto per foto, con tre cursori per foto (ombre, colori, riflessi) e la luce finale unica per tutto il video?
 - **Riflessi più veloci con molti scatti:** ogni foto si confronta con 16 altre. Con 19 foto circa 50 secondi sull'emulatore. Prima misurare sull'A25.
 - **Altri controlli sulla foto appena scattata**, senza AI. «Mossa o sfocata» e «luce sbilanciata» ci sono (unità 28); mancano foto sbagliate apposta per fissare le altre soglie:
   - **Troppo scura o bruciata:** punti chiari della tela (153-205 nelle foto vere) e parte oltre 250 (sempre 0%).
