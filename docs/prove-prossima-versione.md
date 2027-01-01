@@ -9,9 +9,10 @@ I passi tecnici del rilascio sono in `scripts/README.md` (`rilascia.sh`).
 Ogni unità nuova aggiunge qui le sue prove.
 - [ ] «Cambia ritmo»: un video lento e uno «Su misura»; uscendo e rientrando la scelta resta.
 - [ ] Il video del maiale rifatto: colori più vivi, niente striscia in basso, muso che non sbiadisce nelle foto in mezzo. Quanti secondi impiega sull'A25?
-- [ ] «Regola» sotto «Uniforma la luce»: due video con livelli diversi, salvati nella galleria e confrontati. Il secondo è molto più rapido del primo?
-- [ ] «Scegli foto per foto»: quanto ci mette la prima volta, e quanto la foto a cambiare quando sposti un cursore. Cambia una foto sola, fai il video, poi cambiala ancora e rifallo.
-- [ ] Dopo l'aggiornamento dalla 1.7.0 quadri, foto e date ci sono ancora (il database cambia forma: tre colonne in più).
+- [x] (01/01/2027, Pixel: 10,2 s il primo, 3,5 s il secondo, 10 foto) «Regola» sotto «Uniforma la luce»: due video con livelli diversi, salvati nella galleria e confrontati. Il secondo è molto più rapido del primo?
+- [x] (01/01/2027, Pixel) «Scegli foto per foto»: quanto ci mette la prima volta, e quanto la foto a cambiare quando sposti un cursore. Cambia una foto sola, fai il video, poi cambiala ancora e rifallo.
+- [x] (01/01/2027, Pixel) Dopo l'aggiornamento dalla 1.7.0 quadri, foto e date ci sono ancora (il database cambia forma: tre colonne in più).
+- [ ] Prima foto di un quadro già dipinto: nessun avviso sulla luce (il 01/01/2027 compariva per sbaglio).
 - [ ] «Zone scure»: un video con «No» e uno con «Tutto», su un quadro diverso dal maiale. Due colori scuri vicini restano diversi? Se va bene anche lì, si valuta di accenderla di base.
 - [ ] Un quadro fotografato sul Pixel con luci diverse: il video non prende una tinta strana.
 

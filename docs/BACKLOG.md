@@ -7,8 +7,8 @@ Ogni unità ha la cartella `docs/unita/NN-nome/`.
 ## Da fare
 
 ### In corso o pronte da iniziare (Claude da solo)
-- **Prossima versione, unita a `develop` il 01/01/2027, solo in locale** (Mirko: «grosso miglioramento rispetto alla 1.7.0», da tenere come punto fermo): unità 26, 27 e 28. Suite completa verde, 189 prove.
-  Mancano le prove sul Pixel (`docs/prove-prossima-versione.md`); niente pubblicazione senza ok.
+- **Prossima versione, unita a `develop` il 01/01/2027, solo in locale** (Mirko: «grosso miglioramento rispetto alla 1.7.0», da tenere come punto fermo): unità dalla 26 alla 31.
+  Provata da Mirko sul Pixel sopra la 1.7.0 (01/01/2027): dati intatti, video e avvisi a posto. Ne sono uscite due correzioni, da riprovare un attimo lì. Niente pubblicazione senza ok.
 - **Correzioni del video più oggettive**: fatte e unite a `develop` in locale il 01/01/2027 (195 prove verdi). Dettagli nel README dell'unità 27.
 - **Correzioni del video a scelta** (unità 29): fatte il 01/01/2027. Dettagli in `docs/unita/29-correzioni-a-scelta/README.md`.
 - **Correzioni foto per foto** (unità 30): fatte il 01/01/2027, scelte nel database (versione 5). Dettagli in `docs/unita/30-correzioni-per-foto/README.md`.
