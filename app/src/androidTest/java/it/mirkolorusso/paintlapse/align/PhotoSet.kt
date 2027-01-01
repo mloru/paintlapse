@@ -26,6 +26,12 @@ object PhotoSet {
     /** Il primo quadro finito, otto foto dal telefono di destinazione: la prima è la più scura. */
     fun finished(): List<File> = photos("maiale", atLeast = 8)
 
+    /** Il secondo quadro, dal telefono di destinazione: la tela ancora bianca, poi con il fondo verde. */
+    fun cat(): List<File> = photos("gatto", atLeast = 2)
+
+    /** Lo stesso quadro già cominciato, dal Pixel: la prima foto di chi non parte dalla tela bianca. */
+    fun alreadyStarted(): File = photos("cominciato", atLeast = 1).first()
+
     private fun photos(name: String, atLeast: Int): List<File> {
         val found = File(root, name).listFiles { f -> f.extension == "jpg" }?.sortedBy { it.name }.orEmpty()
         assumeTrue("foto di prova assenti: usa scripts/prove-allineamento.sh", found.size >= atLeast)

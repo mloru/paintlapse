@@ -31,8 +31,24 @@ private const val TINT = 0.5
  * Della luce si prende tutta la distribuzione, della tinta metà; poi si schiarisce finché i bianchi sono bianchi.
  */
 class FinalLight(private val trueLight: TrueLight) {
-    /** Guadagno per canale su una griglia piccola, da passare a [LightNormalizer.apply]; null se non c'è niente da correggere. Va rilasciato. */
-    fun gain(photos: List<VideoPhoto>): Mat? = withMats {
+    /** Da quali foto dipende la misura. I fotogrammi rifatti cambiano nome. */
+    private data class Key(val first: File, val last: File, val original: File?)
+
+    /** L'ultima misura: l'anteprima la richiede a ogni movimento di un cursore, sempre con le stesse foto. */
+    private var measured: Pair<Key, Mat>? = null
+
+    /** Guadagno per canale su una griglia piccola, da passare a [LightNormalizer.apply]; null se non c'è niente da correggere. È una copia, di chi la riceve: va rilasciata. */
+    @Synchronized
+    fun gain(photos: List<VideoPhoto>): Mat? {
+        val key = Key(photos.first().file, photos.last().file, photos.last().original)
+        measured?.let { (of, gain) -> if (of == key) return gain.clone() }
+        val gain = measure(photos) ?: return null
+        measured?.second?.release()
+        measured = key to gain
+        return gain.clone()
+    }
+
+    private fun measure(photos: List<VideoPhoto>): Mat? = withMats {
         val last = photos.last()
         val lit = trueLight.frame(last)
         if (lit == last.file) return null // originale assente o non riconosciuto

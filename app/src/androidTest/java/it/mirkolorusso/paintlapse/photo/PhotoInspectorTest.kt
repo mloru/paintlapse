@@ -8,6 +8,7 @@ import it.mirkolorusso.paintlapse.align.MatScope
 import it.mirkolorusso.paintlapse.align.OpenCv
 import it.mirkolorusso.paintlapse.align.PhotoSet
 import it.mirkolorusso.paintlapse.align.withMats
+import it.mirkolorusso.paintlapse.data.CanvasCorners
 import java.io.File
 import java.time.Instant
 import kotlinx.coroutines.runBlocking
@@ -36,7 +37,7 @@ class PhotoInspectorTest {
     @Before
     fun caricaOpenCv() = assertTrue(OpenCv.available)
 
-    private fun problems(photos: List<File>, spoil: (Int, File) -> Unit = { _, _ -> }): List<PhotoProblem?> = runBlocking {
+    private fun problems(photos: List<File>, corners: CanvasCorners? = null, spoil: (Int, File) -> Unit = { _, _ -> }): List<PhotoProblem?> = runBlocking {
         val repository = app.container.paintingRepository
         photos.forEachIndexed { i, photo ->
             val path = "paintings/${db.seededId}/$i.jpg"
@@ -44,6 +45,7 @@ class PhotoInspectorTest {
             spoil(i, copy)
             repository.addSession(db.seededId, path, aeLocked = true, awbLocked = true, takenAt = Instant.ofEpochSecond(1_780_000_000L + i * 86_400))
         }
+        corners?.let { repository.setCanvas(db.seededId, "paintings/${db.seededId}/0.jpg", it) }
         app.container.alignmentProcessor.processPending()
         repository.getSessions(db.seededId).map { app.container.photoInspector.inspect(db.seededId, it.id) }
     }
@@ -68,7 +70,7 @@ class PhotoInspectorTest {
     /** Sulla prima foto non c'è niente con cui confrontare: si guarda solo lei. */
     @Test
     fun segnalaLaPrimaFotoConLaLuceDaUnLato() {
-        val found = problems(listOf(PhotoSet.finished().first())) { _, file ->
+        val found = problems(listOf(PhotoSet.cat().first())) { _, file ->
             edit(file) { image ->
                 val ramp = own(Mat(1, 2, CvType.CV_32FC3))
                 ramp.put(0, 0, floatArrayOf(1f, 1f, 1f, 0.35f, 0.35f, 0.35f))
@@ -79,6 +81,19 @@ class PhotoInspectorTest {
             }
         }
         assertEquals(listOf(PhotoProblem.UNEVEN), found)
+    }
+
+    /** Chi comincia a metà quadro: i colori scuri non sono ombre. */
+    @Test
+    fun laPrimaFotoDiUnQuadroGiaCominciatoNonSiGiudica() {
+        val corners = CanvasCorners(0.0, 0.202, 0.95, 0.202, 0.95, 0.754, 0.033, 0.79) // tela tagliata a sinistra: da soli non si trovano
+        assertEquals(listOf(null), problems(listOf(PhotoSet.alreadyStarted()), corners))
+        assertNotNull(runBlocking { app.container.paintingRepository.getSessions(db.seededId).single().alignedPath })
+    }
+
+    @Test
+    fun leFotoDelGattoVannoBene() {
+        assertEquals(listOf(null, null), problems(PhotoSet.cat()))
     }
 
     /** La prima foto fa da riferimento a tutte: rifatta quella, la nuova prende anche quel ruolo. */

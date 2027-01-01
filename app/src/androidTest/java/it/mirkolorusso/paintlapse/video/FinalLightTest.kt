@@ -12,6 +12,8 @@ import java.io.File
 import java.time.Instant
 import kotlin.math.abs
 import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -19,6 +21,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.opencv.core.Core
 import org.opencv.core.Rect
+import org.opencv.core.Scalar
 import org.opencv.imgcodecs.Imgcodecs
 
 /** Con le foto vere del primo quadro finito: nel video usciva spento, perché la prima foto è la più scura. */
@@ -74,6 +77,28 @@ class FinalLightTest {
         fun step(a: File, b: File) = color(a, 0.90, 0.06).average() / color(b, 0.90, 0.06).average()
         assertTrue(abs(step(fixed(first), fixed(last)) - step(first.file, last.file)) < 0.05)
         gain.release()
+    }
+
+    /** L'anteprima la chiede a ogni movimento di un cursore: si misura una volta sola, e chi la riceve può cambiarla senza rovinare la prossima. */
+    @Test
+    fun laLuceSiMisuraUnaVoltaSola() {
+        val photos = photos()
+        val light = File(dir, "luce")
+        val finalLight = FinalLight(TrueLight(light))
+        val first = finalLight.gain(photos)!!
+        val expected = first.get(0, 0).toList()
+        first.setTo(Scalar.all(0.0))
+        first.release()
+        assertTrue(light.deleteRecursively())
+
+        val second = finalLight.gain(photos)!!
+        assertEquals(expected, second.get(0, 0).toList())
+        assertFalse("misurata di nuovo", light.exists())
+        second.release()
+
+        // Cambiata l'ultima foto, si rimisura.
+        finalLight.gain(photos.dropLast(1))!!.release()
+        assertTrue(light.exists())
     }
 
     @Test

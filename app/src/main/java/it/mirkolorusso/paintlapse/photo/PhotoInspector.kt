@@ -65,8 +65,9 @@ class PhotoInspector(private val filesDir: File, private val repository: Paintin
         val firstLight = PhotoQuality.canvasLight(first)
         val firstBalance = PhotoQuality.balance(firstLight)
         if (session.id == reference.id) {
-            Log.i(TAG, "foto ${session.id}: luce %.2f (prima foto)".format(firstBalance))
-            return firstBalance < MIN_FIRST_BALANCE
+            val blank = PhotoQuality.isBlank(first)
+            Log.i(TAG, "foto ${session.id}: luce %.2f (prima foto, tela ${if (blank) "bianca" else "già dipinta"})".format(firstBalance))
+            return blank && firstBalance < MIN_FIRST_BALANCE // su una tela già dipinta i colori scuri sembrerebbero ombre
         }
         val saved = file(session.alignedPath ?: return false)
         val lit = trueLight.frame(VideoPhoto(saved, session.takenAt, file(session.originalPath)))
