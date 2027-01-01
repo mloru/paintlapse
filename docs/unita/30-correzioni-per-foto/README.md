@@ -26,6 +26,7 @@ Nessuna foto viene mai modificata: le correzioni si calcolano solo per il video.
 - **`AutoMigration`:** Room confronta gli schemi salvati in `app/schemas/` e scrive da sé l'`ALTER TABLE`, come una migrazione generata da Doctrine.
 - **`Mutex`:** `Cache::lock()` dentro un solo processo. Anteprima e video scrivono gli stessi file in cache: uno alla volta.
 - **`Deferred` e `await()`:** una promessa di Guzzle. La preparazione parte una volta sola e chi la vuole la aspetta: cambiare foto o livello intanto non la fa ripartire (`VideoTest.laPreparazioneNonRicomincia`).
+- **Memoizzazione in `FinalLight.gain`:** come `once()` di Laravel, con una chiave. Ogni movimento di un cursore rifaceva la stessa misura; ora si rifà solo se cambiano le foto. Ogni chiamante riceve una copia, perché la attenua e la rilascia.
 - **`Job.cancel()`:** ogni spostamento del cursore ferma il calcolo precedente, come annullare una richiesta Ajax ancora in corso.
 
 ## Decisioni

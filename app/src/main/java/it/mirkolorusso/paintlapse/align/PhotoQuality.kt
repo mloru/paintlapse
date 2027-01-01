@@ -1,5 +1,6 @@
 package it.mirkolorusso.paintlapse.align
 
+import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
 import org.opencv.core.Core
@@ -19,6 +20,15 @@ private const val MIN_CONTRAST = 20
 
 /** Lato della griglia su cui si misura la luce. */
 private const val LIGHT_GRID = 6
+
+/** Lato della griglia su cui si cercano i colori. */
+private const val TINT_GRID = 45
+
+/** Quanto la tinta di un punto deve scostarsi da quella più comune per contare come dipinto (quote di rosso, verde e blu, da 0 a 1). */
+private const val TINT_STEP = 0.03
+
+/** Parte di tela con tinte diverse oltre la quale il quadro è già cominciato. Foto vere: 0% la tela bianca, dal 25% in su quelle dipinte. */
+private const val MAX_BLANK_TINTED = 0.10
 
 /** Misure oggettive su una foto appena scattata. Niente AI: solo differenze fra punti. */
 object PhotoQuality {
@@ -72,6 +82,22 @@ object PhotoQuality {
             val sorted = IntArray(values.size) { values[it].toInt() and 0xFF }.also { it.sort() }
             max(1.0, sorted[sorted.size * 3 / 4].toDouble())
         }
+    }
+
+    /**
+     * La tela [frame] è ancora tutta da dipingere? Si guarda la tinta, cioè in che proporzione stanno rosso, verde e blu: un'ombra li abbassa
+     * tutti e tre e non la cambia, la pittura sì.
+     */
+    fun isBlank(frame: Mat): Boolean = withMats {
+        val small = mat()
+        Imgproc.resize(frame, small, Size(TINT_GRID.toDouble(), TINT_GRID.toDouble()), 0.0, 0.0, Imgproc.INTER_AREA)
+        val bytes = ByteArray(TINT_GRID * TINT_GRID * 3).also { small.get(0, 0, it) }
+        val tints = List(bytes.size / 3) { i ->
+            val point = List(3) { ch -> (bytes[i * 3 + ch].toInt() and 0xFF).toDouble() }
+            point.map { it / (point.sum() + 1) }
+        }
+        val common = List(3) { ch -> tints.map { it[ch] }.sorted()[tints.size / 2] }
+        tints.count { tint -> (0 until 3).any { abs(tint[it] - common[it]) > TINT_STEP } } <= tints.size * MAX_BLANK_TINTED
     }
 
     /** [light] moltiplicata per la sfumatura [gain] (vedi [LightNormalizer.gain]): la luce di un altro scatto della stessa tela. */
