@@ -33,6 +33,19 @@ object LightNormalizer {
      * Restituisce un nuovo `Mat`.
      */
     fun normalize(frame: Mat, visible: Mat, targets: List<Mat>): Mat = withMats {
+        val gain = own(gain(frame, visible, targets) ?: return frame.clone())
+        apply(frame, gain)
+    }
+
+    /** La sfumatura che porta la luce di [frame] a quella di [target], da usare con [apply]; null se non si può misurare. */
+    fun gain(frame: Mat, target: Mat): Mat? = withMats {
+        gain(frame, own(Mat(frame.size(), CvType.CV_8U, Scalar.all(255.0))), listOf(target))
+    }
+
+    /** [image] con la luce moltiplicata per [gain], trovato da un'altra immagine della stessa tela. Restituisce un nuovo `Mat`. */
+    fun apply(image: Mat, gain: Mat): Mat = withMats { Mat().also { applyGain(image, gain, it) } }
+
+    private fun gain(frame: Mat, visible: Mat, targets: List<Mat>): Mat? = withMats {
         val cols = frame.cols() / CELL
         val rows = frame.rows() / CELL
         val source = cells(frame, cols, rows)
@@ -49,7 +62,7 @@ object LightNormalizer {
                 for (ch in 0 until 3) delta += ln(wanted[i * 3 + ch] + BLACK_OFFSET) - ln(source[i * 3 + ch] + BLACK_OFFSET)
             }
         }
-        if (delta.isEmpty()) return frame.clone()
+        if (delta.isEmpty()) return null
         val fit = fitLight(terms.toDoubleArray(), delta.toDoubleArray())
 
         val gains = FloatArray(rows * cols * 3)
@@ -57,8 +70,7 @@ object LightNormalizer {
             termsAt(i % cols, i / cols, cols, rows, t)
             for (ch in 0 until 3) gains[i * 3 + ch] = lightGain(fit, t, ch).toFloat()
         }
-        val gain = own(Mat(rows, cols, CvType.CV_32FC3)).apply { put(0, 0, gains) }
-        Mat().also { applyGain(frame, gain, it) }
+        Mat(rows, cols, CvType.CV_32FC3).apply { put(0, 0, gains) }
     }
 
     /**

@@ -8,6 +8,8 @@ I passi tecnici del rilascio sono in `scripts/README.md` (`rilascia.sh`).
 ## 1. Prossima versione
 Ogni unità nuova aggiunge qui le sue prove.
 - [ ] «Cambia ritmo»: un video lento e uno «Su misura»; uscendo e rientrando la scelta resta.
+- [ ] Il video del maiale rifatto: colori più vivi, niente striscia in basso, muso che non sbiadisce nelle foto in mezzo. Quanti secondi impiega sull'A25?
+- [ ] Un quadro fotografato sul Pixel con luci diverse: il video non prende una tinta strana.
 
 ## 2. Rimaste dalla 1.7.0 (pubblicata il 28/12/2026)
 Le prove fatte prima di pubblicare sono nella storia di questo file (tag `v1.7.0`).

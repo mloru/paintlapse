@@ -7,12 +7,7 @@ Ogni unità ha la cartella `docs/unita/NN-nome/`.
 ## Da fare
 
 ### In corso o pronte da iniziare (Claude da solo)
-- **Dal primo quadro finito (video reali, 01/01/2027; foto in `testdata/2027-01-01-maiale/`, 8 scatti dall'A25):**
-  - **Video spento.** Con «Uniforma la luce» tutto prende la luce della prima foto, qui la più scura e fredda: il muso finale passa da 220,156,151 a 185,134,138. Idea: una sola
-    correzione, uguale per tutte le foto, che riporti il quadro finito ai colori della sua foto.
-  - **Il colore torna indietro (notato da Mirko).** Muso e orecchio nell'ultima foto, muso nella terza: è il riflesso della luce sulla pittura, c'è già negli originali (narici grigie, grana
-    bianca). Toglierlo solo dove le altre foto mostrano la stessa zona più scura e più colorata; nell'ultima, nel dubbio, non toccare. In più un consiglio allo scatto: «Evita i riflessi sulla pittura».
-  - **Striscia in basso** (e a volte una riga in alto): si vede oltre il bordo della tela e cambia a ogni foto. Ritagliare circa l'1% per lato, solo nel video.
+Niente al momento.
 
 ### Bloccate: servono foto, account o una scelta
 - **Luce uniforme nel video: resta l'ombra fissa (idea di Mirko, 25/12/2026).** Il cavalletto fa ombra in alto al centro del quadro. Già fatti: l'interruttore
@@ -72,6 +67,8 @@ Ogni unità ha la cartella `docs/unita/NN-nome/`.
 
 ### In `develop`, per la prossima versione
 - **Ritmo del video** (chiesto da Mirko, 01/01/2027; `docs/unita/26-ritmo-video/`): Lento, Normale, Veloce o «Su misura».
+- **Video più vivo** (`docs/unita/27-video-vivo/`), dai primi video veri: quadro finito non più spento, riflessi di passaggio tolti, via la striscia sotto la tela. Resta da valutare un consiglio
+  sui riflessi nella schermata di scatto: per ora è nella nota di «Uniforma la luce».
 
 ### Uscito con la 1.7.0 (28/12/2026)
 - **Snap a calamita** (idea di Mirko, 23/12/2026; `docs/unita/18-snap/`): contorno della tela che si aggancia alla posizione della foto precedente, con un colpetto. Si spegne con «Contorno». Provato sul Pixel il 27/12/2026, da provare sull'A25.

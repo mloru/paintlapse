@@ -12,6 +12,10 @@ Nelle versioni già pubblicate si può migliorare il testo, non i fatti. Ogni vo
 ## In preparazione (non pubblicato)
 ### Novità
 - Puoi scegliere quanto dura il video: nella schermata «Video» tocca «Cambia ritmo» e scegli «Lento», «Normale» o «Veloce». Con «Su misura» decidi tu quanto resta ferma ogni foto e quanto dura la dissolvenza.
+### Miglioramenti
+- Con «Uniforma la luce» acceso il video è più luminoso e il quadro finito ha colori più vivi. Prima, se la prima foto era scura, restava spento fino alla fine.
+- Con «Uniforma la luce» acceso spariscono anche i riflessi della lampada sulla pittura, che facevano sembrare il colore più chiaro per un attimo. Nell'ultima foto restano: se ne vedi uno, scattane un'altra spostandoti un po'.
+- Nel video non si vede più la striscia di tavolo o di cavalletto lungo il bordo della tela.
 
 ## 1.7.0 (versionCode 10) — 28/12/2026, 00:10
 ### Novità

@@ -108,7 +108,7 @@
     <string name="ritmo_minuti">circa %1$d min e %2$d s</string>
     <string name="ritmo_nota">Il ritmo resta uguale anche quando aggiungi foto: è il video che si allunga. Le durate qui sopra valgono per le foto di adesso. La prima e l\'ultima foto restano un po\' di più.</string>
     <string name="video_luce">Uniforma la luce</string>
-    <string name="video_luce_nota">Rende simili luce e colori di tutte le foto e toglie le ombre di passaggio. Se ne resta una alla fine, scatta un\'altra foto senza ombra. Funziona meglio se la prima foto è della tela bianca, con una bella luce. Se la spegni, ogni foto ha la luce di quando l\'hai scattata.</string>
+    <string name="video_luce_nota">Rende simili luce e colori di tutte le foto e toglie ombre e riflessi di passaggio. Se ne resta uno alla fine, scatta un\'altra foto spostandoti un po\'. Funziona meglio se la prima foto è della tela bianca, con una bella luce. Se la spegni, ogni foto ha la luce di quando l\'hai scattata.</string>
     <string name="video_guida">Metto in fila %1$d foto e ne faccio un video da guardare o mandare a chi vuoi.</string>
     <string name="video_poche_foto">Per fare il video servono almeno due foto raddrizzate. Continua a dipingere!</string>
     <plurals name="video_attesa">
