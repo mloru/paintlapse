@@ -7,9 +7,11 @@ Ogni unità ha la cartella `docs/unita/NN-nome/`.
 ## Da fare
 
 ### In corso o pronte da iniziare (Claude da solo)
-- **Controllo della qualità della foto appena scattata** (idea di Mirko, 01/01/2027), senza AI. Se qualcosa non va, un avviso con il motivo e «Rifalla» o «Tienila»: mai un blocco, niente se la foto è buona.
+- **Ramo `feature/video-vivo`** (contiene anche `feature/ritmo-video`): ritmo, video più vivo, consigli prima dello scatto e sull'ultima foto. Tutto salvato nei commit, **non unito a `develop`**: Mirko vuole prima
+  vedere il risultato. Ultima suite completa verde: 95 + 85 prove, prima dei consigli. Dopo i consigli passano solo le prove di lista, foto, video e fotocamera: **la suite completa va rifatta**.
+- **Controllo della qualità della foto appena scattata** (idea di Mirko, 01/01/2027), senza AI: **da scrivere, piano in `docs/unita/28-qualita-foto/piano.md`**. Avviso come quelli esistenti, con «Rifai la foto» e «Tienila così».
   Misure provate su 40 foto vere (`verifiche/primo-quadro/qualita.py`), da rifare sul telefono:
-  - **Mossa o sfocata:** varianza del Laplaciano sulla tela. Foto vere da 224 in su, quasi tutte sopra 480; la stessa foto appena sfocata scende da 681 a 36. Si distingue bene.
+  - **Mossa o sfocata:** ripidità dei contorni (misure nel piano). La varianza del Laplaciano non distingue le foto mosse.
   - **Troppo scura o bruciata:** punti chiari della tela (153-205 nelle foto vere) e parte oltre 250 (sempre 0%). Mancano foto sbagliate per fissare la soglia.
   - **Luce sbilanciata o ombra:** rapporto fra la zona più scura e la più chiara. Buone 0,70-0,82; la foto 7 del maiale, scura a destra, 0,58. Dalla seconda foto in poi va confrontata con la prima, o contano i colori del quadro.
   - **Riflessi:** confronto con le foto precedenti, come in `GlareRemover`. Non si può sulla prima foto né sulla pittura nuova.
