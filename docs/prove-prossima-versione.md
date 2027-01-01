@@ -32,3 +32,4 @@ Rimaste dalle prime unità, sul Pixel (senza urgenza):
 - [ ] Quadri e foto ci sono ancora; scegliere con lei la cartella della copia di sicurezza.
 - [ ] Quadro in corso con foto in orizzontale: «Foto» → «Ruota» finché è dritto.
 - [ ] Carattere «A mano» della data: si legge bene? (sul Samsung può essere diverso)
+- [ ] «Segna come finito»: prima compaiono i consigli sull'ultima foto; «Scatta un'altra foto» apre la fotocamera e il quadro resta in corso.

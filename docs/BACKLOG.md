@@ -7,7 +7,14 @@ Ogni unità ha la cartella `docs/unita/NN-nome/`.
 ## Da fare
 
 ### In corso o pronte da iniziare (Claude da solo)
-Niente al momento.
+- **Controllo della qualità della foto appena scattata** (idea di Mirko, 01/01/2027), senza AI. Se qualcosa non va, un avviso con il motivo e «Rifalla» o «Tienila»: mai un blocco, niente se la foto è buona.
+  Misure provate su 40 foto vere (`verifiche/primo-quadro/qualita.py`), da rifare sul telefono:
+  - **Mossa o sfocata:** varianza del Laplaciano sulla tela. Foto vere da 224 in su, quasi tutte sopra 480; la stessa foto appena sfocata scende da 681 a 36. Si distingue bene.
+  - **Troppo scura o bruciata:** punti chiari della tela (153-205 nelle foto vere) e parte oltre 250 (sempre 0%). Mancano foto sbagliate per fissare la soglia.
+  - **Luce sbilanciata o ombra:** rapporto fra la zona più scura e la più chiara. Buone 0,70-0,82; la foto 7 del maiale, scura a destra, 0,58. Dalla seconda foto in poi va confrontata con la prima, o contano i colori del quadro.
+  - **Riflessi:** confronto con le foto precedenti, come in `GlareRemover`. Non si può sulla prima foto né sulla pittura nuova.
+  - **Tinta della lampada:** solo sulla tela bianca. Da sola non basta: di giorno rosso/blu era 0,6 sul Pixel, di sera 1,3-1,5.
+  Tela tagliata e foto che non combacia ci sono già.
 
 ### Bloccate: servono foto, account o una scelta
 - **Una zona, un colore** (idea di Mirko, 01/01/2027). In un paint by numbers ogni zona ha una tinta sola, e zone con lo stesso numero hanno la stessa: se una parte è più chiara o più scura del resto,
@@ -74,6 +81,7 @@ Niente al momento.
 - **Ritmo del video** (chiesto da Mirko, 01/01/2027; `docs/unita/26-ritmo-video/`): Lento, Normale, Veloce o «Su misura».
 - **Video più vivo** (`docs/unita/27-video-vivo/`), dai primi video veri: quadro finito non più spento, riflessi di passaggio tolti, via la striscia sotto la tela. Resta da valutare un consiglio
   sui riflessi nella schermata di scatto: per ora è nella nota di «Uniforma la luce».
+- **Consigli per la prima e l'ultima foto** (01/01/2027): criteri che si controllano a occhio, quando si crea il quadro e quando si tocca «Segna come finito» (con «Scatta un'altra foto»).
 
 ### Uscito con la 1.7.0 (28/12/2026)
 - **Snap a calamita** (idea di Mirko, 23/12/2026; `docs/unita/18-snap/`): contorno della tela che si aggancia alla posizione della foto precedente, con un colpetto. Si spegne con «Contorno». Provato sul Pixel il 27/12/2026, da provare sull'A25.

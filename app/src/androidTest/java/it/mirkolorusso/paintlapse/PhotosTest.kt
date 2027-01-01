@@ -194,6 +194,7 @@ class PhotosTest {
 
         rule.onNodeWithContentDescription("Opzioni di Girasoli gialli").performClick()
         rule.onNodeWithText("Segna come finito").performClick()
+        rule.onNodeWithText("Il quadro è finito").performClick()
         rule.waitUntil(15_000) { rule.onAllNodes(hasText("Finito · ", substring = true)).fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithContentDescription("Opzioni di Girasoli gialli").performClick()
         rule.onNodeWithText("Non è ancora finito").performClick()
