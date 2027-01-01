@@ -1,6 +1,6 @@
 # Changelog
 
-**Ultima versione pubblicata: 1.7.0.**
+**Ultima versione pubblicata: 1.8.0.**
 
 **Questo file si legge anche nell'app:** da qui vengono l'avviso dopo ogni aggiornamento e la pagina «Cronologia aggiornamenti». Va scritto per chi dipinge, non per chi
 programma: cosa si può fare e dove si trova, senza parole tecniche. Questa introduzione e «In preparazione» nell'app non compaiono.
@@ -9,7 +9,7 @@ programma: cosa si può fare e dove si trova, senza parole tecniche. Questa intr
 prove, quel titolo diventa `## <versionName> (versionCode <N>) — gg/mm/aaaa, hh:mm` e si aggiorna la riga in cima: senza titolo, `scripts/rilascia.sh` si ferma.
 Nelle versioni già pubblicate si può migliorare il testo, non i fatti. Ogni voce sta su una riga sola; il formato lo controlla `ChangelogTest`.
 
-## In preparazione (non pubblicato)
+## 1.8.0 (versionCode 11) — 01/01/2027, 20:16
 ### Novità
 - Puoi scegliere quanto dura il video: nella schermata «Video» tocca «Cambia ritmo» e scegli «Lento», «Normale» o «Veloce». Con «Su misura» decidi tu quanto resta ferma ogni foto e quanto dura la dissolvenza.
 - Dopo lo scatto l'app ti avvisa se la foto è mossa o sfocata, o se una parte della tela è molto più scura dell'altra. Puoi tenerla così o rifarla: la nuova prende il posto di quella venuta male.
