@@ -19,7 +19,7 @@ import org.opencv.imgproc.Imgproc
 private const val TAG = "GlareRemover"
 
 /** Da cambiare quando cambia il calcolo (vedi [FrameCache]). */
-private const val VERSION = 4
+private const val VERSION = 5
 
 /** Foto prima e dopo in cui cercare la stessa pittura senza riflesso. Ognuna occupa circa 1,5 MB finché serve. */
 private const val AROUND = 8
@@ -77,6 +77,9 @@ private const val DARK_PAINT = 0.45
 private const val GRAIN = 0.16
 private const val GRAIN_LEFT = 0.3
 
+/** Quanto può essere colorata la tela sotto una lampada: il canale più debole contro il più forte. Con una lampada calda vera è circa 0,7. */
+private const val MIN_CANVAS = 0.5
+
 /** Parte della tela sotto la quale non vale la pena di ritoccare la foto. */
 private const val MIN_AREA = 0.002
 
@@ -124,6 +127,8 @@ class GlareRemover(dir: File) {
             for (i in ch until color.size step 3) counts[color.at(i)]++
             brightest(counts, color.size / 3).toDouble()
         }
+        // Un quadro fotografato quando era già tutto dipinto: il punto più chiaro è pittura, e non dice niente sulla tela.
+        if (white.min() < MIN_CANVAS * white.max()) return Scalar.all(1.0)
         Scalar(DoubleArray(3) { white.max() / white[it] })
     }
 
