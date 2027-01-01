@@ -3,8 +3,8 @@
 **Stato (01/01/2027): codice scritto, da rifinire.** Fatti: `video/Corrections.kt` (livelli 0-4, `Stages.mix`, `weaken`, `CorrectionsStore`), `ui/video/CorrectionsEditor.kt`, riga «Correzioni» con «Regola» sotto
 «Uniforma la luce», livelli nel nome del file. Prove: `CorrectionsTest` e `VideoTest.leCorrezioniSiRegolanoESiRicordano`. Il primo scatto è «No», l'ultimo «Tutto»: nessun interruttore in più (deciso da Mirko).
 **Manca:** guardare i video del maiale con livelli diversi e i tempi dal secondo in poi; guardare le schermate del pannello (la schermata «Video» è già piena); README, CHANGELOG, prove sul Pixel; suite completa; unione solo in locale.
-**Attenzione:** una prova temporanea cambiava `FinalLightTest.ilVideoDelMaiale` per fare 7 video. Prima di committare codice, quel file dev'essere come nell'ultimo commit (`git checkout` del file).
-**Niente anteprima ferma**, per ora: il primo calcolo dura troppi secondi. Si confrontano i video.
+**Tempi sull'emulatore (8 foto):** primo video 18 s, i successivi con altri livelli meno di 2 s. Sette varianti del maiale e le schermate in `verifiche/primo-quadro/varianti/`, ancora da guardare.
+Differenza media dal video con tutto al massimo, su 255: senza luce finale 25, senza riflessi 4,6, senza ombre 1,9, senza colori 1,0.
 
  Idea di Mirko: decidere se e quanto applicare ogni correzione, fare più video e tenere il più fedele o il preferito.
 
