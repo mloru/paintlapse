@@ -133,7 +133,7 @@ class BackupManager(private val filesDir: File, private val repository: Painting
                 val file = File(filesDir, session.originalPath)
                 // Sparita dal telefono: si tiene quella della copia. Non c'è nemmeno lì: persa.
                 val size = if (file.isFile) file.length() else existing.photo(name)?.second?.size ?: return@mapNotNull null
-                BackupPhoto(name, size, session.takenAt.toEpochMilli(), session.note, session.aeLocked, session.awbLocked, session.keepCut)
+                BackupPhoto(name, size, session.takenAt.toEpochMilli(), session.note, session.aeLocked, session.awbLocked, session.keepCut, session.corrections?.toList())
             },
             purchasedOn = painting.purchasedOn?.toEpochDay(),
             link = painting.link,

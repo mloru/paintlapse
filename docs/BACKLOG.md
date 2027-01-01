@@ -11,7 +11,7 @@ Ogni unità ha la cartella `docs/unita/NN-nome/`.
   Mancano le prove sul Pixel (`docs/prove-prossima-versione.md`); niente pubblicazione senza ok.
 - **Correzioni del video più oggettive**: fatte e unite a `develop` in locale il 01/01/2027 (195 prove verdi). Dettagli nel README dell'unità 27.
 - **Correzioni del video a scelta** (unità 29): fatte il 01/01/2027. Dettagli in `docs/unita/29-correzioni-a-scelta/README.md`.
-- **Correzioni foto per foto** (unità 30, ramo `feature/correzioni-per-foto`, **in corso**): Mirko ha detto sì il 01/01/2027, scelte nel database. Piano in `docs/unita/30-correzioni-per-foto/piano.md`.
+- **Correzioni foto per foto** (unità 30): fatte il 01/01/2027, scelte nel database (versione 5). Dettagli in `docs/unita/30-correzioni-per-foto/README.md`.
 - **Riflessi più veloci con molti scatti:** ogni foto si confronta con 16 altre. Con 19 foto circa 50 secondi sull'emulatore. Prima misurare sull'A25.
 - **Altri controlli sulla foto appena scattata**, senza AI. «Mossa o sfocata» e «luce sbilanciata» ci sono (unità 28); mancano foto sbagliate apposta per fissare le altre soglie:
   - **Troppo scura o bruciata:** punti chiari della tela (153-205 nelle foto vere) e parte oltre 250 (sempre 0%).
@@ -26,6 +26,9 @@ Ogni unità ha la cartella `docs/unita/NN-nome/`.
   2. Stesso colore fra zone diverse leggendo i numeri. Nelle foto salvate (2000 px) le cifre più grandi sono alte circa 7 px e le piccole illeggibili: servirebbe tenere la prima foto a piena risoluzione.
   Caso concreto (Mirko, 01/01/2027): la fascia marrone sotto il muso del maiale è biancastra al centro. Luminosità nel video 58 a sinistra, 89 al centro, 80 a destra; saturazione 0,54, 0,45, 0,52. Il riflesso si
   sposta: sinistra pulita nelle foto 1 e 4, destra nella 7, il centro in nessuna. In più si vede la trama della tela, a righe verticali. Misure: `verifiche/primo-quadro/biancastro.py`.
+  **Prova sul PC (01/01/2027), da far vedere a Mirko:** tra una foto e l'altra la fascia ormai è ferma (al più 5 livelli su 255); restava il centro più chiaro. Togliendo lo schiarimento graduale dentro i confini
+  della zona, la luminosità passa da 58-90 a 58-69. Su tutte le zone però ingrigisce il cielo, perché azzurri diversi sembrano una zona sola: va limitata alle zone scure e chiuse (9 nel maiale), dove il resto del quadro non cambia.
+  Confronto: `verifiche/primo-quadro/esperimento/confronto-zona-un-colore.mp4`; codice: `livella-scure.py` lì accanto. Nell'app solo se Mirko la vuole: sarebbe un quinto cursore, da provare prima su un altro quadro.
   Attenzione: il solo colore non basta a dire se due zone sono uguali. Nel maiale il 38 e il nero accanto differiscono di circa 3 livelli su 255 nella tinta, meno di un riflesso.
 - **Luce uniforme nel video: resta l'ombra fissa (idea di Mirko, 25/12/2026).** Il cavalletto fa ombra in alto al centro del quadro. Già fatti: l'interruttore
   «Uniforma la luce» (unità 22), le ombre di passaggio (unità 23), quelle che restano fino all'ultima foto (unità 24) e i colori fra giorno e sera (unità 25).
