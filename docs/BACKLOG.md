@@ -55,6 +55,8 @@ Ogni unità ha la cartella `docs/unita/NN-nome/`.
 - **Suggerimenti a fine quadro** (feature 5 di `CLAUDE.md`): per ultimi.
 
 ### Da osservare con l'uso
+- **Lucilla (gatto), prime due foto, 01/01/2027** (`testdata/2027-01-01-lucilla/`, dal telefono di lei): nessun avviso dopo lo scatto (nitidezza 0,56 e 0,49; luce 0,73, poi 0,89 della prima). Due riflessi di lampada nella
+  seconda: sul verde a destra del petto e sul cuscino a sinistra. Con la terza foto vedere se «Riflessi» li toglie. «Zone scure» qui non cambia niente: il verde supera il 5% della tela.
 - **Da osservare con il quadro nuovo:** bordi riconosciuti su una tela bianca; allineamento mentre la tela cambia davvero (le prove finora erano su un quadro
   quasi fermo); durata del controllo sull'A25; aggiornamenti con Blocco automatico.
 
