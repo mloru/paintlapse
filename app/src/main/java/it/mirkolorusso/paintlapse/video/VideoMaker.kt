@@ -46,11 +46,11 @@ class VideoMaker(
 
     /**
      * [photos]: fotogrammi in ordine di scatto, almeno due, da girare di [rotation] gradi in senso orario. [evenLight]: con luce e colori uniformati
-     * e senza ombre di passaggio, altrimenti ogni foto con la sua. [onProgress] riceve 0..1. Cancellare la coroutine ferma tutto e non lascia file a metà.
+     * e senza ombre di passaggio, quanto dicono le [corrections]; altrimenti ogni foto con la sua. [onProgress] riceve 0..1. Cancellare la coroutine ferma tutto e non lascia file a metà.
      */
     suspend fun make(
         photos: List<VideoPhoto>, title: String, transition: Transition, stamp: DateStamp, rotation: Int = 0, evenLight: Boolean = true,
-        timing: Timing = Timing(), onProgress: (Float) -> Unit,
+        timing: Timing = Timing(), corrections: Corrections = Corrections(), onProgress: (Float) -> Unit,
     ): File =
         withContext(Dispatchers.Default) {
             if (!OpenCv.available) throw IOException("OpenCV non disponibile")
@@ -61,7 +61,7 @@ class VideoMaker(
             shadows.forget(now - KEEP.toMillis())
             colors.forget(now - KEEP.toMillis())
             glare.forget(now - KEEP.toMillis())
-            val target = File(dir, "${videoName(title)}-$now.mp4")
+            val target = File(dir, "${videoName(title)}${if (evenLight) corrections.suffix() else ""}-$now.mp4")
             val staging = File(dir, "${target.name}.tmp")
             try {
                 val context = currentCoroutineContext()
@@ -69,16 +69,18 @@ class VideoMaker(
                     context.ensureActive()
                     onProgress(progress)
                 }
-                val lit = if (!evenLight) photos else {
+                val stages = if (!evenLight) null else {
                     // Prima le ombre: altrimenti conterebbero come colori diversi.
-                    val clean = shadows.clean(photos.map { it.file }) { step(it * SHADOWS) }
+                    val files = photos.map { it.file }
+                    val clean = shadows.clean(files) { step(it * SHADOWS) }
                     val matched = colors.match(clean) { step(SHADOWS + it * (COLORS - SHADOWS)) }
-                    glare.clean(matched) { step(COLORS + it * (GLARE - COLORS)) }.mapIndexed { i, file -> photos[i].copy(file = file) }
+                    val shiny = glare.clean(matched) { step(COLORS + it * (GLARE - COLORS)) }
+                    photos.indices.map { Stages(listOf(files[it], clean[it], matched[it], shiny[it])) }
                 }
                 val start = if (evenLight) GLARE else 0f
-                encode(lit, photos, timeline(photos.size, transition, timing), stamp, rotation, evenLight, staging) { onProgress(start + it * (1 - start)) }
+                encode(photos, stages, corrections, timeline(photos.size, transition, timing), stamp, rotation, staging) { onProgress(start + it * (1 - start)) }
                 if (!staging.renameTo(target)) throw IOException("impossibile rinominare il video")
-                Log.i("VideoMaker", "${photos.size} foto, $transition, $timing, luce ${if (evenLight) "uniforme" else "vera"}, ${target.length() / 1024} KB in ${System.currentTimeMillis() - now} ms")
+                Log.i("VideoMaker", "${photos.size} foto, $transition, $timing, luce ${if (evenLight) "uniforme $corrections" else "vera"}, ${target.length() / 1024} KB in ${System.currentTimeMillis() - now} ms")
                 target
             } finally {
                 staging.delete()
@@ -86,11 +88,11 @@ class VideoMaker(
         }
 
     private suspend fun encode(
-        photos: List<VideoPhoto>, originals: List<VideoPhoto>, steps: List<Step>, stamp: DateStamp, rotation: Int, evenLight: Boolean, output: File,
+        photos: List<VideoPhoto>, stages: List<Stages>?, corrections: Corrections, steps: List<Step>, stamp: DateStamp, rotation: Int, output: File,
         onProgress: (Float) -> Unit,
     ) = withMats {
-        val gain = if (evenLight) finalLight.gain(originals)?.let(::own) else null
-        val size = videoSize(own(read(photos[0].file, rotation)).size())
+        val gain = if (stages != null && corrections.light > 0) finalLight.gain(photos)?.let(::own)?.also { weaken(it, corrections.light) } else null
+        val size = videoSize(own(load(photos[0].file, rotation)).size())
         val yuv = YuvFrame(size.width.toInt(), size.height.toInt())
         val total = steps.totalFrames().toFloat()
         var done = 0
@@ -103,8 +105,7 @@ class VideoMaker(
             for (step in steps) {
                 previous = current.also { current = previous }
                 previousDate = currentDate.also { currentDate = previousDate }
-                val shot = photos[step.photo]
-                val photo = read(if (evenLight) shot.file else trueLight.frame(shot), rotation, gain)
+                val photo = stages?.get(step.photo)?.let { finish(it.mix(corrections), rotation, gain) } ?: load(trueLight.frame(photos[step.photo]), rotation)
                 // Un quadro girato di lato è più basso di 1080: va ingrandito, e lì INTER_AREA farebbe i quadretti.
                 Imgproc.resize(photo, current, size, 0.0, 0.0, if (photo.rows() < size.height) Imgproc.INTER_CUBIC else Imgproc.INTER_AREA)
                 photo.release()
@@ -132,9 +133,14 @@ class VideoMaker(
         }
     }
 
-    private fun read(file: File, rotation: Int, gain: Mat? = null): Mat {
+    private fun load(file: File, rotation: Int): Mat {
         val whole = Imgcodecs.imread(file.path, Imgcodecs.IMREAD_COLOR)
         if (whole.empty()) throw IOException("fotogramma illeggibile: $file")
+        return finish(whole, rotation, null)
+    }
+
+    /** Luce finale, bordo tagliato e quadro dritto. Rilascia [whole]. */
+    private fun finish(whole: Mat, rotation: Int, gain: Mat?): Mat {
         val image = withMats {
             own(whole)
             val lit = if (gain == null) whole else own(LightNormalizer.apply(whole, gain))
