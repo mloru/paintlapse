@@ -6,7 +6,8 @@ Quando Mirko dice di pubblicare, Claude gli propone queste prove e pubblica solo
 I passi tecnici del rilascio sono in `scripts/README.md` (`rilascia.sh`).
 
 ## 1. Prossima versione
-Ogni unità nuova aggiunge qui le sue prove. Per ora nessuna.
+Ogni unità nuova aggiunge qui le sue prove.
+- [ ] «Cambia ritmo»: un video lento e uno «Su misura»; uscendo e rientrando la scelta resta.
 
 ## 2. Rimaste dalla 1.7.0 (pubblicata il 28/12/2026)
 Le prove fatte prima di pubblicare sono nella storia di questo file (tag `v1.7.0`).

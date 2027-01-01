@@ -4,6 +4,7 @@ import android.content.ContentUris
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Color
+import android.media.MediaMetadataRetriever
 import android.provider.MediaStore
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.assertIsEnabled
@@ -12,6 +13,7 @@ import androidx.compose.ui.test.isEnabled
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
@@ -21,6 +23,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipe
 import androidx.core.content.FileProvider
@@ -30,6 +33,9 @@ import it.mirkolorusso.paintlapse.video.DateFormat
 import it.mirkolorusso.paintlapse.video.DatePosition
 import it.mirkolorusso.paintlapse.video.DateStamp
 import it.mirkolorusso.paintlapse.video.DateStampStore
+import it.mirkolorusso.paintlapse.video.Pace
+import it.mirkolorusso.paintlapse.video.Timing
+import it.mirkolorusso.paintlapse.video.TimingStore
 import java.io.File
 import java.time.Instant
 import kotlinx.coroutines.runBlocking
@@ -143,6 +149,42 @@ class VideoTest {
 
         rule.onNodeWithText("Crea il video").performClick()
         aspetta("Condividi", 30_000)
+    }
+
+    /** 4 foto: 1,2 secondi la prima, 2,5 l'ultima, e le due in mezzo secondo il ritmo. */
+    @Test
+    fun ilRitmoSiScegliESiRicorda() {
+        videoDir.deleteRecursively()
+        (1..4).forEach { aggiungi(it) }
+        apriVideo()
+        aspetta("Ritmo: Normale")
+        rule.onNodeWithText("circa 5 secondi").assertExists()
+        rule.onNodeWithText("Cambia ritmo").performClick()
+        rule.onNodeWithText("Normale: circa 5 secondi").assertIsSelected()
+        rule.onNodeWithContentDescription("Ogni foto resta ferma").assertDoesNotExist()
+
+        rule.onNodeWithText("Su misura", substring = true).performClick()
+        rule.onNodeWithContentDescription("Ogni dissolvenza dura").assertDoesNotExist() // in stop-motion non c'è
+        rule.onNodeWithContentDescription("Ogni foto resta ferma").performSemanticsAction(SemanticsActions.SetProgress) { it(10f) }
+        rule.onNodeWithText("Su misura: circa 6 secondi").assertIsSelected()
+        assertEquals(Timing(Pace.CUSTOM, photo = 10), TimingStore(app).load())
+        rule.onNodeWithText("Fatto").performClick()
+
+        rule.onNodeWithText("Dissolvenza", substring = true).performClick()
+        rule.onNodeWithText("Cambia ritmo").performClick()
+        rule.onNodeWithContentDescription("Ogni dissolvenza dura").performSemanticsAction(SemanticsActions.SetProgress) { it(8f) }
+        assertEquals(Timing(Pace.CUSTOM, photo = 10, fade = 8), TimingStore(app).load())
+        rule.onNodeWithText("Fatto").performClick()
+        rule.onNodeWithText("Stop-motion", substring = true).performClick()
+
+        // Il file dura quanto promesso.
+        rule.onNodeWithText("Crea il video").performClick()
+        aspetta("Condividi", 30_000)
+        val millis = MediaMetadataRetriever().use {
+            it.setDataSource(videoDir.listFiles()!!.single().path)
+            it.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION)!!.toLong()
+        }
+        assertTrue("durata $millis ms", millis in 5_500..5_900)
     }
 
     /** Accesa finché lei non la spegne, e di nuovo accesa la volta dopo. */

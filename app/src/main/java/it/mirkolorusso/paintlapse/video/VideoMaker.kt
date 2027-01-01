@@ -42,7 +42,7 @@ class VideoMaker(
      */
     suspend fun make(
         photos: List<VideoPhoto>, title: String, transition: Transition, stamp: DateStamp, rotation: Int = 0, evenLight: Boolean = true,
-        onProgress: (Float) -> Unit,
+        timing: Timing = Timing(), onProgress: (Float) -> Unit,
     ): File =
         withContext(Dispatchers.Default) {
             if (!OpenCv.available) throw IOException("OpenCV non disponibile")
@@ -66,9 +66,9 @@ class VideoMaker(
                     colors.match(clean) { step(SHADOWS + it * (COLORS - SHADOWS)) }.mapIndexed { i, file -> photos[i].copy(file = file) }
                 }
                 val start = if (evenLight) COLORS else 0f
-                encode(lit, timeline(photos.size, transition), stamp, rotation, evenLight, staging) { onProgress(start + it * (1 - start)) }
+                encode(lit, timeline(photos.size, transition, timing), stamp, rotation, evenLight, staging) { onProgress(start + it * (1 - start)) }
                 if (!staging.renameTo(target)) throw IOException("impossibile rinominare il video")
-                Log.i("VideoMaker", "${photos.size} foto, $transition, luce ${if (evenLight) "uniforme" else "vera"}, ${target.length() / 1024} KB in ${System.currentTimeMillis() - now} ms")
+                Log.i("VideoMaker", "${photos.size} foto, $transition, $timing, luce ${if (evenLight) "uniforme" else "vera"}, ${target.length() / 1024} KB in ${System.currentTimeMillis() - now} ms")
                 target
             } finally {
                 staging.delete()

@@ -14,6 +14,8 @@ import it.mirkolorusso.paintlapse.data.PaintingRepository
 import it.mirkolorusso.paintlapse.data.isPending
 import it.mirkolorusso.paintlapse.video.DateStamp
 import it.mirkolorusso.paintlapse.video.DateStampStore
+import it.mirkolorusso.paintlapse.video.Timing
+import it.mirkolorusso.paintlapse.video.TimingStore
 import it.mirkolorusso.paintlapse.video.Transition
 import it.mirkolorusso.paintlapse.video.TrueLight
 import it.mirkolorusso.paintlapse.video.VideoGallery
@@ -43,6 +45,7 @@ data class VideoUiState(
     /** Foto ancora in lavorazione: finché ce ne sono il video non si crea, perché resterebbero fuori senza che lei lo sappia. */
     val waiting: Int = 0,
     val transition: Transition = Transition.STOP_MOTION,
+    val timing: Timing = Timing(),
     val stamp: DateStamp = DateStamp(),
     /** Luce uniformata tra le foto, come si è sempre fatto. Non si ricorda: riparte accesa, e va tolta ogni volta di proposito. */
     val evenLight: Boolean = true,
@@ -64,11 +67,12 @@ class VideoViewModel(
     private val maker: VideoMaker,
     private val gallery: VideoGallery,
     private val stampStore: DateStampStore,
+    private val timingStore: TimingStore,
     private val trueLight: TrueLight,
     private val filesDir: File,
     private val aligning: Flow<Boolean>,
 ) : ViewModel() {
-    private val _uiState = MutableStateFlow(VideoUiState(stamp = stampStore.load()))
+    private val _uiState = MutableStateFlow(VideoUiState(stamp = stampStore.load(), timing = timingStore.load()))
     val uiState: StateFlow<VideoUiState> = _uiState.asStateFlow()
     private var frames: List<VideoPhoto> = emptyList()
     private var job: Job? = null
@@ -109,6 +113,12 @@ class VideoViewModel(
         _uiState.update { it.copy(stamp = stamp, video = null, failed = false, gallery = GallerySave.IDLE) }
     }
 
+    fun changeTiming(timing: Timing) {
+        if (_uiState.value.progress != null || timing == _uiState.value.timing) return
+        timingStore.save(timing)
+        _uiState.update { it.copy(timing = timing, video = null, failed = false, gallery = GallerySave.IDLE) }
+    }
+
     fun changeLight(even: Boolean) {
         if (_uiState.value.progress != null || even == _uiState.value.evenLight) return
         _uiState.update { it.copy(evenLight = even, video = null, failed = false, gallery = GallerySave.IDLE) }
@@ -147,7 +157,7 @@ class VideoViewModel(
         _uiState.update { it.copy(progress = 0f, video = null, failed = false, gallery = GallerySave.IDLE) }
         job = viewModelScope.launch {
             try {
-                val video = maker.make(frames, state.title, state.transition, state.stamp, state.rotation, state.evenLight) { p -> _uiState.update { it.copy(progress = p) } }
+                val video = maker.make(frames, state.title, state.transition, state.stamp, state.rotation, state.evenLight, state.timing) { p -> _uiState.update { it.copy(progress = p) } }
                 _uiState.update { it.copy(progress = null, video = video) }
             } catch (e: CancellationException) {
                 throw e
@@ -187,7 +197,7 @@ fun rememberVideoViewModel(paintingId: Long): VideoViewModel {
             initializer {
                 VideoViewModel(
                     paintingId, app.container.paintingRepository, app.container.videoMaker, app.container.videoGallery,
-                    app.container.dateStampStore, app.container.trueLight, app.filesDir, alignmentRunning(app),
+                    app.container.dateStampStore, app.container.timingStore, app.container.trueLight, app.filesDir, alignmentRunning(app),
                 )
             }
         },
