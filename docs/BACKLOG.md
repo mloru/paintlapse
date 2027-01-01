@@ -10,6 +10,11 @@ Ogni unità ha la cartella `docs/unita/NN-nome/`.
 Niente al momento.
 
 ### Bloccate: servono foto, account o una scelta
+- **Una zona, un colore** (idea di Mirko, 01/01/2027). In un paint by numbers ogni zona ha una tinta sola, e zone con lo stesso numero hanno la stessa: se una parte è più chiara o più scura del resto,
+  è luce, non pittura. Servirebbe per riflessi e ombre presenti in **tutte** le foto, che oggi restano perché manca una versione pulita da cui copiare; poi anche per zone dimenticate e palette.
+  1. Zone dai contorni stampati della prima foto (tela bianca), senza leggere i numeri: dentro ogni zona si uniforma la luce. Da provare con il quadro «Lucilla», appena ha qualche foto.
+  2. Stesso colore fra zone diverse leggendo i numeri. Nelle foto salvate (2000 px) le cifre più grandi sono alte circa 7 px e le piccole illeggibili: servirebbe tenere la prima foto a piena risoluzione.
+  Attenzione: il solo colore non basta a dire se due zone sono uguali. Nel maiale il 38 e il nero accanto differiscono di circa 3 livelli su 255 nella tinta, meno di un riflesso.
 - **Luce uniforme nel video: resta l'ombra fissa (idea di Mirko, 25/12/2026).** Il cavalletto fa ombra in alto al centro del quadro. Già fatti: l'interruttore
   «Uniforma la luce» (unità 22), le ombre di passaggio (unità 23), quelle che restano fino all'ultima foto (unità 24) e i colori fra giorno e sera (unità 25).
   Mancano l'ombra presente in **tutte** le foto, i difetti di luce della prima e i colori veri (oggi tutto prende la tinta della prima foto). Sempre solo nel video, foto
