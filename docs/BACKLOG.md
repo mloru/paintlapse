@@ -7,8 +7,8 @@ Ogni unità ha la cartella `docs/unita/NN-nome/`.
 ## Da fare
 
 ### In corso o pronte da iniziare (Claude da solo)
-- **Ramo `feature/video-vivo`** (contiene anche `feature/ritmo-video`): ritmo, video più vivo, consigli prima dello scatto e sull'ultima foto. Tutto salvato nei commit, **non unito a `develop`**: Mirko vuole prima
-  vedere il risultato. Dentro c'è anche l'avviso per foto mosse o con luce sbilanciata (unità 28).
+- **Prossima versione, unita a `develop` il 01/01/2027, solo in locale** (Mirko: «grosso miglioramento rispetto alla 1.7.0», da tenere come punto fermo): unità 26, 27 e 28. Suite completa verde, 189 prove.
+  Mancano le prove sul Pixel (`docs/prove-prossima-versione.md`); niente pubblicazione senza ok.
 - **Altri controlli sulla foto appena scattata**, senza AI. «Mossa o sfocata» e «luce sbilanciata» ci sono (unità 28); mancano foto sbagliate apposta per fissare le altre soglie:
   - **Troppo scura o bruciata:** punti chiari della tela (153-205 nelle foto vere) e parte oltre 250 (sempre 0%).
   - **Riflessi:** confronto con le foto precedenti, come in `GlareRemover`. Non si può sulla prima foto né sulla pittura nuova.
@@ -20,6 +20,8 @@ Ogni unità ha la cartella `docs/unita/NN-nome/`.
   è luce, non pittura. Servirebbe per riflessi e ombre presenti in **tutte** le foto, che oggi restano perché manca una versione pulita da cui copiare; poi anche per zone dimenticate e palette.
   1. Zone dai contorni stampati della prima foto (tela bianca), senza leggere i numeri: dentro ogni zona si uniforma la luce. Da provare con il quadro «Lucilla», appena ha qualche foto.
   2. Stesso colore fra zone diverse leggendo i numeri. Nelle foto salvate (2000 px) le cifre più grandi sono alte circa 7 px e le piccole illeggibili: servirebbe tenere la prima foto a piena risoluzione.
+  Caso concreto (Mirko, 01/01/2027): la fascia marrone sotto il muso del maiale è biancastra al centro. Luminosità nel video 58 a sinistra, 89 al centro, 80 a destra; saturazione 0,54, 0,45, 0,52. Il riflesso si
+  sposta: sinistra pulita nelle foto 1 e 4, destra nella 7, il centro in nessuna. In più si vede la trama della tela, a righe verticali. Misure: `verifiche/primo-quadro/biancastro.py`.
   Attenzione: il solo colore non basta a dire se due zone sono uguali. Nel maiale il 38 e il nero accanto differiscono di circa 3 livelli su 255 nella tinta, meno di un riflesso.
 - **Luce uniforme nel video: resta l'ombra fissa (idea di Mirko, 25/12/2026).** Il cavalletto fa ombra in alto al centro del quadro. Già fatti: l'interruttore
   «Uniforma la luce» (unità 22), le ombre di passaggio (unità 23), quelle che restano fino all'ultima foto (unità 24) e i colori fra giorno e sera (unità 25).
