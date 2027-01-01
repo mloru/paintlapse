@@ -89,6 +89,19 @@ class CameraOverlayTest {
     }
 
     @Test
+    fun iConsigliSiVedonoPrimaDiScattareESiSpengono() {
+        apriLaSchermataDiScatto()
+        rule.waitUntil(15_000) { rule.onAllNodes(hasText("Meglio di giorno", substring = true)).fetchSemanticsNodes().isNotEmpty() }
+        aggiungiSessione(scriviFile = true)
+        rule.waitUntil(15_000) { rule.onAllNodes(hasText("L'ultima foto del quadro", substring = true)).fetchSemanticsNodes().isNotEmpty() }
+
+        rule.onNodeWithText("Consigli").assertIsSelected().performClick()
+        rule.onNodeWithText("Consigli").assertIsNotSelected()
+        rule.onNodeWithText("L'ultima foto del quadro", substring = true).assertDoesNotExist()
+        rule.waitUntil(15_000) { !OverlaySettingsStore(app).tips }
+    }
+
+    @Test
     fun alPrimoScattoNienteOverlayNeSlider() {
         apriLaSchermataDiScatto()
         rule.waitUntil(15_000) { rule.onAllNodes(hasText("Primo scatto", substring = true)).fetchSemanticsNodes().isNotEmpty() }

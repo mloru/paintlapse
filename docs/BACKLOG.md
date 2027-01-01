@@ -7,15 +7,39 @@ Ogni unità ha la cartella `docs/unita/NN-nome/`.
 ## Da fare
 
 ### In corso o pronte da iniziare (Claude da solo)
-Niente al momento.
+- **Prossima versione, unita a `develop` il 01/01/2027, solo in locale** (Mirko: «grosso miglioramento rispetto alla 1.7.0», da tenere come punto fermo): unità dalla 26 alla 31.
+  Provata da Mirko sul Pixel sopra la 1.7.0 (01/01/2027): dati intatti, video e avvisi a posto. Ne sono uscite due correzioni, da riprovare un attimo lì. Niente pubblicazione senza ok.
+- **Correzioni del video più oggettive**: fatte e unite a `develop` in locale il 01/01/2027 (195 prove verdi). Dettagli nel README dell'unità 27.
+- **Correzioni del video a scelta** (unità 29): fatte il 01/01/2027. Dettagli in `docs/unita/29-correzioni-a-scelta/README.md`.
+- **Correzioni foto per foto** (unità 30): fatte il 01/01/2027, scelte nel database (versione 5). Dettagli in `docs/unita/30-correzioni-per-foto/README.md`.
+- **Riflessi più veloci con molti scatti:** ogni foto si confronta con 16 altre. Con 19 foto circa 50 secondi sull'emulatore. Prima misurare sull'A25.
+- **Da ricordare a Mirko quando si pubblica la 1.8.0** (l'ha chiesto lui): come dire a lei di mettere le lampade per Lucilla. Una a sinistra e una a destra, lontane, puntate di sbieco, mai vicino al telefono.
+- **Avviso sui riflessi dopo lo scatto:** nella versione dopo la 1.8.0 (deciso con Mirko, 01/01/2027). Deve comparire solo per quelli che il video non toglie da solo. Esempi: seconda foto di Lucilla, foto del maiale.
+- **Zone dimenticate e foto mosse** (osservazione di Mirko, 01/01/2027): sulle zone chiare si cercano righe e numeri stampati, e il mosso li sbiadisce; una zona dimenticata sembrerebbe dipinta. Serve una soglia di nitidezza più
+  severa di quella del video, solo per quella funzione e solo sull'ultima foto, e la tela bianca sfocata allo stesso modo prima del confronto. Foto per fissarla: `testdata/2027-01-01-pixel-avvisi/`, da nitida (0,53) a mossa (0,19).
+- **Altri controlli sulla foto appena scattata**, senza AI. «Mossa o sfocata» e «luce sbilanciata» ci sono (unità 28); mancano foto sbagliate apposta per fissare le altre soglie:
+  - **Troppo scura o bruciata:** punti chiari della tela (153-205 nelle foto vere) e parte oltre 250 (sempre 0%).
+  - **Riflessi:** confronto con le foto precedenti, come in `GlareRemover`. Non si può sulla prima foto né sulla pittura nuova.
+  - **Tinta della lampada:** solo sulla tela bianca. Da sola non basta: di giorno rosso/blu era 0,6 sul Pixel, di sera 1,3-1,5.
+  Tela tagliata e foto che non combacia ci sono già.
 
 ### Bloccate: servono foto, account o una scelta
+- **Una zona, un colore** (idea di Mirko, 01/01/2027). In un paint by numbers ogni zona ha una tinta sola, e zone con lo stesso numero hanno la stessa: se una parte è più chiara o più scura del resto,
+  è luce, non pittura. Servirebbe per riflessi e ombre presenti in **tutte** le foto, che oggi restano perché manca una versione pulita da cui copiare; poi anche per zone dimenticate e palette.
+  1. Zone dai contorni stampati della prima foto (tela bianca), senza leggere i numeri: dentro ogni zona si uniforma la luce. Da provare con il quadro «Lucilla», appena ha qualche foto.
+  2. Stesso colore fra zone diverse leggendo i numeri. Nelle foto salvate (2000 px) le cifre più grandi sono alte circa 7 px e le piccole illeggibili: servirebbe tenere la prima foto a piena risoluzione.
+  Caso concreto (Mirko, 01/01/2027): la fascia marrone sotto il muso del maiale è biancastra al centro. Luminosità nel video 58 a sinistra, 89 al centro, 80 a destra; saturazione 0,54, 0,45, 0,52. Il riflesso si
+  sposta: sinistra pulita nelle foto 1 e 4, destra nella 7, il centro in nessuna. In più si vede la trama della tela, a righe verticali. Misure: `verifiche/primo-quadro/biancastro.py`.
+  **Prova sul PC (01/01/2027), da far vedere a Mirko:** tra una foto e l'altra la fascia ormai è ferma (al più 5 livelli su 255); restava il centro più chiaro. Togliendo lo schiarimento graduale dentro i confini
+  della zona, la luminosità passa da 58-90 a 58-69. Su tutte le zone però ingrigisce il cielo, perché azzurri diversi sembrano una zona sola: va limitata alle zone scure e chiuse (9 nel maiale), dove il resto del quadro non cambia.
+  Confronto: `verifiche/primo-quadro/esperimento/confronto-zona-un-colore.mp4`; codice: `livella-scure.py` lì accanto. **Fatta nell'app il 01/01/2027** (unità 31, cursore «Zone scure», spento di base), anche per la tinta. Resta da provarla su un altro quadro: `docs/unita/31-zone-scure/README.md`.
+  Attenzione: il solo colore non basta a dire se due zone sono uguali. Nel maiale il 38 e il nero accanto differiscono di circa 3 livelli su 255 nella tinta, meno di un riflesso.
 - **Luce uniforme nel video: resta l'ombra fissa (idea di Mirko, 25/12/2026).** Il cavalletto fa ombra in alto al centro del quadro. Già fatti: l'interruttore
   «Uniforma la luce» (unità 22), le ombre di passaggio (unità 23), quelle che restano fino all'ultima foto (unità 24) e i colori fra giorno e sera (unità 25).
   Mancano l'ombra presente in **tutte** le foto, i difetti di luce della prima e i colori veri (oggi tutto prende la tinta della prima foto). Sempre solo nel video, foto
   mai toccate, niente AI. Idea tecnica (correzione «flat field»): la prima foto è la tela bianca, quindi le sue differenze di luminosità sono luce e ombra, non
   pittura; tolti linee e numeri se ne ricava una mappa e si divide. Le foto dopo sono già portate alla luce della prima, quindi la mappa vale per tutte.
-  **Servono le foto del quadro nuovo, con la prima a tela bianca.** Rischio: se la prima foto non è bianca la mappa non vale.
+  **Il quadro nuovo è iniziato il 01/01/2027 dalla tela bianca: servono le sue prossime foto.** Rischio: se la prima foto non è bianca la mappa non vale.
 - **Zone dimenticate, aggiunte approvate da Mirko (25/12/2026):** tocco su «È già dipinta» per togliere una segnalazione, che non torna più; testo prudente
   («Controlla questi punti»); solo su richiesta di lei, senza avvisi.
 - **Copia automatica su Google Drive (chiesto da Mirko, 25/12/2026). Ricerca fatta: [google-drive.md](ricerche/google-drive.md); si può fare, servono una prova sul Pixel, un progetto Google Cloud e l'ok al vincolo.** Opzione in più nella schermata «Backup/ripristino», spenta di default, accanto alla
@@ -35,6 +59,8 @@ Niente al momento.
 - **Suggerimenti a fine quadro** (feature 5 di `CLAUDE.md`): per ultimi.
 
 ### Da osservare con l'uso
+- **Lucilla (gatto), prime due foto, 01/01/2027** (`testdata/2027-01-01-lucilla/`, dal telefono di lei): nessun avviso dopo lo scatto (nitidezza 0,56 e 0,49; luce 0,73, poi 0,89 della prima). Due riflessi di lampada nella
+  seconda: sul verde a destra del petto e sul cuscino a sinistra. Con la terza foto vedere se «Riflessi» li toglie. «Zone scure» qui non cambia niente: il verde supera il 5% della tela.
 - **Da osservare con il quadro nuovo:** bordi riconosciuti su una tela bianca; allineamento mentre la tela cambia davvero (le prove finora erano su un quadro
   quasi fermo); durata del controllo sull'A25; aggiornamenti con Blocco automatico.
 
@@ -48,26 +74,30 @@ Niente al momento.
 ## Serve Mirko
 - **Google Drive:** vedere se il selettore di «Backup/ripristino» sul Pixel offre Drive; ok a cambiare il vincolo «Tutto in locale»; progetto Google Cloud. [Ricerca](ricerche/google-drive.md).
 - **Seguire un quadro:** chi seguirebbe chi? Se è una coppia sola forse basta il video su WhatsApp. [Progetto](ricerche/backend-condivisione.md).
-- **Completare il backup della chiave di firma** (oggi `.jks` e `keystore.properties` sono solo su Google Drive, insieme): (1) seconda copia di `~/keystores/paintlapse-release.jks` fuori da Drive (chiavetta o password manager); (2) password (`storePassword` in `keystore.properties`) e alias `paintlapse` nel password manager, poi togliere `keystore.properties` da Drive o metterlo in un archivio cifrato. Verifica di una copia: `sha256sum` = `ba23c723154aa40a22e3ac57a7f20337a4e95945b56af2119e3342c31545b5bb`.
-- Rivedere le unità fatte (vedi il README di ciascuna). `master` è fermo alla 1.6.0: il merge si fa a ogni rilascio.
-- Prove sul Pixel: unità 08 (vedi «Da provare sul Pixel» nel README: log `PaintLapseCamera`, 2000 px, 4 rotazioni; `scripts/foto.sh` funziona anche sul Pixel se il suo seriale è in `dispositivi-sviluppo.txt`), poi unità 03, 04 (aggiornamento via `adb reverse`: prima installazione con o senza conferma? stato su Samsung con Auto Blocker), 09 (con **uno scatto in release**: `installa.sh release`, `fonte STILL` nel log e riga in Aggiornamenti; tempo prima di «Scatta» all'apertura), 10; poi il criterio della feature 1 (20 scatti a mano libera).
-- Prove sul Pixel/Samsung per l'unità 05: (a) dopo `adb install` la differita è rifiutata: l'app mostra «Aggiorna ora», il worker installa da solo a app chiusa; la prima installazione chiede conferma? (b) i nomi dei menu One UI nei testi («Sicurezza e privacy → Blocco automatico», «Consenti da questa origine») sono scritti a memoria: controllarli sul Samsung; (c) conferma annullata e `BLOCKED` con Auto Blocker non provati sull'emulatore.
+- [x] **Copia della chiave di firma: fatta** (detto da Mirko, 28/12/2026). Resta da togliere `keystore.properties` da Drive, se c'è ancora: lì accanto alla chiave c'è anche la password.
+- Rivedere le unità fatte (vedi il README di ciascuna). `master` è fermo alla 1.7.0: il merge si fa a ogni rilascio.
+- [x] **Vecchie prove sul Pixel (unità 03-05 e 07-10): chiuse** (ok di Mirko, 28/12/2026), perché coperte dall'uso e dai registri. Le quattro mai provate sono in [prove-prossima-versione.md](prove-prossima-versione.md), parte 2; quelle sul Samsung nella parte 3.
 - Decidere su Auto Blocker del Samsung: se lei lo riattiva, ogni aggiornamento automatico verrà bloccato (l'app lo segnala). Opzioni: lasciarlo disattivato, oppure accettare di disattivarlo a ogni aggiornamento. Verificare sul Samsung i nomi dei menu nei testi.
-- Prova sul Pixel per l'unità 07: tastiera italiana, accenti e apostrofo nel titolo di un nuovo quadro, aspetto di lista e pulsante. Attenzione: i test strumentati (`NavigationTest`, `CameraPreviewTest`) svuotano il database dell'app di debug sul Pixel.
 - **Telefono di lei: solo la build release firmata con la chiave vera, installata con `adb install -r`.** Mai debug né staging, mai «Run» da Android Studio, mai `adb uninstall` né «Cancella dati». Motivo: una build con firma diversa non può aggiornare quella installata, e Android Studio propone «disinstalla e riprova». La disinstallazione cancella tutti i dati di PaintLapse (database dei quadri e tutte le foto), senza possibilità di recupero: niente backup su cloud e niente foto in galleria, per scelta. Le altre app e i dati del telefono non vengono toccati.
-- Pixel: verificare se la tastiera si apre da sola nel dialog «Nuovo quadro» (se no: `LocalSoftwareKeyboardController.current?.show()`).
 - **Backup dell'archivio dei rilasci:** includere `~/paintlapse-rilasci/` nei backup (insieme alla chiave). Contiene APK, manifest e `mapping.txt` di ogni versione data a lei: senza il `mapping.txt` giusto i crash della release non si leggono.
 
 ## Fatto
 
 ### Versioni pubblicate
+- **1.7.0 (versionCode 10), 28/12/2026:** pubblicata e controllata online. Suite 171 su 171. Contenuto: «Uscito con la 1.7.0», qui sotto.
 - **1.6.0 (versionCode 9), 27/12/2026:** pubblicata e controllata online; il Pixel si è aggiornato dall'app con una conferma. Suite 162 su 162. Contenuto: «Uscito con la 1.6.0», qui sotto.
-- **Pixel:** ha la build di prova `1.7.0-snap5` (stesso codice di `develop`, versionCode 9), installata il 27/12/2026.
+- **Pixel:** ha la 1.7.0, aggiornata dall'app il 28/12/2026; quadri e foto a posto.
 - **1.5.0 (versionCode 8), 25/12/2026:** girare foto e video (`docs/unita/21-rotazione/`). Pubblicata in fretta su richiesta di Mirko: provata su emulatore, non a mano sul Pixel.
 - **1.4.0 (versionCode 7) pubblicata il 25/12/2026** e controllata online; provata da Mirko sul Pixel. Suite 130 su 130. Prove rimaste sull'A25: `docs/prove-prossima-versione.md`, parte 3.
 - Le precedenti (1.0 – 1.3.1) sono in [CHANGELOG.md](../CHANGELOG.md) e nel [diario](diario.md).
 
 ### In `develop`, per la prossima versione
+- **Ritmo del video** (chiesto da Mirko, 01/01/2027; `docs/unita/26-ritmo-video/`): Lento, Normale, Veloce o «Su misura».
+- **Video più vivo** (`docs/unita/27-video-vivo/`), dai primi video veri: quadro finito non più spento, riflessi di passaggio tolti, via la striscia sotto la tela. Resta da valutare un consiglio
+  sui riflessi nella schermata di scatto: per ora è nella nota di «Uniforma la luce».
+- **Consigli per la prima e l'ultima foto** (01/01/2027): criteri che si controllano a occhio, quando si crea il quadro e quando si tocca «Segna come finito» (con «Scatta un'altra foto») e, in breve, sopra l'anteprima della fotocamera (interruttore «Consigli», acceso di suo).
+
+### Uscito con la 1.7.0 (28/12/2026)
 - **Snap a calamita** (idea di Mirko, 23/12/2026; `docs/unita/18-snap/`): contorno della tela che si aggancia alla posizione della foto precedente, con un colpetto. Si spegne con «Contorno». Provato sul Pixel il 27/12/2026, da provare sull'A25.
 - **Colori pareggiati nel video** fra foto di giorno e di sera (`docs/unita/25-colori-video/`). Scritto e provato sul Pixel il 27/12/2026.
 - **Ombra che resta fino all'ultima foto** tolta dal video, solo se è evidente (`docs/unita/24-ombra-ultime-foto/`). Scritta e provata sul Pixel il 27/12/2026.

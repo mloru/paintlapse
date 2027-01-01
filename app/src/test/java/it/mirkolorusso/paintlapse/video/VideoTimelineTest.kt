@@ -21,6 +21,26 @@ class VideoTimelineTest {
     }
 
     @Test
+    fun suMisuraUsaITempiScelti() {
+        val timing = Timing(Pace.CUSTOM, photo = 10, fade = 5)
+        assertEquals(listOf(Step(0, 0, 36), Step(1, 15, 30), Step(2, 15, 75)), timeline(3, Transition.DISSOLVE, timing))
+        assertEquals("in stop-motion la dissolvenza non conta", listOf(Step(0, 0, 36), Step(1, 0, 30), Step(2, 0, 75)), timeline(3, Transition.STOP_MOTION, timing))
+    }
+
+    /** La prima e l'ultima foto non devono durare meno di quelle in mezzo. */
+    @Test
+    fun conFotoLungheAncheGliEstremiSiAllungano() =
+        assertEquals(listOf(Step(0, 0, 90), Step(1, 0, 90), Step(2, 0, 90)), timeline(3, Transition.STOP_MOTION, Timing(Pace.CUSTOM, photo = 30)))
+
+    /** Con un ritmo già pronto i valori di «Su misura» non contano. */
+    @Test
+    fun leDurateMostrate() {
+        fun secondi(transition: Transition) = listOf(Pace.SLOW, Pace.NORMAL, Pace.FAST).map { videoSeconds(30, transition, Timing(it, photo = 30, fade = 20)) }
+        assertEquals(listOf(26, 15, 9), secondi(Transition.STOP_MOTION))
+        assertEquals(listOf(52, 28, 17), secondi(Transition.DISSOLVE))
+    }
+
+    @Test
     fun conUnaFotoNonSiPuo() {
         assertThrows(IllegalArgumentException::class.java) { timeline(1, Transition.DISSOLVE) }
     }

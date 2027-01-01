@@ -9,33 +9,43 @@ import it.mirkolorusso.paintlapse.backup.BackupStore
 import it.mirkolorusso.paintlapse.backup.enqueueBackup
 import it.mirkolorusso.paintlapse.camera.CameraDiagnosticsStore
 import it.mirkolorusso.paintlapse.card.PostcardMaker
+import it.mirkolorusso.paintlapse.data.AlignmentStatus
 import it.mirkolorusso.paintlapse.data.AppDatabase
 import it.mirkolorusso.paintlapse.data.PaintingRepository
+import it.mirkolorusso.paintlapse.data.alignmentStatus
+import it.mirkolorusso.paintlapse.data.isPending
 import it.mirkolorusso.paintlapse.news.News
+import it.mirkolorusso.paintlapse.photo.PhotoInspector
 import it.mirkolorusso.paintlapse.photo.ShotFiles
 import it.mirkolorusso.paintlapse.photo.ShotSaver
 import it.mirkolorusso.paintlapse.ui.backup.BackupViewModel
 import it.mirkolorusso.paintlapse.ui.camera.OverlaySettingsStore
 import it.mirkolorusso.paintlapse.update.ApkInspector
 import it.mirkolorusso.paintlapse.update.Downloader
-import it.mirkolorusso.paintlapse.update.UpdateCoordinator
 import it.mirkolorusso.paintlapse.update.OfferedVersion
+import it.mirkolorusso.paintlapse.update.UpdateCoordinator
 import it.mirkolorusso.paintlapse.update.UpdateInstaller
 import it.mirkolorusso.paintlapse.update.UpdateManager
 import it.mirkolorusso.paintlapse.update.UpdateStore
 import it.mirkolorusso.paintlapse.update.recordFor
 import it.mirkolorusso.paintlapse.video.ColorMatcher
+import it.mirkolorusso.paintlapse.video.CorrectionsStore
 import it.mirkolorusso.paintlapse.video.DateStampStore
+import it.mirkolorusso.paintlapse.video.GlareRemover
 import it.mirkolorusso.paintlapse.video.ShadowRemover
+import it.mirkolorusso.paintlapse.video.TimingStore
 import it.mirkolorusso.paintlapse.video.TrueLight
 import it.mirkolorusso.paintlapse.video.VideoGallery
 import it.mirkolorusso.paintlapse.video.VideoMaker
+import it.mirkolorusso.paintlapse.video.ZoneLeveler
 import java.io.File
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.FlowPreview
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 private const val BACKUP_DELAY_MILLIS = 5_000L
@@ -76,14 +86,18 @@ class AppContainer(context: Context, private val isAppInForeground: () -> Boolea
 
     val trueLight: TrueLight by lazy { TrueLight(File(appContext.cacheDir, "luce")) }
 
+    val photoInspector: PhotoInspector by lazy { PhotoInspector(appContext.filesDir, paintingRepository, trueLight) }
+
     val videoMaker: VideoMaker by lazy {
         val cache = appContext.cacheDir
-        VideoMaker(File(cache, "video"), ShadowRemover(File(cache, "ombre")), ColorMatcher(File(cache, "colori")), trueLight)
+        VideoMaker(File(cache, "video"), ShadowRemover(File(cache, "ombre")), ColorMatcher(File(cache, "colori")), GlareRemover(File(cache, "riflessi")), trueLight, ZoneLeveler(File(cache, "zone")))
     }
 
     val postcardMaker: PostcardMaker by lazy { PostcardMaker(File(appContext.cacheDir, "cartoline")) }
 
     val dateStampStore: DateStampStore by lazy { DateStampStore(appContext) }
+    val timingStore: TimingStore by lazy { TimingStore(appContext) }
+    val correctionsStore: CorrectionsStore by lazy { CorrectionsStore(appContext) }
 
     /** Da chiamare dopo ogni scatto, dopo una correzione dei bordi e all'avvio (scatti fatti prima di questa versione). */
     fun requestAlignment() = enqueueAlignment(appContext)
@@ -94,6 +108,17 @@ class AppContainer(context: Context, private val isAppInForeground: () -> Boolea
             paintingRepository.keepCut(sessionId)
             requestAlignment()
         }
+    }
+
+    /**
+     * «Rifai la foto» dopo un avviso di qualità: [oldId] si elimina solo quando [newId] è a posto, così non si resta mai senza.
+     * Se la nuova non si allinea restano tutte e due. Il `Job` finisce quando si sa com'è andata.
+     */
+    fun replacePhoto(oldId: Long, newId: Long): Job = appScope.launch {
+        val new = paintingRepository.observeSession(newId).first { it == null || !it.isPending }
+        if (new?.alignmentStatus != AlignmentStatus.ALIGNED) return@launch
+        paintingRepository.deleteSession(oldId)
+        requestAlignment()
     }
 
     /** Fuori dal ViewModel: uscendo subito dalla schermata l'eliminazione arriva comunque in fondo. */

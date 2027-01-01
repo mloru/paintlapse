@@ -45,11 +45,17 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import it.mirkolorusso.paintlapse.R
+import it.mirkolorusso.paintlapse.data.PhotoCorrections
 import it.mirkolorusso.paintlapse.ui.shareFile
+import it.mirkolorusso.paintlapse.video.Corrections
 import it.mirkolorusso.paintlapse.video.DateStamp
+import it.mirkolorusso.paintlapse.video.Timing
 import it.mirkolorusso.paintlapse.video.Transition
 import java.io.File
 import kotlin.math.roundToInt
+
+/** Le pagine di scelta che si aprono dentro questa schermata. */
+private enum class Editor(val title: Int) { DATE(R.string.data_titolo), TIMING(R.string.ritmo_titolo), CORRECTIONS(R.string.correzioni_titolo), PHOTOS(R.string.correzioni_foto_titolo) }
 
 /** Crea, guarda e condivide il timelapse di un quadro. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -58,7 +64,12 @@ fun VideoScreen(
     uiState: VideoUiState,
     onChoose: (Transition) -> Unit,
     onStampChange: (DateStamp) -> Unit,
+    onTimingChange: (Timing) -> Unit,
     onLightChange: (Boolean) -> Unit,
+    onCorrectionsChange: (Corrections) -> Unit,
+    onPhotoShow: (Int?) -> Unit,
+    onPhotoCorrectionsChange: (Long, PhotoCorrections?) -> Unit,
+    onPhotoCorrectionsReset: () -> Unit,
     onCreate: () -> Unit,
     onSave: () -> Unit,
     onRotate: () -> Unit,
@@ -66,34 +77,48 @@ fun VideoScreen(
 ) {
     val context = LocalContext.current
     val progress = uiState.progress
-    var editingDate by rememberSaveable { mutableStateOf(false) }
-    BackHandler(enabled = editingDate) { editingDate = false }
-    KeepScreenOn(progress != null)
+    var editor by rememberSaveable { mutableStateOf<Editor?>(null) }
+    fun up() { editor = if (editor == Editor.PHOTOS) Editor.CORRECTIONS else null }
+    BackHandler(enabled = editor != null) { up() }
+    KeepScreenOn(progress != null || uiState.preview?.progress != null)
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(stringResource(if (editingDate) R.string.data_titolo else R.string.video_titolo)) },
+                title = { Text(stringResource(editor?.title ?: R.string.video_titolo)) },
                 navigationIcon = {
-                    IconButton(onClick = { if (editingDate) editingDate = false else onBack() }) {
+                    IconButton(onClick = { if (editor != null) up() else onBack() }) {
                         val description = stringResource(R.string.indietro)
                         Text("←", Modifier.semantics { contentDescription = description }, style = MaterialTheme.typography.titleLarge)
                     }
                 },
                 actions = {
-                    if ((uiState.photos ?: 0) >= 2) TextButton(onClick = onRotate, enabled = progress == null) { Text(stringResource(R.string.foto_ruota)) }
+                    if ((uiState.photos ?: 0) >= 2 && (editor == null || editor == Editor.DATE)) TextButton(onClick = onRotate, enabled = progress == null) { Text(stringResource(R.string.foto_ruota)) }
                 },
             )
         },
     ) { innerPadding ->
-        if (editingDate) {
-            DateStampEditor(
-                uiState.stamp, uiState.sample, uiState.rotation, onStampChange, onDone = { editingDate = false },
-                modifier = Modifier.fillMaxSize().padding(innerPadding).padding(16.dp),
+        val page = Modifier.fillMaxSize().padding(innerPadding).padding(16.dp)
+        val photos = uiState.photos ?: return@Scaffold
+        if (editor == Editor.DATE) {
+            DateStampEditor(uiState.stamp, uiState.sample, uiState.rotation, onStampChange, onDone = { editor = null }, modifier = page)
+            return@Scaffold
+        }
+        if (editor == Editor.TIMING && photos >= 2) {
+            TimingEditor(uiState.timing, uiState.transition, photos, onTimingChange, onDone = { editor = null }, modifier = page)
+            return@Scaffold
+        }
+        if (editor == Editor.CORRECTIONS) {
+            CorrectionsEditor(
+                uiState.corrections, own = uiState.shots.count { it.corrections != null }, onCorrectionsChange,
+                onPhotos = { editor = Editor.PHOTOS }, onPhotosReset = onPhotoCorrectionsReset, onDone = { editor = null }, modifier = page,
             )
             return@Scaffold
         }
-        Column(Modifier.fillMaxSize().padding(innerPadding).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            val photos = uiState.photos ?: return@Column
+        if (editor == Editor.PHOTOS && photos >= 2) {
+            PhotoCorrectionsEditor(uiState.shots, uiState.corrections, uiState.preview, onPhotoShow, onPhotoCorrectionsChange, onDone = { up() }, modifier = page)
+            return@Scaffold
+        }
+        Column(page, verticalArrangement = Arrangement.spacedBy(12.dp)) {
             if (photos < 2) {
                 Text(
                     if (uiState.waiting > 0) waitingText(uiState.waiting) else stringResource(R.string.video_poche_foto),
@@ -102,11 +127,14 @@ fun VideoScreen(
                 return@Column
             }
             Column(Modifier.selectableGroup()) {
-                TransitionRow(R.string.video_stop_motion, uiState.transition == Transition.STOP_MOTION, progress == null) { onChoose(Transition.STOP_MOTION) }
-                TransitionRow(R.string.video_dissolvenza, uiState.transition == Transition.DISSOLVE, progress == null) { onChoose(Transition.DISSOLVE) }
+                RadioRow(stringResource(R.string.video_stop_motion), uiState.transition == Transition.STOP_MOTION, progress == null) { onChoose(Transition.STOP_MOTION) }
+                RadioRow(stringResource(R.string.video_dissolvenza), uiState.transition == Transition.DISSOLVE, progress == null) { onChoose(Transition.DISSOLVE) }
             }
-            SwitchRow(R.string.video_luce, uiState.evenLight, enabled = progress == null, onLightChange, note = R.string.video_luce_nota)
-            DateRow(uiState.stamp, enabled = progress == null, onStampChange, onEdit = { editingDate = true })
+            TimingRow(uiState.timing, uiState.transition, photos, enabled = progress == null, onEdit = { editor = Editor.TIMING })
+            // A video pronto la spiegazione non serve più, e lo spazio va al video.
+            SwitchRow(R.string.video_luce, uiState.evenLight, enabled = progress == null, onLightChange, note = R.string.video_luce_nota.takeIf { uiState.video == null })
+            if (uiState.evenLight) CorrectionsRow(uiState.corrections == Corrections() && uiState.shots.all { it.corrections == null }, enabled = progress == null, onEdit = { editor = Editor.CORRECTIONS })
+            DateRow(uiState.stamp, enabled = progress == null, onStampChange, onEdit = { editor = Editor.DATE })
             Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
                 val video = uiState.video
                 when {
@@ -156,14 +184,34 @@ private fun GallerySave.label(): Int = when (this) {
 }
 
 @Composable
-private fun TransitionRow(label: Int, selected: Boolean, enabled: Boolean, onClick: () -> Unit) {
+internal fun RadioRow(label: String, selected: Boolean, enabled: Boolean, onClick: () -> Unit) {
     Row(
         Modifier.fillMaxWidth().selectable(selected, enabled = enabled, role = Role.RadioButton, onClick = onClick).padding(vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         RadioButton(selected = selected, onClick = null, enabled = enabled)
-        Text(stringResource(label), style = MaterialTheme.typography.bodyLarge)
+        Text(label, style = MaterialTheme.typography.bodyLarge)
+    }
+}
+
+@Composable
+private fun TimingRow(timing: Timing, transition: Transition, photos: Int, enabled: Boolean, onEdit: () -> Unit) {
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(Modifier.weight(1f)) {
+            Text(stringResource(R.string.ritmo_attuale, stringResource(timing.pace.label())), style = MaterialTheme.typography.bodyLarge)
+            Text(durationText(photos, transition, timing), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        TextButton(onClick = onEdit, enabled = enabled) { Text(stringResource(R.string.ritmo_cambia)) }
+    }
+}
+
+@Composable
+private fun CorrectionsRow(recommended: Boolean, enabled: Boolean, onEdit: () -> Unit) {
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        val which = if (recommended) R.string.correzioni_consigliate else R.string.correzioni_su_misura
+        Text(stringResource(which), Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
+        TextButton(onClick = onEdit, enabled = enabled) { Text(stringResource(R.string.correzioni_regola)) }
     }
 }
 

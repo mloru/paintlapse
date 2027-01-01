@@ -1,6 +1,6 @@
 # Changelog
 
-**Ultima versione pubblicata: 1.7.0.**
+**Ultima versione pubblicata: 1.8.0.**
 
 **Questo file si legge anche nell'app:** da qui vengono l'avviso dopo ogni aggiornamento e la pagina «Cronologia aggiornamenti». Va scritto per chi dipinge, non per chi
 programma: cosa si può fare e dove si trova, senza parole tecniche. Questa introduzione e «In preparazione» nell'app non compaiono.
@@ -8,6 +8,20 @@ programma: cosa si può fare e dove si trova, senza parole tecniche. Questa intr
 **Come si aggiorna:** chi finisce una modifica che si nota usando l'app aggiunge una riga a «In preparazione», nello stesso ramo. Solo al rilascio, dopo le
 prove, quel titolo diventa `## <versionName> (versionCode <N>) — gg/mm/aaaa, hh:mm` e si aggiorna la riga in cima: senza titolo, `scripts/rilascia.sh` si ferma.
 Nelle versioni già pubblicate si può migliorare il testo, non i fatti. Ogni voce sta su una riga sola; il formato lo controlla `ChangelogTest`.
+
+## 1.8.0 (versionCode 11) — 01/01/2027, 20:16
+### Novità
+- Puoi scegliere quanto dura il video: nella schermata «Video» tocca «Cambia ritmo» e scegli «Lento», «Normale» o «Veloce». Con «Su misura» decidi tu quanto resta ferma ogni foto e quanto dura la dissolvenza.
+- Dopo lo scatto l'app ti avvisa se la foto è mossa o sfocata, o se una parte della tela è molto più scura dell'altra. Puoi tenerla così o rifarla: la nuova prende il posto di quella venuta male.
+- Puoi decidere quanto correggere il video: nella schermata «Video», sotto «Uniforma la luce», tocca «Regola». Ombre, colori, riflessi e luce finale vanno ognuno da «No» a «Tutto». Così puoi fare più video dello stesso quadro e tenere quello che ti piace di più.
+- Puoi correggere anche una foto sola: in «Regola» tocca «Scegli foto per foto». Vedi ogni foto come uscirà nel video e sposti i suoi cursori; le altre non cambiano. Le scelte restano con il quadro e le puoi cambiare per il video dopo.
+- In «Regola» c'è anche «Zone scure», in prova e spento all'inizio: rende di un colore solo le zone scure che la lampada schiarisce in tutte le foto. Se due colori vicini diventano uguali, rimettilo su «No».
+### Miglioramenti
+- L'app spiega come scattare bene le due foto che contano di più per il video: la prima, quando crei il quadro, e l'ultima, quando tocchi «Segna come finito». Se l'ultima non è venuta bene, puoi rifarla subito da lì.
+- Nella fotocamera, prima di scattare, vedi in alto i consigli su luce, ombre e riflessi. Si spengono con «Consigli», e la scelta resta.
+- Con «Uniforma la luce» acceso il video è più luminoso e il quadro finito ha colori più vivi. Prima, se la prima foto era scura, restava spento fino alla fine.
+- Con «Uniforma la luce» acceso spariscono anche i riflessi della lampada sulla pittura, che facevano sembrare il colore più chiaro per un attimo. Se ne resta uno, scatta un'altra foto spostandoti un po'.
+- Nel video non si vede più la striscia di tavolo o di cavalletto lungo il bordo della tela.
 
 ## 1.7.0 (versionCode 10) — 28/12/2026, 00:10
 ### Novità

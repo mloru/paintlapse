@@ -51,6 +51,7 @@ per lo stesso motivo, l'implementatore successivo passa a Opus `high`. La scelta
 tutte le versioni pubblicate. Il rilascio da `develop` è un'eccezione: `rilascia.sh` lo rifiuta senza `--da-develop`,
 e subito dopo la pubblicazione il tag si unisce a `master`.
 I merge in `master` si chiamano sempre `Merge develop: versione X.Y.Z`.
+Dopo ogni pubblicazione Claude ricorda a Mirko di copiare `~/paintlapse-rilasci/<N>/` sulla chiavetta (regola di Mirko, 28/12/2026): lo stampa anche `controlla-pubblicazione.sh`.
 
 ## README dell'unità (per Mirko, che non conosce Kotlin né Android)
 Max ~150 righe. Sezioni:

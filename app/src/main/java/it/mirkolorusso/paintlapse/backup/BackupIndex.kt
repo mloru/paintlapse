@@ -3,8 +3,10 @@ package it.mirkolorusso.paintlapse.backup
 import it.mirkolorusso.paintlapse.data.CanvasCorners
 import it.mirkolorusso.paintlapse.data.Painting
 import it.mirkolorusso.paintlapse.data.PaintingStatus
+import it.mirkolorusso.paintlapse.data.PhotoCorrections
 import it.mirkolorusso.paintlapse.data.Session
 import it.mirkolorusso.paintlapse.photo.validRotation
+import it.mirkolorusso.paintlapse.video.Corrections
 import java.time.Instant
 import java.time.LocalDate
 import kotlinx.serialization.Serializable
@@ -60,6 +62,8 @@ data class BackupPhoto(
     val aeLocked: Boolean = false,
     val awbLocked: Boolean = false,
     val keepCut: Boolean = false,
+    /** Livelli scelti solo per questa foto: ombre, colori, riflessi. */
+    val corrections: List<Int>? = null,
 )
 
 private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
@@ -78,6 +82,11 @@ fun decodeBackupIndex(bytes: ByteArray): BackupIndex? = try {
 fun CanvasCorners.toList() = listOf(topLeftX, topLeftY, topRightX, topRightY, bottomRightX, bottomRightY, bottomLeftX, bottomLeftY)
 
 private fun List<Double>.toCorners() = CanvasCorners(this[0], this[1], this[2], this[3], this[4], this[5], this[6], this[7])
+
+fun PhotoCorrections.toList() = listOf(shadows, colors, glare)
+
+fun BackupPhoto.toCorrections(): PhotoCorrections? =
+    corrections?.takeIf { it.size == 3 }?.map { it.coerceIn(Corrections.RANGE) }?.let { PhotoCorrections(it[0], it[1], it[2]) }
 
 /** Riga da inserire al ripristino: senza id e senza riferimento, che dipendono dal nuovo id del quadro. */
 fun BackupPainting.toPainting() = Painting(
