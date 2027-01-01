@@ -9,6 +9,9 @@ Ogni unità ha la cartella `docs/unita/NN-nome/`.
 ### In corso o pronte da iniziare (Claude da solo)
 - **Prossima versione, unita a `develop` il 01/01/2027, solo in locale** (Mirko: «grosso miglioramento rispetto alla 1.7.0», da tenere come punto fermo): unità 26, 27 e 28. Suite completa verde, 189 prove.
   Mancano le prove sul Pixel (`docs/prove-prossima-versione.md`); niente pubblicazione senza ok.
+- **Correzioni del video più oggettive**: fatte sul ramo `feature/video-stabile` (README dell'unità 27), da unire a `develop` dopo il parere di Mirko sui video.
+- **Correzioni del video a scelta** (idea di Mirko, 01/01/2027): piano in `docs/unita/29-correzioni-a-scelta/piano.md`, pronta da iniziare.
+- **Riflessi più veloci con molti scatti:** ogni foto si confronta con 16 altre. Con 19 foto circa 50 secondi sull'emulatore. Prima misurare sull'A25.
 - **Altri controlli sulla foto appena scattata**, senza AI. «Mossa o sfocata» e «luce sbilanciata» ci sono (unità 28); mancano foto sbagliate apposta per fissare le altre soglie:
   - **Troppo scura o bruciata:** punti chiari della tela (153-205 nelle foto vere) e parte oltre 250 (sempre 0%).
   - **Riflessi:** confronto con le foto precedenti, come in `GlareRemover`. Non si può sulla prima foto né sulla pittura nuova.
