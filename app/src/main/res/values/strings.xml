@@ -83,6 +83,10 @@
     <string name="camera_tagliata_titolo">Manca un pezzo di tela</string>
     <string name="camera_tagliata_testo">Conviene rifare la foto inquadrando tutta la tela. Se la tieni così, nel video il pezzo che manca sarà quello della foto precedente: se oggi hai dipinto lì, non si vedrà.</string>
     <string name="camera_tagliata_tieni">Tienila così</string>
+    <string name="camera_mossa_titolo">La foto è mossa o sfocata</string>
+    <string name="camera_mossa_testo">Nel video si noterebbe. Tieni fermo il telefono, appoggiando i gomiti se puoi, e aspetta un attimo che metta a fuoco. Se la rifai, la nuova prende il posto di questa.</string>
+    <string name="camera_luce_titolo">La luce non è uguale su tutta la tela</string>
+    <string name="camera_luce_testo">Una parte è molto più scura dell\'altra: controlla che non ci siano ombre, oppure allontana la lampada. Se la rifai, la nuova prende il posto di questa.</string>
     <string name="camera_tela_titolo">Non trovo i bordi della tela</string>
     <string name="camera_tela_testo">La foto è salvata. Puoi indicarmi tu i quattro angoli, oppure rifare la foto con la tela intera e uno sfondo più scuro o diverso dalla tela.</string>
     <string name="camera_tela_indica">Indica gli angoli</string>

@@ -8,12 +8,9 @@ Ogni unità ha la cartella `docs/unita/NN-nome/`.
 
 ### In corso o pronte da iniziare (Claude da solo)
 - **Ramo `feature/video-vivo`** (contiene anche `feature/ritmo-video`): ritmo, video più vivo, consigli prima dello scatto e sull'ultima foto. Tutto salvato nei commit, **non unito a `develop`**: Mirko vuole prima
-  vedere il risultato. Ultima suite completa verde: 95 + 85 prove, prima dei consigli. Dopo i consigli passano solo le prove di lista, foto, video e fotocamera: **la suite completa va rifatta**.
-- **Controllo della qualità della foto appena scattata** (idea di Mirko, 01/01/2027), senza AI: **da scrivere, piano in `docs/unita/28-qualita-foto/piano.md`**. Avviso come quelli esistenti, con «Rifai la foto» e «Tienila così».
-  Misure provate su 40 foto vere (`verifiche/primo-quadro/qualita.py`), da rifare sul telefono:
-  - **Mossa o sfocata:** ripidità dei contorni (misure nel piano). La varianza del Laplaciano non distingue le foto mosse.
-  - **Troppo scura o bruciata:** punti chiari della tela (153-205 nelle foto vere) e parte oltre 250 (sempre 0%). Mancano foto sbagliate per fissare la soglia.
-  - **Luce sbilanciata o ombra:** rapporto fra la zona più scura e la più chiara. Buone 0,70-0,82; la foto 7 del maiale, scura a destra, 0,58. Dalla seconda foto in poi va confrontata con la prima, o contano i colori del quadro.
+  vedere il risultato. Dentro c'è anche l'avviso per foto mosse o con luce sbilanciata (unità 28).
+- **Altri controlli sulla foto appena scattata**, senza AI. «Mossa o sfocata» e «luce sbilanciata» ci sono (unità 28); mancano foto sbagliate apposta per fissare le altre soglie:
+  - **Troppo scura o bruciata:** punti chiari della tela (153-205 nelle foto vere) e parte oltre 250 (sempre 0%).
   - **Riflessi:** confronto con le foto precedenti, come in `GlareRemover`. Non si può sulla prima foto né sulla pittura nuova.
   - **Tinta della lampada:** solo sulla tela bianca. Da sola non basta: di giorno rosso/blu era 0,6 sul Pixel, di sera 1,3-1,5.
   Tela tagliata e foto che non combacia ci sono già.

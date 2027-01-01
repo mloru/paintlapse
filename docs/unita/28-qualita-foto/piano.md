@@ -1,6 +1,6 @@
 # 28 — Avviso se la foto è mossa o la luce è sbilanciata (piano, 01/01/2027)
 
-**Stato: progettata e misurata, nessuna riga di codice scritta.** Ramo di partenza `feature/video-vivo`.
+**Stato: realizzata.** Le soglie definitive e le differenze dal piano sono nel README.
 
 ## Deciso da Mirko
 - L'avviso dopo lo scatto si fa, con la possibilità di tenere la foto. I consigli prima dello scatto (già fatti) restano: le due cose non sono alternative.

@@ -111,6 +111,14 @@ fun CameraScreen(
             R.string.camera_tagliata_titolo, R.string.camera_tagliata_testo,
             R.string.camera_rifai to viewModel::retake, R.string.camera_tagliata_tieni to viewModel::keepCut,
         )
+        ShotCheck.BLURRED -> CheckDialog(
+            R.string.camera_mossa_titolo, R.string.camera_mossa_testo,
+            R.string.camera_rifai to viewModel::retakeReplacing, R.string.camera_tagliata_tieni to viewModel::acceptShot,
+        )
+        ShotCheck.UNEVEN -> CheckDialog(
+            R.string.camera_luce_titolo, R.string.camera_luce_testo,
+            R.string.camera_rifai to viewModel::retakeReplacing, R.string.camera_tagliata_tieni to viewModel::acceptShot,
+        )
         ShotCheck.CANVAS_NOT_FOUND -> CheckDialog(
             R.string.camera_tela_titolo, R.string.camera_tela_testo,
             R.string.camera_tela_indica to onEditCanvas, R.string.camera_rifai to viewModel::retake,

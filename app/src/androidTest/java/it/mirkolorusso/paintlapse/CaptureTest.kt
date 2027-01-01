@@ -23,6 +23,9 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.RuleChain
 import org.junit.runner.RunWith
+import org.opencv.core.Size
+import org.opencv.imgcodecs.Imgcodecs
+import org.opencv.imgproc.Imgproc
 
 /** Scatto vero con la fotocamera virtuale dell'emulatore (`virtualscene`). Solo build debug, vedi [ResetAppDatabaseRule]. */
 @RunWith(AndroidJUnit4::class)
@@ -127,6 +130,54 @@ class CaptureTest {
         rule.waitUntil(25_000) { rule.onAllNodes(hasText("Questa foto non si allinea")).fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithText("Va bene così").performClick()
         rule.waitUntil(10_000) { rule.onAllNodes(hasText("2 sessioni", substring = true)).fetchSemanticsNodes().isNotEmpty() }
+    }
+
+    /**
+     * La scena virtuale non si allinea mai: a coda ferma, al posto dello scatto si mette una foto vera, prima sfocata e poi buona.
+     * Quella mossa resta finché la nuova non è a posto, poi sparisce: nel video ci deve essere una volta sola.
+     */
+    @Test
+    fun la_foto_mossa_si_rifa_e_la_nuova_prende_il_suo_posto() {
+        val good = PhotoSet.painting().first()
+        val repository = app.container.paintingRepository
+        val path = "paintings/${db.seededId}/primo.jpg"
+        good.copyTo(File(app.filesDir, path).also { it.parentFile!!.mkdirs() })
+        runBlocking {
+            repository.addSession(db.seededId, path, aeLocked = true, awbLocked = true, takenAt = Instant.EPOCH)
+            app.container.alignmentProcessor.processPending()
+        }
+        rule.onNodeWithText("Girasoli").performClick()
+        rule.waitUntil(10_000) { rule.pulsanteScattaAttivo() }
+
+        val blurred = scattaMaSalva(sessions = 2) { target ->
+            val image = Imgcodecs.imread(good.path)
+            Imgproc.GaussianBlur(image, image, Size(0.0, 0.0), 2.5)
+            Imgcodecs.imwrite(target.path, image)
+            image.release()
+        }
+        rule.waitUntil(25_000) { rule.onAllNodes(hasText("La foto è mossa o sfocata")).fetchSemanticsNodes().isNotEmpty() }
+        rule.onNodeWithText("Tienila così").assertExists()
+        rule.onNodeWithText("Rifai la foto").performClick()
+        rule.waitUntil(15_000) { rule.pulsanteScattaAttivo() }
+        assertNotNull("resta finché non c'è la nuova", runBlocking { repository.getSessions(db.seededId).find { it.id == blurred } })
+
+        val retaken = scattaMaSalva(sessions = 3) { good.copyTo(it, overwrite = true) }
+        rule.waitUntil(25_000) { rule.onAllNodes(hasText("2 sessioni", substring = true)).fetchSemanticsNodes().isNotEmpty() }
+        val left = runBlocking { repository.getSessions(db.seededId) }
+        assertEquals(retaken, left.last().id)
+        assertFalse(left.any { it.id == blurred })
+    }
+
+    /** Scatta, e prima che la foto venga elaborata la sostituisce con [write]. Restituisce l'id dello scatto. */
+    private fun scattaMaSalva(sessions: Int, write: (File) -> Unit): Long = runBlocking {
+        app.container.alignmentProcessor.whilePaused {
+            rule.onNodeWithContentDescription("Scatta").performClick()
+            val repository = app.container.paintingRepository
+            rule.waitUntil(20_000) { runBlocking { repository.getSessions(db.seededId).size == sessions } }
+            val shot = repository.lastSession(db.seededId)!!
+            write(File(app.filesDir, shot.originalPath))
+            shot.id
+        }
     }
 
     private fun androidx.compose.ui.test.junit4.ComposeTestRule.pulsanteScattaAttivo(): Boolean =

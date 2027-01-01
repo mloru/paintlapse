@@ -34,3 +34,5 @@ Rimaste dalle prime unità, sul Pixel (senza urgenza):
 - [ ] Carattere «A mano» della data: si legge bene? (sul Samsung può essere diverso)
 - [ ] «Segna come finito»: prima compaiono i consigli sull'ultima foto; «Scatta un'altra foto» apre la fotocamera e il quadro resta in corso.
 - [ ] Fotocamera: i consigli in alto si leggono, non coprono la tela inquadrata, e con «Consigli» spento non tornano.
+- [ ] Foto mossa apposta: compare «La foto è mossa o sfocata». «Rifai la foto», scatta bene: in «Foto» ce n'è una sola, quella nuova.
+- [ ] Foto con la lampada tutta da un lato: compare l'avviso sulla luce. Con la luce di tutti i giorni **non** deve comparire: se succede spesso, alzare la tolleranza (`MIN_BALANCE_SHARE`).
