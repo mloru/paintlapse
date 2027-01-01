@@ -19,7 +19,7 @@ import org.opencv.imgproc.Imgproc
 private const val TAG = "GlareRemover"
 
 /** Da cambiare quando cambia il calcolo (vedi [FrameCache]). */
-private const val VERSION = 2
+private const val VERSION = 3
 
 /** Foto prima e dopo in cui cercare la stessa pittura senza riflesso. Ognuna occupa circa 1,5 MB finché serve. */
 private const val AROUND = 8
@@ -37,6 +37,22 @@ private const val MAX_KNOWN_VEIL = 0.6f
 /** Distanza dalla retta «stesso colore più bianco», in livelli e in parte della differenza: oltre, il colore è un altro. */
 private const val MAX_OFF = 8f
 private const val MAX_OFF_PART = 0.3f
+
+/**
+ * Dove la pittura c'era già, [MAX_OFF] non è fisso: si misura quanto si discosta di solito la stessa pittura fra quelle due foto, e oltre
+ * [UNUSUAL] volte lo scarto tipico il colore è un altro. Così il limite segue la luce, la fotocamera e il quadro. Gli estremi evitano assurdità.
+ */
+private const val UNUSUAL = 4.5f
+private const val LEAST_OFF = 6f
+private const val MOST_OFF = 20f
+
+/** Parte della tela che dev'essere dipinta in tutte e due le foto perché la misura valga. */
+private const val MIN_SAMPLE = 0.02
+
+/** Un colore che cambia e resta cambiato è pittura nuova, non luce: quante foto prima e dopo servono per dirlo, e quanto devono somigliarsi. */
+private const val STEADY_BEFORE = 2
+private const val STEADY_AFTER = 3
+private const val STEADY = 14
 
 /** Numeri e contorni stampati: più scuri di così rispetto a ciò che hanno attorno. */
 private const val PRINTED = 14
@@ -132,9 +148,7 @@ class GlareRemover(dir: File) {
     private fun clean(t: Int, others: List<Int>, near: Map<Int, Half>, frames: List<File>, target: File): Boolean = withMats {
         val now = near.getValue(t)
         val n = now.print.size
-        val darkest = IntArray(n) { Int.MAX_VALUE }
-        val source = IntArray(n) { -1 } // da quale foto prendere ogni punto
-        val veiled = ByteArray(n)
+        val same = HashMap<Int, ByteArray>() // per ogni altra foto, dove mostra la stessa pittura
         val painted = BooleanArray(n) // dove una foto precedente mostra già questa pittura
         for (s in others.sortedBy { it > t }) { // prima le precedenti, dalla più vicina; poi le successive
             val other = near.getValue(s)
@@ -146,22 +160,23 @@ class GlareRemover(dir: File) {
             val closed = own(Mat(now.rows, now.cols, CvType.CV_8U)).apply { put(0, 0, sure) }
             Imgproc.morphologyEx(closed, closed, Imgproc.MORPH_CLOSE, square(9))
             val inside = ByteArray(n).also { closed.get(0, 0, it) }
-            for (i in 0 until n) {
-                if (sure[i] == NO && (spark[i] == NO || inside[i] == NO)) continue
-                val light = other.color.at(i * 3) + other.color.at(i * 3 + 1) + other.color.at(i * 3 + 2)
-                if (sure[i] != MAYBE) veiled[i] = YES
-                if (light < darkest[i] - DARKER) {
-                    darkest[i] = light
-                    source[i] = s
-                }
-            }
+            for (i in 0 until n) if (sure[i] == NO && spark[i] == YES && inside[i] != NO) sure[i] = YES
+            same[s] = sure
         }
+        val veiled = ByteArray(n)
+        val source = pickSource(t, same, near, veiled)
         val mask = own(Mat(now.rows, now.cols, CvType.CV_8U)).apply { put(0, 0, veiled) }
         // Via le strisce sottili: sono contorni appena spostati fra una foto e l'altra.
         Imgproc.morphologyEx(mask, mask, Imgproc.MORPH_CLOSE, square(3))
         Imgproc.morphologyEx(mask, mask, Imgproc.MORPH_OPEN, square(7))
         val area = Core.countNonZero(mask) / n.toDouble()
         if (area < MIN_AREA) return false
+        // Dove la pittura è la stessa si usa dappertutto la foto scelta: se no, dove il riflesso finisce, la trama cambierebbe a ogni foto.
+        val shared = own(Mat(now.rows, now.cols, CvType.CV_8U)).apply { put(0, 0, ByteArray(n) { if (source[it] != t) YES else NO }) }
+        // Lungo la trama la scelta può alternarsi a righe: prima si uniscono, o il filtro delle strisce sottili le toglierebbe solo in questa foto.
+        Imgproc.morphologyEx(shared, shared, Imgproc.MORPH_CLOSE, square(9))
+        Imgproc.morphologyEx(shared, shared, Imgproc.MORPH_OPEN, square(7))
+        Core.bitwise_or(mask, shared, mask)
         // Più larga, perché la sfumatura non lasci un filo di velo lungo i bordi: dove non c'è niente da copiare resta la foto com'è.
         Imgproc.dilate(mask, mask, square(9))
         Log.d(TAG, "${frames[t].name}: riflesso sul %.1f%% della tela".format(area * 100))
@@ -183,52 +198,132 @@ class GlareRemover(dir: File) {
     }
 
     /**
+     * Per ogni punto la foto da cui prenderlo, [t] compresa: la prima della fila fra le più scure, cioè senza riflesso.
+     * L'ordine non dipende da [t]: la stessa pittura viene dalla stessa foto in tutto il video, e non si muove. In [veiled] dove [t] è più chiara.
+     */
+    private fun pickSource(t: Int, same: Map<Int, ByteArray>, near: Map<Int, Half>, veiled: ByteArray): IntArray {
+        val order = (same.keys + t).sorted()
+        return IntArray(veiled.size) { i ->
+            val coat = sameCoat(i, order, order.indexOf(t), near)
+            fun usable(s: Int) = s == t || same.getValue(s)[i] != NO
+            var darkest = Int.MAX_VALUE
+            for (k in coat) if (usable(order[k])) darkest = minOf(darkest, near.getValue(order[k]).light(i))
+            if (near.getValue(t).light(i) > darkest + DARKER || coat.any { k -> same[order[k]]?.get(i) == YES }) veiled[i] = YES
+            order[coat.first { k -> usable(order[k]) && near.getValue(order[k]).light(i) <= darkest + DARKER }]
+        }
+    }
+
+    /**
+     * Le foto della fila con la stessa mano di colore di [at]: se in un punto la luminosità cambia una volta sola e prima e dopo sta ferma, è stato
+     * ridipinto, e non si copia da una parte all'altra. Un riflesso invece va e viene, o cambia forza a ogni foto.
+     */
+    private fun sameCoat(i: Int, order: List<Int>, at: Int, near: Map<Int, Half>): IntRange {
+        val last = order.lastIndex
+        if (order.size < STEADY_BEFORE + STEADY_AFTER) return 0..last
+        val light = IntArray(order.size) { near.getValue(order[it]).light(i) }
+        for (first in STEADY_BEFORE..order.size - STEADY_AFTER) {
+            if (abs(light[first] - light[first - 1]) <= STEADY || spread(light, 0, first) > STEADY || spread(light, first, order.size) > STEADY) continue
+            return if (at < first) 0 until first else first..last
+        }
+        return 0..last
+    }
+
+    private fun spread(values: IntArray, from: Int, to: Int): Int {
+        var low = Int.MAX_VALUE
+        var high = Int.MIN_VALUE
+        for (k in from until to) {
+            low = minOf(low, values[k])
+            high = max(high, values[k])
+        }
+        return high - low
+    }
+
+    /** Quanto si può discostare dalla retta la stessa pittura fra queste due foto: lo scarto tipico più [UNUSUAL] volte la sua variazione. */
+    private fun usualOff(now: Half, other: Half, lamp: Float): Float {
+        val counts = IntArray(256) // in quarti di livello
+        var n = 0
+        for (i in now.print.indices) {
+            if (whitish(now, i) || whitish(other, i)) continue
+            val off = Line(now, other, i, lamp).off
+            counts[(off * 4).toInt().coerceAtMost(255)]++
+            n++
+        }
+        if (n < MIN_SAMPLE * now.print.size) return MAX_OFF
+        val typical = middle(counts, n)
+        val around = IntArray(256)
+        for (v in counts.indices) around[abs(v - typical)] += counts[v]
+        return ((typical + UNUSUAL * middle(around, n)) / 4).coerceIn(LEAST_OFF, MOST_OFF)
+    }
+
+    /** La mediana di valori già contati. */
+    private fun middle(counts: IntArray, n: Int): Int {
+        var left = n / 2
+        var v = 0
+        while (v < counts.lastIndex && left >= counts[v]) left -= counts[v++]
+        return v
+    }
+
+    private fun Half.light(i: Int) = color.at(i * 3) + color.at(i * 3 + 1) + color.at(i * 3 + 2)
+
+    /**
      * Per ogni punto: in [sure] [YES] se in [now] c'è la pittura di [other] sotto un velo, [MAYBE] se è la stessa senza velo; in [spark] [YES] se il
      * velo sarebbe molto forte.
      */
     private fun compare(now: Half, other: Half, earlier: Boolean, painted: BooleanArray, sure: ByteArray, spark: ByteArray) {
         val lamp = now.white * 1.08f
+        val usual = usualOff(now, other, lamp)
         for (i in sure.indices) {
-            val b = now.color.at(i * 3)
-            val g = now.color.at(i * 3 + 1)
-            val r = now.color.at(i * 3 + 2)
             // Tela, o pittura quasi bianca. Se però prima lì c'era già del colore, tela non è: è un riflesso forte.
             val known = earlier || painted[i]
             if (pale(now, i) && (!known || pale(other, i))) continue
             // Il numero stampato che nel frattempo è stato coperto non deve tornare.
             val print = other.print.at(i)
             if (print > PRINTED && now.print.at(i) < 0.6f * print) continue
-            val pb = other.color.at(i * 3)
-            val pg = other.color.at(i * 3 + 1)
-            val pr = other.color.at(i * 3 + 2)
             // Da una foto successiva non si prende la pittura accanto alla tela: un filetto non ancora dipinto sembrerebbe un riflesso.
-            if (!known && (now.thread.at(i) > THREAD || now.canvas.at(i) - maxOf(pb, pg, pr) > CANVAS_STEP)) continue
-            val db = (b - pb).toFloat()
-            val dg = (g - pg).toFloat()
-            val dr = (r - pr).toFloat()
-            val wb = lamp - pb
-            val wg = lamp - pg
-            val wr = lamp - pr
-            val veil = (db * wb + dg * wg + dr * wr) / max(wb * wb + wg * wg + wr * wr, 1f)
-            if (veil < -0.03f || veil > (if (!known || other.step.at(i) > EDGE_STEP) MAX_VEIL else MAX_SPARK)) continue
-            val off = length(db - veil * wb, dg - veil * wg, dr - veil * wr)
-            if (off > max(MAX_OFF, MAX_OFF_PART * length(db, dg, dr))) continue
-            if (earlier && other.canvas.at(i) == 0 && other.thread.at(i) <= THREAD) painted[i] = true
+            if (!known && (now.thread.at(i) > THREAD || now.canvas.at(i) - other.top(i) > CANVAS_STEP)) continue
+            val line = Line(now, other, i, lamp)
+            val veil = line.veil
+            if ((veil < -0.03f && other.light(i) - now.light(i) > DARKER) || veil > (if (!known || other.step.at(i) > EDGE_STEP) MAX_VEIL else MAX_SPARK)) continue
+            val paintedThere = earlier && other.canvas.at(i) == 0 && other.thread.at(i) <= THREAD
+            if (line.off > max(if (paintedThere || painted[i]) usual else MAX_OFF, MAX_OFF_PART * line.length)) continue
+            if (paintedThere) painted[i] = true
             if (veil > (if (painted[i]) MAX_KNOWN_VEIL else MAX_VEIL)) spark[i] = YES else sure[i] = if (veil > MIN_VEIL) YES else MAYBE
         }
     }
 
-    private fun pale(photo: Half, i: Int): Boolean {
-        val b = photo.color.at(i * 3)
-        val g = photo.color.at(i * 3 + 1)
-        val r = photo.color.at(i * 3 + 2)
-        val low = minOf(b, g, r)
-        return low > 0.70f * photo.white && maxOf(b, g, r) - low < 0.2f * photo.white
+    /** Il punto [i] di [now] rispetto alla retta che va dal colore di [other] al bianco della lampada. */
+    private class Line(now: Half, other: Half, i: Int, lamp: Float) {
+        /** Quanto bianco è stato aggiunto: 0 niente, 1 tutto. */
+        val veil: Float
+
+        /** Quanto il colore è lontano dalla retta, e quanto dall'altra foto. */
+        val off: Float
+        val length: Float
+
+        init {
+            val pb = other.color.at(i * 3)
+            val pg = other.color.at(i * 3 + 1)
+            val pr = other.color.at(i * 3 + 2)
+            val db = (now.color.at(i * 3) - pb).toFloat()
+            val dg = (now.color.at(i * 3 + 1) - pg).toFloat()
+            val dr = (now.color.at(i * 3 + 2) - pr).toFloat()
+            val wb = lamp - pb
+            val wg = lamp - pg
+            val wr = lamp - pr
+            veil = (db * wb + dg * wg + dr * wr) / max(wb * wb + wg * wg + wr * wr, 1f)
+            off = length(db - veil * wb, dg - veil * wg, dr - veil * wr)
+            length = length(db, dg, dr)
+        }
     }
 
-    private fun length(a: Float, b: Float, c: Float) = sqrt(a * a + b * b + c * c)
+    private fun Half.top(i: Int) = maxOf(color.at(i * 3), color.at(i * 3 + 1), color.at(i * 3 + 2))
 
-    private fun ByteArray.at(i: Int) = this[i].toInt() and 0xFF
+    private fun Half.low(i: Int) = minOf(color.at(i * 3), color.at(i * 3 + 1), color.at(i * 3 + 2))
+
+    private fun pale(photo: Half, i: Int) = photo.low(i) > 0.70f * photo.white && photo.top(i) - photo.low(i) < 0.2f * photo.white
+
+    /** Come [pale], ma più largo: comprende la tela in penombra. */
+    private fun whitish(photo: Half, i: Int) = photo.low(i) > 0.55f * photo.white && photo.top(i) - photo.low(i) < 0.2f * photo.white
 
     private fun MatScope.square(side: Int) = own(Imgproc.getStructuringElement(Imgproc.MORPH_RECT, Size(side.toDouble(), side.toDouble())))
 
@@ -281,3 +376,7 @@ class GlareRemover(dir: File) {
         const val YES: Byte = -1 // 255 senza segno
     }
 }
+
+private fun length(a: Float, b: Float, c: Float) = sqrt(a * a + b * b + c * c)
+
+private fun ByteArray.at(i: Int) = this[i].toInt() and 0xFF

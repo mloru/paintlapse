@@ -9,6 +9,10 @@ Ogni unità ha la cartella `docs/unita/NN-nome/`.
 ### In corso o pronte da iniziare (Claude da solo)
 - **Prossima versione, unita a `develop` il 01/01/2027, solo in locale** (Mirko: «grosso miglioramento rispetto alla 1.7.0», da tenere come punto fermo): unità 26, 27 e 28. Suite completa verde, 189 prove.
   Mancano le prove sul Pixel (`docs/prove-prossima-versione.md`); niente pubblicazione senza ok.
+- **Correzioni del video più oggettive** (chiesto da Mirko, 01/01/2027; ramo `feature/video-stabile`, in corso). Le soglie dei riflessi sono tarate sul solo maiale. Da fare: 1) soglie ricavate dalle foto stesse;
+  2) tinta della lampada tolta prima del confronto; 3) controprova con gli originali dentro l'app, e nel dubbio si lascia la foto com'è; 4) prove su quadri disegnati con luce, tinta e disturbo variabili e sulle altre serie.
+- **Correzioni del video a scelta** (idea di Mirko, 01/01/2027; dopo la voce sopra). Nella schermata «Video», al posto del solo «Uniforma la luce», un livello a scatti che parte da zero per ogni correzione (ombre,
+  colori, riflessi, luce finale), per fare più video e tenere il più fedele. Di base resta il livello automatico: chi non vuole pensarci non tocca niente.
 - **Altri controlli sulla foto appena scattata**, senza AI. «Mossa o sfocata» e «luce sbilanciata» ci sono (unità 28); mancano foto sbagliate apposta per fissare le altre soglie:
   - **Troppo scura o bruciata:** punti chiari della tela (153-205 nelle foto vere) e parte oltre 250 (sempre 0%).
   - **Riflessi:** confronto con le foto precedenti, come in `GlareRemover`. Non si può sulla prima foto né sulla pittura nuova.
