@@ -88,7 +88,7 @@ class FinalLightTest {
         val out = File(app.cacheDir, "video-prova").also { it.deleteRecursively() }
         val cache = File(dir, "cache")
         val maker = VideoMaker(
-            out, ShadowRemover(File(cache, "ombre")), ColorMatcher(File(cache, "colori")), GlareRemover(File(cache, "riflessi")), TrueLight(File(cache, "luce")),
+            out, ShadowRemover(File(cache, "ombre")), ColorMatcher(File(cache, "colori")), GlareRemover(File(cache, "riflessi")), TrueLight(File(cache, "luce")), ZoneLeveler(File(cache, "zone")),
         )
         val started = System.nanoTime()
         for (transition in Transition.entries) maker.make(photos, "Maiale $transition", transition, DateStamp(enabled = true), rotation = 270) {}

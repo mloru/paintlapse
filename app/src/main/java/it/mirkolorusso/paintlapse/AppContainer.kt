@@ -37,6 +37,7 @@ import it.mirkolorusso.paintlapse.video.TimingStore
 import it.mirkolorusso.paintlapse.video.TrueLight
 import it.mirkolorusso.paintlapse.video.VideoGallery
 import it.mirkolorusso.paintlapse.video.VideoMaker
+import it.mirkolorusso.paintlapse.video.ZoneLeveler
 import java.io.File
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -89,7 +90,7 @@ class AppContainer(context: Context, private val isAppInForeground: () -> Boolea
 
     val videoMaker: VideoMaker by lazy {
         val cache = appContext.cacheDir
-        VideoMaker(File(cache, "video"), ShadowRemover(File(cache, "ombre")), ColorMatcher(File(cache, "colori")), GlareRemover(File(cache, "riflessi")), trueLight)
+        VideoMaker(File(cache, "video"), ShadowRemover(File(cache, "ombre")), ColorMatcher(File(cache, "colori")), GlareRemover(File(cache, "riflessi")), trueLight, ZoneLeveler(File(cache, "zone")))
     }
 
     val postcardMaker: PostcardMaker by lazy { PostcardMaker(File(appContext.cacheDir, "cartoline")) }

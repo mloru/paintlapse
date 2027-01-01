@@ -12,6 +12,7 @@ Ogni unità nuova aggiunge qui le sue prove.
 - [ ] «Regola» sotto «Uniforma la luce»: due video con livelli diversi, salvati nella galleria e confrontati. Il secondo è molto più rapido del primo?
 - [ ] «Scegli foto per foto»: quanto ci mette la prima volta, e quanto la foto a cambiare quando sposti un cursore. Cambia una foto sola, fai il video, poi cambiala ancora e rifallo.
 - [ ] Dopo l'aggiornamento dalla 1.7.0 quadri, foto e date ci sono ancora (il database cambia forma: tre colonne in più).
+- [ ] «Zone scure»: un video con «No» e uno con «Tutto», su un quadro diverso dal maiale. Due colori scuri vicini restano diversi? Se va bene anche lì, si valuta di accenderla di base.
 - [ ] Un quadro fotografato sul Pixel con luci diverse: il video non prende una tinta strana.
 
 ## 2. Rimaste dalla 1.7.0 (pubblicata il 28/12/2026)

@@ -132,6 +132,8 @@
     <string name="correzioni_riflessi_nota">Toglie i riflessi e tiene ferme le zone già dipinte.</string>
     <string name="correzioni_luce">Luce finale</string>
     <string name="correzioni_luce_nota">Dà a tutto il video la luce dell\'ultima foto, più chiara.</string>
+    <string name="correzioni_zone">Zone scure</string>
+    <string name="correzioni_zone_nota">In prova. Rende di un colore solo le zone scure schiarite dalla lampada. Se due colori vicini diventano uguali, rimetti «No».</string>
     <string name="correzioni_no">No</string>
     <string name="correzioni_poco">Poco</string>
     <string name="correzioni_meta">Metà</string>
@@ -142,8 +144,8 @@
     <string name="correzioni_foto_titolo">Foto per foto</string>
     <string name="correzioni_foto_scegli">Scegli foto per foto</string>
     <plurals name="correzioni_foto_quante">
-        <item quantity="one">%1$d foto ha livelli suoi: i cursori qui sopra non la cambiano, tranne la luce finale.</item>
-        <item quantity="other">%1$d foto hanno livelli loro: i cursori qui sopra non le cambiano, tranne la luce finale.</item>
+        <item quantity="one">%1$d foto ha livelli suoi: per lei, qui sopra, valgono solo luce finale e zone scure.</item>
+        <item quantity="other">%1$d foto hanno livelli loro: per loro, qui sopra, valgono solo luce finale e zone scure.</item>
     </plurals>
     <string name="correzioni_foto_tutte">Rimetti tutte le foto uguali</string>
     <string name="correzioni_foto_sue">Livelli solo per questa foto</string>

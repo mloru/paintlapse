@@ -11,10 +11,13 @@ import org.opencv.core.Mat
 import org.opencv.core.Scalar
 import org.opencv.imgcodecs.Imgcodecs
 
-/** Quanto applicare ogni correzione del video, da 0 (niente) a [FULL] (tutta). */
-data class Corrections(val shadows: Int = FULL, val colors: Int = FULL, val glare: Int = FULL, val light: Int = FULL) {
+/**
+ * Quanto applicare ogni correzione del video, da 0 (niente) a [FULL] (tutta).
+ * [zones], le zone scure da rendere di un colore solo, è spenta di base: finora è provata su un quadro solo.
+ */
+data class Corrections(val shadows: Int = FULL, val colors: Int = FULL, val glare: Int = FULL, val light: Int = FULL, val zones: Int = 0) {
     /** Da aggiungere al nome del video, per riconoscere le versioni: vuoto con i valori consigliati. */
-    fun suffix(): String = if (this == Corrections()) "" else "-ombre$shadows-colori$colors-riflessi$glare-luce$light"
+    fun suffix(): String = if (this == Corrections()) "" else "-ombre$shadows-colori$colors-riflessi$glare-luce$light" + if (zones > 0) "-zone$zones" else ""
 
     /** I livelli di [photo]: i suoi, se ne ha, altrimenti questi. */
     fun of(photo: VideoPhoto): Corrections = photo.corrections?.let { copy(shadows = it.shadows, colors = it.colors, glare = it.glare) } ?: this
@@ -30,6 +33,9 @@ data class Corrections(val shadows: Int = FULL, val colors: Int = FULL, val glar
  * nella cache; il livello si applica solo qui, mescolando, quindi un altro video con livelli diversi non rifà i calcoli.
  */
 class Stages(private val files: List<File>) {
+    /** La foto con tutti i passaggi interi. */
+    val full: File get() = files.last()
+
     /** False se il passaggio [step] (0 ombre, 1 colori, 2 riflessi) non ha trovato niente da correggere in questa foto. */
     fun changes(step: Int): Boolean = files[step + 1] != files[step]
 
@@ -76,8 +82,9 @@ class CorrectionsStore(context: Context) {
     private val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
 
     fun load(): Corrections {
-        fun level(key: String) = prefs.getInt(key, Corrections.FULL).coerceIn(Corrections.RANGE)
-        return Corrections(level(SHADOWS), level(COLORS), level(GLARE), level(LIGHT))
+        val default = Corrections()
+        fun level(key: String, default: Int) = prefs.getInt(key, default).coerceIn(Corrections.RANGE)
+        return Corrections(level(SHADOWS, default.shadows), level(COLORS, default.colors), level(GLARE, default.glare), level(LIGHT, default.light), level(ZONES, default.zones))
     }
 
     fun save(corrections: Corrections) = prefs.edit {
@@ -85,6 +92,7 @@ class CorrectionsStore(context: Context) {
         putInt(COLORS, corrections.colors)
         putInt(GLARE, corrections.glare)
         putInt(LIGHT, corrections.light)
+        putInt(ZONES, corrections.zones)
     }
 
     companion object {
@@ -93,5 +101,6 @@ class CorrectionsStore(context: Context) {
         private const val COLORS = "colori"
         private const val GLARE = "riflessi"
         private const val LIGHT = "luce"
+        private const val ZONES = "zone"
     }
 }

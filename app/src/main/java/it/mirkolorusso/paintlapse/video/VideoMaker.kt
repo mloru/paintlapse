@@ -47,6 +47,7 @@ class VideoMaker(
     private val colors: ColorMatcher,
     private val glare: GlareRemover,
     private val trueLight: TrueLight,
+    private val zones: ZoneLeveler,
 ) {
     private val finalLight = FinalLight(trueLight)
     private val preparing = Mutex()
@@ -68,6 +69,7 @@ class VideoMaker(
             shadows.forget(now - KEEP.toMillis())
             colors.forget(now - KEEP.toMillis())
             glare.forget(now - KEEP.toMillis())
+            zones.forget(now - KEEP.toMillis())
             val target = File(dir, "${videoName(title)}${if (evenLight) corrections.suffix() + ownSuffix(photos) else ""}-$now.mp4")
             val staging = File(dir, "${target.name}.tmp")
             try {
@@ -105,21 +107,36 @@ class VideoMaker(
     /** La foto [index] come uscirà nel video, senza la data. [stages] viene da [prepare]. */
     suspend fun preview(photos: List<VideoPhoto>, stages: List<Stages>, index: Int, corrections: Corrections, rotation: Int): Bitmap = withContext(Dispatchers.Default) {
         withMats {
-            val image = own(finish(stages[index].mix(corrections.of(photos[index])), rotation, lightOf(photos, corrections)?.let(::own)))
+            val look = lookOf(photos, stages, corrections).also { look -> look.mats.forEach(::own) }
+            val image = own(finish(stages[index].mix(corrections.of(photos[index])), rotation, look))
             Imgproc.cvtColor(image, image, Imgproc.COLOR_BGR2RGBA)
             createBitmap(image.cols(), image.rows()).also { Utils.matToBitmap(image, it) }
         }
     }
 
-    /** La luce finale al livello scelto, null se non cambia niente. Va rilasciata. */
-    private fun lightOf(photos: List<VideoPhoto>, corrections: Corrections): Mat? =
-        if (corrections.light == 0) null else finalLight.gain(photos)?.also { weaken(it, corrections.light) }
+    /** Le correzioni uguali per tutto il video: la luce finale e le zone scure, null se non cambiano niente. I [mats] vanno rilasciati. */
+    private class Look(val gain: Mat? = null, val zones: Zones? = null) {
+        val mats: List<Mat> get() = listOfNotNull(gain, zones?.excess, zones?.last)
+    }
+
+    /** [excess]: quanto togliere, al livello [level]; [last]: l'ultima foto, per capire dove la pittura è già quella. */
+    private class Zones(val excess: Mat, val last: Mat, val level: Int)
+
+    private fun lookOf(photos: List<VideoPhoto>, stages: List<Stages>, corrections: Corrections): Look {
+        if (corrections.light == 0 && corrections.zones == 0) return Look()
+        val gain = finalLight.gain(photos)
+        // Le zone si misurano con la luce finale intera, poi si attenua.
+        val zones = if (corrections.zones == 0) null else Zones(zones.measure(stages.last().full, gain), stages.last().mix(corrections.of(photos.last())), corrections.zones)
+        if (corrections.light == 0) gain?.release() else gain?.let { weaken(it, corrections.light) }
+        return Look(gain.takeIf { corrections.light > 0 }, zones)
+    }
 
     private suspend fun encode(
         photos: List<VideoPhoto>, stages: List<Stages>?, corrections: Corrections, steps: List<Step>, stamp: DateStamp, rotation: Int, output: File,
         onProgress: (Float) -> Unit,
     ) = withMats {
-        val gain = if (stages != null) lightOf(photos, corrections)?.let(::own) else null
+        val look = if (stages != null) lookOf(photos, stages, corrections) else Look()
+        look.mats.forEach(::own)
         val size = videoSize(own(load(photos[0].file, rotation)).size())
         val yuv = YuvFrame(size.width.toInt(), size.height.toInt())
         val total = steps.totalFrames().toFloat()
@@ -133,7 +150,7 @@ class VideoMaker(
             for (step in steps) {
                 previous = current.also { current = previous }
                 previousDate = currentDate.also { currentDate = previousDate }
-                val photo = stages?.get(step.photo)?.let { finish(it.mix(corrections.of(photos[step.photo])), rotation, gain) } ?: load(trueLight.frame(photos[step.photo]), rotation)
+                val photo = stages?.get(step.photo)?.let { finish(it.mix(corrections.of(photos[step.photo])), rotation, look) } ?: load(trueLight.frame(photos[step.photo]), rotation)
                 // Un quadro girato di lato è più basso di 1080: va ingrandito, e lì INTER_AREA farebbe i quadretti.
                 Imgproc.resize(photo, current, size, 0.0, 0.0, if (photo.rows() < size.height) Imgproc.INTER_CUBIC else Imgproc.INTER_AREA)
                 photo.release()
@@ -164,14 +181,15 @@ class VideoMaker(
     private fun load(file: File, rotation: Int): Mat {
         val whole = Imgcodecs.imread(file.path, Imgcodecs.IMREAD_COLOR)
         if (whole.empty()) throw IOException("fotogramma illeggibile: $file")
-        return finish(whole, rotation, null)
+        return finish(whole, rotation, Look())
     }
 
-    /** Luce finale, bordo tagliato e quadro dritto. Rilascia [whole]. */
-    private fun finish(whole: Mat, rotation: Int, gain: Mat?): Mat {
+    /** Zone scure, luce finale, bordo tagliato e quadro dritto. Rilascia [whole]. */
+    private fun finish(whole: Mat, rotation: Int, look: Look): Mat {
         val image = withMats {
             own(whole)
-            val lit = if (gain == null) whole else own(LightNormalizer.apply(whole, gain))
+            val flat = look.zones?.let { own(zones.apply(whole, it.last, it.excess, it.level)) } ?: whole
+            val lit = look.gain?.let { own(LightNormalizer.apply(flat, it)) } ?: flat
             val x = (whole.cols() * EDGE).roundToInt()
             val y = (whole.rows() * EDGE).roundToInt()
             own(lit.submat(y, whole.rows() - y, x, whole.cols() - x)).clone()

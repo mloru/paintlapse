@@ -234,13 +234,15 @@ class VideoTest {
         rule.onNodeWithContentDescription("Ombre").performScrollTo().performSemanticsAction(SemanticsActions.SetProgress) { it(0f) }
         rule.onNodeWithContentDescription("Riflessi").performScrollTo().performSemanticsAction(SemanticsActions.SetProgress) { it(2f) }
         assertEquals(Corrections(shadows = 0, glare = 2), CorrectionsStore(app).load())
+        rule.onNodeWithContentDescription("Zone scure").performScrollTo().performSemanticsAction(SemanticsActions.SetProgress) { it(3f) }
+        assertEquals(Corrections(shadows = 0, glare = 2, zones = 3), CorrectionsStore(app).load())
         rule.onNodeWithText("Fatto").performClick()
         aspetta("Correzioni: su misura")
         rule.onNodeWithText("Crea il video").performClick()
         aspetta("Condividi", 30_000)
         val names = videoDir.listFiles()!!.map { it.name }
         assertEquals(names.toString(), 2, names.size)
-        assertEquals(names.toString(), 1, names.count { "-ombre0-colori4-riflessi2-luce4-" in it })
+        assertEquals(names.toString(), 1, names.count { "-ombre0-colori4-riflessi2-luce4-zone3-" in it })
 
         // Senza uniformare la luce non c'è niente da regolare.
         rule.onNodeWithText("Uniforma la luce", substring = true).performClick()
