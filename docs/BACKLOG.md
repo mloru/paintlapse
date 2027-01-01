@@ -7,7 +7,11 @@ Ogni unità ha la cartella `docs/unita/NN-nome/`.
 ## Da fare
 
 ### In corso o pronte da iniziare (Claude da solo)
-Niente al momento.
+- **Durata del video a scelta (idea di Mirko, 01/01/2027).** Chiesto: decidere lunghezza del video, durata delle transizioni e durata di ciascuna foto, oppure solo alcune se l'uso ne guadagna.
+  Le tre sono legate: lunghezza = foto × (foto ferma + transizione) + inizio e fine, quindi non si possono scegliere tutte insieme.
+  **Proposta di Claude, da confermare:** una sola scelta, «Ritmo» (Veloce, Normale, Lento), con accanto la durata che ne esce («30 foto, circa 15 secondi»). Normale = i tempi di oggi.
+  La transizione segue il ritmo in proporzione; prima e ultima foto restano a 1,2 e 2,5 secondi. La scelta si ricorda. Tecnica: `timeline()` in `video/VideoTimeline.kt`, più `VideoScreen`.
+  Alternativa: scegliere la lunghezza in secondi. Comoda se serve un limite preciso, ma con poche foto verrebbe lentissimo e con molte troppo rapido: servirebbero dei limiti.
 
 ### Bloccate: servono foto, account o una scelta
 - **Luce uniforme nel video: resta l'ombra fissa (idea di Mirko, 25/12/2026).** Il cavalletto fa ombra in alto al centro del quadro. Già fatti: l'interruttore
