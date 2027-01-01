@@ -48,6 +48,7 @@ fun CorrectionsEditor(
             LevelSlider(R.string.correzioni_colori, R.string.correzioni_colori_nota, corrections.colors) { onChange(corrections.copy(colors = it)) }
             LevelSlider(R.string.correzioni_riflessi, R.string.correzioni_riflessi_nota, corrections.glare) { onChange(corrections.copy(glare = it)) }
             LevelSlider(R.string.correzioni_luce, R.string.correzioni_luce_nota, corrections.light) { onChange(corrections.copy(light = it)) }
+            LevelSlider(R.string.correzioni_zone, R.string.correzioni_zone_nota, corrections.zones) { onChange(corrections.copy(zones = it)) }
             TextButton(onClick = { onChange(Corrections()) }, enabled = corrections != Corrections()) { Text(stringResource(R.string.correzioni_ripristina)) }
             OutlinedButton(onClick = onPhotos, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.correzioni_foto_scegli)) }
             if (own > 0) {
