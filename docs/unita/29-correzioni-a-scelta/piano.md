@@ -1,6 +1,12 @@
 # 29 — Correzioni del video a scelta (piano, 01/01/2027)
 
-**Stato: da iniziare.** Idea di Mirko: decidere se e quanto applicare ogni correzione, fare più video e tenere il più fedele o il preferito.
+**Stato (01/01/2027): codice scritto, da rifinire.** Fatti: `video/Corrections.kt` (livelli 0-4, `Stages.mix`, `weaken`, `CorrectionsStore`), `ui/video/CorrectionsEditor.kt`, riga «Correzioni» con «Regola» sotto
+«Uniforma la luce», livelli nel nome del file. Prove: `CorrectionsTest` e `VideoTest.leCorrezioniSiRegolanoESiRicordano`. Il primo scatto è «No», l'ultimo «Tutto»: nessun interruttore in più (deciso da Mirko).
+**Manca:** guardare i video del maiale con livelli diversi e i tempi dal secondo in poi; guardare le schermate del pannello (la schermata «Video» è già piena); README, CHANGELOG, prove sul Pixel; suite completa; unione solo in locale.
+**Attenzione:** una prova temporanea cambiava `FinalLightTest.ilVideoDelMaiale` per fare 7 video. Prima di committare codice, quel file dev'essere come nell'ultimo commit (`git checkout` del file).
+**Niente anteprima ferma**, per ora: il primo calcolo dura troppi secondi. Si confrontano i video.
+
+ Idea di Mirko: decidere se e quanto applicare ogni correzione, fare più video e tenere il più fedele o il preferito.
 
 ## Interfaccia
 - Nella schermata «Video» resta «Uniforma la luce», acceso di base: chi non vuole pensarci non vede altro.
