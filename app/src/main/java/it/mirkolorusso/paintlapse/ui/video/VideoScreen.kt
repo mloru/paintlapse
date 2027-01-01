@@ -119,7 +119,8 @@ fun VideoScreen(
                 RadioRow(stringResource(R.string.video_dissolvenza), uiState.transition == Transition.DISSOLVE, progress == null) { onChoose(Transition.DISSOLVE) }
             }
             TimingRow(uiState.timing, uiState.transition, photos, enabled = progress == null, onEdit = { editor = Editor.TIMING })
-            SwitchRow(R.string.video_luce, uiState.evenLight, enabled = progress == null, onLightChange, note = R.string.video_luce_nota)
+            // A video pronto la spiegazione non serve più, e lo spazio va al video.
+            SwitchRow(R.string.video_luce, uiState.evenLight, enabled = progress == null, onLightChange, note = R.string.video_luce_nota.takeIf { uiState.video == null })
             if (uiState.evenLight) CorrectionsRow(uiState.corrections, enabled = progress == null, onEdit = { editor = Editor.CORRECTIONS })
             DateRow(uiState.stamp, enabled = progress == null, onStampChange, onEdit = { editor = Editor.DATE })
             Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {

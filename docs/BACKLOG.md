@@ -10,9 +10,8 @@ Ogni unità ha la cartella `docs/unita/NN-nome/`.
 - **Prossima versione, unita a `develop` il 01/01/2027, solo in locale** (Mirko: «grosso miglioramento rispetto alla 1.7.0», da tenere come punto fermo): unità 26, 27 e 28. Suite completa verde, 189 prove.
   Mancano le prove sul Pixel (`docs/prove-prossima-versione.md`); niente pubblicazione senza ok.
 - **Correzioni del video più oggettive**: fatte e unite a `develop` in locale il 01/01/2027 (195 prove verdi). Dettagli nel README dell'unità 27.
-- **Correzioni del video a scelta** (unità 29, ramo `feature/correzioni-a-scelta`, **in corso**): codice e prove scritti, 14 prove mirate verdi. Cosa manca è in cima a `docs/unita/29-correzioni-a-scelta/piano.md`.
-- **Correzioni foto per foto** (idea di Mirko, 01/01/2027; dopo l'unità 29): fattibile, proposta in `docs/unita/30-correzioni-per-foto/piano.md`, **in attesa del suo ok**.
-  **Da ricordare a Mirko alla ripresa** (l'ha chiesto lui): vuole la scelta foto per foto, con tre cursori per foto (ombre, colori, riflessi) e la luce finale unica per tutto il video?
+- **Correzioni del video a scelta** (unità 29): fatte il 01/01/2027. Dettagli in `docs/unita/29-correzioni-a-scelta/README.md`.
+- **Correzioni foto per foto** (unità 30, ramo `feature/correzioni-per-foto`, **in corso**): Mirko ha detto sì il 01/01/2027, scelte nel database. Piano in `docs/unita/30-correzioni-per-foto/piano.md`.
 - **Riflessi più veloci con molti scatti:** ogni foto si confronta con 16 altre. Con 19 foto circa 50 secondi sull'emulatore. Prima misurare sull'A25.
 - **Altri controlli sulla foto appena scattata**, senza AI. «Mossa o sfocata» e «luce sbilanciata» ci sono (unità 28); mancano foto sbagliate apposta per fissare le altre soglie:
   - **Troppo scura o bruciata:** punti chiari della tela (153-205 nelle foto vere) e parte oltre 250 (sempre 0%).
