@@ -12,9 +12,11 @@ import org.junit.Before
 import org.junit.Test
 import org.opencv.core.Core
 import org.opencv.core.Mat
+import org.opencv.core.Point
 import org.opencv.core.Rect
 import org.opencv.core.Scalar
 import org.opencv.imgcodecs.Imgcodecs
+import org.opencv.imgproc.Imgproc
 
 /** Quadri disegnati: un velo chiaro che va e viene sparisce, la pittura nuova resta. */
 class GlareRemoverTest {
@@ -60,6 +62,25 @@ class GlareRemoverTest {
             val clean = GlareRemover(File(dir, "uscita$veiled")).clean(frames)
             assertTrue("foto ${veiled + 1}: resta ${far(clean[veiled], drawnCanvas(4))}", far(clean[veiled], drawnCanvas(4)) < 6)
             dir.listFiles { f -> f.extension == "png" }!!.forEach { it.delete() }
+        }
+    }
+
+    /** Un filetto di tela ancora bianca fra due zone scure non è un riflesso: resta finché non viene dipinto, anche se intorno c'è un velo. */
+    @Test
+    fun ilFilettoNonDipintoResta() {
+        fun mouth(painted: Boolean, width: Int) = drawnCanvas(4).also {
+            Imgproc.rectangle(it, area, Scalar(40.0, 30.0, 60.0), -1)
+            if (!painted) Imgproc.line(it, Point(area.x + 20.0, area.y + 50.0), Point(area.x + area.width - 20.0, area.y + 70.0), Scalar(228.0, 236.0, 238.0), width, Imgproc.LINE_AA)
+        }
+        for (width in listOf(5, 7)) {
+            val frames = listOf(false, false, true, true).mapIndexed { i, painted -> save(mouth(painted, width).also { if (i == 1) veil(it) }, i) }
+            val clean = GlareRemover(File(dir, "uscita$width")).clean(frames)
+            for (i in 0..1) withMats {
+                val line = Rect(area.x + 20, area.y + 40, area.width - 40, 40)
+                val d = mat()
+                Core.absdiff(own(Imgcodecs.imread(clean[i].path)).submat(line), own(mouth(false, width)).submat(line), d)
+                assertTrue("largo $width, foto ${i + 1}: ${Core.mean(d)}", Core.mean(d).`val`.take(3).average() < 2)
+            }
         }
     }
 

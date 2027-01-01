@@ -28,6 +28,8 @@ Cielo, lato scuro contro lato chiaro: da 0,79 a 1,03 (1 = uguali). Riflessi tolt
 - **Tinta a metà:** con tutta la tinta dell'ultima foto, fatta sotto una lampada calda, il cielo diventava grigio.
 - **Un riflesso resta** se la stessa pittura non si vede senza riflesso in nessuna delle foto vicine, o se è su una zona quasi bianca.
 - **Una zona ridipinta con lo stesso colore più chiaro** verrebbe presa per un riflesso: in un paint by numbers ogni zona ha un colore solo, quindi si accetta.
+- **Filetti di tela non ancora dipinti** (attorno alla bocca del maiale): sembrano riflessi e si riempivano a metà con la pittura futura. Da una foto successiva non si copia accanto alla tela
+  bianca né sulle righe chiare e strette; da una precedente sì, perché se lì c'era già pittura, tela non è. Prova: `ilFilettoNonDipintoResta`.
 - **Numeri e contorni già coperti** non devono ricomparire: dove l'altra foto ha un segno stampato che qui non c'è più, non si copia.
 - Se la luce dell'ultima foto è molto sbilanciata, lo diventa tutto il video.
 - L'ombra presente in tutte le foto **tranne l'ultima** si attenua da sola. Quella presente in tutte resta nel backlog.

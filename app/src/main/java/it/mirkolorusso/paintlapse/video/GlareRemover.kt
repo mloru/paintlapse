@@ -41,9 +41,14 @@ private const val PRINTED = 14
 /** Di quanto un'altra foto dev'essere più scura della migliore trovata finora, sommando i tre colori. */
 private const val DARKER = 9
 
-/** Contorno fra due colori nell'altra foto: lì un pixel di spostamento sembrerebbe un velo, e il bordo verrebbe seghettato: si accetta solo un velo leggero. */
+/** Contorno fra due colori nell'altra foto: lì un pixel di spostamento sembrerebbe un velo, e il bordo verrebbe seghettato: lì non si cercano le scintille. */
 private const val EDGE_STEP = 40
-private const val EDGE_VEIL = 0.24f
+
+/** Di quanto la tela bianca lì accanto dev'essere più chiara dell'altra foto perché il punto sia un misto di tela e pittura, non un riflesso. */
+private const val CANVAS_STEP = 60
+
+/** Una riga chiara e stretta in mezzo allo scuro, più forte di così, è un filetto di tela non dipinto. */
+private const val THREAD = 35
 
 /** La grana che luccica sulla pittura scura: fin dove è «scura», quanto può sporgere un granello, quanto ne resta. */
 private const val DARK_PAINT = 0.45
@@ -80,7 +85,7 @@ class GlareRemover(dir: File) {
     fun forget(before: Long) = cache.forget(before)
 
     /** Una foto dimezzata: colori appena sfocati, quanto ogni punto è più scuro dei dintorni, e il suo bianco. */
-    private class Half(val cols: Int, val rows: Int, val color: ByteArray, val print: ByteArray, val step: ByteArray, val white: Float)
+    private class Half(val cols: Int, val rows: Int, val color: ByteArray, val print: ByteArray, val step: ByteArray, val canvas: ByteArray, val thread: ByteArray, val white: Float)
 
     private fun half(file: File): Half = withMats {
         val small = mat()
@@ -88,6 +93,10 @@ class GlareRemover(dir: File) {
         Imgproc.resize(image, small, Size(image.cols() / 2.0, image.rows() / 2.0), 0.0, 0.0, Imgproc.INTER_AREA)
         val gray = mat()
         Imgproc.cvtColor(small, gray, Imgproc.COLOR_BGR2GRAY)
+        val threads = mat()
+        Imgproc.medianBlur(gray, threads, 3) // senza i granelli isolati: le righe restano
+        Imgproc.morphologyEx(threads, threads, Imgproc.MORPH_TOPHAT, square(9))
+        Imgproc.dilate(threads, threads, square(5))
         val steps = mat()
         Imgproc.medianBlur(gray, steps, 5) // senza i granelli, che non sono contorni
         Imgproc.morphologyEx(steps, steps, Imgproc.MORPH_GRADIENT, square(3))
@@ -97,12 +106,24 @@ class GlareRemover(dir: File) {
         val color = ByteArray(small.rows() * small.cols() * 3).also { small.get(0, 0, it) }
         val print = ByteArray(small.rows() * small.cols()).also { gray.get(0, 0, it) }
         val step = ByteArray(print.size).also { steps.get(0, 0, it) }
+        val thread = ByteArray(print.size).also { threads.get(0, 0, it) }
         val counts = IntArray(256)
         for (i in print.indices) counts[max(color.at(i * 3), max(color.at(i * 3 + 1), color.at(i * 3 + 2)))]++
         var left = print.size / 200
         var white = 255
         while (white > 1 && left >= counts[white]) left -= counts[white--]
-        Half(small.cols(), small.rows(), color, print, step, white.toFloat())
+        // La luminosità della tela (o di ciò che le somiglia) più vicina a ogni punto; zero se non ce n'è.
+        val canvas = ByteArray(print.size) { i ->
+            val b = color.at(i * 3)
+            val g = color.at(i * 3 + 1)
+            val r = color.at(i * 3 + 2)
+            val low = minOf(b, g, r)
+            if (low > 0.55f * white && maxOf(b, g, r) - low < 0.2f * white) low.toByte() else 0
+        }
+        val around = own(Mat(small.rows(), small.cols(), CvType.CV_8U)).apply { put(0, 0, canvas) }
+        Imgproc.dilate(around, around, square(5))
+        around.get(0, 0, canvas)
+        Half(small.cols(), small.rows(), color, print, step, canvas, thread, white.toFloat())
     }
 
     private fun clean(t: Int, others: List<Int>, near: Map<Int, Half>, frames: List<File>, target: File): Boolean = withMats {
@@ -137,6 +158,8 @@ class GlareRemover(dir: File) {
         Imgproc.morphologyEx(mask, mask, Imgproc.MORPH_OPEN, square(7))
         val area = Core.countNonZero(mask) / n.toDouble()
         if (area < MIN_AREA) return false
+        // Più larga, perché la sfumatura non lasci un filo di velo lungo i bordi: dove non c'è niente da copiare resta la foto com'è.
+        Imgproc.dilate(mask, mask, square(9))
         Log.d(TAG, "${frames[t].name}: riflesso sul %.1f%% della tela".format(area * 100))
 
         val image = own(read(frames[t]))
@@ -173,6 +196,8 @@ class GlareRemover(dir: File) {
             val pb = other.color.at(i * 3)
             val pg = other.color.at(i * 3 + 1)
             val pr = other.color.at(i * 3 + 2)
+            // Da una foto successiva non si prende la pittura accanto alla tela: un filetto non ancora dipinto sembrerebbe un riflesso.
+            if (!earlier && (now.thread.at(i) > THREAD || now.canvas.at(i) - maxOf(pb, pg, pr) > CANVAS_STEP)) continue
             val db = (b - pb).toFloat()
             val dg = (g - pg).toFloat()
             val dr = (r - pr).toFloat()
@@ -180,7 +205,7 @@ class GlareRemover(dir: File) {
             val wg = lamp - pg
             val wr = lamp - pr
             val veil = (db * wb + dg * wg + dr * wr) / max(wb * wb + wg * wg + wr * wr, 1f)
-            if (veil < -0.03f || veil > (if (other.step.at(i) > EDGE_STEP) EDGE_VEIL else MAX_SPARK)) continue
+            if (veil < -0.03f || veil > (if (!earlier || other.step.at(i) > EDGE_STEP) MAX_VEIL else MAX_SPARK)) continue
             val off = length(db - veil * wb, dg - veil * wg, dr - veil * wr)
             if (off > max(MAX_OFF, MAX_OFF_PART * length(db, dg, dr))) continue
             if (veil > MAX_VEIL) spark[i] = YES else sure[i] = if (veil > MIN_VEIL) YES else MAYBE
