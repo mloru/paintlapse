@@ -43,6 +43,7 @@ class MigrationTest {
             2 to "0338ab02a63cc28f2ec72b8ad37c70b9",
             3 to "7e35724f2f0153f519c27c2732e1af87",
             4 to "da89f4e16f2149ebb433cd4abb02ef3a",
+            5 to "7a174e1a17ecef1bdef5b99affbfc6ba",
         )
     }
 
@@ -90,6 +91,7 @@ class MigrationTest {
         helper.runMigrationsAndValidate(NAME, 2, true).close()
         helper.runMigrationsAndValidate(NAME, 3, true).close()
         helper.runMigrationsAndValidate(NAME, 4, true).close()
+        helper.runMigrationsAndValidate(NAME, 5, true).close()
     }
 
     /** Dalla versione che lei ha sul telefono (1.3.1): quadro e foto restano, le colonne nuove sono vuote. */
@@ -123,6 +125,31 @@ class MigrationTest {
                 purchasedOn = java.time.LocalDate.ofEpochDay(20_780), link = "https://kit.example", rotation = 0,
             )
             assertEquals(expected, db.paintingDao().getById(7))
+        } finally {
+            db.close()
+        }
+    }
+
+    /** Dalla 1.7.0, quella che lei ha adesso: quadro e foto restano identici, e le foto partono «come le altre». */
+    @Test
+    fun databaseV4ConDatiConservaTutto() = runBlocking {
+        helper.createDatabase(NAME, 4).use { d ->
+            d.execSQL("INSERT INTO painting (id, title, started_at, status, reference_photo_path, rotation) VALUES (7, 'Il suo quadro', 1000, 'IN_CORSO', 'a.jpg', 270)")
+            d.execSQL(
+                "INSERT INTO session (id, painting_id, taken_at, original_path, aligned_path, alignment_score, note, ae_locked, awb_locked, keep_cut) " +
+                    "VALUES (3, 7, 1500, 'a.jpg', 'b.jpg', 0.9, 'nota', 1, 0, 1)",
+            )
+        }
+        helper.runMigrationsAndValidate(NAME, 5, true).close()
+        val db = AppDatabase.build(ApplicationProvider.getApplicationContext(), NAME)
+        try {
+            assertEquals(Painting(7, "Il suo quadro", Instant.ofEpochMilli(1000), referencePhotoPath = "a.jpg", rotation = 270), db.paintingDao().getById(7))
+            val expected = Session(3, 7, Instant.ofEpochMilli(1500), "a.jpg", "b.jpg", 0.9, "nota", aeLocked = true, awbLocked = false, keepCut = true, corrections = null)
+            assertEquals(expected, db.sessionDao().getById(3))
+            db.sessionDao().setCorrections(3, 0, 2, 4)
+            assertEquals(expected.copy(corrections = PhotoCorrections(0, 2, 4)), db.sessionDao().getById(3))
+            db.sessionDao().resetCorrections(7)
+            assertEquals(expected, db.sessionDao().getById(3))
         } finally {
             db.close()
         }

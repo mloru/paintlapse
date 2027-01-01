@@ -40,6 +40,13 @@ interface SessionDao {
     @Query("UPDATE session SET keep_cut = 1, aligned_path = NULL, alignment_score = NULL, visible_share = NULL WHERE id = :id")
     suspend fun keepCut(id: Long)
 
+    /** Tutti e tre i livelli, o tutti null = come le altre. */
+    @Query("UPDATE session SET correction_shadows = :shadows, correction_colors = :colors, correction_glare = :glare WHERE id = :id")
+    suspend fun setCorrections(id: Long, shadows: Int?, colors: Int?, glare: Int?)
+
+    @Query("UPDATE session SET correction_shadows = NULL, correction_colors = NULL, correction_glare = NULL WHERE painting_id = :paintingId")
+    suspend fun resetCorrections(paintingId: Long)
+
     /** Rimette tutto in attesa: con bordi diversi i fotogrammi di prima non valgono più. */
     @Query("UPDATE session SET aligned_path = NULL, alignment_score = NULL, visible_share = NULL WHERE painting_id = :paintingId")
     suspend fun resetAlignment(paintingId: Long)

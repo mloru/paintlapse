@@ -5,6 +5,7 @@ import it.mirkolorusso.paintlapse.data.CanvasCorners
 import it.mirkolorusso.paintlapse.data.DbTestBase
 import it.mirkolorusso.paintlapse.data.PaintingRepository
 import it.mirkolorusso.paintlapse.data.PaintingStatus
+import it.mirkolorusso.paintlapse.data.PhotoCorrections
 import it.mirkolorusso.paintlapse.data.isPending
 import java.io.File
 import java.io.IOException
@@ -72,6 +73,7 @@ class BackupManagerTest : DbTestBase() {
         (1..3).forEach { shot(id, it) }
         repo.setCanvas(id, "paintings/$id/foto-$id-1.jpg", CORNERS)
         repo.keepCut(repo.getSessions(id)[1].id)
+        repo.setCorrections(repo.getSessions(id)[2].id, PhotoCorrections(0, 2, 4))
         repo.finishPainting(id)
         return id
     }
@@ -108,6 +110,7 @@ class BackupManagerTest : DbTestBase() {
         assertEquals("paintings/${painting.id}/foto-$old-1.jpg", painting.referencePhotoPath)
         val sessions = repo.getSessions(painting.id)
         assertEquals(listOf(false, true, false), sessions.map { it.keepCut })
+        assertEquals(listOf(null, null, PhotoCorrections(0, 2, 4)), sessions.map { it.corrections })
         assertTrue(sessions.all { it.isPending && it.aeLocked && !it.awbLocked })
         assertArrayEquals(bytes, File(phone, sessions[1].originalPath).readBytes())
         assertFalse(File(phone, "ripristino").exists())
@@ -136,6 +139,7 @@ class BackupManagerTest : DbTestBase() {
             assertEquals(version, saved.photos.map { it.size }, sessions.map { File(phone, it.originalPath).length() })
             assertEquals(version, saved.reference, painting.referencePhotoPath?.substringAfterLast('/'))
             assertEquals(version, saved.rotation, painting.rotation)
+            assertEquals(version, saved.photos.map { it.corrections }, sessions.map { it.corrections?.toList() })
             // E da lì in poi la copia continua, nella forma di oggi.
             manager.backUp(folder, found.copy.backupId)
             assertEquals(version, found.copy.photoCount, copy().photoCount)

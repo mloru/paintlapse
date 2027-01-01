@@ -19,7 +19,7 @@ Quanto cambia il video del maiale togliendo una sola correzione, in media su 255
 ## Concetti, con paragoni PHP
 - **Cache dei passaggi:** come `Cache::remember()` con la parte costosa dentro e la formattazione fuori. I livelli sono la formattazione.
 - **`Stages` contro `Corrections`:** il primo sono i dati calcolati, il secondo le preferenze. Tenerli separati permette di combinarli in modi nuovi senza rifare niente.
-- **Estensione `fun suffix()` sul dato:** il nome del file dipende solo dai livelli, come un metodo su un value object.
+- **`suffix()` sul dato:** il nome del file dipende solo dai livelli, come un metodo su un value object.
 
 ## Decisioni
 - **I livelli nel nome del file** (`-ombre0-colori4-riflessi2-luce4`), solo se diversi da quelli consigliati: nella galleria si capisce quale video è quale.

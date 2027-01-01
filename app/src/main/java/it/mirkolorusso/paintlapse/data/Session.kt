@@ -1,6 +1,7 @@
 package it.mirkolorusso.paintlapse.data
 
 import androidx.room.ColumnInfo
+import androidx.room.Embedded
 import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.Index
@@ -36,6 +37,8 @@ data class Session(
     @ColumnInfo(name = "visible_share") val visibleShare: Double? = null,
     /** «Tienila così»: entra nel video anche se tagliata, completata con la foto precedente. Lo decide solo lei. */
     @ColumnInfo(name = "keep_cut", defaultValue = "0") val keepCut: Boolean = false,
+    /** Livelli scelti per questa foto nel video; null = come le altre. */
+    @Embedded(prefix = "correction_") val corrections: PhotoCorrections? = null,
 )
 
 /**

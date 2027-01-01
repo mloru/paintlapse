@@ -4,6 +4,7 @@ import androidx.room.withTransaction
 import it.mirkolorusso.paintlapse.backup.BackupPainting
 import it.mirkolorusso.paintlapse.backup.BackupPhoto
 import it.mirkolorusso.paintlapse.backup.PaintingWithSessions
+import it.mirkolorusso.paintlapse.backup.toCorrections
 import it.mirkolorusso.paintlapse.backup.toPainting
 import it.mirkolorusso.paintlapse.photo.ShotFiles
 import java.time.Clock
@@ -139,6 +140,12 @@ class PaintingRepository(
     /** «Tienila così». Dopo va richiesto l'allineamento. */
     suspend fun keepCut(sessionId: Long) = sessions.keepCut(sessionId)
 
+    /** Livelli delle correzioni per una foto sola; null = come le altre. */
+    suspend fun setCorrections(sessionId: Long, c: PhotoCorrections?) = sessions.setCorrections(sessionId, c?.shadows, c?.colors, c?.glare)
+
+    /** Tutte le foto del quadro seguono di nuovo i livelli generali. */
+    suspend fun resetCorrections(paintingId: Long) = sessions.resetCorrections(paintingId)
+
     suspend fun finishPainting(id: Long) = paintings.finish(id, Instant.now(clock))
 
     /** Tutti i dati in un istante solo, per la copia di sicurezza. */
@@ -160,7 +167,7 @@ class PaintingRepository(
             sessions.insert(
                 Session(
                     paintingId = id, takenAt = Instant.ofEpochMilli(photo.takenAt), originalPath = path(photo), note = photo.note,
-                    aeLocked = photo.aeLocked, awbLocked = photo.awbLocked, keepCut = photo.keepCut,
+                    aeLocked = photo.aeLocked, awbLocked = photo.awbLocked, keepCut = photo.keepCut, corrections = photo.toCorrections(),
                 ),
             )
             place(photo, path(photo))

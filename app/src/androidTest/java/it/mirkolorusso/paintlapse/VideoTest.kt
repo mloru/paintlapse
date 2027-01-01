@@ -14,6 +14,7 @@ import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
@@ -36,6 +37,7 @@ import it.mirkolorusso.paintlapse.video.DateStampStore
 import it.mirkolorusso.paintlapse.video.Pace
 import it.mirkolorusso.paintlapse.video.Timing
 import it.mirkolorusso.paintlapse.video.TimingStore
+import it.mirkolorusso.paintlapse.data.PhotoCorrections
 import it.mirkolorusso.paintlapse.video.Corrections
 import it.mirkolorusso.paintlapse.video.CorrectionsStore
 import java.io.File
@@ -242,6 +244,63 @@ class VideoTest {
         rule.onNodeWithText("Regola").performClick()
         rule.onNodeWithText("Torna ai valori consigliati").performScrollTo().performClick()
         assertEquals(Corrections(), CorrectionsStore(app).load())
+    }
+
+    /** Ogni foto può avere i suoi livelli: si vedono, si cambiano anche dopo aver fatto un video, e restano con il quadro. */
+    @Test
+    fun leCorrezioniSiScelgonoFotoPerFoto() {
+        videoDir.deleteRecursively()
+        (1..3).forEach { aggiungi(it) }
+        val repo = app.container.paintingRepository
+        fun livelli() = runBlocking { repo.getSessions(db.seededId) }.map { it.corrections }
+        fun cursore(nome: String, valore: Float) = rule.onNodeWithContentDescription(nome).performSemanticsAction(SemanticsActions.SetProgress) { it(valore) }
+        fun valore(nome: String, atteso: String) = rule.waitUntil(5_000) {
+            val config = rule.onNodeWithContentDescription(nome).fetchSemanticsNode().config
+            config[SemanticsProperties.StateDescription].startsWith(atteso)
+        }
+        fun anteprima() = rule.waitUntil(30_000) { rule.onAllNodes(hasTestTag("anteprima-correzioni")).fetchSemanticsNodes().isNotEmpty() }
+        apriVideo()
+        aspetta("Regola")
+        rule.onNodeWithText("Regola").performClick()
+        rule.onNodeWithContentDescription("Colori").performScrollTo().performSemanticsAction(SemanticsActions.SetProgress) { it(3f) }
+        rule.onNodeWithText("Scegli foto per foto").performScrollTo().performClick()
+        anteprima()
+        rule.onNodeWithText("1 di 3").assertExists()
+        rule.onNodeWithText("Come le altre foto").assertExists()
+        rule.onNodeWithText("Successiva").performClick()
+        anteprima()
+        valore("Colori", "Molto") // parte dai livelli generali
+        cursore("Riflessi", 1f)
+        aspetta("Livelli solo per questa foto")
+        assertEquals(listOf(null, PhotoCorrections(4, 3, 1), null), livelli())
+        rule.onNodeWithText("Successiva").performClick()
+        aspetta("Come le altre foto") // le altre non cambiano
+        rule.onNodeWithText("Fatto").performClick()
+        rule.onNodeWithText("1 foto ha livelli suoi", substring = true).performScrollTo().assertExists()
+        rule.onNodeWithText("Fatto").performClick()
+        aspetta("Correzioni: su misura")
+        rule.onNodeWithText("Crea il video").performClick()
+        aspetta("Condividi", 30_000)
+        assertTrue("-singole1-" in videoDir.listFiles()!!.single().name)
+
+        // Per un altro video si rivedono e si cambiano: quello pronto non vale più.
+        rule.onNodeWithText("Regola").performClick()
+        rule.onNodeWithText("Scegli foto per foto").performScrollTo().performClick()
+        rule.onNodeWithText("Successiva").performClick()
+        valore("Riflessi", "Poco")
+        cursore("Ombre", 0f)
+        valore("Ombre", "No")
+        assertEquals(PhotoCorrections(0, 3, 1), livelli()[1])
+        rule.onNodeWithText("Rimetti come le altre").performClick()
+        aspetta("Come le altre foto")
+        assertEquals(listOf(null, null, null), livelli())
+        cursore("Ombre", 2f)
+        aspetta("Livelli solo per questa foto")
+        rule.onNodeWithText("Fatto").performClick()
+        rule.onNodeWithText("Rimetti tutte le foto uguali").performScrollTo().performClick()
+        rule.waitUntil(5_000) { livelli().all { it == null } }
+        rule.onNodeWithText("Fatto").performClick()
+        aspetta("Crea il video")
     }
 
     /** Il colore si prende da un selettore libero, separato per riempimento e bordo; il bordo si può togliere. */

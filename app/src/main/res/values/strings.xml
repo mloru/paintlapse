@@ -139,6 +139,19 @@
     <string name="correzioni_tutto">Tutto</string>
     <string name="correzioni_ripristina">Torna ai valori consigliati</string>
     <string name="correzioni_nota">Salva nella galleria un video per ogni prova, poi confrontali: nel nome del file ci sono i livelli scelti, da 0 a 4. Le foto non cambiano mai.</string>
+    <string name="correzioni_foto_titolo">Foto per foto</string>
+    <string name="correzioni_foto_scegli">Scegli foto per foto</string>
+    <plurals name="correzioni_foto_quante">
+        <item quantity="one">%1$d foto ha livelli suoi: i cursori qui sopra non la cambiano, tranne la luce finale.</item>
+        <item quantity="other">%1$d foto hanno livelli loro: i cursori qui sopra non le cambiano, tranne la luce finale.</item>
+    </plurals>
+    <string name="correzioni_foto_tutte">Rimetti tutte le foto uguali</string>
+    <string name="correzioni_foto_sue">Livelli solo per questa foto</string>
+    <string name="correzioni_foto_come_le_altre">Come le altre foto</string>
+    <string name="correzioni_foto_ripristina">Rimetti come le altre</string>
+    <string name="correzioni_foto_niente">%1$s · qui non serve</string>
+    <string name="correzioni_foto_preparo">Preparo le foto: %1$s\nSolo la prima volta.</string>
+    <string name="correzioni_foto_errore">Non riesco a mostrare questa foto. Torna indietro e riprova.</string>
     <string name="video_guida">Metto in fila %1$d foto e ne faccio un video da guardare o mandare a chi vuoi.</string>
     <string name="video_poche_foto">Per fare il video servono almeno due foto raddrizzate. Continua a dipingere!</string>
     <plurals name="video_attesa">

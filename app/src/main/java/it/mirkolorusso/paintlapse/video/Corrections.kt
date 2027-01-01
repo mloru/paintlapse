@@ -16,6 +16,9 @@ data class Corrections(val shadows: Int = FULL, val colors: Int = FULL, val glar
     /** Da aggiungere al nome del video, per riconoscere le versioni: vuoto con i valori consigliati. */
     fun suffix(): String = if (this == Corrections()) "" else "-ombre$shadows-colori$colors-riflessi$glare-luce$light"
 
+    /** I livelli di [photo]: i suoi, se ne ha, altrimenti questi. */
+    fun of(photo: VideoPhoto): Corrections = photo.corrections?.let { copy(shadows = it.shadows, colors = it.colors, glare = it.glare) } ?: this
+
     companion object {
         const val FULL = 4
         val RANGE = 0..FULL
@@ -27,6 +30,9 @@ data class Corrections(val shadows: Int = FULL, val colors: Int = FULL, val glar
  * nella cache; il livello si applica solo qui, mescolando, quindi un altro video con livelli diversi non rifà i calcoli.
  */
 class Stages(private val files: List<File>) {
+    /** False se il passaggio [step] (0 ombre, 1 colori, 2 riflessi) non ha trovato niente da correggere in questa foto. */
+    fun changes(step: Int): Boolean = files[step + 1] != files[step]
+
     /**
      * Ogni passaggio aggiunge la sua differenza, in parte: 0 non la aggiunge, [Corrections.FULL] la aggiunge tutta. Restituisce un `Mat` da rilasciare.
      */

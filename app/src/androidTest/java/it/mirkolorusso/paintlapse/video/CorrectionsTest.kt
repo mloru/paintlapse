@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import it.mirkolorusso.paintlapse.align.OpenCv
 import it.mirkolorusso.paintlapse.align.withMats
+import it.mirkolorusso.paintlapse.data.PhotoCorrections
 import java.io.File
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -43,10 +44,21 @@ class CorrectionsTest {
         assertEquals("metà ombre e un quarto dei riflessi", 105.0, stages.tone(Corrections(2, 0, 1)), 0.0)
     }
 
+    /** I livelli di una foto valgono solo per lei, e la luce finale resta quella di tutto il video. */
+    @Test
+    fun unaFotoPuoAvereLivelliSuoi() {
+        val general = Corrections(4, 3, 2, 1)
+        val photo = VideoPhoto(File("a"), java.time.Instant.EPOCH)
+        assertEquals(general, general.of(photo))
+        assertEquals(Corrections(0, 1, 2, light = 1), general.of(photo.copy(corrections = PhotoCorrections(0, 1, 2))))
+    }
+
     /** I passaggi che non toccano la foto non contano, qualunque sia il livello. */
     @Test
     fun unaFotoMaiCorrettaRestaUguale() {
         val photo = gray(90.0)
+        val stages = Stages(listOf(photo, photo, gray(50.0), gray(50.0)))
+        assertEquals(listOf(false, true, false), (0..2).map(stages::changes))
         assertEquals(90.0, Stages(listOf(photo, photo, photo, photo)).tone(Corrections(1, 2, 3)), 0.0)
     }
 

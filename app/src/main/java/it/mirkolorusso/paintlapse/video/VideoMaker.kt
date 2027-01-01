@@ -1,10 +1,13 @@
 package it.mirkolorusso.paintlapse.video
 
+import android.graphics.Bitmap
 import android.util.Log
+import androidx.core.graphics.createBitmap
 import it.mirkolorusso.paintlapse.align.FRAME_HEIGHT
 import it.mirkolorusso.paintlapse.align.LightNormalizer
 import it.mirkolorusso.paintlapse.align.OpenCv
 import it.mirkolorusso.paintlapse.align.withMats
+import it.mirkolorusso.paintlapse.data.PhotoCorrections
 import java.io.File
 import java.io.IOException
 import java.time.Duration
@@ -13,7 +16,10 @@ import kotlin.math.roundToInt
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import org.opencv.android.Utils
 import org.opencv.core.Core
 import org.opencv.core.Mat
 import org.opencv.core.Size
@@ -31,8 +37,8 @@ private const val GLARE = 0.58f
 /** Parte che si ritaglia da ogni lato: il bordo della tela non è mai esattamente dritto, e oltre si vedrebbe il cavalletto. */
 private const val EDGE = 0.012
 
-/** Un fotogramma allineato, il momento dello scatto e la foto originale (serve solo per la luce vera). */
-data class VideoPhoto(val file: File, val takenAt: Instant, val original: File? = null)
+/** Un fotogramma allineato, il momento dello scatto e la foto originale (serve solo per la luce vera). [corrections]: livelli suoi, null = come le altre. */
+data class VideoPhoto(val file: File, val takenAt: Instant, val original: File? = null, val id: Long = 0, val corrections: PhotoCorrections? = null)
 
 /** Monta il timelapse dai fotogrammi allineati. Il risultato sta in cache: si può sempre rifare dalle foto. */
 class VideoMaker(
@@ -43,6 +49,7 @@ class VideoMaker(
     private val trueLight: TrueLight,
 ) {
     private val finalLight = FinalLight(trueLight)
+    private val preparing = Mutex()
 
     /**
      * [photos]: fotogrammi in ordine di scatto, almeno due, da girare di [rotation] gradi in senso orario. [evenLight]: con luce e colori uniformati
@@ -61,22 +68,10 @@ class VideoMaker(
             shadows.forget(now - KEEP.toMillis())
             colors.forget(now - KEEP.toMillis())
             glare.forget(now - KEEP.toMillis())
-            val target = File(dir, "${videoName(title)}${if (evenLight) corrections.suffix() else ""}-$now.mp4")
+            val target = File(dir, "${videoName(title)}${if (evenLight) corrections.suffix() + ownSuffix(photos) else ""}-$now.mp4")
             val staging = File(dir, "${target.name}.tmp")
             try {
-                val context = currentCoroutineContext()
-                fun step(progress: Float) {
-                    context.ensureActive()
-                    onProgress(progress)
-                }
-                val stages = if (!evenLight) null else {
-                    // Prima le ombre: altrimenti conterebbero come colori diversi.
-                    val files = photos.map { it.file }
-                    val clean = shadows.clean(files) { step(it * SHADOWS) }
-                    val matched = colors.match(clean) { step(SHADOWS + it * (COLORS - SHADOWS)) }
-                    val shiny = glare.clean(matched) { step(COLORS + it * (GLARE - COLORS)) }
-                    photos.indices.map { Stages(listOf(files[it], clean[it], matched[it], shiny[it])) }
-                }
+                val stages = if (evenLight) prepare(photos) { onProgress(it * GLARE) } else null
                 val start = if (evenLight) GLARE else 0f
                 encode(photos, stages, corrections, timeline(photos.size, transition, timing), stamp, rotation, staging) { onProgress(start + it * (1 - start)) }
                 if (!staging.renameTo(target)) throw IOException("impossibile rinominare il video")
@@ -87,11 +82,44 @@ class VideoMaker(
             }
         }
 
+    /**
+     * I passaggi di ogni foto, calcolati interi: la prima volta ci vogliono secondi, poi sono in cache. Uno alla volta: anteprima e video
+     * scrivono gli stessi file.
+     */
+    suspend fun prepare(photos: List<VideoPhoto>, onProgress: (Float) -> Unit): List<Stages> = withContext(Dispatchers.Default) {
+        preparing.withLock {
+            val context = currentCoroutineContext()
+            fun step(progress: Float) {
+                context.ensureActive()
+                onProgress(progress / GLARE)
+            }
+            // Prima le ombre: altrimenti conterebbero come colori diversi.
+            val files = photos.map { it.file }
+            val clean = shadows.clean(files) { step(it * SHADOWS) }
+            val matched = colors.match(clean) { step(SHADOWS + it * (COLORS - SHADOWS)) }
+            val shiny = glare.clean(matched) { step(COLORS + it * (GLARE - COLORS)) }
+            photos.indices.map { Stages(listOf(files[it], clean[it], matched[it], shiny[it])) }
+        }
+    }
+
+    /** La foto [index] come uscirà nel video, senza la data. [stages] viene da [prepare]. */
+    suspend fun preview(photos: List<VideoPhoto>, stages: List<Stages>, index: Int, corrections: Corrections, rotation: Int): Bitmap = withContext(Dispatchers.Default) {
+        withMats {
+            val image = own(finish(stages[index].mix(corrections.of(photos[index])), rotation, lightOf(photos, corrections)?.let(::own)))
+            Imgproc.cvtColor(image, image, Imgproc.COLOR_BGR2RGBA)
+            createBitmap(image.cols(), image.rows()).also { Utils.matToBitmap(image, it) }
+        }
+    }
+
+    /** La luce finale al livello scelto, null se non cambia niente. Va rilasciata. */
+    private fun lightOf(photos: List<VideoPhoto>, corrections: Corrections): Mat? =
+        if (corrections.light == 0) null else finalLight.gain(photos)?.also { weaken(it, corrections.light) }
+
     private suspend fun encode(
         photos: List<VideoPhoto>, stages: List<Stages>?, corrections: Corrections, steps: List<Step>, stamp: DateStamp, rotation: Int, output: File,
         onProgress: (Float) -> Unit,
     ) = withMats {
-        val gain = if (stages != null && corrections.light > 0) finalLight.gain(photos)?.let(::own)?.also { weaken(it, corrections.light) } else null
+        val gain = if (stages != null) lightOf(photos, corrections)?.let(::own) else null
         val size = videoSize(own(load(photos[0].file, rotation)).size())
         val yuv = YuvFrame(size.width.toInt(), size.height.toInt())
         val total = steps.totalFrames().toFloat()
@@ -105,7 +133,7 @@ class VideoMaker(
             for (step in steps) {
                 previous = current.also { current = previous }
                 previousDate = currentDate.also { currentDate = previousDate }
-                val photo = stages?.get(step.photo)?.let { finish(it.mix(corrections), rotation, gain) } ?: load(trueLight.frame(photos[step.photo]), rotation)
+                val photo = stages?.get(step.photo)?.let { finish(it.mix(corrections.of(photos[step.photo])), rotation, gain) } ?: load(trueLight.frame(photos[step.photo]), rotation)
                 // Un quadro girato di lato è più basso di 1080: va ingrandito, e lì INTER_AREA farebbe i quadretti.
                 Imgproc.resize(photo, current, size, 0.0, 0.0, if (photo.rows() < size.height) Imgproc.INTER_CUBIC else Imgproc.INTER_AREA)
                 photo.release()
@@ -159,6 +187,9 @@ class VideoMaker(
 
 /** Sempre alto 1080, con le proporzioni del quadro. Larghezza a multipli di 16: gli encoder hardware lavorano a blocchi, e altri valori su alcuni telefoni danno strisce verdi. */
 internal fun videoSize(frame: Size) = Size((frame.width * FRAME_HEIGHT / frame.height / 16).roundToInt().coerceAtLeast(1) * 16.0, FRAME_HEIGHT.toDouble())
+
+/** Quante foto hanno livelli propri, per riconoscere il video dal nome. */
+private fun ownSuffix(photos: List<VideoPhoto>): String = photos.count { it.corrections != null }.let { if (it == 0) "" else "-singole$it" }
 
 /** Nome del file che vede chi riceve il video: solo caratteri innocui per qualunque app. */
 internal fun videoName(title: String): String =
