@@ -43,6 +43,11 @@ import it.mirkolorusso.paintlapse.video.CorrectionsStore
 import java.io.File
 import java.time.Instant
 import kotlinx.coroutines.runBlocking
+import it.mirkolorusso.paintlapse.ui.video.VideoViewModel
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.withTimeout
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
@@ -301,6 +306,29 @@ class VideoTest {
         rule.waitUntil(5_000) { livelli().all { it == null } }
         rule.onNodeWithText("Fatto").performClick()
         aspetta("Crea il video")
+    }
+
+    /** La preparazione dura secondi: cambiare foto o livello nel frattempo non deve farla ripartire da capo. */
+    @Test
+    fun laPreparazioneNonRicomincia() {
+        (1..4).forEach { aggiungi(it) }
+        val c = app.container
+        val vm = VideoViewModel(
+            db.seededId, c.paintingRepository, c.videoMaker, c.videoGallery, c.dateStampStore, c.timingStore, c.correctionsStore, c.trueLight, app.filesDir, flowOf(false),
+        )
+        val progress = mutableListOf<Float>()
+        runBlocking {
+            withTimeout(60_000) {
+                vm.uiState.first { it.photos == 4 }
+                vm.showPhoto(0)
+                vm.uiState.first { (it.preview?.progress ?: 0f) > 0.2f }.also { progress += it.preview!!.progress!! }
+                vm.showPhoto(1)
+                vm.changePhotoCorrections(vm.uiState.value.shots[1].id, PhotoCorrections(1, 1, 1))
+                val done = vm.uiState.onEach { s -> s.preview?.progress?.let { progress += it } }.first { it.preview?.image != null }
+                assertEquals(1, done.preview!!.index)
+            }
+        }
+        assertEquals("tornata indietro: $progress", progress.sorted(), progress)
     }
 
     /** Il colore si prende da un selettore libero, separato per riempimento e bordo; il bordo si può togliere. */

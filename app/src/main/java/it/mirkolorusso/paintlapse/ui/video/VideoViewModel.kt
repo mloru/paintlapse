@@ -30,8 +30,10 @@ import it.mirkolorusso.paintlapse.video.VideoPhoto
 import java.io.File
 import java.io.IOException
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -101,7 +103,8 @@ class VideoViewModel(
     private val _uiState = MutableStateFlow(VideoUiState(stamp = stampStore.load(), timing = timingStore.load(), corrections = correctionsStore.load()))
     val uiState: StateFlow<VideoUiState> = _uiState.asStateFlow()
     private var frames: List<VideoPhoto> = emptyList()
-    private var stages: Pair<List<File>, List<Stages>>? = null
+    /** I passaggi di queste foto: un lavoro a parte, così cambiare foto o livello mentre si calcolano non li fa ripartire. */
+    private var stages: Pair<List<File>, Deferred<List<Stages>>>? = null
     private var previewJob: Job? = null
     private var job: Job? = null
     private var sampleJob: Job? = null
@@ -180,18 +183,19 @@ class VideoViewModel(
     fun showPhoto(index: Int?) {
         previewJob?.cancel()
         if (index == null || index !in frames.indices) {
+            // Uscendo ci si ferma; se erano già pronti si tengono.
+            stages?.second?.takeIf { it.isActive }?.let { it.cancel(); stages = null }
             _uiState.update { it.copy(preview = null) }
             return
         }
         // Stessa foto con altri livelli: quella di prima resta finché non è pronta la nuova.
-        _uiState.update { it.copy(preview = it.preview?.takeIf { p -> p.index == index && !p.failed } ?: PhotoPreview(index)) }
+        _uiState.update { it.copy(preview = it.preview?.takeIf { p -> p.index == index && !p.failed } ?: PhotoPreview(index, progress = it.preview?.progress)) }
         val photos = frames
         val files = photos.map { it.file }
         previewJob = viewModelScope.launch {
             fun show(change: (PhotoPreview) -> PhotoPreview) = _uiState.update { s -> if (isActive) s.copy(preview = s.preview?.let(change)) else s }
             try {
-                val ready = stages?.takeIf { it.first == files }?.second
-                    ?: maker.prepare(photos) { p -> show { it.copy(progress = p) } }.also { stages = files to it }
+                val ready = stagesOf(photos, files).await()
                 val state = _uiState.value
                 val image = maker.preview(photos, ready, index, state.corrections, state.rotation).asImageBitmap()
                 val idle = Correction.entries.filterNot { ready[index].changes(it.ordinal) }.toSet()
@@ -204,6 +208,13 @@ class VideoViewModel(
                 show { it.copy(progress = null, image = null, failed = true) }
             }
         }
+    }
+
+    private fun stagesOf(photos: List<VideoPhoto>, files: List<File>): Deferred<List<Stages>> {
+        stages?.let { (of, work) -> if (of == files) return work else work.cancel() }
+        val work = viewModelScope.async { maker.prepare(photos) { p -> _uiState.update { it.copy(preview = it.preview?.copy(progress = p)) } } }
+        stages = files to work
+        return work
     }
 
     private fun showSample() {
