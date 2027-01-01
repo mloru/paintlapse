@@ -70,6 +70,9 @@
     <string name="camera_overlay_nascondi">Nascondi foto</string>
     <string name="camera_overlay_mostra">Mostra foto</string>
     <string name="camera_contorno">Contorno</string>
+    <string name="camera_consigli">Consigli</string>
+    <string name="camera_consigli_prima">Meglio di giorno, a lampade spente, senza sole sulla tela.\nNiente ombre, nemmeno la tua.</string>
+    <string name="camera_consigli_altre">Niente ombre, nemmeno la tua. Se i colori scuri brillano, spostati di lato.\nL\'ultima foto del quadro falla di giorno, a lampade spente.</string>
     <string name="camera_foto_salvata">Foto salvata</string>
     <string name="camera_controllo">Foto salvata, la sto raddrizzando…</string>
     <string name="camera_non_aspettare">Non aspettare</string>

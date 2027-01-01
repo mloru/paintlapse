@@ -117,6 +117,8 @@ data class CameraUiState(
     val overlayVisible: Boolean = true,
     /** Contorno della tela e colpetto. Si ricorda; spento, la tela non si cerca proprio. */
     val snapEnabled: Boolean = true,
+    /** Consigli per una buona foto, prima di scattare. Si ricorda. */
+    val tips: Boolean = true,
 )
 
 /**
@@ -142,7 +144,7 @@ class CameraViewModel(
 ) : ViewModel() {
     private var lastSessionId: Long? = null
     private var checkJob: Job? = null
-    private val _uiState = MutableStateFlow(CameraUiState(opacity = overlaySettings.opacity, snapEnabled = overlaySettings.snap))
+    private val _uiState = MutableStateFlow(CameraUiState(opacity = overlaySettings.opacity, snapEnabled = overlaySettings.snap, tips = overlaySettings.tips))
     val uiState: StateFlow<CameraUiState> = _uiState.asStateFlow()
 
     private val _snap = MutableStateFlow(SnapState())
@@ -213,6 +215,11 @@ class CameraViewModel(
     fun onSnapChange(enabled: Boolean) {
         overlaySettings.snap = enabled
         _uiState.update { it.copy(snapEnabled = enabled) }
+    }
+
+    fun onTipsChange(enabled: Boolean) {
+        overlaySettings.tips = enabled
+        _uiState.update { it.copy(tips = enabled) }
     }
 
     // Rotazione sempre ROTATION_0: la schermata di scatto è bloccata in verticale (vedi CameraScreen), quindi ogni foto ha

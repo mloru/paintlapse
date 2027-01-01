@@ -81,7 +81,7 @@ Ogni unità ha la cartella `docs/unita/NN-nome/`.
 - **Ritmo del video** (chiesto da Mirko, 01/01/2027; `docs/unita/26-ritmo-video/`): Lento, Normale, Veloce o «Su misura».
 - **Video più vivo** (`docs/unita/27-video-vivo/`), dai primi video veri: quadro finito non più spento, riflessi di passaggio tolti, via la striscia sotto la tela. Resta da valutare un consiglio
   sui riflessi nella schermata di scatto: per ora è nella nota di «Uniforma la luce».
-- **Consigli per la prima e l'ultima foto** (01/01/2027): criteri che si controllano a occhio, quando si crea il quadro e quando si tocca «Segna come finito» (con «Scatta un'altra foto»).
+- **Consigli per la prima e l'ultima foto** (01/01/2027): criteri che si controllano a occhio, quando si crea il quadro e quando si tocca «Segna come finito» (con «Scatta un'altra foto») e, in breve, sopra l'anteprima della fotocamera (interruttore «Consigli», acceso di suo).
 
 ### Uscito con la 1.7.0 (28/12/2026)
 - **Snap a calamita** (idea di Mirko, 23/12/2026; `docs/unita/18-snap/`): contorno della tela che si aggancia alla posizione della foto precedente, con un colpetto. Si spegne con «Contorno». Provato sul Pixel il 27/12/2026, da provare sull'A25.

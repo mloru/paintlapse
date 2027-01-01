@@ -6,7 +6,7 @@ import android.content.Context
 const val DEFAULT_OVERLAY_OPACITY = 0.4f
 
 /**
- * Opacità dell'overlay e contorno della tela acceso o spento, ricordati tra le sessioni in `SharedPreferences`. Uguali per tutta l'app: è
+ * Opacità dell'overlay, contorno della tela e consigli accesi o spenti, ricordati tra le sessioni in `SharedPreferences`. Uguali per tutta l'app: è
  * un'abitudine di chi scatta, non una proprietà del quadro. Paragone PHP: una riga in una tabella `settings`.
  * Usa `apply()` (asincrono): se il processo muore subito si perde al più l'ultimo ritocco, e va bene.
  */
@@ -26,9 +26,17 @@ class OverlaySettingsStore(context: Context) {
             prefs.edit().putBoolean(KEY_SNAP, value).apply()
         }
 
+    /** I consigli su luce, ombre e riflessi sopra l'anteprima. */
+    var tips: Boolean
+        get() = prefs.getBoolean(KEY_TIPS, true)
+        set(value) {
+            prefs.edit().putBoolean(KEY_TIPS, value).apply()
+        }
+
     companion object {
         const val PREFS_NAME = "overlay"
         private const val KEY_OPACITY = "opacity"
         private const val KEY_SNAP = "snap"
+        private const val KEY_TIPS = "tips"
     }
 }
