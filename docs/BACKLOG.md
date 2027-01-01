@@ -13,6 +13,8 @@ Ogni unità ha la cartella `docs/unita/NN-nome/`.
 - **Correzioni del video a scelta** (unità 29): fatte il 01/01/2027. Dettagli in `docs/unita/29-correzioni-a-scelta/README.md`.
 - **Correzioni foto per foto** (unità 30): fatte il 01/01/2027, scelte nel database (versione 5). Dettagli in `docs/unita/30-correzioni-per-foto/README.md`.
 - **Riflessi più veloci con molti scatti:** ogni foto si confronta con 16 altre. Con 19 foto circa 50 secondi sull'emulatore. Prima misurare sull'A25.
+- **Da ricordare a Mirko quando si pubblica la 1.8.0** (l'ha chiesto lui): come dire a lei di mettere le lampade per Lucilla. Una a sinistra e una a destra, lontane, puntate di sbieco, mai vicino al telefono.
+- **Avviso sui riflessi dopo lo scatto:** nella versione dopo la 1.8.0 (deciso con Mirko, 01/01/2027). Deve comparire solo per quelli che il video non toglie da solo. Esempi: seconda foto di Lucilla, foto del maiale.
 - **Altri controlli sulla foto appena scattata**, senza AI. «Mossa o sfocata» e «luce sbilanciata» ci sono (unità 28); mancano foto sbagliate apposta per fissare le altre soglie:
   - **Troppo scura o bruciata:** punti chiari della tela (153-205 nelle foto vere) e parte oltre 250 (sempre 0%).
   - **Riflessi:** confronto con le foto precedenti, come in `GlareRemover`. Non si può sulla prima foto né sulla pittura nuova.
