@@ -11,6 +11,7 @@ import kotlin.math.sqrt
 import org.opencv.core.Core
 import org.opencv.core.CvType
 import org.opencv.core.Mat
+import org.opencv.core.Scalar
 import org.opencv.core.Size
 import org.opencv.imgcodecs.Imgcodecs
 import org.opencv.imgproc.Imgproc
@@ -20,8 +21,8 @@ private const val TAG = "GlareRemover"
 /** Da cambiare quando cambia il calcolo (vedi [FrameCache]). */
 private const val VERSION = 2
 
-/** Foto prima e dopo in cui cercare la stessa pittura senza riflesso. */
-private const val AROUND = 3
+/** Foto prima e dopo in cui cercare la stessa pittura senza riflesso. Ognuna occupa circa 1,5 MB finché serve. */
+private const val AROUND = 8
 
 /** Quanto bianco aggiunge un riflesso: sotto non si vede, sopra è più probabile che la pittura sia un'altra. */
 private const val MIN_VEIL = 0.05f
@@ -39,6 +40,15 @@ private const val PRINTED = 14
 
 /** Di quanto un'altra foto dev'essere più scura della migliore trovata finora, sommando i tre colori. */
 private const val DARKER = 9
+
+/** Contorno fra due colori nell'altra foto: lì un pixel di spostamento sembrerebbe un velo, e il bordo verrebbe seghettato: si accetta solo un velo leggero. */
+private const val EDGE_STEP = 40
+private const val EDGE_VEIL = 0.24f
+
+/** La grana che luccica sulla pittura scura: fin dove è «scura», quanto può sporgere un granello, quanto ne resta. */
+private const val DARK_PAINT = 0.45
+private const val GRAIN = 0.16
+private const val GRAIN_LEFT = 0.3
 
 /** Parte della tela sotto la quale non vale la pena di ritoccare la foto. */
 private const val MIN_AREA = 0.002
@@ -70,7 +80,7 @@ class GlareRemover(dir: File) {
     fun forget(before: Long) = cache.forget(before)
 
     /** Una foto dimezzata: colori appena sfocati, quanto ogni punto è più scuro dei dintorni, e il suo bianco. */
-    private class Half(val cols: Int, val rows: Int, val color: ByteArray, val print: ByteArray, val white: Float)
+    private class Half(val cols: Int, val rows: Int, val color: ByteArray, val print: ByteArray, val step: ByteArray, val white: Float)
 
     private fun half(file: File): Half = withMats {
         val small = mat()
@@ -78,17 +88,21 @@ class GlareRemover(dir: File) {
         Imgproc.resize(image, small, Size(image.cols() / 2.0, image.rows() / 2.0), 0.0, 0.0, Imgproc.INTER_AREA)
         val gray = mat()
         Imgproc.cvtColor(small, gray, Imgproc.COLOR_BGR2GRAY)
+        val steps = mat()
+        Imgproc.medianBlur(gray, steps, 5) // senza i granelli, che non sono contorni
+        Imgproc.morphologyEx(steps, steps, Imgproc.MORPH_GRADIENT, square(3))
         Imgproc.morphologyEx(gray, gray, Imgproc.MORPH_BLACKHAT, square(9))
         Imgproc.dilate(gray, gray, square(3))
         Imgproc.GaussianBlur(small, small, Size(0.0, 0.0), 1.0)
         val color = ByteArray(small.rows() * small.cols() * 3).also { small.get(0, 0, it) }
         val print = ByteArray(small.rows() * small.cols()).also { gray.get(0, 0, it) }
+        val step = ByteArray(print.size).also { steps.get(0, 0, it) }
         val counts = IntArray(256)
         for (i in print.indices) counts[max(color.at(i * 3), max(color.at(i * 3 + 1), color.at(i * 3 + 2)))]++
         var left = print.size / 200
         var white = 255
         while (white > 1 && left >= counts[white]) left -= counts[white--]
-        Half(small.cols(), small.rows(), color, print, white.toFloat())
+        Half(small.cols(), small.rows(), color, print, step, white.toFloat())
     }
 
     private fun clean(t: Int, others: List<Int>, near: Map<Int, Half>, frames: List<File>, target: File): Boolean = withMats {
@@ -131,12 +145,13 @@ class GlareRemover(dir: File) {
             val from = ByteArray(n) { if (source[it] == s) YES else NO }
             if (from.none { it == YES }) continue
             val where = own(Mat(now.rows, now.cols, CvType.CV_8U)).apply { put(0, 0, from) }
-            Imgproc.resize(where, where, image.size(), 0.0, 0.0, Imgproc.INTER_NEAREST)
-            own(read(frames[s])).copyTo(fill, where)
+            Imgproc.resize(where, where, image.size(), 0.0, 0.0, Imgproc.INTER_LINEAR)
+            Imgproc.GaussianBlur(where, where, Size(0.0, 0.0), 1.0) // passaggio morbido fra una foto e l'altra
+            own(blend(fill, own(read(frames[s])), where)).copyTo(fill)
         }
         Imgproc.resize(mask, mask, image.size(), 0.0, 0.0, Imgproc.INTER_LINEAR)
         Imgproc.GaussianBlur(mask, mask, Size(0.0, 0.0), 3.0)
-        cache.write(own(blend(image, fill, mask)), target)
+        cache.write(own(calmGrain(own(blend(image, fill, mask)), now.white.toDouble())), target)
         true
     }
 
@@ -165,7 +180,7 @@ class GlareRemover(dir: File) {
             val wg = lamp - pg
             val wr = lamp - pr
             val veil = (db * wb + dg * wg + dr * wr) / max(wb * wb + wg * wg + wr * wr, 1f)
-            if (veil < -0.03f || veil > MAX_SPARK) continue
+            if (veil < -0.03f || veil > (if (other.step.at(i) > EDGE_STEP) EDGE_VEIL else MAX_SPARK)) continue
             val off = length(db - veil * wb, dg - veil * wg, dr - veil * wr)
             if (off > max(MAX_OFF, MAX_OFF_PART * length(db, dg, dr))) continue
             if (veil > MAX_VEIL) spark[i] = YES else sure[i] = if (veil > MIN_VEIL) YES else MAYBE
@@ -188,6 +203,30 @@ class GlareRemover(dir: File) {
 
     private fun read(file: File): Mat = Imgcodecs.imread(file.path, Imgcodecs.IMREAD_COLOR).also {
         if (it.empty()) throw IOException("fotogramma illeggibile: $file")
+    }
+
+    /** Spegne i granelli di luce sulla trama della tela, solo in mezzo alla pittura scura: contorni e segni più forti restano. */
+    private fun calmGrain(image: Mat, white: Double): Mat = withMats {
+        val calm = mat()
+        Imgproc.medianBlur(image, calm, 9)
+        Imgproc.GaussianBlur(calm, calm, Size(0.0, 0.0), 1.5)
+        val base = mat()
+        Imgproc.cvtColor(calm, base, Imgproc.COLOR_BGR2GRAY)
+        val grain = mat()
+        Imgproc.cvtColor(image, grain, Imgproc.COLOR_BGR2GRAY)
+        Core.subtract(grain, base, grain) // sotto zero diventa zero: si guardano solo i punti più chiari
+        val edges = mat()
+        Imgproc.morphologyEx(base, edges, Imgproc.MORPH_GRADIENT, square(7))
+        val where = mat()
+        Core.inRange(grain, Scalar(1.0), Scalar(GRAIN * white), where)
+        val dark = mat()
+        Core.inRange(base, Scalar(0.0), Scalar(DARK_PAINT * white), dark)
+        Core.bitwise_and(where, dark, where)
+        val flat = mat()
+        Core.inRange(edges, Scalar(0.0), Scalar(0.10 * white), flat)
+        Core.bitwise_and(where, flat, where)
+        Core.multiply(where, Scalar(1 - GRAIN_LEFT), where)
+        blend(image, calm, where)
     }
 
     /** [fill] dove [alpha] è 255, [image] dove è 0. */

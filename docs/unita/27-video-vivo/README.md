@@ -5,14 +5,15 @@ Dai primi video veri (quadro del maiale, 01/01/2027) sono usciti tre difetti, co
 1. **Quadro finito spento.** L'allineamento porta tutte le foto alla luce della prima, che era la più scura. Ora si misura quanto l'**ultima** foto è cambiata e si applica a tutto
    il video la correzione inversa. Uguale per tutte, quindi niente sbalzi.
 2. **Colore che torna indietro** (notato da Mirko). È il riflesso della lampada sulla pittura lucida, e c'è già negli originali. Una zona dipinta non sbiadisce: se in una foto vicina
-   (fino a 3 prima e 3 dopo) la stessa pittura è più scura e piena, si prende da lì. Vale anche per la prima e l'ultima foto.
+   (fino a 8 prima e 8 dopo) la stessa pittura è più scura e piena, si prende da lì. Vale anche per la prima e l'ultima foto.
 3. **Striscia sotto la tela.** Si ritaglia l'1,2% da ogni lato, anche con «Uniforma la luce» spento. I primi due valgono solo con l'interruttore acceso.
 
 ## Ordine di lettura
 1. `VideoMaker.make` e `encode`: ombre → colori → riflessi → luce finale e ritaglio (in `read`).
 2. `video/FinalLight.kt`: la correzione unica. Luminosità intera, **tinta a metà**, poi si schiarisce finché i bianchi sono bianchi (al massimo 1,25 volte).
 3. `LightNormalizer.gain` e `apply`: `normalize` divisa in due, per misurare su una foto e applicare alle altre.
-4. `video/GlareRemover.kt`: i riflessi. `compare` decide se è «la stessa pittura più un po' di bianco», `clean` sceglie la foto da cui copiare.
+4. `video/GlareRemover.kt`: i riflessi. `compare` decide se è «la stessa pittura più un po' di bianco», `clean` sceglie la foto da cui copiare,
+   `calmGrain` spegne i granelli di luce sulla trama della tela, solo nella pittura scura.
 5. Test: `FinalLightTest` (foto vere), `GlareRemoverTest` (quadri disegnati).
 
 ## Concetti, con paragoni PHP
@@ -21,7 +22,7 @@ Dai primi video veri (quadro del maiale, 01/01/2027) sono usciti tre difetti, co
 - **`own(...)` e `withMats`:** le immagini di OpenCV stanno fuori dalla memoria gestita da Kotlin e vanno liberate a mano. `withMats` le libera alla fine, come un `finally`.
 
 ## Misure (8 foto del maiale, emulatore)
-Cielo, lato scuro contro lato chiaro: da 0,79 a 1,03 (1 = uguali). Riflessi tolti in tutte e 8 le foto, dal 4 al 38% della tela (la prima versione, più prudente, si fermava al 6% e se ne vedevano ancora molti). Primo video in circa 10 secondi, il secondo in 2.
+Cielo, lato scuro contro lato chiaro: da 0,79 a 1,03 (1 = uguali). Riflessi tolti in tutte e 8 le foto, dall'8 al 40% circa della tela (la prima versione, più prudente, si fermava al 6% e se ne vedevano ancora molti). Fascia scura sotto il muso: luminosità 65-67 in 7 foto su 8 e 75 nella quinta (prima 67-84). Primo video in circa 15 secondi, il secondo in 2.
 
 ## Limiti e decisioni
 - **Tinta a metà:** con tutta la tinta dell'ultima foto, fatta sotto una lampada calda, il cielo diventava grigio.
