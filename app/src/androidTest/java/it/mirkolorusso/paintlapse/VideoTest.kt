@@ -36,6 +36,8 @@ import it.mirkolorusso.paintlapse.video.DateStampStore
 import it.mirkolorusso.paintlapse.video.Pace
 import it.mirkolorusso.paintlapse.video.Timing
 import it.mirkolorusso.paintlapse.video.TimingStore
+import it.mirkolorusso.paintlapse.video.Corrections
+import it.mirkolorusso.paintlapse.video.CorrectionsStore
 import java.io.File
 import java.time.Instant
 import kotlinx.coroutines.runBlocking
@@ -208,6 +210,38 @@ class VideoTest {
         rule.onNodeWithText("Video").performClick()
         aspetta("Uniforma la luce")
         rule.onNodeWithText("Uniforma la luce", substring = true).assertIsOn()
+    }
+
+    /** Ogni cursore va da «No» a «Tutto» e si ricorda; i video di livelli diversi si distinguono dal nome. */
+    @Test
+    fun leCorrezioniSiRegolanoESiRicordano() {
+        videoDir.deleteRecursively()
+        (1..3).forEach { aggiungi(it) }
+        apriVideo()
+        aspetta("Correzioni: consigliate")
+        rule.onNodeWithText("Crea il video").performClick()
+        aspetta("Condividi", 30_000)
+
+        rule.onNodeWithText("Regola").performClick()
+        rule.onNodeWithText("Torna ai valori consigliati").performScrollTo().assertIsNotEnabled()
+        rule.onNodeWithContentDescription("Ombre").performScrollTo().performSemanticsAction(SemanticsActions.SetProgress) { it(0f) }
+        rule.onNodeWithContentDescription("Riflessi").performScrollTo().performSemanticsAction(SemanticsActions.SetProgress) { it(2f) }
+        assertEquals(Corrections(shadows = 0, glare = 2), CorrectionsStore(app).load())
+        rule.onNodeWithText("Fatto").performClick()
+        aspetta("Correzioni: su misura")
+        rule.onNodeWithText("Crea il video").performClick()
+        aspetta("Condividi", 30_000)
+        val names = videoDir.listFiles()!!.map { it.name }
+        assertEquals(names.toString(), 2, names.size)
+        assertEquals(names.toString(), 1, names.count { "-ombre0-colori4-riflessi2-luce4-" in it })
+
+        // Senza uniformare la luce non c'è niente da regolare.
+        rule.onNodeWithText("Uniforma la luce", substring = true).performClick()
+        rule.onNodeWithText("Regola").assertDoesNotExist()
+        rule.onNodeWithText("Uniforma la luce", substring = true).performClick()
+        rule.onNodeWithText("Regola").performClick()
+        rule.onNodeWithText("Torna ai valori consigliati").performScrollTo().performClick()
+        assertEquals(Corrections(), CorrectionsStore(app).load())
     }
 
     /** Il colore si prende da un selettore libero, separato per riempimento e bordo; il bordo si può togliere. */

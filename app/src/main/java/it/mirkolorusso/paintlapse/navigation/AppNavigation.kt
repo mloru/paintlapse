@@ -156,6 +156,7 @@ fun AppNavigation() {
                     onStampChange = vm::changeStamp,
                     onTimingChange = vm::changeTiming,
                     onLightChange = vm::changeLight,
+                    onCorrectionsChange = vm::changeCorrections,
                     onCreate = vm::create,
                     onSave = vm::saveToGallery,
                     onRotate = vm::rotate,

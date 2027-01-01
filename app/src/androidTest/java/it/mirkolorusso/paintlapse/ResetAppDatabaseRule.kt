@@ -5,6 +5,7 @@ import android.content.pm.ApplicationInfo
 import androidx.test.core.app.ApplicationProvider
 import it.mirkolorusso.paintlapse.photo.ShotFiles
 import it.mirkolorusso.paintlapse.ui.camera.OverlaySettingsStore
+import it.mirkolorusso.paintlapse.video.CorrectionsStore
 import it.mirkolorusso.paintlapse.video.DateStamp
 import it.mirkolorusso.paintlapse.video.Timing
 import java.io.File
@@ -36,6 +37,7 @@ class ResetAppDatabaseRule(private val seedTitle: String? = null) : TestRule {
             File(app.filesDir, ShotFiles.ROOT_DIR).deleteRecursively()
             File(app.cacheDir, ShotFiles.CACHE_DIR).deleteRecursively()
             app.getSharedPreferences(OverlaySettingsStore.PREFS_NAME, Context.MODE_PRIVATE).edit().clear().commit()
+            app.getSharedPreferences(CorrectionsStore.PREFS_NAME, Context.MODE_PRIVATE).edit().clear().commit()
             app.container.dateStampStore.save(DateStamp())
             app.container.timingStore.save(Timing())
             // Niente avviso «aggiornata alla versione X»: come un primo avvio.

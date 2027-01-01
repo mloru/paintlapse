@@ -13,6 +13,7 @@ Nelle versioni già pubblicate si può migliorare il testo, non i fatti. Ogni vo
 ### Novità
 - Puoi scegliere quanto dura il video: nella schermata «Video» tocca «Cambia ritmo» e scegli «Lento», «Normale» o «Veloce». Con «Su misura» decidi tu quanto resta ferma ogni foto e quanto dura la dissolvenza.
 - Dopo lo scatto l'app ti avvisa se la foto è mossa o sfocata, o se una parte della tela è molto più scura dell'altra. Puoi tenerla così o rifarla: la nuova prende il posto di quella venuta male.
+- Puoi decidere quanto correggere il video: nella schermata «Video», sotto «Uniforma la luce», tocca «Regola». Ombre, colori, riflessi e luce finale vanno ognuno da «No» a «Tutto». Così puoi fare più video dello stesso quadro e tenere quello che ti piace di più.
 ### Miglioramenti
 - L'app spiega come scattare bene le due foto che contano di più per il video: la prima, quando crei il quadro, e l'ultima, quando tocchi «Segna come finito». Se l'ultima non è venuta bene, puoi rifarla subito da lì.
 - Nella fotocamera, prima di scattare, vedi in alto i consigli su luce, ombre e riflessi. Si spengono con «Consigli», e la scelta resta.

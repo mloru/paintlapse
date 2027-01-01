@@ -12,6 +12,8 @@ import it.mirkolorusso.paintlapse.PaintLapseApp
 import it.mirkolorusso.paintlapse.align.alignmentRunning
 import it.mirkolorusso.paintlapse.data.PaintingRepository
 import it.mirkolorusso.paintlapse.data.isPending
+import it.mirkolorusso.paintlapse.video.Corrections
+import it.mirkolorusso.paintlapse.video.CorrectionsStore
 import it.mirkolorusso.paintlapse.video.DateStamp
 import it.mirkolorusso.paintlapse.video.DateStampStore
 import it.mirkolorusso.paintlapse.video.Timing
@@ -49,6 +51,8 @@ data class VideoUiState(
     val stamp: DateStamp = DateStamp(),
     /** Luce uniformata tra le foto, come si è sempre fatto. Non si ricorda: riparte accesa, e va tolta ogni volta di proposito. */
     val evenLight: Boolean = true,
+    /** Quanto uniformare, con [evenLight]. Si ricorda. */
+    val corrections: Corrections = Corrections(),
     /** L'ultima foto, per l'anteprima: con la luce scelta. */
     val sample: VideoPhoto? = null,
     /** Gradi di cui girare le foto per vederle dritte. */
@@ -68,11 +72,12 @@ class VideoViewModel(
     private val gallery: VideoGallery,
     private val stampStore: DateStampStore,
     private val timingStore: TimingStore,
+    private val correctionsStore: CorrectionsStore,
     private val trueLight: TrueLight,
     private val filesDir: File,
     private val aligning: Flow<Boolean>,
 ) : ViewModel() {
-    private val _uiState = MutableStateFlow(VideoUiState(stamp = stampStore.load(), timing = timingStore.load()))
+    private val _uiState = MutableStateFlow(VideoUiState(stamp = stampStore.load(), timing = timingStore.load(), corrections = correctionsStore.load()))
     val uiState: StateFlow<VideoUiState> = _uiState.asStateFlow()
     private var frames: List<VideoPhoto> = emptyList()
     private var job: Job? = null
@@ -125,6 +130,12 @@ class VideoViewModel(
         showSample()
     }
 
+    fun changeCorrections(corrections: Corrections) {
+        if (_uiState.value.progress != null || corrections == _uiState.value.corrections) return
+        correctionsStore.save(corrections)
+        _uiState.update { it.copy(corrections = corrections, video = null, failed = false, gallery = GallerySave.IDLE) }
+    }
+
     private fun showSample() {
         sampleJob?.cancel()
         val last = frames.lastOrNull()
@@ -157,7 +168,9 @@ class VideoViewModel(
         _uiState.update { it.copy(progress = 0f, video = null, failed = false, gallery = GallerySave.IDLE) }
         job = viewModelScope.launch {
             try {
-                val video = maker.make(frames, state.title, state.transition, state.stamp, state.rotation, state.evenLight, state.timing) { p -> _uiState.update { it.copy(progress = p) } }
+                val video = maker.make(frames, state.title, state.transition, state.stamp, state.rotation, state.evenLight, state.timing, state.corrections) { p ->
+                    _uiState.update { it.copy(progress = p) }
+                }
                 _uiState.update { it.copy(progress = null, video = video) }
             } catch (e: CancellationException) {
                 throw e
@@ -197,7 +210,7 @@ fun rememberVideoViewModel(paintingId: Long): VideoViewModel {
             initializer {
                 VideoViewModel(
                     paintingId, app.container.paintingRepository, app.container.videoMaker, app.container.videoGallery,
-                    app.container.dateStampStore, app.container.timingStore, app.container.trueLight, app.filesDir, alignmentRunning(app),
+                    app.container.dateStampStore, app.container.timingStore, app.container.correctionsStore, app.container.trueLight, app.filesDir, alignmentRunning(app),
                 )
             }
         },

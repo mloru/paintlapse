@@ -29,6 +29,7 @@ import it.mirkolorusso.paintlapse.update.UpdateManager
 import it.mirkolorusso.paintlapse.update.UpdateStore
 import it.mirkolorusso.paintlapse.update.recordFor
 import it.mirkolorusso.paintlapse.video.ColorMatcher
+import it.mirkolorusso.paintlapse.video.CorrectionsStore
 import it.mirkolorusso.paintlapse.video.DateStampStore
 import it.mirkolorusso.paintlapse.video.GlareRemover
 import it.mirkolorusso.paintlapse.video.ShadowRemover
@@ -95,6 +96,7 @@ class AppContainer(context: Context, private val isAppInForeground: () -> Boolea
 
     val dateStampStore: DateStampStore by lazy { DateStampStore(appContext) }
     val timingStore: TimingStore by lazy { TimingStore(appContext) }
+    val correctionsStore: CorrectionsStore by lazy { CorrectionsStore(appContext) }
 
     /** Da chiamare dopo ogni scatto, dopo una correzione dei bordi e all'avvio (scatti fatti prima di questa versione). */
     fun requestAlignment() = enqueueAlignment(appContext)
