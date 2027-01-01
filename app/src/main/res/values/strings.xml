@@ -90,6 +90,23 @@
     <string name="video_titolo">Video del quadro</string>
     <string name="video_stop_motion">Stop-motion: una foto dopo l\'altra</string>
     <string name="video_dissolvenza">Dissolvenza: ogni foto sfuma nella successiva</string>
+    <string name="ritmo_titolo">Ritmo del video</string>
+    <string name="ritmo_attuale">Ritmo: %1$s</string>
+    <string name="ritmo_cambia">Cambia ritmo</string>
+    <string name="ritmo_scelta">%1$s: %2$s</string>
+    <string name="ritmo_lento">Lento</string>
+    <string name="ritmo_normale">Normale</string>
+    <string name="ritmo_veloce">Veloce</string>
+    <string name="ritmo_su_misura">Su misura</string>
+    <string name="ritmo_foto">Ogni foto resta ferma</string>
+    <string name="ritmo_passaggio">Ogni dissolvenza dura</string>
+    <string name="ritmo_valore">%1$s secondi</string>
+    <plurals name="ritmo_secondi">
+        <item quantity="one">circa %1$d secondo</item>
+        <item quantity="other">circa %1$d secondi</item>
+    </plurals>
+    <string name="ritmo_minuti">circa %1$d min e %2$d s</string>
+    <string name="ritmo_nota">Il ritmo resta uguale anche quando aggiungi foto: è il video che si allunga. Le durate qui sopra valgono per le foto di adesso. La prima e l\'ultima foto restano un po\' di più.</string>
     <string name="video_luce">Uniforma la luce</string>
     <string name="video_luce_nota">Rende simili luce e colori di tutte le foto e toglie le ombre di passaggio. Se ne resta una alla fine, scatta un\'altra foto senza ombra. Funziona meglio se la prima foto è della tela bianca, con una bella luce. Se la spegni, ogni foto ha la luce di quando l\'hai scattata.</string>
     <string name="video_guida">Metto in fila %1$d foto e ne faccio un video da guardare o mandare a chi vuoi.</string>

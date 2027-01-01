@@ -7,11 +7,12 @@ Ogni unità ha la cartella `docs/unita/NN-nome/`.
 ## Da fare
 
 ### In corso o pronte da iniziare (Claude da solo)
-- **Durata del video a scelta (idea di Mirko, 01/01/2027).** Chiesto: decidere lunghezza del video, durata delle transizioni e durata di ciascuna foto, oppure solo alcune se l'uso ne guadagna.
-  Le tre sono legate: lunghezza = foto × (foto ferma + transizione) + inizio e fine, quindi non si possono scegliere tutte insieme.
-  **Proposta di Claude, da confermare:** una sola scelta, «Ritmo» (Veloce, Normale, Lento), con accanto la durata che ne esce («30 foto, circa 15 secondi»). Normale = i tempi di oggi.
-  La transizione segue il ritmo in proporzione; prima e ultima foto restano a 1,2 e 2,5 secondi. La scelta si ricorda. Tecnica: `timeline()` in `video/VideoTimeline.kt`, più `VideoScreen`.
-  Alternativa: scegliere la lunghezza in secondi. Comoda se serve un limite preciso, ma con poche foto verrebbe lentissimo e con molte troppo rapido: servirebbero dei limiti.
+- **Dal primo quadro finito (video reali, 01/01/2027; foto in `testdata/2027-01-01-maiale/`, 8 scatti dall'A25):**
+  - **Video spento.** Con «Uniforma la luce» tutto prende la luce della prima foto, qui la più scura e fredda: il muso finale passa da 220,156,151 a 185,134,138. Idea: una sola
+    correzione, uguale per tutte le foto, che riporti il quadro finito ai colori della sua foto.
+  - **Il colore torna indietro (notato da Mirko).** Muso e orecchio nell'ultima foto, muso nella terza: è il riflesso della luce sulla pittura, c'è già negli originali (narici grigie, grana
+    bianca). Toglierlo solo dove le altre foto mostrano la stessa zona più scura e più colorata; nell'ultima, nel dubbio, non toccare. In più un consiglio allo scatto: «Evita i riflessi sulla pittura».
+  - **Striscia in basso** (e a volte una riga in alto): si vede oltre il bordo della tela e cambia a ogni foto. Ritagliare circa l'1% per lato, solo nel video.
 
 ### Bloccate: servono foto, account o una scelta
 - **Luce uniforme nel video: resta l'ombra fissa (idea di Mirko, 25/12/2026).** Il cavalletto fa ombra in alto al centro del quadro. Già fatti: l'interruttore
@@ -19,7 +20,7 @@ Ogni unità ha la cartella `docs/unita/NN-nome/`.
   Mancano l'ombra presente in **tutte** le foto, i difetti di luce della prima e i colori veri (oggi tutto prende la tinta della prima foto). Sempre solo nel video, foto
   mai toccate, niente AI. Idea tecnica (correzione «flat field»): la prima foto è la tela bianca, quindi le sue differenze di luminosità sono luce e ombra, non
   pittura; tolti linee e numeri se ne ricava una mappa e si divide. Le foto dopo sono già portate alla luce della prima, quindi la mappa vale per tutte.
-  **Servono le foto del quadro nuovo, con la prima a tela bianca.** Rischio: se la prima foto non è bianca la mappa non vale.
+  **Il quadro nuovo è iniziato il 01/01/2027 dalla tela bianca: servono le sue prossime foto.** Rischio: se la prima foto non è bianca la mappa non vale.
 - **Zone dimenticate, aggiunte approvate da Mirko (25/12/2026):** tocco su «È già dipinta» per togliere una segnalazione, che non torna più; testo prudente
   («Controlla questi punti»); solo su richiesta di lei, senza avvisi.
 - **Copia automatica su Google Drive (chiesto da Mirko, 25/12/2026). Ricerca fatta: [google-drive.md](ricerche/google-drive.md); si può fare, servono una prova sul Pixel, un progetto Google Cloud e l'ok al vincolo.** Opzione in più nella schermata «Backup/ripristino», spenta di default, accanto alla
@@ -70,7 +71,7 @@ Ogni unità ha la cartella `docs/unita/NN-nome/`.
 - Le precedenti (1.0 – 1.3.1) sono in [CHANGELOG.md](../CHANGELOG.md) e nel [diario](diario.md).
 
 ### In `develop`, per la prossima versione
-Niente al momento.
+- **Ritmo del video** (chiesto da Mirko, 01/01/2027; `docs/unita/26-ritmo-video/`): Lento, Normale, Veloce o «Su misura».
 
 ### Uscito con la 1.7.0 (28/12/2026)
 - **Snap a calamita** (idea di Mirko, 23/12/2026; `docs/unita/18-snap/`): contorno della tela che si aggancia alla posizione della foto precedente, con un colpetto. Si spegne con «Contorno». Provato sul Pixel il 27/12/2026, da provare sull'A25.

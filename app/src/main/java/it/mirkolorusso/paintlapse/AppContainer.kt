@@ -26,6 +26,7 @@ import it.mirkolorusso.paintlapse.update.UpdateStore
 import it.mirkolorusso.paintlapse.update.recordFor
 import it.mirkolorusso.paintlapse.video.ColorMatcher
 import it.mirkolorusso.paintlapse.video.DateStampStore
+import it.mirkolorusso.paintlapse.video.TimingStore
 import it.mirkolorusso.paintlapse.video.ShadowRemover
 import it.mirkolorusso.paintlapse.video.TrueLight
 import it.mirkolorusso.paintlapse.video.VideoGallery
@@ -84,6 +85,7 @@ class AppContainer(context: Context, private val isAppInForeground: () -> Boolea
     val postcardMaker: PostcardMaker by lazy { PostcardMaker(File(appContext.cacheDir, "cartoline")) }
 
     val dateStampStore: DateStampStore by lazy { DateStampStore(appContext) }
+    val timingStore: TimingStore by lazy { TimingStore(appContext) }
 
     /** Da chiamare dopo ogni scatto, dopo una correzione dei bordi e all'avvio (scatti fatti prima di questa versione). */
     fun requestAlignment() = enqueueAlignment(appContext)
