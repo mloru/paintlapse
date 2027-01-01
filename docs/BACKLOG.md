@@ -15,6 +15,8 @@ Ogni unità ha la cartella `docs/unita/NN-nome/`.
 - **Riflessi più veloci con molti scatti:** ogni foto si confronta con 16 altre. Con 19 foto circa 50 secondi sull'emulatore. Prima misurare sull'A25.
 - **Da ricordare a Mirko quando si pubblica la 1.8.0** (l'ha chiesto lui): come dire a lei di mettere le lampade per Lucilla. Una a sinistra e una a destra, lontane, puntate di sbieco, mai vicino al telefono.
 - **Avviso sui riflessi dopo lo scatto:** nella versione dopo la 1.8.0 (deciso con Mirko, 01/01/2027). Deve comparire solo per quelli che il video non toglie da solo. Esempi: seconda foto di Lucilla, foto del maiale.
+- **Zone dimenticate e foto mosse** (osservazione di Mirko, 01/01/2027): sulle zone chiare si cercano righe e numeri stampati, e il mosso li sbiadisce; una zona dimenticata sembrerebbe dipinta. Serve una soglia di nitidezza più
+  severa di quella del video, solo per quella funzione e solo sull'ultima foto, e la tela bianca sfocata allo stesso modo prima del confronto. Foto per fissarla: `testdata/2027-01-01-pixel-avvisi/`, da nitida (0,53) a mossa (0,19).
 - **Altri controlli sulla foto appena scattata**, senza AI. «Mossa o sfocata» e «luce sbilanciata» ci sono (unità 28); mancano foto sbagliate apposta per fissare le altre soglie:
   - **Troppo scura o bruciata:** punti chiari della tela (153-205 nelle foto vere) e parte oltre 250 (sempre 0%).
   - **Riflessi:** confronto con le foto precedenti, come in `GlareRemover`. Non si può sulla prima foto né sulla pittura nuova.
